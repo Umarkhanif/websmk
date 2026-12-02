@@ -39,22 +39,12 @@ templ Home(page ui.HomePage) {
 			<link rel="preload" href="/ui-assets/fonts/pt-serif-400-latin.woff2" as="font" type="font/woff2" crossorigin/>
 			<link rel="preload" href="/ui-assets/images/fiction-hero.jpg" as="image"/>
 			<link rel="stylesheet" href="/ui-assets/app.css?v=20261128b"/>
-			<link rel="stylesheet" href="/ui-assets/landing.css?v=20261202g"/>
+			<link rel="stylesheet" href="/ui-assets/landing.css?v=20261202j"/>
 			<script src="/ui-assets/app.js?v=20261128p" defer></script>
 		</head>
 		<body class="sf-body">
 			<a class="skip-link" href="#main-content">Lewati ke konten utama</a>
 			<header id="header-area">
-				<div class="sf-header-utility">
-					<div class="sf-header-utility-inner">
-						<nav class="sf-utility-nav" aria-label="Tautan cepat">
-							<a href="/verify">Verifikasi dokumen</a><a href="#pendaftaran">Cara dapat akun</a><a href="/contact">Bantuan &amp; laporan</a>
-						</nav>
-						<div class="sf-utility-actions">
-							<a class="is-secondary" href="#pendaftaran">Pendaftaran</a><a class="is-third" href="/contact">Bantuan</a>
-						</div>
-					</div>
-				</div>
 				<div class="sf-header-main">
 					<div class="sf-wrap sf-header-inner">
 						<a class="sf-logo" href="/" aria-label={ ui.SchoolName() + " beranda" }>
@@ -86,9 +76,10 @@ templ Home(page ui.HomePage) {
 									<a href="#pendaftaran">Cara dapat akun</a><a href="#masuk">Pintu masuk peran</a><a href="#faq">FAQ</a>
 								</div>
 							</details>
-							<a href="#berita">Berita</a>
+							<a class="sf-nav-caret" href="#berita">Berita</a>
 						</nav>
 						<div class="sf-header-actions">
+							<span class="sf-search" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.6"/><path d="m15.6 15.6 4.4 4.4"/></svg></span>
 							<a class="sf-btn sf-btn-primary sf-btn-round" href="/login">Masuk ke portal</a>
 							<details class="sf-menu">
 								<summary class="sf-menu-btn" aria-label="Buka menu"><span class="sf-menu-bars" aria-hidden="true"></span></summary>
@@ -128,6 +119,7 @@ templ Home(page ui.HomePage) {
 						<div class="sf-slide" style="background-image:url('/ui-assets/images/fiction-campus.jpg')"></div>
 					</div>
 					<div class="sf-hero-overlay"></div>
+					<div class="sf-hero-dots" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
 					<button class="sf-hero-toggle" type="button" aria-pressed="false">Jeda sorotan</button>
 					<div class="sf-wrap sf-hero-inner">
 						<div class="sf-hero-captions" aria-hidden="true">
