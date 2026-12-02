@@ -129,3 +129,9 @@ Masalah: Tombol "Lihat layanan" terpotong di tepi bawah kartu program saat overl
 Penyebab: Rasio tetap `650/488` + `overflow: hidden` mengunci tinggi kartu 175–205px, sedangkan isi overlay butuh hingga ~320px pada 4 kolom.
 Perbaikan: `@media (min-width: 1081px)` memakai grid + `aspect-ratio: auto` agar isi overlay menentukan tinggi kartu; blok `hover: none` tetap menang di layar sentuh.
 Verifikasi: Playwright 1440/1280/1200/1120/1081 → sela tombol 22–36px tanpa luapan; 1024/390 tetap memakai tata letak lama.
+
+## 2026-12-02 — landing/logo-corner
+Masalah: blok putih logo yang menggantung di hero sempat dibuang karena disangka sudut hero; saat dipasang ulang kartunya tertimpa slide.
+Penyebab: bagian putih dipasang sebagai `#header-area::after`, pseudo-element header tetap di bawah `.sf-hero` yang punya `isolation: isolate`.
+Perbaikan: gambar blok putih pakai `.sf-hero::before`, logo tetap di header (`z-index: 1`), tombol "Jeda sorotan" dipindah ke kanan atas agar tidak menimpa teks logo.
+Verifikasi: `templ generate`, `go vet ./...`, `go test ./...`, screenshot 1440/1920/390.
