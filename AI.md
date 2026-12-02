@@ -16,6 +16,20 @@ komponen yang sudah ada. Jangan ganti palet/font/radius tanpa persetujuan user.
 - Font serif: `"PT Serif"` (quote/intro)
 - Radius: satu-sisi membulat (`0 76px 0 0`, `0 200px 0 0`, `0 12px 0 0`); tombol utama pill (`100px`); panel `6px`/`4px`
 
+## Header landing (WAJIB mirip referensi)
+
+Header `/` meniru `header-style-1` sfschool.org — anatomi yang harus dipertahankan:
+
+1. **Utility bar** tipis di paling atas: latar `#373E43`, tinggi ±40px, tautan putih 14px rata kanan (`.sf-header-utility`, `.sf-utility-nav`).
+2. **Baris utama** putih tinggi 100px dengan `box-shadow: 0 3px 6px rgba(0,0,0,.16)` dan bayangan lebih tebal saat `.is-scrolled` (`.sf-header-main`).
+3. **Logo di kiri**: lambang + wordmark dua baris (nama sekolah + "Portal Layanan Sekolah").
+4. **Nav di kanan**: tautan uppercase 0.82rem setinggi baris (`align-self: stretch`), garis hover/aktif 5px warna `--sf-secondary` di tepi bawah.
+5. **Dropdown** (`<details class="sf-drop">`) = blok warna solid `--sf-primary` dengan tautan putih; bukan panel putih berbingkai.
+6. **Aksi kanan**: tombol utama pill (`--sf-primary`) + burger `.sf-menu` di mobile.
+7. Di ≤900px utility bar disembunyikan, nav diganti burger, baris mengecil ke 68px.
+
+Jangan mengubah urutan anatomi ini tanpa persetujuan user.
+
 ## Aturan
 
 1. Pakai kelas `.sf-*` yang sudah ada; jangan buat komponen baru tanpa alasan.

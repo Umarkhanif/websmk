@@ -75,25 +75,36 @@ html { scroll-behavior: smooth; }
 .sf-btn-outline-light:hover { background: rgba(255,255,255,0.15); color: #fff; }
 .sf-btn-white.sf-btn-sm { min-height: 36px; }
 
-/* ---- header: 40px utility + 100px main, sticky ---- */
-#header-area { position: sticky; top: 0; z-index: 50; background: #fff; }
-.sf-header-main { background: #fff; border-bottom: 1px solid var(--sf-rule-soft); }
-.sf-header-inner { min-height: 100px; display: flex; align-items: center; gap: 24px; }
-.sf-logo { display: inline-flex; align-items: center; gap: 12px; color: var(--sf-ink); flex-shrink: 0; }
+/* ---- header: mengikuti sfschool.org `header-style-1` ----
+   40px utility bar gelap di atas, baris putih 100px berbayang, tautan nav
+   setinggi baris dengan garis hover 5px, dropdown blok warna solid. */
+#header-area { position: sticky; top: 0; z-index: 60; background: #fff; }
+.sf-header-utility { background: #373e43; color: #fff; }
+.sf-header-utility-inner { display: flex; align-items: center; justify-content: flex-end; min-height: 40px; }
+.sf-utility-nav { display: flex; align-items: center; gap: 28px; }
+.sf-utility-nav a { color: #fff; font-size: 0.82rem; font-weight: 500; }
+.sf-utility-nav a:hover { color: #f4ceda; }
+.sf-header-main { background: #fff; box-shadow: 0 3px 6px rgba(0, 0, 0, 0.16); transition: box-shadow 0.2s ease; }
+#header-area.is-scrolled .sf-header-main { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18); }
+.sf-header-inner { width: min(1180px, 100% - 90px); margin: 0 auto; min-height: 100px; display: flex; align-items: center; gap: 24px; }
+.sf-logo { display: inline-flex; align-items: center; gap: 10px; color: var(--sf-ink); text-decoration: none; flex-shrink: 0; }
 .sf-logo:hover { color: var(--sf-ink); }
-.sf-logo-mark { display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; background: var(--sf-primary); color: #fff; font-weight: 800; border-radius: 4px; }
-.sf-logo-text { display: flex; flex-direction: column; line-height: 1.2; }
-.sf-logo-text strong { font-size: 1.05rem; font-weight: 800; color: var(--sf-ink); }
-.sf-logo-text small { font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sf-muted); }
-.sf-nav { display: flex; align-items: center; gap: 2px; margin-left: auto; }
-.sf-nav > a, .sf-drop > summary { display: inline-flex; align-items: center; padding: 10px 12px; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--sf-ink); cursor: pointer; list-style: none; white-space: nowrap; }
-.sf-nav > a:hover, .sf-drop > summary:hover { color: var(--sf-primary); }
-.sf-drop { position: relative; }
+.sf-logo-emblem { display: block; width: 44px; height: 40px; object-fit: contain; }
+.sf-logo-mark { display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; background: var(--sf-primary); color: #fff; font-family: var(--sf-sans); font-weight: 800; border-radius: 4px; }
+.sf-logo-text { display: flex; flex-direction: column; line-height: 1.05; }
+.sf-logo-text strong { font-size: 1rem; font-weight: 900; letter-spacing: 0.01em; }
+.sf-logo-text small { font-size: 0.58rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--sf-muted); }
+.sf-nav { display: flex; align-items: stretch; align-self: stretch; margin-left: auto; }
+.sf-nav > a, .sf-drop > summary { position: relative; display: inline-flex; align-items: center; padding: 0 16px; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--sf-ink); cursor: pointer; list-style: none; white-space: nowrap; }
+.sf-nav > a::before, .sf-drop > summary::before { content: ""; position: absolute; left: 0; bottom: 0; width: 100%; height: 0; background: var(--sf-secondary); transition: height 0.2s ease; }
+.sf-nav > a:hover, .sf-drop > summary:hover, .sf-drop[open] > summary { color: var(--sf-primary); }
+.sf-nav > a:hover::before, .sf-drop > summary:hover::before, .sf-drop[open] > summary::before { height: 5px; }
+.sf-drop { position: relative; display: flex; }
 .sf-drop summary::-webkit-details-marker { display: none; }
 .sf-drop summary::after { content: "▾"; margin-left: 6px; font-size: 0.7em; color: var(--sf-muted); }
-.sf-drop-panel { position: absolute; top: 100%; left: 0; min-width: 230px; padding: 8px; background: #fff; border: 1px solid var(--sf-rule-soft); box-shadow: 0 0 0 1px rgba(0,0,0,0.05), 0 12px 24px rgba(0,0,0,0.15); display: grid; gap: 2px; z-index: 60; }
-.sf-drop-panel a { padding: 9px 12px; color: var(--sf-ink); font-size: 0.9rem; }
-.sf-drop-panel a:hover { background: var(--sf-paper); color: var(--sf-primary); }
+.sf-drop-panel { position: absolute; top: 100%; left: 0; min-width: 230px; padding: 10px 0; background: var(--sf-primary); box-shadow: 0 12px 24px rgba(0,0,0,0.2); display: grid; gap: 0; z-index: 60; }
+.sf-drop-panel a { padding: 10px 20px; color: #fff; font-size: 0.92rem; }
+.sf-drop-panel a:hover { background: rgba(0,0,0,0.2); color: #fff; }
 .sf-header-actions { display: flex; align-items: center; gap: 12px; }
 .sf-menu { display: none; position: relative; }
 .sf-menu-btn { list-style: none; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; color: var(--sf-ink); }
@@ -138,18 +149,6 @@ html { scroll-behavior: smooth; }
   0%, 22% { opacity: 1; }
   27%, 100% { opacity: 0; }
 }
-/* Header: logo horizontal + nav + aksi, garis bawah tipis. */
-#header-area { position: sticky; top: 0; z-index: 60; background: #fff; border-bottom: 1px solid var(--sf-rule-soft); transition: box-shadow .2s ease; }
-.sf-header-inner { width: min(1180px, 100% - 90px); margin: 0 auto; min-height: 100px; display: flex; align-items: center; gap: 24px; }
-#header-area.is-scrolled { box-shadow: 0 10px 30px rgba(24, 24, 24, 0.09); }
-.sf-logo { display: inline-flex; align-items: center; gap: 10px; color: var(--sf-ink); text-decoration: none; }
-.sf-logo:hover { color: var(--sf-ink); }
-.sf-logo-emblem { display: block; width: 44px; height: 40px; object-fit: contain; }
-.sf-logo-text { display: flex; flex-direction: column; line-height: 1.05; }
-.sf-logo-text strong { font-size: 1rem; font-weight: 900; letter-spacing: 0.01em; }
-.sf-logo-text small { font-size: 0.58rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--sf-muted); }
-.sf-nav { margin-left: auto; }
-
 /* ---- intro + section rhythm ---- */
 .sf-intro { padding: 76px 45px 44px; text-align: center; }
 .sf-intro p { color: var(--sf-text); font-size: 1.06rem; margin: 0 0 18px; }
@@ -306,7 +305,7 @@ html { scroll-behavior: smooth; }
 @media (max-width: 1080px) {
   .sf-wrap { width: min(1180px, 100% - 50px); }
   .sf-header-inner { gap: 16px; }
-  .sf-nav > a, .sf-drop > summary { padding: 10px 8px; font-size: 0.76rem; }
+  .sf-nav > a, .sf-drop > summary { padding: 0 8px; font-size: 0.76rem; }
   .sf-logo-text strong { font-size: 0.94rem; }
   .sf-logo-text small { font-size: 0.52rem; }
   .sf-cards { grid-template-columns: repeat(2, minmax(0,1fr)); }
@@ -317,8 +316,8 @@ html { scroll-behavior: smooth; }
   .sf-hero { margin-left: 0; width: 100%; }
   .sf-hero { height: 380px; border-radius: 0 0 0 150px; }
   .sf-body .sf-caption { right: 0; width: 100%; font-size: clamp(30px, 5vw, 40px); line-height: 1.2; }
-  #header-area { padding: 8px 16px; }
-  .sf-header-inner { width: auto; min-height: 0; padding: 0; gap: 8px; }
+  .sf-header-utility { display: none; }
+  .sf-header-inner { width: auto; min-height: 68px; padding: 8px 16px; gap: 8px; }
   .sf-logo-emblem { width: 36px; height: 33px; }
   .sf-logo-text strong { font-size: 0.95rem; }
   .sf-logo-text small { font-size: 0.5rem; }

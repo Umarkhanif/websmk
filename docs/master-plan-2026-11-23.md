@@ -33,7 +33,7 @@ Definisi ini dipakai sebagai *Definition of Done* di setiap fase.
 
 | Aspek | Kondisi |
 |---|---|
-| Stack | Go 1.26, templ, HTMX, Alpine, Tailwind, pgx, Redis. `go vet` + `go test` hijau. |
+| Stack | Go 1.26, templ, HTMX, Alpine, pgx, Redis (CSS tangan, tanpa Tailwind). `go vet` + `go test` hijau. |
 | Data | 68 tabel dibuat di migrasi; aplikasi hanya memakai `users`, `app_state`, `document_blobs`, `state_audit_log`. Sisanya skema mati. |
 | Sumber kebenaran | Satu dokumen `app_state` (JSON) + shadow sync ke `students`, `tuition_invoices`, `financial_audit_ledgers`. |
 | Auth | Argon2id, sesi Redis single-device, rate limit login, CSRF token, RBAC baca staf per peran. |

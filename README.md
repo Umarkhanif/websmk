@@ -1,6 +1,6 @@
 # WESMK — Ekosistem ERP SMK Terpadu
 
-UI server-rendered dengan **Go + templ + HTMX + Alpine.js + Tailwind** (tanpa React), backend **Go + PostgreSQL 16 + Redis 7**.
+UI server-rendered dengan **Go + templ + HTMX + Alpine.js** dan CSS tulisan tangan di `internal/ui/assets/` (tanpa React, tanpa build step), backend **Go + PostgreSQL 16 + Redis 7**.
 Kontrak JSON (`/api/auth/*`, `/api/state`, `/api/ai/analyze`) dipertahankan untuk integrasi lama.
 
 > **Baru mulai atau sudah lama tidak memegang proyek ini?** Baca
@@ -16,10 +16,12 @@ Kontrak JSON (`/api/auth/*`, `/api/state`, `/api/ai/analyze`) dipertahankan untu
 
 ```bash
 docker compose up -d      # Postgres 16 + Redis 7
-go run ./cmd/wesmk     # http://localhost:3000
+go run ./cmd/wesmk        # http://localhost:$PORT
 ```
 
-Server Go menyajikan UI (templ/HTMX) dan seluruh endpoint API dari satu port (`PORT`, default `3000`).
+Port dibaca dari `PORT` di `.env` (contoh repo memakai `3001`); kalau tidak diisi, default `3000`.
+Server Go menyajikan UI (templ/HTMX) dan seluruh endpoint API dari satu port itu. `DATABASE_URL`/
+`REDIS_URL` boleh menunjuk Postgres/Redis lokal (compose) atau managed seperti Supabase + Redis eksternal.
 
 Akun dibuat lewat `WESMK_USERS` (JSON array) saat server boot. Untuk localhost,
 `.env` sudah berisi satu akun bootstrap **Admin TU** (`admin.tu` / `GantiSaya#2026`) —
@@ -96,8 +98,10 @@ cookie sesi otomatis `Secure` dan `DATABASE_URL`/`REDIS_URL` wajib diisi eksplis
   `headmaster`.
 - Endpoint AI dibatasi 30 request/menit per akun dan hanya menerima tipe yang dikenal.
 - Request yang mengubah data ditolak bila `Origin` tidak cocok (CSRF defense-in-depth).
-- Mode demo sudah dihapus dari kode. Akun nyata dibuat/di-upsert lewat `WESMK_USERS` saat
-  startup; akun demo lama otomatis dihapus dari database.
+- Satu-satunya sisa mode demo adalah `WESMK_DEMO_NOAUTH` (dev): login dimatikan dan semua request
+  memakai user `usr-demo`. Config memaksa nilai ini `false` saat `WESMK_ENV=production`, jadi jangan
+  pakai di selain lokal. Akun nyata dibuat/di-upsert lewat `WESMK_USERS` saat startup; akun demo lama
+  otomatis dihapus dari database.
 
 Semua variabel lingkungan terdokumentasi di `.env.example`.
 

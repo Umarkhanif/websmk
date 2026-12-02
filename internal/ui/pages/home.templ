@@ -39,34 +39,52 @@ templ Home(page ui.HomePage) {
 			<link rel="preload" href="/ui-assets/fonts/pt-serif-400-latin.woff2" as="font" type="font/woff2" crossorigin/>
 			<link rel="preload" href="/ui-assets/images/fiction-hero.jpg" as="image"/>
 			<link rel="stylesheet" href="/ui-assets/app.css?v=20261128b"/>
-			<link rel="stylesheet" href="/ui-assets/landing.css?v=20261128o"/>
+			<link rel="stylesheet" href="/ui-assets/landing.css?v=20261202a"/>
 			<script src="/ui-assets/app.js?v=20261128p" defer></script>
 		</head>
 		<body class="sf-body">
 			<a class="skip-link" href="#main-content">Lewati ke konten utama</a>
-
 			<header id="header-area">
-				<div class="sf-wrap sf-header-inner">
-					<a class="sf-logo" href="/" aria-label={ ui.SchoolName() + " beranda" }>
-						<img class="sf-logo-emblem" src="/ui-assets/images/logo-emblem.png" alt="" width="120" height="108"/>
-						<span class="sf-logo-text"><strong>{ ui.SchoolName() }</strong><small>Portal Layanan Sekolah</small></span>
-					</a>
+				<div class="sf-header-utility">
+					<div class="sf-wrap sf-header-utility-inner">
+						<nav class="sf-utility-nav" aria-label="Tautan cepat">
+							<a href="/verify">Verifikasi dokumen</a><a href="#pendaftaran">Cara dapat akun</a><a href="/contact">Bantuan &amp; laporan</a>
+						</nav>
+					</div>
+				</div>
+				<div class="sf-header-main">
+					<div class="sf-wrap sf-header-inner">
+						<a class="sf-logo" href="/" aria-label={ ui.SchoolName() + " beranda" }>
+							<img class="sf-logo-emblem" src="/ui-assets/images/logo-emblem.png" alt="" width="120" height="108"/>
+							<span class="sf-logo-text"><strong>{ ui.SchoolName() }</strong><small>Portal Layanan Sekolah</small></span>
+						</a>
 						<nav class="sf-nav" aria-label="Navigasi utama">
-							<details class="sf-drop"><summary>Tentang</summary><div class="sf-drop-panel">
-								<a href="#tentang">Tentang sekolah</a><a href="#magic">Nilai &amp; pembelajaran</a><a href="#keamanan">Keamanan</a><a href="/contact">Kontak</a>
-							</div></details>
-							<details class="sf-drop"><summary>Akademik</summary><div class="sf-drop-panel">
-								<a href="#program">Program keahlian</a><a href="#layanan">Layanan portal</a><a href="#mitra">Mitra industri</a>
-							</div></details>
-							<details class="sf-drop"><summary>Kehidupan siswa</summary><div class="sf-drop-panel">
-								<a href="#siswa">Kampus &amp; praktik</a><a href="#mitra">PKL &amp; bursa kerja</a>
-							</div></details>
-							<details class="sf-drop"><summary>Pendaftaran</summary><div class="sf-drop-panel">
-								<a href="#pendaftaran">Cara dapat akun</a><a href="#masuk">Pintu masuk peran</a><a href="#faq">FAQ</a>
-							</div></details>
+							<details class="sf-drop">
+								<summary>Tentang</summary>
+								<div class="sf-drop-panel">
+									<a href="#tentang">Tentang sekolah</a><a href="#magic">Nilai &amp; pembelajaran</a><a href="#keamanan">Keamanan</a><a href="/contact">Kontak</a>
+								</div>
+							</details>
+							<details class="sf-drop">
+								<summary>Akademik</summary>
+								<div class="sf-drop-panel">
+									<a href="#program">Program keahlian</a><a href="#layanan">Layanan portal</a><a href="#mitra">Mitra industri</a>
+								</div>
+							</details>
+							<details class="sf-drop">
+								<summary>Kehidupan siswa</summary>
+								<div class="sf-drop-panel">
+									<a href="#siswa">Kampus &amp; praktik</a><a href="#mitra">PKL &amp; bursa kerja</a>
+								</div>
+							</details>
+							<details class="sf-drop">
+								<summary>Pendaftaran</summary>
+								<div class="sf-drop-panel">
+									<a href="#pendaftaran">Cara dapat akun</a><a href="#masuk">Pintu masuk peran</a><a href="#faq">FAQ</a>
+								</div>
+							</details>
 							<a href="#berita">Berita</a>
 						</nav>
-
 						<div class="sf-header-actions">
 							<a class="sf-btn sf-btn-primary sf-btn-round" href="/login">Masuk ke portal</a>
 							<details class="sf-menu">
@@ -81,8 +99,8 @@ templ Home(page ui.HomePage) {
 							</details>
 						</div>
 					</div>
+				</div>
 			</header>
-
 			<!-- Popup info (SFS-style): muncul 2 detik setelah load, cookie 7 hari. -->
 			<div class="sf-popup" id="sf-popup" aria-hidden="true">
 				<div class="sf-popup-backdrop"></div>
@@ -96,7 +114,6 @@ templ Home(page ui.HomePage) {
 					</div>
 				</div>
 			</div>
-
 			<main id="main-content">
 				<h1 class="sf-sr-only">{ ui.SchoolName() }</h1>
 				<!-- Slider bergaya SFS: banner lebar, teks kanan, fade. -->
@@ -118,7 +135,6 @@ templ Home(page ui.HomePage) {
 						</div>
 					</div>
 				</section>
-
 				<!-- Intro / misi: max 840px, tengah, bagian italic. -->
 				<section class="sf-intro" id="tentang">
 					<div class="sf-wrap">
@@ -128,9 +144,7 @@ templ Home(page ui.HomePage) {
 						</div>
 					</div>
 				</section>
-
 				<div class="sf-divider sf-divider-yellow" aria-hidden="true"></div>
-
 				<section class="sf-section sf-section-alt" id="magic">
 					<div class="sf-wrap">
 						<div class="sf-head-center">
@@ -161,7 +175,6 @@ templ Home(page ui.HomePage) {
 						</div>
 					</div>
 				</section>
-
 				if len(page.Stats) > 0 || page.AcademicYear != "" {
 					<section class="sf-stats" aria-label="Sekolah dalam angka">
 						<div class="sf-wrap sf-stats-grid">
@@ -172,9 +185,7 @@ templ Home(page ui.HomePage) {
 						</div>
 					</section>
 				}
-
 				<div class="sf-divider sf-divider-pink" aria-hidden="true"></div>
-
 				<section class="sf-section" id="program">
 					<div class="sf-wrap">
 						<div class="sf-head-center"><h2>Program keahlian</h2><p>Baik siswa bergabung di TKJ, RPL, TKR, atau AKL, mereka disambut dalam program keahlian yang membangkitkan semangat belajar.</p></div>
@@ -207,16 +218,13 @@ templ Home(page ui.HomePage) {
 						}
 					</div>
 				</section>
-
 				<section class="sf-quote">
 					<div class="sf-wrap sf-narrow">
 						<blockquote>“Bersekolah di sini adalah salah satu keputusan terbaik untuk anak kami. Dia tumbuh percaya diri, dan kami pun ikut berkembang.”</blockquote>
 						<p>— Orang tua siswa { ui.SchoolName() }</p>
 					</div>
 				</section>
-
 				<div class="sf-divider sf-divider-teal" aria-hidden="true"></div>
-
 				<section class="sf-section" id="siswa">
 					<div class="sf-wrap sf-grid-2">
 						<figure class="sf-figure"><img src="/ui-assets/images/fiction-workshop.jpg" alt="Guru mendampingi siswa di bengkel" width="1392" height="752" loading="lazy" decoding="async"/></figure>
@@ -227,7 +235,6 @@ templ Home(page ui.HomePage) {
 						</div>
 					</div>
 				</section>
-
 				<section class="sf-section sf-section-alt" id="berita">
 					<div class="sf-wrap">
 						<div class="sf-head-center"><h2>Berita &amp; kegiatan</h2></div>
@@ -247,7 +254,6 @@ templ Home(page ui.HomePage) {
 						</div>
 					</div>
 				</section>
-
 				<section class="sf-section" id="layanan">
 					<div class="sf-wrap">
 						<div class="sf-head-center"><h2>Satu portal untuk keperluan sekolah sehari-hari</h2><p>Fitur yang dipakai sekolah setiap hari, dari presensi sampai penyaluran kerja. Akun dibuat oleh sekolah.</p></div>
@@ -261,7 +267,6 @@ templ Home(page ui.HomePage) {
 						</ul>
 					</div>
 				</section>
-
 				if len(page.Partners) > 0 {
 					<section class="sf-section sf-section-alt" id="mitra">
 						<div class="sf-wrap">
@@ -282,7 +287,6 @@ templ Home(page ui.HomePage) {
 						</div>
 					</section>
 				}
-
 				<section class="sf-section" id="keamanan">
 					<div class="sf-wrap">
 						<div class="sf-head-center"><h2>Akun aman, data tetap terbatas</h2><p>Portal menyimpan data pribadi siswa, jadi aksesnya dijaga berlapis dan setiap dokumen bisa dilacak.</p></div>
@@ -294,7 +298,6 @@ templ Home(page ui.HomePage) {
 						</ul>
 					</div>
 				</section>
-
 				<section class="sf-section sf-section-alt" id="masuk">
 					<div class="sf-wrap sf-grid-2">
 						<div class="sf-prose"><h2>Masuk sesuai peran Anda</h2><p>Setiap peran punya ruang kerjanya sendiri. Tidak ada data orang lain yang ikut terkirim ke layar Anda.</p><p><a href="/verify">Verifikasi dokumen</a> · <a href="/contact">Bantuan &amp; laporan</a></p></div>
@@ -304,7 +307,6 @@ templ Home(page ui.HomePage) {
 						</div>
 					</div>
 				</section>
-
 				<section class="sf-section" id="pendaftaran">
 					<div class="sf-wrap">
 						<div class="sf-head-center"><h2>Tidak ada pendaftaran mandiri</h2><p>Akun dibuat oleh sekolah supaya hanya orang yang benar-benar terdaftar yang bisa masuk.</p></div>
@@ -315,7 +317,6 @@ templ Home(page ui.HomePage) {
 						</ol>
 					</div>
 				</section>
-
 				<section class="sf-section sf-section-alt" id="faq">
 					<div class="sf-wrap sf-narrow">
 						<div class="sf-head-center"><h2>Pertanyaan yang sering diajukan</h2></div>
@@ -328,7 +329,6 @@ templ Home(page ui.HomePage) {
 						</div>
 					</div>
 				</section>
-
 				<section class="sf-reach">
 					<div class="sf-wrap sf-grid-2">
 						<div class="sf-prose"><h2>Ada pertanyaan?</h2><p>Lupa kata sandi, kendala akun, atau data yang perlu diperbaiki — sampaikan lewat halaman bantuan.</p><a class="sf-btn sf-btn-primary sf-btn-round" href="/contact">Hubungi sekolah</a></div>
@@ -336,7 +336,6 @@ templ Home(page ui.HomePage) {
 					</div>
 				</section>
 			</main>
-
 			<footer class="sf-footer">
 				<div class="sf-wrap sf-footer-main">
 					<div class="sf-footer-left">

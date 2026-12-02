@@ -1,7 +1,9 @@
 # Aturan Kerja Repository — WESMK (WAJIB DIBACA AI)
 
 Project: **WESMK** — ERP SMK (Go + templ/HTMX + PostgreSQL 16 + Redis 7).
-Stack terkunci: Go 1.26+, Go templ, HTMX 2.x, Alpine.js, Tailwind, pgx/v5, sqlc-style manual. **React/Vite sudah dihapus; jangan reintroduce.**
+Stack terkunci: Go 1.26+, Go templ, HTMX 2.x, Alpine.js, pgx/v5, sqlc-style manual. CSS ditulis tangan di `internal/ui/assets/` (app.css, landing.css) — **tidak ada Tailwind/PostCSS/build step**. **React/Vite sudah dihapus; jangan reintroduce.**
+
+Urutan baca untuk agent baru: `AGENTS.md` (aturan kerja) → `AI.md` (style visual, termasuk anatomi header) → `docs/PETA-PROYEK.md` (apa proyek ini, status, arsitektur).
 
 ## 1. Snapshot sebelum edit massal
 Sebelum mengubah >5 file atau menjalankan script apa pun:
@@ -41,7 +43,7 @@ File cadangan = bukti konten hilang.
 - Uang, PIN, OTP, HMAC, kunci jawaban, rubrik **wajib server-side**.
 - `financial_audit_ledgers` append-only (trigger sudah ada) — jangan UPDATE/DELETE.
 - Jangan simpan data sensitif di browser/state client.
-- Mode demo sudah dihapus; akun nyata lewat `WESMK_USERS` (bootstrap minimal satu `admin_tu`).
+- Login-bypass demo `WESMK_DEMO_NOAUTH` masih ada khusus dev: semua request memakai user `usr-demo` dan login mati; kode memaksa `false` saat `WESMK_ENV=production`. Akun nyata lewat `WESMK_USERS` (bootstrap minimal satu `admin_tu`).
 - Jangan commit secret/API key.
 
 ## 8. Database & migrasi
@@ -73,4 +75,5 @@ Setelah fix bug, tambahkan 1 entri singkat di `docs/pelajaran/<area>.md` (jika a
 
 ## 12. Style visual (wajib)
 Style UI wajib mengikuti **AI.md** (referensi https://sfschool.org/About-Us, "SFS skin").
+Header landing wajib meniru header sfschool.org (utility bar gelap + baris putih + nav underline 5px + dropdown blok warna) — rincian di **AI.md § Header landing**.
 Jangan ganti palet/font/radius/komponen tanpa persetujuan user.

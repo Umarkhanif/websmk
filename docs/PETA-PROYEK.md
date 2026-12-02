@@ -1,6 +1,6 @@
 # PETA PROYEK WESMK — Mulai dari Sini
 
-**Terakhir diperbarui:** 25 November 2026
+**Terakhir diperbarui:** 2 Desember 2026
 **Untuk siapa:** lo, 3 bulan lagi, setelah lupa semuanya.
 
 Dokumen ini satu-satunya tempat untuk menjawab "project ini sebenarnya apa, isinya apa,
@@ -45,7 +45,7 @@ Falsafah produk (dari blueprint asli, tetap dipakai):
 | Lapisan | Teknologi | Catatan |
 |---|---|---|
 | Bahasa | Go 1.26 | satu binary, tanpa Node di produksi |
-| UI | templ + HTMX 2 + Alpine.js + Tailwind | aset di-embed ke binary, tanpa build step |
+| UI | templ + HTMX 2 + Alpine.js + CSS tulisan tangan | aset di-embed ke binary, tanpa build step |
 | Database | PostgreSQL 16 | pgx v5, migrasi SQL tertanam |
 | Cache/sesi | Redis 7 | sesi, rate limit, token MFA/magic link |
 | AI | Gemini (`internal/ai`) | opsional; mati kalau `GEMINI_API_KEY` kosong |
@@ -442,5 +442,6 @@ Aturan repo yang tetap berlaku:
 | `docs/arsip/` | arsip | audit lama, rencana awal, matriks blueprint React-era |
 
 Dokumen arsip sudah dikeluarkan dari root supaya tidak terbaca sebagai status terkini; indeksnya
-ada di [`docs/arsip/README.md`](arsip/README.md). Kalau dokumen lama menyebut "mode demo" atau
-`WESMK_DEMO_MODE`, itu **sudah tidak ada** — demo dihapus total dari kode pada 25 November 2026.
+ada di [`docs/arsip/README.md`](arsip/README.md). Kalau dokumen lama menyebut `WESMK_DEMO_MODE`
+(data demo ter-seed), itu **sudah tidak ada**. Yang masih ada hanya `WESMK_DEMO_NOAUTH`
+(login-bypass lokal dengan user `usr-demo`), dipaksa `false` saat `WESMK_ENV=production`.
