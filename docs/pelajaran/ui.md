@@ -135,3 +135,4 @@ Masalah: blok putih logo yang menggantung di hero sempat dibuang karena disangka
 Penyebab: bagian putih dipasang sebagai `#header-area::after`, pseudo-element header tetap di bawah `.sf-hero` yang punya `isolation: isolate`.
 Perbaikan: gambar blok putih pakai `.sf-hero::before`, logo tetap di header (`z-index: 1`), tombol "Jeda sorotan" dipindah ke kanan atas agar tidak menimpa teks logo.
 Verifikasi: `templ generate`, `go vet ./...`, `go test ./...`, screenshot 1440/1920/390.
+Catatan: begitu caption hero diposisikan absolut penuh hero, `right`/`left` 24px di <=900px wajib — tanpa itu teks menembus tepi layar HP.
