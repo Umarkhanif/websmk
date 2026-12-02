@@ -86,12 +86,17 @@ html { scroll-behavior: smooth; }
 .sf-utility-nav a:hover { color: #f4ceda; }
 .sf-header-main { background: #fff; box-shadow: 0 3px 6px rgba(0, 0, 0, 0.16); transition: box-shadow 0.2s ease; }
 #header-area.is-scrolled .sf-header-main { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18); }
-.sf-header-inner { width: min(1180px, 100% - 90px); margin: 0 auto; min-height: 100px; display: flex; align-items: center; gap: 24px; }
+.sf-header-inner { width: min(1180px, 100% - 90px); margin: 0 auto; height: 100px; display: flex; align-items: center; gap: 24px; }
+/* Logo seperti referensi: kartu putih yang menggantung melewati bar header dan
+   menimpa hero, dengan sudut kanan-bawah besar. Bar tetap 100px (item overflow). */
+#header-area .sf-logo { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; align-self: flex-start; width: 250px; height: 150px; padding: 22px 24px; background: #fff; border-radius: 0 0 64px 0; box-shadow: 0 14px 28px rgba(0, 0, 0, 0.12); transition: height 0.2s ease; }
 .sf-logo { display: inline-flex; align-items: center; gap: 10px; color: var(--sf-ink); text-decoration: none; flex-shrink: 0; }
 .sf-logo:hover { color: var(--sf-ink); }
+#header-area.is-scrolled .sf-logo { height: 122px; }
 .sf-logo-emblem { display: block; width: 44px; height: 40px; object-fit: contain; }
 .sf-logo-mark { display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; background: var(--sf-primary); color: #fff; font-family: var(--sf-sans); font-weight: 800; border-radius: 4px; }
 .sf-logo-text { display: flex; flex-direction: column; line-height: 1.05; }
+#header-area .sf-logo-text { align-items: center; text-align: center; }
 .sf-logo-text strong { font-size: 1rem; font-weight: 900; letter-spacing: 0.01em; }
 .sf-logo-text small { font-size: 0.58rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--sf-muted); }
 .sf-nav { display: flex; align-items: stretch; align-self: stretch; margin-left: auto; }
@@ -317,7 +322,9 @@ html { scroll-behavior: smooth; }
   .sf-hero { height: 380px; border-radius: 0 0 0 150px; }
   .sf-body .sf-caption { right: 0; width: 100%; font-size: clamp(30px, 5vw, 40px); line-height: 1.2; }
   .sf-header-utility { display: none; }
-  .sf-header-inner { width: auto; min-height: 68px; padding: 8px 16px; gap: 8px; }
+  .sf-header-inner { width: auto; height: 68px; padding: 8px 16px; gap: 8px; }
+  #header-area .sf-logo { width: auto; height: 96px; padding: 12px 16px; gap: 6px; border-radius: 0 0 32px 0; }
+  #header-area.is-scrolled .sf-logo { height: 84px; }
   .sf-logo-emblem { width: 36px; height: 33px; }
   .sf-logo-text strong { font-size: 0.95rem; }
   .sf-logo-text small { font-size: 0.5rem; }
