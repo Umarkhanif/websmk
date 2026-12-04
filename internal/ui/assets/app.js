@@ -61,18 +61,6 @@
     window.addEventListener("scroll", onScroll, { passive: true });
   })();
 
-  // 0e. Let visitors pause the automatic hero rotation (WCAG 2.2.2).
-  (function () {
-    var hero = document.querySelector(".sf-hero");
-    if (!hero) return;
-    var toggle = hero.querySelector(".sf-hero-toggle");
-    if (!toggle) return;
-    toggle.addEventListener("click", function () {
-      var paused = hero.classList.toggle("is-paused");
-      toggle.setAttribute("aria-pressed", paused ? "true" : "false");
-      toggle.textContent = paused ? "Putar sorotan" : "Jeda sorotan";
-    });
-  })();
 
   // 0c. The floating landing controls tuck away while the page is read
   // downwards and return on the first upward scroll, so they never sit on a

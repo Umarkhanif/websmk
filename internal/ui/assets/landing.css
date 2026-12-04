@@ -161,10 +161,6 @@ html { scroll-behavior: smooth; }
 .sf-hero-dots { position: absolute; top: 50%; right: 30px; transform: translateY(-50%); display: grid; gap: 12px; z-index: 2; }
 .sf-hero-dots span { display: block; width: 8px; height: 8px; border: 1px solid rgba(255, 255, 255, 0.9); border-radius: 50%; }
 .sf-hero-dots span:first-child { background: #fff; }
-.sf-hero-toggle { position: absolute; top: 18px; right: 18px; z-index: 2; min-height: 32px; padding: 6px 14px; border: 1px solid rgba(255, 255, 255, 0.45); border-radius: 100px; background: rgba(24, 24, 24, 0.18); color: #fff; font-family: var(--sf-sans); font-size: 0.72rem; font-weight: 500; letter-spacing: 0.02em; cursor: pointer; opacity: 0.85; transition: background 0.2s ease, opacity 0.2s ease; }
-.sf-hero-toggle:hover { background: rgba(24, 24, 24, 0.55); }
-.sf-hero.is-paused .sf-hero-track,
-.sf-hero.is-paused .sf-caption { animation-play-state: paused; }
 .sf-caption:nth-child(1) { animation-delay: 0s; }
 .sf-caption:nth-child(2) { animation-delay: 4s; }
 .sf-caption:nth-child(3) { animation-delay: 8s; }
@@ -377,7 +373,6 @@ html { scroll-behavior: smooth; }
   .sf-header-actions { gap: 0; }
   .sf-body .sf-hero-inner { padding: 40px 30px 50px; }
   .sf-body .sf-hero-captions { height: auto; min-height: 180px; }
-  .sf-hero-toggle { top: 14px; right: 14px; font-size: 0.7rem; padding: 6px 12px; }
   .sf-nav { display: none; }
   .sf-menu { display: inline-flex; }
   .sf-header-actions > .sf-btn { display: none; }
@@ -417,7 +412,6 @@ html { scroll-behavior: smooth; }
   .sf-hero-track .sf-slide:not(:first-child) { display: none; }
   .sf-caption { animation: none; opacity: 0; }
   .sf-caption:first-child { opacity: 1; }
-  .sf-hero-toggle { display: none; }
   .sf-card-hover { transition: none; }
 }
 
