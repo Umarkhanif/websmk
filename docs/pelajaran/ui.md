@@ -136,3 +136,9 @@ Penyebab: bagian putih dipasang sebagai `#header-area::after`, pseudo-element he
 Perbaikan: gambar blok putih pakai `.sf-hero::before`, logo tetap di header (`z-index: 1`), tombol "Jeda sorotan" dipindah ke kanan atas agar tidak menimpa teks logo.
 Verifikasi: `templ generate`, `go vet ./...`, `go test ./...`, screenshot 1440/1920/390.
 Catatan: begitu caption hero diposisikan absolut penuh hero, `right`/`left` 24px di <=900px wajib — tanpa itu teks menembus tepi layar HP.
+
+## 2026-12-04 — kartu-fitur-dan-statistik
+Masalah: Kartu fitur jadi portrait dan judulnya menimpa blok warna; statistik 3 item punya track kosong dan label tidak sejajar.
+Penyebab: Panel hover relatif menentukan tinggi kartu (bukan rasio 650/488), dan `repeat(auto-fit, minmax(180px,1fr))` membuat 5 track untuk 3 item.
+Perbaikan: Kartu 4-up dipaksa rasio 650/488 dengan hover absolut, blok warna diberi padding container, `text-wrap: balance` untuk judul, dan grid statistik memakai kolom implisit 1fr + label rata bawah.
+Verifikasi: CDP 1500/1920 → kartu 270×202, statistik 3×373px label sejajar; 390px `scrollWidth == clientWidth`.

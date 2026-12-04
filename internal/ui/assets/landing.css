@@ -183,7 +183,7 @@ html { scroll-behavior: smooth; }
 .sf-section { padding: 96px 45px; }
 .sf-section-alt { background: var(--sf-paper); }
 .sf-head-center { max-width: 870px; margin: 0 auto 42px; text-align: center; }
-.sf-head-center h2 { font-size: clamp(32px, 3.1vw, 48px); margin-bottom: 18px; text-transform: uppercase; color: var(--sf-fourth); font-weight: 700; letter-spacing: 0.01em; line-height: 1.16; }
+.sf-head-center h2 { font-size: clamp(32px, 3.1vw, 48px); margin-bottom: 18px; text-transform: uppercase; color: var(--sf-fourth); font-weight: 700; letter-spacing: 0.01em; line-height: 1.16; text-wrap: balance; }
 .sf-head-center p { color: var(--sf-text); margin: 0 auto; max-width: 800px; font-size: 19px; line-height: 1.65; }
 .sf-figure { margin: 0; }
 .sf-figure img { width: 100%; height: auto; }
@@ -206,7 +206,7 @@ html { scroll-behavior: smooth; }
 .sf-divider-teal { --c: var(--sf-third); }
 
 /* ---- cards: image + color block, hover reveals description + white pill ---- */
-.sf-cards { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 30px; }
+.sf-cards { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 30px; padding: 0 12px 12px 0; }
 .sf-cards-3 { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
 .sf-card { position: relative; overflow: visible; aspect-ratio: 650 / 488; border-radius: 0 76px 0 0; background: transparent; }
 /* Blok warna di belakang foto, menjorok ke kanan-bawah seperti referensi. */
@@ -223,7 +223,7 @@ html { scroll-behavior: smooth; }
 .sf-card:nth-child(3) .sf-card-photo { background: url('/ui-assets/images/fiction-community.jpg') center/cover; }
 .sf-card:nth-child(4) .sf-card-photo { background: url('/ui-assets/images/fiction-campus.jpg') center/cover; }
 .sf-card-base, .sf-card-hover { position: absolute; inset: auto 0 0 0; padding: 24px; }
-.sf-card-base { z-index: 2; display: flex; align-items: flex-end; background: linear-gradient(0deg, rgba(0,0,0,0.45) 0%, transparent 100%); min-height: 120px; }
+.sf-card-base { inset: auto 0 10px 0; z-index: 2; display: flex; align-items: flex-end; background: linear-gradient(0deg, rgba(0,0,0,0.62) 0%, rgba(0,0,0,0) 85%); min-height: 110px; }
 .sf-card-base h3 { color: #fff; font-size: 1.6rem; font-weight: 700; line-height: 1.22; text-shadow: 0 1px 3px rgba(0,0,0,0.35); }
 .sf-card-hover { inset: 0; z-index: 3; background: var(--c); color: #fff; opacity: 0; transform: translateY(12px); transition: opacity 0.3s ease, transform 0.3s ease; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; border-radius: 0 76px 0 0; }
 .sf-card:hover .sf-card-hover, .sf-card:focus-within .sf-card-hover { opacity: 1; transform: none; }
@@ -240,11 +240,19 @@ html { scroll-behavior: smooth; }
   .sf-card { display: grid; aspect-ratio: auto; }
   .sf-card > * { grid-area: 1 / 1; }
   .sf-card-hover { position: relative; inset: auto; }
+  /* Kartu 4-up harus lanskap seperti referensi; panel hover menimpa foto,
+     bukan ikut menentukan tinggi kartu. */
+  .sf-cards:not(.sf-cards-3) .sf-card { display: block; aspect-ratio: 650 / 488; }
+  .sf-cards:not(.sf-cards-3) .sf-card-hover { position: absolute; inset: 0; padding: 20px; }
+  .sf-cards:not(.sf-cards-3) .sf-card-hover h3 { font-size: 1.15rem; margin-bottom: 8px; }
+  .sf-cards:not(.sf-cards-3) .sf-card-hover p { font-size: 0.8rem; line-height: 1.45; margin-bottom: 10px; }
+  .sf-cards:not(.sf-cards-3) .sf-card-base h3 { font-size: 1.4rem; }
 }
 
 /* ---- stats: white background, crimson numbers ---- */
 .sf-stats { padding: 24px 45px 52px; }
-.sf-stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px,1fr)); gap: 30px; text-align: center; align-items: start; }
+.sf-stats-grid { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); gap: 30px; text-align: center; align-items: stretch; }
+.sf-stat { display: flex; flex-direction: column; justify-content: flex-end; }
 .sf-stat strong { display: block; font-size: clamp(2.2rem, 1.4rem + 2.6vw, 64px); line-height: 1.05; font-weight: 900; color: var(--sf-primary); }
 .sf-stat span { display: block; color: var(--sf-fourth); font-size: 1.06rem; margin-top: 10px; }
 .sf-stat-year strong { font-size: clamp(1.9rem, 1.3rem + 1.8vw, 46px); }
@@ -323,6 +331,8 @@ html { scroll-behavior: smooth; }
 /* Touch devices cannot hover: stack the card content so every detail stays readable. */
 @media (hover: none) {
   .sf-card { aspect-ratio: auto; display: flex; flex-direction: column; border-radius: 0 38px 0 0; }
+  .sf-cards:not(.sf-cards-3) .sf-card { display: flex; aspect-ratio: auto; }
+  .sf-cards:not(.sf-cards-3) .sf-card-hover { position: static; inset: auto; opacity: 1; padding: 22px; }
   .sf-card-media { position: relative; inset: auto; width: 100%; height: auto; aspect-ratio: 16 / 10; }
   .sf-card-base { display: none; }
   .sf-card-hover { position: static; inset: auto; opacity: 1; transform: none; padding: 22px; }
@@ -337,8 +347,12 @@ html { scroll-behavior: smooth; }
   .sf-nav { display: none; }
   .sf-menu { display: inline-flex; }
 }
+@media (max-width: 1280px) {
+  .sf-cards { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
 @media (max-width: 1080px) {
   .sf-wrap { width: min(1180px, 100% - 50px); }
+  .sf-stats-grid { grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
   .sf-header-inner { width: min(1664px, 100% - 100px); gap: 16px; }
   .sf-nav > a, .sf-drop > summary { padding: 0 8px; font-size: 0.82rem; }
   .sf-logo-text strong { font-size: 0.94rem; }
