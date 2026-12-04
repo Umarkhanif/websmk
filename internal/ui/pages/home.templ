@@ -2,6 +2,7 @@ package pages
 
 import (
 	"strconv"
+	"strings"
 
 	"wesmk/internal/ui"
 	"wesmk/internal/ui/components"
@@ -39,7 +40,7 @@ templ Home(page ui.HomePage) {
 			<link rel="preload" href="/ui-assets/fonts/pt-serif-400-latin.woff2" as="font" type="font/woff2" crossorigin/>
 			<link rel="preload" href="/ui-assets/images/fiction-hero.jpg" as="image"/>
 			<link rel="stylesheet" href="/ui-assets/app.css?v=20261128b"/>
-			<link rel="stylesheet" href="/ui-assets/landing.css?v=20261204d"/>
+			<link rel="stylesheet" href="/ui-assets/landing.css?v=20261204f"/>
 			<script src="/ui-assets/app.js?v=20261128p" defer></script>
 		</head>
 		<body class="sf-body">
@@ -54,7 +55,7 @@ templ Home(page ui.HomePage) {
 					</div>
 				</div>
 				<div class="sf-header-main">
-					<div class="sf-wrap sf-header-inner">
+					<div class="sf-header-inner">
 						<a class="sf-logo" href="/" aria-label={ ui.SchoolName() + " beranda" }>
 							<img class="sf-logo-emblem" src="/ui-assets/images/logo-emblem.png" alt="" width="120" height="108"/>
 							<span class="sf-logo-text"><strong>{ ui.SchoolName() }</strong><small>Portal Layanan Sekolah</small></span>
@@ -181,7 +182,7 @@ templ Home(page ui.HomePage) {
 				if len(page.Stats) > 0 || page.AcademicYear != "" {
 					<section class="sf-stats" aria-label="Sekolah dalam angka">
 						<div class="sf-wrap sf-stats-grid">
-							<div class="sf-stat sf-stat-year"><strong>{ page.AcademicYear }</strong><span>Tahun ajaran</span></div>
+							<div class="sf-stat sf-stat-year"><strong>{ strings.Split(page.AcademicYear, "/")[0] }</strong><span>Tahun ajaran { page.AcademicYear }</span></div>
 							for _, stat := range page.Stats {
 								<div class="sf-stat"><strong>{ stat.Value }</strong><span>{ stat.Label }</span></div>
 							}
@@ -242,18 +243,20 @@ templ Home(page ui.HomePage) {
 					<div class="sf-wrap">
 						<div class="sf-head-center"><h2>Berita &amp; kegiatan</h2></div>
 						<div class="sf-posts">
-							<a class="sf-post" href="#mitra">
+							<a class="sf-post sf-post-featured" href="#mitra">
 								<img src="/ui-assets/images/fiction-workshop.jpg" alt="Siswa praktik mesin di bengkel" width="1392" height="752" loading="lazy" decoding="async"/>
-								<div class="sf-post-body"><p class="sf-post-date">21 September 2026</p><h3>Siswa mengikuti pelatihan jaringan bersama mitra industri</h3><p>Siswa belajar langsung di laboratorium dan bengkel mitra sebagai bagian dari PKL.</p><span class="sf-btn sf-btn-outline sf-btn-round sf-btn-sm">Lihat mitra industri</span></div>
+								<p class="sf-post-date">21 September 2026</p><h3>Siswa mengikuti pelatihan jaringan bersama mitra industri</h3>
 							</a>
-							<a class="sf-post" href="#siswa">
-								<img src="/ui-assets/images/fiction-campus.jpg" alt="Upacara bendera" width="1100" height="730" loading="lazy" decoding="async"/>
-								<div class="sf-post-body"><p class="sf-post-date">29 Agustus 2026</p><h3>Upacara dan kegiatan komunitas sekolah</h3><p>Warga sekolah berkumpul untuk kegiatan bersama yang menumbuhkan rasa memiliki.</p><span class="sf-btn sf-btn-outline sf-btn-round sf-btn-sm">Lihat kehidupan siswa</span></div>
-							</a>
-							<a class="sf-post" href="#program">
-								<img src="/ui-assets/images/fiction-lab.jpg" alt="Siswa mengerjakan tugas di kelas" width="1800" height="1200" loading="lazy" decoding="async"/>
-								<div class="sf-post-body"><p class="sf-post-date">27 Maret 2026</p><h3>Proyek kolaboratif siswa dalam pelajaran</h3><p>Belajar lewat proyek membantu siswa berpikir kritis dan bekerja tim.</p><span class="sf-btn sf-btn-outline sf-btn-round sf-btn-sm">Lihat program keahlian</span></div>
-							</a>
+							<div class="sf-posts-list">
+								<a class="sf-post sf-post-row" href="#siswa">
+									<img src="/ui-assets/images/fiction-campus.jpg" alt="Upacara bendera" width="1100" height="730" loading="lazy" decoding="async"/>
+									<div><p class="sf-post-date">29 Agustus 2026</p><h3>Upacara dan kegiatan komunitas sekolah</h3></div>
+								</a>
+								<a class="sf-post sf-post-row" href="#program">
+									<img src="/ui-assets/images/fiction-lab.jpg" alt="Siswa mengerjakan tugas di kelas" width="1800" height="1200" loading="lazy" decoding="async"/>
+									<div><p class="sf-post-date">27 Maret 2026</p><h3>Proyek kolaboratif siswa dalam pelajaran</h3></div>
+								</a>
+							</div>
 						</div>
 					</div>
 				</section>

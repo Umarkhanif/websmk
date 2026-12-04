@@ -142,3 +142,10 @@ Masalah: Kartu fitur jadi portrait dan judulnya menimpa blok warna; statistik 3 
 Penyebab: Panel hover relatif menentukan tinggi kartu (bukan rasio 650/488), dan `repeat(auto-fit, minmax(180px,1fr))` membuat 5 track untuk 3 item.
 Perbaikan: Kartu 4-up dipaksa rasio 650/488 dengan hover absolut, blok warna diberi padding container, `text-wrap: balance` untuk judul, dan grid statistik memakai kolom implisit 1fr + label rata bawah.
 Verifikasi: CDP 1500/1920 → kartu 270×202, statistik 3×373px label sejajar; 390px `scrollWidth == clientWidth`.
+
+## 2026-12-04 — kartu-450-dan-lebar-kontainer
+Masalah: Kartu 4-up dibuat lanskap 650/488 dan kontainer 1180px, padahal referensi memakai kartu portrait tinggi tetap 450px dengan kontainer 1290px.
+Penyebab: Salah membaca `.card-subtemplate` (height:450px) dan menganggap hover panel harus menentukan tinggi kartu.
+Perbaikan: Kartu `height:450px` + hover absolut terpusat, kontainer bertingkat 1290/1110/930/690/510, heading 60px, intro 24px, statistik 80px teal.
+Catatan: padding horizontal section membuat `100% - 90px` terpotong dua kali; padding sisi dipindah ke wrapper.
+Verifikasi: CDP 1500/1280/1080/950/760 → wrap 1290/1110/930/690/510, hero 1420×650 lalu 950×380, kartu 300/255/450/690.
