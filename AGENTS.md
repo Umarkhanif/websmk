@@ -3,7 +3,7 @@
 Project: **WESMK** — ERP SMK (Go + templ/HTMX + PostgreSQL 16 + Redis 7).
 Stack terkunci: Go 1.26+, Go templ, HTMX 2.x, Alpine.js, pgx/v5, sqlc-style manual. CSS ditulis tangan di `internal/ui/assets/` (app.css, landing.css) — **tidak ada Tailwind/PostCSS/build step**. **React/Vite sudah dihapus; jangan reintroduce.**
 
-Urutan baca untuk agent baru: `AGENTS.md` (aturan kerja) → `AI.md` (style visual, termasuk anatomi header) → `docs/PETA-PROYEK.md` (apa proyek ini, status, arsitektur).
+Urutan baca untuk agent baru: `AGENTS.md` (satu-satunya aturan kerja + style visual) → `docs/PETA-PROYEK.md` (apa proyek ini, status, arsitektur).
 
 ## 1. Snapshot sebelum edit massal
 Sebelum mengubah >5 file atau menjalankan script apa pun:
@@ -73,7 +73,45 @@ internal/ui/      templ + HTMX + assets
 ## 11. Catat pelajaran
 Setelah fix bug, tambahkan 1 entri singkat di `docs/pelajaran/<area>.md` (jika ada) dalam commit yang sama. Maksimal 5 baris per entri, hanya bug nyata.
 
-## 12. Style visual (wajib)
-Style UI wajib mengikuti **AI.md** (referensi https://sfschool.org/About-Us, "SFS skin").
-Header landing wajib meniru header sfschool.org (utility bar gelap + baris putih + nav underline 5px + dropdown blok warna) — rincian di **AI.md § Header landing**.
-Jangan ganti palet/font/radius/komponen tanpa persetujuan user.
+## 12. Style visual (wajib, "SFS skin")
+
+Referensi visual: **https://sfschool.org/About-Us**. Semua UI baru (landing & portal) harus konsisten dengan token dan komponen yang sudah ada. Jangan ganti palet/font/radius tanpa persetujuan user.
+
+### Token wajib (lihat `internal/ui/assets/app.css` `:root` & `landing.css` `.sf-body`)
+
+- Primary/crimson: `#C60C46` (hover `#9E0A38`, soft `#FBE9EF`)
+- Secondary/amber: `#FAA21B` (soft `#FDF1E0`, text `#7A4A05`)
+- Third/teal: `#00AFA9`
+- Slate/navy: `#373E43` (soft `#2E353A`), muted `#5C6770`/`#6C757C`
+- Teks: `#181818`, muted `#5C6770`
+- Surface: `#FFFFFF`, paper `#F8F9FA`, border `#E1E3E5`
+- Font sans: `"Poppins"` (heading weight 800/900)
+- Font serif: `"PT Serif"` (quote/intro)
+- Radius: satu-sisi membulat (`0 76px 0 0`, `0 200px 0 0`, `0 12px 0 0`); tombol utama pill (`100px`); panel `6px`/`4px`
+
+### Header landing (WAJIB mirip referensi)
+
+Header `/` meniru `header-style-1` sfschool.org — anatomi yang harus dipertahankan:
+
+1. **Utility bar** tipis di paling atas: latar `#373E43`, tinggi ±40px, tautan putih 14px rata kanan (`.sf-header-utility`, `.sf-utility-nav`).
+2. **Baris utama** putih tinggi 100px dengan `box-shadow: 0 3px 6px rgba(0,0,0,.16)` dan bayangan lebih tebal saat `.is-scrolled` (`.sf-header-main`).
+3. **Logo di kiri**: lambang + wordmark dua baris (nama sekolah + "Portal Layanan Sekolah").
+4. **Nav di kanan**: tautan uppercase 0.82rem setinggi baris (`align-self: stretch`), garis hover/aktif 5px warna `--sf-secondary` di tepi bawah.
+5. **Dropdown** (`<details class="sf-drop">`) = blok warna solid `--sf-primary` dengan tautan putih; bukan panel putih berbingkai.
+6. **Aksi kanan**: tombol utama pill (`--sf-primary`) + burger `.sf-menu` di mobile.
+7. Di ≤900px utility bar disembunyikan, nav diganti burger, baris mengecil ke 68px.
+
+Jangan mengubah urutan anatomi ini tanpa persetujuan user.
+
+### Aturan style
+
+1. Pakai kelas `.sf-*` yang sudah ada; jangan buat komponen baru tanpa alasan.
+2. Jangan ganti warna primary/secondary/third atau font.
+3. Radius "satu sisi" untuk kartu/panel/hero/footer; pill untuk tombol utama.
+4. Responsif: breakpoint 1080 / 900 / 560 (lihat media query di landing.css).
+5. Aksesibilitas: `focus-visible` outline `#00AFA9`, skip-link, semantic HTML.
+6. Aset gambar dari `internal/ui/assets/images`; embed pola `images/*.jpg` & `*.png`.
+7. Jangan reintroduce React/Vite/Tailwind custom; stack terkunci templ/HTMX/Alpine.
+8. Jangan tambah dependency frontend baru.
+
+Referensi cepat: visual https://sfschool.org/About-Us; token portal `internal/ui/assets/app.css` (blok "SFS skin (2026)"); token landing `internal/ui/assets/landing.css` (`.sf-body`); template `internal/ui/pages/home.templ`.

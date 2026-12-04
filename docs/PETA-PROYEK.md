@@ -438,7 +438,7 @@ Aturan repo yang tetap berlaku:
 | `docs/master-plan-2026-11-23.md` | **aktif** | rincian fase A–I, matriks kepemilikan data |
 | `docs/pelajaran/` | **aktif** | catatan bug nyata & pelajarannya (wajib diisi tiap fix) |
 | `README.md` | **aktif** | cara jalan & ringkasan cepat |
-| `AGENTS.md` (+ `CLAUDE.md`, `GEMINI.md`) | **aktif** | aturan kerja repo |
+| `AGENTS.md` | **aktif** | satu-satunya aturan kerja + style visual repo |
 | `docs/arsip/` | arsip | audit lama, rencana awal, matriks blueprint React-era |
 
 Dokumen arsip sudah dikeluarkan dari root supaya tidak terbaca sebagai status terkini; indeksnya
