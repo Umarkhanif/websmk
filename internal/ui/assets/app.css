@@ -7102,3 +7102,20 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
   .field-actions { flex-direction: column; }
   .field-actions .button { width: 100%; }
 }
+
+/* ------------------------------------------------------------------
+   Mobile dashboard polish (audit 2026-12).
+   Long mono tokens (NISN, VA, HMAC, rupiah) must never force the whole
+   page to scroll sideways on a phone.
+   ------------------------------------------------------------------ */
+.mono { overflow-wrap: anywhere; }
+
+@media (max-width: 640px) {
+  /* Big stat numbers shrink and wrap instead of overflowing narrow cards
+     (the base .stat-value rule is declared later in this file, so it must be
+     re-asserted here to win on small screens). */
+  .stat-value { font-size: 1.55rem; overflow-wrap: anywhere; }
+  /* Card mode has no horizontal scroll, so the "swipe to see more" hint is
+     misleading — hide it once app.js promotes the table to cards. */
+  .table-wrap.has-mobile-cards.table-scroll-hint::before { display: none; }
+}
