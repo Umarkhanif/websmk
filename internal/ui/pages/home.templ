@@ -39,12 +39,20 @@ templ Home(page ui.HomePage) {
 			<link rel="preload" href="/ui-assets/fonts/pt-serif-400-latin.woff2" as="font" type="font/woff2" crossorigin/>
 			<link rel="preload" href="/ui-assets/images/fiction-hero.jpg" as="image"/>
 			<link rel="stylesheet" href="/ui-assets/app.css?v=20261128b"/>
-			<link rel="stylesheet" href="/ui-assets/landing.css?v=20261202j"/>
+			<link rel="stylesheet" href="/ui-assets/landing.css?v=20261204a"/>
 			<script src="/ui-assets/app.js?v=20261128p" defer></script>
 		</head>
 		<body class="sf-body">
 			<a class="skip-link" href="#main-content">Lewati ke konten utama</a>
 			<header id="header-area">
+				<div class="sf-header-utility">
+					<nav class="sf-utility-nav" aria-label="Navigasi layanan sekolah">
+						<a href="#berita">Berita</a><a href="#program">Program</a><a href="#mitra">Mitra industri</a><a href="#layanan">Layanan</a>
+					</nav>
+					<div class="sf-utility-cta">
+						<a href="/contact">Bantuan</a><a href="/verify">Verifikasi</a>
+					</div>
+				</div>
 				<div class="sf-header-main">
 					<div class="sf-wrap sf-header-inner">
 						<a class="sf-logo" href="/" aria-label={ ui.SchoolName() + " beranda" }>
@@ -139,7 +147,7 @@ templ Home(page ui.HomePage) {
 						</div>
 					</div>
 				</section>
-				<div class="sf-divider sf-divider-yellow" aria-hidden="true"></div>
+				<div class="sf-divider sf-divider-yellow" aria-hidden="true"><span class="sf-divider-mark"></span></div>
 				<section class="sf-section sf-section-alt" id="magic">
 					<div class="sf-wrap">
 						<div class="sf-head-center">
@@ -180,7 +188,7 @@ templ Home(page ui.HomePage) {
 						</div>
 					</section>
 				}
-				<div class="sf-divider sf-divider-pink" aria-hidden="true"></div>
+				<div class="sf-divider sf-divider-pink" aria-hidden="true"><span class="sf-divider-mark"></span></div>
 				<section class="sf-section" id="program">
 					<div class="sf-wrap">
 						<div class="sf-head-center"><h2>Program keahlian</h2><p>Baik siswa bergabung di TKJ, RPL, TKR, atau AKL, mereka disambut dalam program keahlian yang membangkitkan semangat belajar.</p></div>
@@ -219,7 +227,7 @@ templ Home(page ui.HomePage) {
 						<p>— Orang tua siswa { ui.SchoolName() }</p>
 					</div>
 				</section>
-				<div class="sf-divider sf-divider-teal" aria-hidden="true"></div>
+				<div class="sf-divider sf-divider-teal" aria-hidden="true"><span class="sf-divider-mark"></span></div>
 				<section class="sf-section" id="siswa">
 					<div class="sf-wrap sf-grid-2">
 						<figure class="sf-figure"><img src="/ui-assets/images/fiction-workshop.jpg" alt="Guru mendampingi siswa di bengkel" width="1392" height="752" loading="lazy" decoding="async"/></figure>
