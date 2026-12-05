@@ -979,45 +979,6 @@ templ StudentPortal(data ui.StudentPortalPage) {
 					}
 				</section>
 			</div>
-		} else if data.Tab == "rewind" {
-			<section class="card form-stack" data-rewind-deck>
-				<div class="stat-card-head">
-					<span class="eyebrow">WESMK Rewind 2026 · Kilas Balik Perjalanan Vokasi</span>
-					<span class="badge badge-gold">{ data.Student.FullName }</span>
-				</div>
-
-				<div class="card" data-rewind-slide>
-					<span class="eyebrow">Slide 1 dari 4 · Disiplin &amp; Kehadiran</span>
-					<h2>Konsistensi Pagi yang Membanggakan</h2>
-					<p class="stat-value mono">{ strconv.Itoa(data.AttendanceConductScore) }%</p>
-					<p class="muted">Tingkat kehadiran tepat waktu di gerbang sekolah sepanjang semester ini.</p>
-				</div>
-
-				<div class="card" data-rewind-slide hidden>
-					<span class="eyebrow">Slide 2 dari 4 · Ketekunan Akademik</span>
-					<h2>Penguasaan Materi Kejuruan</h2>
-					<p class="stat-value mono">{ strconv.Itoa(data.Student.DailyQuizAvg) }/100</p>
-					<p class="muted">Rata-rata capaian AI Daily Quiz dan ketuntasan modul bengkel.</p>
-				</div>
-
-				<div class="card" data-rewind-slide hidden>
-					<span class="eyebrow">Slide 3 dari 4 · Lencana Apresiasi</span>
-					<h2>"The { data.Student.ActiveBadge }"</h2>
-					<p class="muted">“{ data.Student.ActiveBadgeReason }”</p>
-				</div>
-
-				<div class="card" data-rewind-slide hidden>
-					<span class="eyebrow">Slide 4 dari 4 · Langkah Masa Depan</span>
-					<h2>Siap Menuju Jalur { data.Student.BMWChoice }</h2>
-					<p class="stat-value mono">Skor Holistik { data.HolisticScore }</p>
-					<p class="muted">Catatan Wali Kelas: “{ data.Student.HomeroomNote }”</p>
-				</div>
-
-				<div class="quiz-actions">
-					<button type="button" class="button button-secondary button-small" data-rewind-prev>Slide Sebelumnya</button>
-					<button type="button" class="button button-primary button-small" data-rewind-next>Slide Berikutnya</button>
-				</div>
-			</section>
 		}
 	</div>
 }

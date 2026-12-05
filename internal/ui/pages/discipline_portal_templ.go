@@ -219,11 +219,11 @@ func DisciplinePortal(data ui.DisciplinePortalPage) templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "</tbody></table></div></section><div class=\"grid-2\"><section class=\"card form-stack\"><div class=\"stat-card-head\"><div><span class=\"eyebrow\">Laporan Kasus</span><h3>Laporan Perundungan Terverifikasi</h3></div>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "</tbody></table></div></section><div class=\"grid-2\"><section class=\"card form-stack\"><div class=\"stat-card-head\"><div><span class=\"eyebrow\">Laporan Kasus</span><h3>Laporan Perundungan Masuk</h3></div>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = components.InfoBubble("Laporan perlindungan siswa diverifikasi otomatis dari beberapa klaster pelapor independen.").Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = components.InfoBubble("Laporan anonim masuk antrean BK untuk ditelaah. Belum ada verifikasi otomatis antar-pelapor.").Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

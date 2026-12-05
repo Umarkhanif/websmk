@@ -832,36 +832,6 @@
     });
   }
 
-  // 6. Rewind Story slides
-  function initRewindSlides() {
-    var container = document.querySelector("[data-rewind-deck]");
-    if (!container || container._bound) return;
-    container._bound = true;
-    var slides = Array.prototype.slice.call(container.querySelectorAll("[data-rewind-slide]"));
-    var dots = Array.prototype.slice.call(container.querySelectorAll("[data-rewind-dot]"));
-    var prev = container.querySelector("[data-rewind-prev]");
-    var next = container.querySelector("[data-rewind-next]");
-    var idx = 0;
-
-    function show(n) {
-      if (!slides.length) return;
-      idx = (n + slides.length) % slides.length;
-      slides.forEach(function (s, i) {
-        if (i === idx) s.removeAttribute("hidden");
-        else s.setAttribute("hidden", "");
-      });
-      dots.forEach(function (d, i) {
-        d.classList.toggle("is-active", i === idx);
-      });
-    }
-    if (prev) prev.addEventListener("click", function () { show(idx - 1); });
-    if (next) next.addEventListener("click", function () { show(idx + 1); });
-    dots.forEach(function (d, i) {
-      d.addEventListener("click", function () { show(i); });
-    });
-    show(0);
-  }
-
   // 6. Gacha Mystery Orb for Average Exam Score with 2-Stage Click & Aura Lighting Tiers
   function initMysteryOrb() {
     var container = document.querySelector("[data-cbt-orb-container]");
@@ -1406,7 +1376,7 @@
     focusFormError();
     initCbtKiosk();
     initPklCheckin();
-    initRewindSlides();
+    
     initMysteryOrb();
     initMobileCards();
   });
@@ -1425,7 +1395,7 @@
     focusFormError();
     initCbtKiosk();
     initPklCheckin();
-    initRewindSlides();
+    
     initMysteryOrb();
     initMobileCards();
   });

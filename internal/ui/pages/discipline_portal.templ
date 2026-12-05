@@ -100,9 +100,9 @@ templ DisciplinePortal(data ui.DisciplinePortalPage) {
 					<div class="stat-card-head">
 						<div>
 							<span class="eyebrow">Laporan Kasus</span>
-							<h3>Laporan Perundungan Terverifikasi</h3>
+							<h3>Laporan Perundungan Masuk</h3>
 						</div>
-						@components.InfoBubble("Laporan perlindungan siswa diverifikasi otomatis dari beberapa klaster pelapor independen.")
+						@components.InfoBubble("Laporan anonim masuk antrean BK untuk ditelaah. Belum ada verifikasi otomatis antar-pelapor.")
 					</div>
 					for _, pr := range data.PeerReports {
 						<div class="info-strip">

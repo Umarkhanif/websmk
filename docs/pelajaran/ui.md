@@ -159,3 +159,8 @@ Verifikasi: `templ generate`, `go vet ./...`, `go test ./...` hijau.
 Masalah: daftar 4 mapel ujian, nilainya, dan nama guru ditulis di `ui_builder.go`; siswa melihat jadwal yang tidak pernah dipublikasikan sekolah.
 Perbaikan: jadwal dibaca dari `examSchedules`; status SUBMITTED/skor dari `examSubmissions`; tautan kiosk hanya untuk status READY; tanpa data tampil pesan kosong dan tombol mulai disembunyikan.
 Verifikasi: `go test ./internal/httpapi` (3 test baru), `templ generate`, `go vet`/`go test` hijau.
+
+## 2026-12-06 — sisa UI mock: Rewind dan klaim verifikasi klaster
+Masalah: tab `rewind` masih bisa dibuka lewat URL dan JS-nya hidup; halaman disiplin mengklaim laporan "diverifikasi otomatis dari beberapa klaster".
+Perbaikan: blok Rewind + `initRewindSlides` dihapus; judul jadi "Laporan Perundungan Masuk" dengan keterangan bahwa verifikasi otomatis belum ada.
+Verifikasi: `templ generate`, `go vet`, `go test ./...` hijau.
