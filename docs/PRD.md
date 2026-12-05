@@ -1,6 +1,6 @@
-# PRD WESMK v3.1 — Jalur Sampai Beres
+# PRD WESMK v3.2 — Jalur Sampai Beres
 
-**Versi:** 3.1 (menggantikan v3.0)
+**Versi:** 3.2 (menggantikan v3.1)
 **Tanggal:** 5 Desember 2026
 **Status:** aktif — satu-satunya acuan produk & urutan kerja
 **Target GA:** 19 Juli 2027 (1 sekolah, data nyata, 1 semester)
@@ -51,6 +51,16 @@
 | Mock register | 16 | **18** (roadmap biaya, consent WA) |
 | Task | 78 | **90** |
 | Target GA | 28 Jun 2027 | **19 Jul 2027** (+3 minggu) |
+
+### Perubahan v3.1 → v3.2
+
+| Hal | v3.1 | v3.2 |
+|---|---|---|
+| Klaim cakupan spec | "semua P0/P1" | **8 FR P0/P1 ternyata belum**; ditambah 3 spec |
+| Tabel | "0 tanpa pemilik" | **11 tabel mati ditemukan**; 5 dipakai v1.0, 6 di-drop |
+| Matriks izin | tidak ada | **§21**: 20 resource × 9 peran |
+| Uji & cutover | tersebar | **§22**: piramida uji, cutover, rollback, hypercare |
+| Task | 90 | **91** (drop tabel mati) |
 
 ---
 
@@ -390,7 +400,7 @@ Menggantikan alur "1 laporan = 12 klaster".
 | FR-BLY-02 | Bukti opsional (foto/dokumen) lewat unggahan aman | P0 | ⬜ |
 | FR-BLY-03 | Identitas pelapor **dienkripsi**, disimpan terpisah dari berkas kasus; hanya BK terotorisasi | P0 | ⬜ |
 | FR-BLY-04 | Kode pelacakan untuk pelapor + status: BARU / TRIASE / DIPROSES / SELESAI / TIDAK_BERDASAR | P0 | ⬜ |
-| FR-BLY-05 | Triage ≤ 1×24 jam; kekerasan fisik/seksual ditangani hari yang sama | P0 | ⬜ |
+| FR-BLY-05 | Triage ≤ 1 hari sekolah; kekerasan fisik/seksual/ancaman ≤ 4 jam | P0 | ⬜ |
 | FR-BLY-06 | Komunikasi anonim dua arah antara pelapor dan BK | P1 | ⬜ |
 | FR-BLY-07 | Anti-retaliasi: pelapor tidak boleh disanksi karena melapor; setiap akses identitas dicatat | P0 | ⬜ |
 | FR-BLY-08 | Keputusan BK + alasan + tindak lanjut (konseling / ortu / sanksi) | P0 | ⬜ |
@@ -569,7 +579,7 @@ Des        Jan        Feb        Mar        Apr        Mei        Jun
 | **M2** | Uang nyata | 5 Mar 2027 | 4 mg | tagihan → bayar → ledger, selisih 0; ortu bisa bayar dari UI |
 | **M3** | CBT siap ujian nyata | 26 Feb 2027 | 3 mg | 1.000 sesi; 0 kebocoran kunci; 0 cara menambah waktu |
 | **M4** | Akademik + operasional | 26 Mar 2027 | 4 mg | rapor reproducible; rekap; **deteksi jam kosong nyata**; timer kuis server |
-| **M5** | Peran lain + keadilan + keselamatan | 7 Mei 2027 | 6 mg | **guru & bullying nyata**; E2E 9 peran; IDOR hijau; 0 mock |
+| **M5** | Peran lain + keadilan + keselamatan | 7 Mei 2027 | 6 mg | **guru & bullying nyata**; E2E 9 peran; IDOR hijau; 0 mock tampil |
 | **M6** | Pilot & GA | 19 Jul 2027 | 10 mg | §1.1 dua belas syarat terpenuhi |
 
 Gagal gate = potong scope, bukan turunkan standar.
@@ -622,6 +632,7 @@ Format `T<ms>.<n>`. Satu PR = satu task ID.
 | T1.16 | Halaman privasi, syarat layanan, consent wali | FR-PUB-10 |
 | T1.17 | Consent WhatsApp + handshake nomor | FR-OPS-07, MK-18 |
 | T1.18 | Manajemen kunci + rotasi + fail-closed | FR-OPS-08 |
+| T1.19 | Drop 6 tabel mati, sambungkan 5 tabel ke fitur | §20.5 |
 
 #### M2 — Uang nyata (G2)
 | ID | Task | Menutup |
@@ -713,15 +724,15 @@ M0 ──▶ M1 (platform + admin) ──▶ M2 (uang) ──▶ M6
 | MS | Dev-days | Isi |
 |---|---|---|
 | M0 | 30 | integritas + tagihan + UI honesty + fix gerbang & status default |
-| M1 | 56 | platform + administrasi + akun/privasi/consent/kunci |
+| M1 | 57 | platform + administrasi + akun/privasi/consent/kunci + schema cleanup |
 | M2 | 44 | VA, billing, bayar, PDF, ekspor, beasiswa, roadmap |
 | M3 | 30 | autosave/SSE/load + ujian susulan |
 | M4 | 32 | rapor, rekap, piket, timer kuis |
 | M5 | 56 | guru + bullying + transformasi + audit reset |
 | M6 | 32 | pilot + staging/migrasi + pentest + hypercare |
-| **Total** | **280** | +15% ≈ **322 dev-days** |
+| **Total** | **281** | +15% ≈ **323 dev-days** |
 
-322 dev-days ≈ 2 developer × 32 minggu efektif. Satu developer ≈ 64 minggu.
+323 dev-days ≈ 2 developer × 32 minggu efektif. Satu developer ≈ 64 minggu.
 Target 19 Juli 2027 memakai 2 developer, dengan M6 sebagai buffer.
 
 ---
@@ -765,7 +776,7 @@ runbook · rollback diuji.
 | Backfill kotor | diff > 0 | comparator + uji salinan |
 | Load CBT gagal | p95 naik | load test M3 |
 | Data hilang | backup tak teruji | T0.8 + drill M6 |
-| Developer tunggal | kapasitas | timeline ×1,8; potong M5 non-inti |
+| Developer tunggal | kapasitas | timeline ×2 (64 minggu); potong M5 non-inti |
 
 ---
 
@@ -990,7 +1001,7 @@ tengah bulan → **bulan penuh** (koreksi lewat diskon); perubahan tarif tidak r
 **Acceptance:** dua kali jalan → jumlah & nominal sama; total tagihan = Σ komponen; pembatalan hanya
 untuk tagihan belum dibayar + audit.
 
-### 19.4 Pembayaran & ledger (FR-FIN-02..05/10/13/14)
+### 19.4 Pembayaran & ledger (FR-FIN-02..05, FR-FIN-10, FR-FIN-13/14)
 
 **Tujuan:** uang masuk sekali, tercatat sekali. **Aktor:** ortu/siswa, Bendahara, Kepsek.
 
@@ -1248,6 +1259,49 @@ tanpa alasan.
 
 ---
 
+### 19.21 Landing publik & pembayaran orang tua (FR-PUB-01, FR-FIN-13/14)
+
+**Tujuan:** pintu publik yang tidak membocorkan data + orang tua bisa membayar tanpa datang.
+**Aktor:** publik, ortu, siswa, Bendahara.
+
+**Alur:** 1) landing: profil sekolah, CTA login/verifikasi, tanpa nama siswa. 2) ortu membuka tagihan
+→ pilih → buat intent → instruksi VA + batas waktu. 3) status diperbarui lewat polling HTMX; setelah
+lunas tampil kwitansi. 4) kwitansi PDF bernomor + QR hash; hanya pemilik bisa unduh.
+
+**Validasi:** halaman publik tanpa PII; pembayaran hanya untuk tagihan milik anak; kwitansi immutable;
+QR hanya menjawab valid/tidak.
+**Tepi:** intent kedaluwarsa, bayar sebagian, kwitansi diminta ulang, akses lewat tautan lama.
+**Acceptance:** ortu tidak bisa membuka tagihan anak lain; kwitansi bisa diunduh ulang; QR tidak
+menampilkan nama.
+
+### 19.22 Dispensasi, laporan & ekspor (FR-FIN-06/09/15)
+
+**Tujuan:** keringanan terdokumentasi dan laporan yang cocok dengan ledger.
+**Aktor:** Bendahara, kepsek, piket.
+
+**Alur:** 1) dispensasi 7 hari: siswa, alasan, dokumen wajib, penerbit, berlaku sampai; gate ujian
+membacanya. 2) tiket darurat 2 jam: piket/kepsek, satu per ujian, audit. 3) laporan: kas harian,
+aging tunggakan, kolektibilitas; filter periode/kelas. 4) ekspor CSV dengan total yang sama.
+
+**Validasi:** dispensasi tanpa dokumen ditolak; satu tiket aktif per siswa; total laporan =
+Σ ledger; ekspor memakai filter yang sama dengan tampilan.
+**Tepi:** dispensasi kedaluwarsa saat ujian, pembayaran di hari yang sama, ekspor besar.
+**Acceptance:** gate membuka hanya dengan dispensasi aktif; total laporan = ledger; CSV bisa dibuka
+Excel tanpa kehilangan nol di depan.
+
+### 19.23 Audit viewer (FR-DEV-02)
+
+**Tujuan:** perubahan data bisa ditelusuri tanpa membuka database.
+**Aktor:** developer, kepsek.
+
+**Alur:** filter aktor/aksi/entitas/tanggal → daftar read-only → detail sebelum/sesudah → ekspor CSV.
+
+**Validasi:** hanya developer & kepsek; tidak bisa mengubah/menghapus; PII diminimalkan; retensi 5 tahun.
+**Tepi:** volume besar, aktor sistem, aksi gagal.
+**Acceptance:** setiap mutasi punya baris; filter cocok; tidak ada tombol edit/hapus.
+
+---
+
 ## 20. Audit traceability
 
 Dijalankan 5 Des 2026 terhadap `main`: **126 route**, **9 nav peran**, **75 tabel**, dan seluruh
@@ -1273,17 +1327,17 @@ pemilik data.
 | T-13 | Area sekolah (PPDB, perpus, inventaris, UKS, ekskul) tidak dinyatakan keluar | §6.3 | dinyatakan keluar v1.0 |
 | T-14 | `parent_investment_records`, `student_expenses` tanpa pemilik | `003_schema.sql:458-475` | FR-FIN-17 |
 
-### 20.2 Cakupan setelah v3.1
+### 20.2 Cakupan setelah v3.2
 
 | Ukuran | Jumlah |
 |---|---|
 | FR | 134 (125 + 9 baru) |
-| Lembar spec | 20 (15 + 5 baru) |
+| Lembar spec | 23 (15 + 5 + 3 baru) |
 | Gap register | 28, semua punya FR + milestone |
 | Mock register | 18, semua punya keputusan |
-| Task | 90 |
-| Route tanpa FR | 0 (kecuali demo `/state/reset`) |
-| Tabel tanpa pemilik | 0 |
+| Task | 91 |
+| Route produk tanpa FR | 0 (route infrastruktur dikecualikan) |
+| Tabel tanpa pemilik | 11 ditemukan; **0 setelah T1.19** |
 
 ### 20.3 Unknown yang harus dijawab (bukan tugas developer)
 
@@ -1305,3 +1359,104 @@ pemilik data.
 di §11.5 atau dinyatakan arsip.
 3. `NavFor` di `internal/ui/viewmodel.go` → setiap nav harus punya FR.
 4. Setiap FR P0/P1 harus muncul di §19; setiap baris §18.3/§18.4 harus punya keputusan.
+
+### 20.5 Tabel mati (ditemukan 5 Des 2026)
+
+Sebelas tabel tidak punya satu pun referensi di kode Go di luar migrasi. Klaim "0 tabel tanpa
+pemilik" di v3.1 salah; ini koreksinya.
+
+| Tabel | Ref | Keputusan |
+|---|---|---|
+| `ai_grading_drafts` | 0 | drop; dibuat lagi bila AI esai masuk v1.1 |
+| `ai_lesson_summaries` | 0 | drop |
+| `syllabi_documents` | 0 | drop |
+| `question_difficulty_indices` | 0 | drop |
+| `attitude_point_ledgers` | 0 | drop; poin sikap dari kuesioner (FR-AKD-06) |
+| `peer_report_clusters` | 0 | drop; desain anti-klaster (§19.9) |
+| `whatsapp_handshake_contacts` | 0 | dipakai T1.17 |
+| `education_cost_roadmaps` | 0 | dipakai T2.11 |
+| `parent_investment_records` | 0 | dipakai T2.11 |
+| `student_expenses` | 0 | dipakai T2.11 |
+| `notification_queues` | 0 | dipakai T5.3 |
+
+Drop dilakukan lewat migrasi baru (bukan edit migrasi lama), setelah memastikan tabel kosong di
+staging. Total setelah T1.19: 69 tabel, semuanya punya konsumen.
+
+## 21. Matriks izin per peran
+
+Legenda: **W** tulis, **R** baca, **A** setujui, **own** hanya miliknya/kelasnya/anaknya, **–** tidak ada.
+Angka ini yang diuji IDOR (G0/G5); UI hanya menyembunyikan, server tetap menolak.
+
+| Resource | Siswa | Ortu | Guru | BK | Piket | Bendahara | Admin TU | Kepsek | Dev |
+|---|---|---|---|---|---|---|---|---|---|
+| Profil siswa | own R | child R | class R | R | R | R | W | R | R |
+| Akun & sesi | own W | own W | own W | own W | own W | own W | W | R | R |
+| Master data | R | R | R | R | R | R | W | R | R |
+| Tarif | – | – | – | – | – | W | R | A | R |
+| Tagihan | own R | child R | – | – | – | W | R | R | R |
+| Pembayaran/ledger | own R | child R | – | – | – | W | R | R | R |
+| Dispensasi | own R | child R | – | – | W tiket | W | – | A | R |
+| Bank soal | – | – | own W | – | – | – | – | R | R |
+| Sesi ujian | own W | – | own W | – | R | – | – | R | R |
+| Presensi | own R | child R | own W | R | R | – | R | R | R |
+| Jurnal | own R | – | own W | R | R | – | – | R | R |
+| Nilai/rapor | own R | child R | own W | – | – | – | R | A | R |
+| Pelanggaran | own R | child R | create | W | create | – | – | R | R |
+| Laporan bullying | create | create | create | W | – | – | – | R agregat | – |
+| Konseling | – | – | – | W | – | – | – | R agregat | – |
+| Piket/gerbang | – | – | – | R | W | – | – | R | R |
+| PKL | own W | – | W | – | – | – | W | R | R |
+| Surat/dokumen | own R | child R | R | R | – | – | W | A | R |
+| Audit | – | – | – | – | – | – | R | R | R |
+| Pengaturan/kunci | – | – | – | – | – | – | – | R | W |
+
+Aturan tambahan:
+1. **Deny by default**; setiap handler memanggil `requireWebRole` + scope pemilik.
+2. BK tidak bisa membuka identitas pelapor tanpa audit; kepsek hanya melihat agregat.
+3. Developer tidak bisa membaca isi konseling, jawaban ujian, atau identitas pelapor.
+4. Perubahan peran akun hanya Admin TU + audit; developer tidak bisa menaikkan peran sendiri.
+
+---
+
+## 22. Strategi uji, cutover & dukungan
+
+### 22.1 Piramida uji
+
+| Lapis | Cakupan | Target |
+|---|---|---|
+| Unit | `state/math`, aturan poin, eligibility, kripto | cabang kritis uang & ujian 100% |
+| Integrasi | handler + Postgres + Redis (testcontainers/DB uji) | semua mutasi P0 |
+| E2E | 9 peran, 6 alur wajib | 0 gagal sebelum gate |
+| Beban | 1.000 sesi CBT, 200 pembayaran/menit | p95 < 500 ms, 5xx < 1% |
+| Keamanan | IDOR 9 peran, CSRF, replay, rate limit | 0 temuan P0/P1 |
+| Restore | backup + WAL ke server bersih | RTO < 2 jam, RPO ≤ 15 menit |
+
+### 22.2 Enam alur E2E wajib
+
+1. Login + MFA + lupa sandi + cabut sesi.
+2. Admin onboarding siswa → tarif → tagihan → ortu bayar → gate ujian → ujian → nilai → rapor.
+3. Guru presensi → pelanggaran → BK konseling → indeks transformasi.
+4. Siswa lapor bullying → triase → keputusan → tindak lanjut → pelapor cek status.
+5. PKL check-in → jurnal → approval DUDI → nilai.
+6. Piket radar kosong → inval → dampak guru +5.
+
+### 22.3 Data uji
+
+Sintetis: 1 jurusan, 3 kelas, 90 siswa, 12 guru, 1 tahun ajaran, 3 bulan tagihan. Tidak memakai PII
+nyata. Data lama sekolah dimigrasikan hanya setelah mapping disetujui (U-08).
+
+### 22.4 Cutover & rollback
+
+1) Bekukan input 1 hari; snapshot + WAL. 2) Migrasi + rekonsiliasi jumlah & total (siswa, tagihan,
+ledger, presensi). 3) Parallel run 1 minggu: blob vs tabel, diff harus 0. 4) Aktifkan tabel sebagai
+sumber baca per domain lewat feature flag. 5) Rollback = matikan flag, blob tetap utuh. 6) Hypercare
+2 minggu: on-call jam sekolah, respons ≤ 4 jam, insiden P0 ≤ 1 jam.
+
+**No-go:** diff > 0, restore gagal, 5xx > 1%, atau ada P0/P1 terbuka.
+
+### 22.5 Batas audit dokumen
+
+v3.2 adalah **baseline beku**. Setelah ini, perubahan hanya lewat §17: ide baru masuk register,
+bukan langsung ke ruang lingkup. Dokumen tidak bisa membuktikan eksekusi; buktinya ada di gate §12.2
+dan tracker §15. Audit berikutnya yang berguna adalah **audit kode per milestone**, bukan audit PRD
+lagi.
