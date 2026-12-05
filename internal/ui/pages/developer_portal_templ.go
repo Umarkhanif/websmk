@@ -564,12 +564,83 @@ func DeveloperPortal(data ui.DeveloperPortalPage) templ.Component {
 				return templ_7745c5c3_Err
 			}
 		} else if data.Tab == "system" {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 60, "<section class=\"card form-stack\"><div class=\"stat-card-head\"><div><span class=\"eyebrow\">Diagnostik Server</span><h2>Status Sistem &amp; Lingkungan WESMK</h2></div><span class=\"badge badge-success\">ONLINE (Produksi)</span></div><div class=\"grid-2\"><article class=\"card\"><h4>Spesifikasi Arsitektur Core</h4><ul style=\"margin:12px 0 0 18px; line-height:1.8; font-size:0.88rem;\"><li><strong>Runtime:</strong> Go 1.23+ Engine (Native HTTP, Tanpa Framework Berat)</li><li><strong>Frontend Templating:</strong> Go templ (Kompilasi type-safe ke Go binary)</li><li><strong>Reactivity:</strong> HTMX 2.x + Alpine.js (Zero-bundle JS, No React/Vite)</li><li><strong>Database:</strong> PostgreSQL 16 (pgx/v5 Pool, Migrasi Idempotent)</li><li><strong>Cache &amp; Session:</strong> Redis 7 Cluster</li><li><strong>Anti-Tampering:</strong> HMAC-SHA256 untuk Kwitansi SPP &amp; Surat Resmi</li></ul></article><article class=\"card\"><h4>Enforcement Keamanan Anti-Curang (CBT)</h4><ul style=\"margin:12px 0 0 18px; line-height:1.8; font-size:0.88rem;\"><li><strong>Kiosk Lockdown:</strong> Fullscreen enforcement, deteksi tab-switching &amp; split-window</li><li><strong>Kunci Jawaban &amp; Scoring:</strong> Mutlak server-side; kiosk hanya mengirimkan indeks pilihan</li><li><strong>Audit Trail Reset:</strong> Setiap reset (individu/massal) tersimpan di PostgreSQL</li><li><strong>Escrow Perundungan:</strong> Laporan kesiswaan terenkripsi dengan cluster hash anonim</li><li><strong>Audit SPP Append-Only:</strong> Larangan UPDATE/DELETE langsung pada tabel ledger</li></ul></article></div></section>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 60, "<section class=\"card form-stack\"><div class=\"stat-card-head\"><div><span class=\"eyebrow\">Diagnostik Server</span><h2>Status Sistem</h2></div>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			if data.DatabaseOK && data.RedisOK {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 61, "<span class=\"badge badge-success\">SEMUA LAYANAN NORMAL</span>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			} else {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 62, "<span class=\"badge badge-danger\">DEGRADED</span>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 63, "</div><p class=\"muted\">Status diambil langsung dengan ping ke PostgreSQL dan Redis saat halaman ini dibuka, bukan status yang ditulis manual.</p><div class=\"grid-2\"><article class=\"card\"><h4>Pemeriksaan Layanan</h4><div class=\"table-wrap\" tabindex=\"0\" role=\"region\" aria-label=\"Status layanan\"><table class=\"data-table\"><thead><tr><th>Layanan</th><th>Status</th></tr></thead> <tbody><tr><td>PostgreSQL</td><td>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			if data.DatabaseOK {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 64, "<span class=\"badge badge-success\">OK</span>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			} else {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 65, "<span class=\"badge badge-danger\">DOWN</span>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 66, "</td></tr><tr><td>Redis</td><td>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			if data.RedisOK {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 67, "<span class=\"badge badge-success\">OK</span>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			} else {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 68, "<span class=\"badge badge-danger\">DOWN</span>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 69, "</td></tr></tbody></table></div></article><article class=\"card form-stack\"><h4>Lingkungan</h4><p>Environment: <span class=\"mono\">")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var31 string
+			templ_7745c5c3_Var31, templ_7745c5c3_Err = templ.JoinStringErrs(data.Env)
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/ui/pages/developer_portal.templ`, Line: 238, Col: 51}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var31))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 70, "</span></p><p>Diperiksa: <span class=\"mono\">")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var32 string
+			templ_7745c5c3_Var32, templ_7745c5c3_Err = templ.JoinStringErrs(data.CheckedAt)
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/ui/pages/developer_portal.templ`, Line: 239, Col: 55}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var32))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 71, "</span></p><p class=\"muted\">Probe mesin untuk monitoring tersedia di <span class=\"mono\">GET /api/health</span>.</p></article></div></section>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 61, "</div>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 72, "</div>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

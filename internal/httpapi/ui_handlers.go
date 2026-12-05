@@ -3033,7 +3033,7 @@ func (s *Server) handleDeveloperPage(w http.ResponseWriter, r *http.Request) {
 	}
 	doc, _ := s.loadStateForRole(r.Context(), authVal.user.Role)
 	shell := s.buildRoleShell(r.Context(), authVal, tab, r.URL.Query().Get("flash"), r.URL.Query().Get("kind"))
-	data := s.buildDeveloperDashboard(doc, shell, tab)
+	data := s.buildDeveloperDashboard(r.Context(), doc, shell, tab)
 	renderComponent(w, r, http.StatusOK, layout.Base(shell, pages.DeveloperPortal(data)))
 }
 

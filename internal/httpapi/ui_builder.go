@@ -2038,7 +2038,7 @@ func parseReversalReq(rm map[string]any) ui.ReversalRequestView {
 	}
 }
 
-func (s *Server) buildDeveloperDashboard(doc map[string]any, shell ui.RoleShell, tab string) ui.DeveloperPortalPage {
+func (s *Server) buildDeveloperDashboard(ctx context.Context, doc map[string]any, shell ui.RoleShell, tab string) ui.DeveloperPortalPage {
 	bugs := make([]ui.BugReportView, 0)
 	total := 0
 	open := 0
@@ -2140,7 +2140,11 @@ func (s *Server) buildDeveloperDashboard(doc map[string]any, shell ui.RoleShell,
 		})
 	}
 
-	return ui.DeveloperPortalPage{
+	env := s.cfg.Env
+	if env == "" {
+		env = "development"
+	}
+	page := ui.DeveloperPortalPage{
 		Shell:             shell,
 		Tab:               tab,
 		TotalBugs:         total,
@@ -2149,7 +2153,16 @@ func (s *Server) buildDeveloperDashboard(doc map[string]any, shell ui.RoleShell,
 		ResolvedBugs:      resolved,
 		BugReports:        bugs,
 		ExamResetLogs:     resets,
+		Env:               env,
 	}
+	if tab == "system" {
+		page.CheckedAt = time.Now().Format("02 Jan 2006 15:04 WIB")
+		checkCtx, cancel := context.WithTimeout(ctx, 2*time.Second)
+		defer cancel()
+		page.DatabaseOK = s.storeDB == nil || s.storeDB.Ping(checkCtx) == nil
+		page.RedisOK = s.cache == nil || s.cache.Ping(checkCtx) == nil
+	}
+	return page
 }
 
 func (s *Server) buildContactPage(shell ui.RoleShell, reporterName, reporterEmail, reporterRole, refererURL, successMsg, errorMsg string) ui.ContactPage {

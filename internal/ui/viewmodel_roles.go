@@ -641,6 +641,10 @@ type DeveloperPortalPage struct {
 	ResolvedBugs      int
 	BugReports        []BugReportView
 	ExamResetLogs     []ExamResetLogView
+	Env               string
+	DatabaseOK        bool
+	RedisOK           bool
+	CheckedAt         string
 }
 
 type ContactPage struct {

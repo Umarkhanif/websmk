@@ -188,33 +188,56 @@ templ DeveloperPortal(data ui.DeveloperPortalPage) {
 				<div class="stat-card-head">
 					<div>
 						<span class="eyebrow">Diagnostik Server</span>
-						<h2>Status Sistem &amp; Lingkungan WESMK</h2>
+						<h2>Status Sistem</h2>
 					</div>
-					<span class="badge badge-success">ONLINE (Produksi)</span>
+					if data.DatabaseOK && data.RedisOK {
+						<span class="badge badge-success">SEMUA LAYANAN NORMAL</span>
+					} else {
+						<span class="badge badge-danger">DEGRADED</span>
+					}
 				</div>
+
+				<p class="muted">Status diambil langsung dengan ping ke PostgreSQL dan Redis saat halaman ini dibuka, bukan status yang ditulis manual.</p>
 
 				<div class="grid-2">
 					<article class="card">
-						<h4>Spesifikasi Arsitektur Core</h4>
-						<ul style="margin:12px 0 0 18px; line-height:1.8; font-size:0.88rem;">
-							<li><strong>Runtime:</strong> Go 1.23+ Engine (Native HTTP, Tanpa Framework Berat)</li>
-							<li><strong>Frontend Templating:</strong> Go templ (Kompilasi type-safe ke Go binary)</li>
-							<li><strong>Reactivity:</strong> HTMX 2.x + Alpine.js (Zero-bundle JS, No React/Vite)</li>
-							<li><strong>Database:</strong> PostgreSQL 16 (pgx/v5 Pool, Migrasi Idempotent)</li>
-							<li><strong>Cache &amp; Session:</strong> Redis 7 Cluster</li>
-							<li><strong>Anti-Tampering:</strong> HMAC-SHA256 untuk Kwitansi SPP &amp; Surat Resmi</li>
-						</ul>
+						<h4>Pemeriksaan Layanan</h4>
+						<div class="table-wrap" tabindex="0" role="region" aria-label="Status layanan">
+							<table class="data-table">
+								<thead>
+									<tr><th>Layanan</th><th>Status</th></tr>
+								</thead>
+								<tbody>
+									<tr>
+										<td>PostgreSQL</td>
+										<td>
+											if data.DatabaseOK {
+												<span class="badge badge-success">OK</span>
+											} else {
+												<span class="badge badge-danger">DOWN</span>
+											}
+										</td>
+									</tr>
+									<tr>
+										<td>Redis</td>
+										<td>
+											if data.RedisOK {
+												<span class="badge badge-success">OK</span>
+											} else {
+												<span class="badge badge-danger">DOWN</span>
+											}
+										</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
 					</article>
 
-					<article class="card">
-						<h4>Enforcement Keamanan Anti-Curang (CBT)</h4>
-						<ul style="margin:12px 0 0 18px; line-height:1.8; font-size:0.88rem;">
-							<li><strong>Kiosk Lockdown:</strong> Fullscreen enforcement, deteksi tab-switching &amp; split-window</li>
-							<li><strong>Kunci Jawaban &amp; Scoring:</strong> Mutlak server-side; kiosk hanya mengirimkan indeks pilihan</li>
-							<li><strong>Audit Trail Reset:</strong> Setiap reset (individu/massal) tersimpan di PostgreSQL</li>
-							<li><strong>Escrow Perundungan:</strong> Laporan kesiswaan terenkripsi dengan cluster hash anonim</li>
-							<li><strong>Audit SPP Append-Only:</strong> Larangan UPDATE/DELETE langsung pada tabel ledger</li>
-						</ul>
+					<article class="card form-stack">
+						<h4>Lingkungan</h4>
+						<p>Environment: <span class="mono">{ data.Env }</span></p>
+						<p>Diperiksa: <span class="mono">{ data.CheckedAt }</span></p>
+						<p class="muted">Probe mesin untuk monitoring tersedia di <span class="mono">GET /api/health</span>.</p>
 					</article>
 				</div>
 			</section>
