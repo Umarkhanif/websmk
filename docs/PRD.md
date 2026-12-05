@@ -1,6 +1,6 @@
-# PRD WESMK v2.2 — Jalur Sampai Beres
+# PRD WESMK v2.3 — Jalur Sampai Beres
 
-**Versi:** 2.2 (menggantikan v2.1)
+**Versi:** 2.3 (menggantikan v2.2)
 **Tanggal:** 5 Desember 2026
 **Status:** aktif — satu-satunya acuan produk & urutan kerja
 **Target GA:** 11 Juni 2027 (1 sekolah, data nyata, 1 semester)
@@ -22,6 +22,16 @@
 | Kebutuhan fungsional | 102 FR | **123 FR** (21 baru) |
 | Target GA | 24 Mei 2027 | **11 Juni 2027** (+2,5 minggu) |
 
+### Perubahan v2.2 → v2.3
+
+| Hal | v2.2 | v2.3 |
+|---|---|---|
+| Keterhubungan fitur/data/UI | implisit | **§11.1–11.4**: rantai nilai, matriks dampak, kontrak antar-fitur |
+| Kebutuhan fungsional | 123 FR | **125 FR** (FR-OPS-06, FR-UI-03) |
+| Mock register | 15 | **16** (presensi default HADIR) |
+| Task M0 | 18 | **19** (hapus status default palsu) |
+| Syarat GA | 11 | **12** (rantai lintas fitur terbukti) |
+
 ---
 
 ## 1. Definisi "BERES"
@@ -29,7 +39,7 @@
 Selesai berarti satu sekolah menjalankan **satu semester penuh dengan data nyata**, tanpa
 developer ikut campur.
 
-### 1.1 Sebelas syarat GA
+### 1.1 Dua belas syarat GA
 
 | # | Syarat | Bukti |
 |---|---|---|
@@ -44,6 +54,7 @@ developer ikut campur.
 | 9 | Stabil | 30 hari pilot tanpa insiden integritas & downtime > 30 menit |
 | 10 | Tidak ada celah tanpa pemilik | semua baris §18.3 selesai/ditunda dengan keputusan |
 | 11 | **Tidak ada fitur mock yang tampil sebagai nyata** | semua baris §18.4 selesai, disembunyikan, atau dihapus |
+| 12 | **Setiap rantai lintas fitur terbukti** | uji §11.3: aksi di satu layar mengubah data & layar lain sesuai kontrak |
 
 ### 1.2 Yang **tidak** termasuk syarat beres
 
@@ -64,8 +75,8 @@ administrasi TU, dengan 9 peran dan scoping data per peran.
 | Nilai & ujian di server | ✅ kunci jawaban tidak ke siswa |
 | Keuangan | 🔶 terima bayar bisa; buat tagihan & bayar dari UI belum |
 | Administrasi | 🔶 tambah siswa bisa; edit/guru/mapel/tarif belum |
-| **Pilar unggulan** | ❌ **15 fitur masih mock** (§18.4): penilaian guru, bullying, radar piket, badge, empati ortu, dll. |
-| Sumber data | 🔶 blob `app_state` + 5 domain dual-read |
+| **Pilar unggulan** | ❌ **16 fitur masih mock** (§18.4): penilaian guru, bullying, radar piket, badge, empati ortu, dll. |
+| Sumber data | 🔶 blob `app_state` + 5 domain dual-read; beberapa tulis–baca terputus (§11.3) |
 | Integritas data | ❌ ada nilai karangan (M0) |
 | Operasional | ❌ belum ada backup/monitoring/worker |
 | **Layak data nyata** | ❌ **belum — gate G0** |
@@ -305,8 +316,10 @@ Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum 
 | FR-OPS-03 | Produksi tidak men-seed demo | P0 | ⬜ |
 | FR-OPS-04 | Inbox notifikasi in-app | P1 | ⬜ |
 | FR-OPS-05 | Audit viewer admin/kepsek | P1 | ⬜ |
+| FR-OPS-06 | Mutasi lintas fitur lewat fungsi domain dengan ID (bukan string nama); kontrak §11.4 | P0 | ⬜ |
 | FR-UI-01 | Hygiene UI: tanpa tombol mati, copy konsisten | P1 | ⬜ |
 | FR-UI-02 | **Fitur mock disembunyikan/ditandai; tidak ada data seed tampil sebagai nyata** | P0 | ⬜ |
+| FR-UI-03 | **Status di UI berasal dari server; tidak ada default lokal yang menyerupai data nyata** | P0 | ⬜ |
 
 ### 8.11 Penilaian dampak guru — FR-TCH
 
@@ -386,7 +399,72 @@ Menggantikan alur "1 laporan = 12 klaster".
 
 ---
 
-## 11. Data & migrasi
+## 11. Keterhubungan data, fitur & UI
+
+Bagian ini menjawab: **kalau satu orang melakukan satu aksi, data apa yang berubah, layar siapa
+ikut berubah, dan lewat fungsi apa.** Tanpa ini, fitur bisa "ada" tetapi tidak tersambung.
+
+### 11.1 Enam aturan keterhubungan
+
+1. **Satu arah yang jelas:** UI → handler → fungsi domain bernama → data → builder → UI lain.
+2. **Efek lintas fitur wajib punya fungsi domain**, bukan tempelan di handler atau di templ.
+3. **ID, bukan nama.** Nama kelas/siswa/guru hanya untuk tampilan; relasi memakai ID.
+4. **Satu agregat satu penulis.** Pembaca tidak menulis; penulis tidak menghitung ulang di UI.
+5. **UI tanpa default yang menyerupai data.** Tidak ada "HADIR 06:48" atau "TERJADWAL" karangan.
+6. **Efek harus terlihat.** Setelah aksi, layar terkait berubah lewat HTMX atau pada render berikutnya.
+
+### 11.2 Rantai nilai per domain
+
+| # | Rantai: pemicu → data → konsumen | Nyambung? |
+|---|---|---|
+| A | Guru toggle presensi → `attendances` (+ `violations` bila alpa) → beranda siswa, beranda ortu, rekap guru, meja BK | 🔶 violation memakai nama kelas hardcode |
+| B | Bendahara terbit dispensasi → `dispensations` → beranda siswa (buka ujian), loket, kepsek | 🔶 UI terbuka, **server tetap mulai ujian** |
+| C | Ortu/siswa bayar → `paymentIntents` → callback HMAC → `invoices` + `ledger` → kwitansi, loket, gerbang ujian | 🔶 buat tagihan & UI bayar belum ada |
+| D | Kasir tunai + PIN → `ledger` (append) → `invoices.status` → kwitansi, laporan kas | ✅ |
+| E | Guru tulis soal → `examQuestions` + kunci → siswa mulai (deadline server) → submit → skor MC server, esai antre → rapor | 🔶 esai & rapor belum |
+| F | Siswa jawab kuis → `dailyQuiz` → `dailyQuizAvg` → skor holistik, dampak guru | 🔶 timer hanya klien; dampak guru seed |
+| G | Siswa kirim refleksi → `studentReflection` → ortu lihat level, guru lihat agregat → empati & dampak guru | ❌ tidak ada agregasi; terjemahan statis |
+| H | Ketua kelas alert kosong → `piketClassrooms` → radar piket → assign inval → `teacherImpacts` +5 | ❌ ditulis, **tidak dibaca**; radar hardcode |
+| I | Siswa lapor bullying → `peerReports` → triage BK → `counselingSessions` → indeks transformasi → kepsek | ❌ tanpa target ID, alasan, SLA, dan tautan kasus |
+| J | Siswa check-in PKL → `pklAttendanceLogs` → wali kelas & DUDI → nilai PKL → rapor | ❌ koordinat dari klien |
+| K | Admin verifikasi berkas → `studentDocuments` → beranda siswa, arsip surat | ✅ |
+| L | Login → sesi Redis → `attachAuth` → scope per peran → semua builder | ✅ |
+
+### 11.3 Matriks dampak: aksi → data → UI lain
+
+| Aksi (layar) | Data berubah | UI lain yang wajib berubah | Status |
+|---|---|---|---|
+| Guru tandai alpa | `attendances.status`, `violations` | beranda siswa, beranda ortu, rekap guru, meja BK, poin | 🔶 nama kelas hardcode `(XII TKJ 1)` |
+| Bendahara beri dispensasi | `dispensations` | beranda siswa (tombol ujian), loket, kepsek | 🔶 `handleStartExam` tidak memeriksa `isCleared` |
+| VA callback lunas | `paymentIntents`, `invoices`, `ledger` | beranda siswa, loket, kwitansi, gerbang ujian | 🔶 gateway ujian belum ada |
+| Kasir tunai | `ledger`, `invoices` | kwitansi, buku kas, gerbang ujian | ✅ |
+| Siswa submit ujian | `examAttempts`, skor | pengawas, antrean esai guru, rapor | 🔶 rapor belum reproducible |
+| Guru nilai esai | skor esai | rapor, KPI, ringkasan guru | 🔶 |
+| Ketua kelas laporkan jam kosong | `piketClassrooms` | radar piket, daftar inval | ❌ UI membaca jadwal + status hardcode |
+| Piket assign inval | `piketClassrooms`, `teacherImpacts` | radar, ringkasan guru | 🔶 tulisan tidak terlihat di radar |
+| Siswa lapor bullying | `peerReports` | meja BK, konseling, kepsek | ❌ tanpa target/alasan/SLA |
+| BK update konseling | `counselingSessions` | indeks transformasi, kepsek | 🔶 baseline `8`/`1` hardcode |
+| Admin verifikasi dokumen | `studentDocuments.status` | beranda siswa, arsip surat | ✅ |
+| Siswa check-in PKL | `pklAttendanceLogs` | wali kelas, DUDI, nilai PKL | ❌ koordinat & EXIF dari klien |
+
+### 11.4 Kontrak antar-fitur
+
+| Kontrak | Pengirim | Penerima | Bentuk data | Aturan |
+|---|---|---|---|---|
+| K1 Presensi → Pelanggaran | guru | kesiswaan | `student_id` (UUID), `class_id`, `schedule_id`, `occurred_at`, `source` | tanpa nama/kelas sebagai kunci; poin dari pasal |
+| K2 Pelanggaran → Poin | kesiswaan | beranda & BK | `violation_id`, `student_id`, `points`, `status` | poin tidak mengubah konseling otomatis |
+| K3 Laporan → BK | siswa/ortu/guru | BK | `report_id`, `target_student_id?`, `reporter_hash`, `category`, `evidence_id`, `sla_due_at` | identitas pelapor terenkripsi; status enum |
+| K4 BK → Konseling | BK | kesiswaan | `case_id`, `report_id?`, `student_id`, `plan`, `review_at` | satu arah; laporan tidak dihapus |
+| K5 Konseling → Indeks | kesiswaan | kepsek | `active`, `recovered`, `relapsed` dari tabel | tanpa baseline karangan |
+| K6 Ujian → Nilai | CBT | akademik | `attempt_id`, `student_id`, `exam_id`, `score`, `graded_by` | skor server; esai manusia final |
+| K7 Nilai → Rapor | akademik | siswa/ortu | `report_version_id`, komponen, bobot | reproducible & berversi |
+| K8 Tagihan → Gerbang ujian | keuangan | CBT | `student_id`, `eligible`, `reason`, `valid_until` | satu fungsi server; UI hanya menampilkan |
+| K9 Dampak guru | akademik | kepsek/guru | `teacher_id`, komponen, `n`, `period` | hanya agregat; tanpa peringkat |
+
+Setiap kontrak punya **satu fungsi domain** sebagai pintu (mis. `ExamEligible`, `RecordViolation`,
+`OpenCase`). Handler tidak boleh merakit efek samping sendiri.
+
+### 11.5 Kepemilikan data per domain
 
 | Domain | Baca tabel | Tulis tabel | Langkah berikut | MS |
 |---|---|---|---|---|
@@ -405,8 +483,11 @@ Menggantikan alur "1 laporan = 12 klaster".
 | Metrik dampak guru | ❌ | ❌ | hitung dari tabel, bukan seed | M5 |
 | Surat & OTP | ❌ | ❌ | cutover setelah M5 | v1.1 |
 
+### 11.6 Aturan migrasi
+
 Aturan: satu agregat per PR; migrasi bernomor & idempoten; jangan edit migrasi applied;
-rollback lewat feature flag.
+rollback lewat feature flag. Kolom baru yang dipakai lintas fitur wajib mencatat asal-usulnya
+(pemicu → tabel → konsumen) di komentar migrasi.
 
 ---
 
@@ -445,7 +526,7 @@ Des        Jan        Feb        Mar        Apr        Mei        Jun
 | **M3** | CBT siap ujian nyata | 19 Feb 2027 | 3 mg | 1.000 sesi; 0 kebocoran kunci; 0 cara menambah waktu |
 | **M4** | Akademik + operasional | 19 Mar 2027 | 4 mg | rapor reproducible; rekap; **deteksi jam kosong nyata**; timer kuis server |
 | **M5** | Peran lain + keadilan + keselamatan | 30 Apr 2027 | 6 mg | **guru & bullying nyata**; E2E 9 peran; IDOR hijau; 0 mock |
-| **M6** | Pilot & GA | 11 Jun 2027 | 6 mg | §1.1 sebelas syarat terpenuhi |
+| **M6** | Pilot & GA | 11 Jun 2027 | 6 mg | §1.1 dua belas syarat terpenuhi |
 
 Gagal gate = potong scope, bukan turunkan standar.
 
@@ -474,6 +555,7 @@ Format `T<ms>.<n>`. Satu PR = satu task ID.
 | T0.16 | Hapus duplikasi status sistem | FR-DEV-03 |
 | T0.17 | **UI honesty pass**: sembunyikan badge/empati statis, ranking, Rewind, hash QR palsu, URL PDF palsu; tandai fitur belum aktif | FR-UI-02, BR-18, MK-05/06/09/10/14/15 |
 | T0.18 | Perbaiki tautan pelanggaran gerbang ke siswa (ID nyata, bukan `std-`+NISN) + hapus default fiktif | FR-DSC-02, MK-11 |
+| T0.19 | Hapus status default palsu (HADIR 06:48, radar TERJADWAL) dan tampilkan status turunan server | FR-UI-03, MK-16 |
 
 #### M1 — Platform + administrasi (G1)
 | ID | Task | Menutup |
@@ -574,16 +656,16 @@ M0 ──▶ M1 (platform + admin) ──▶ M2 (uang) ──▶ M6
 
 | MS | Dev-days | Isi |
 |---|---|---|
-| M0 | 28 | integritas + tagihan + UI honesty + fix gerbang |
+| M0 | 30 | integritas + tagihan + UI honesty + fix gerbang & status default |
 | M1 | 44 | platform + administrasi |
 | M2 | 38 | VA, billing, bayar, PDF, ekspor |
 | M3 | 26 | autosave/SSE/load |
 | M4 | 32 | rapor, rekap, piket, timer kuis |
 | M5 | 55 | guru + bullying + transformasi + peran lain |
 | M6 | 24 | pilot |
-| **Total** | **247** | +15% ≈ **284 dev-days** |
+| **Total** | **249** | +15% ≈ **286 dev-days** |
 
-284 dev-days ≈ 2 developer × 28 minggu efektif. Satu developer ≈ 51 minggu.
+286 dev-days ≈ 2 developer × 28 minggu efektif. Satu developer ≈ 51 minggu.
 Target 11 Juni 2027 memakai 2 developer.
 
 ---
@@ -769,6 +851,7 @@ dibiarkan tampil. T0.17 adalah pembersihan awal; T5.9/T5.10 membangun dua yang p
 | MK-13 | Klaim "laporan dienkripsi" | Disimpan plaintext di blob | FR-BLY-03 | enkripsi nyata | M5 |
 | MK-14 | Peringkat guru | Tabel ranking dari seed | FR-TCH-02 | hapus, ganti ringkasan privat | M0, M5 |
 | MK-15 | Rewind | Halaman statis, nav aktif | FR-AKD-10 | sembunyikan, v1.1 | M0 |
+| MK-16 | Presensi default "HADIR 06:48" | Dashboard mengarang saat tidak ada record (`ui_builder.go:302-308`) | FR-UI-03 | hapus default | M0 |
 
-**Rekap:** 8 dibangun/diperbaiki sampai GA · 2 diperbaiki sebagian (sisa v1.1) ·
+**Rekap:** 9 dibangun/diperbaiki sampai GA · 2 diperbaiki sebagian (sisa v1.1) ·
 4 disembunyikan/ditunda ke v1.1 · 1 dihapus. Tidak ada baris tanpa tujuan.
