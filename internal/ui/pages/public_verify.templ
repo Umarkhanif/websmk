@@ -24,7 +24,7 @@ templ PublicVerify(data ui.PublicVerifyPage) {
 			<meta name="apple-mobile-web-app-title" content="WESMK"/>
 			<link rel="preload" href="/ui-assets/fonts/poppins-400-latin.woff2" as="font" type="font/woff2" crossorigin/>
 			<link rel="preload" href="/ui-assets/fonts/poppins-700-latin.woff2" as="font" type="font/woff2" crossorigin/>
-			<link rel="stylesheet" href="/ui-assets/app.css?v=20261128b"/>
+			<link rel="stylesheet" href="/ui-assets/app.css?v=20261205e"/>
 			<script src="/ui-assets/htmx.min.js" defer></script>
 			<script src="/ui-assets/app.js?v=20261128p" defer></script>
 		</head>
@@ -133,9 +133,12 @@ templ PublicVerify(data ui.PublicVerifyPage) {
 								</div>
 
 								if !data.SelectedJournal.SupervisorApproved {
+									if data.ApprovalToken == "" {
+										<p class="muted">Persetujuan hanya bisa dilakukan lewat tautan resmi per jurnal yang dikirim sekolah. Minta tautan tersebut kepada pembimbing PKL.</p>
+									} else {
 									<form method="post" action="/verify/dudi-approve" class="form-stack">
 										<input type="hidden" name="_csrf" value={ data.CSRFToken }/>
-										<input type="hidden" name="journal_id" value={ data.SelectedJournal.ID }/>
+										<input type="hidden" name="token" value={ data.ApprovalToken }/>
 										<div class="field">
 											<div class="field-head">
 												<label class="field-label" for="dudi-pin">PIN Supervisor DUDI</label>
@@ -148,6 +151,7 @@ templ PublicVerify(data ui.PublicVerifyPage) {
 											<span>Sahkan Jurnal Magang</span>
 										</button>
 									</form>
+									}
 								}
 							}
 						</section>

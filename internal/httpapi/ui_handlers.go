@@ -906,7 +906,27 @@ func (s *Server) handleResetStateForm(w http.ResponseWriter, r *http.Request) {
 
 // Public Verify & DUDI handlers
 func (s *Server) handlePublicDudiPage(w http.ResponseWriter, r *http.Request) {
-	http.Redirect(w, r, "/verify?tab=dudi", http.StatusFound)
+	token := strings.TrimSpace(r.PathValue("token"))
+	doc, _ := s.loadOrSeedState(r.Context())
+	journalID := pklJournalIDFromApprovalToken(s.cfg.ReceiptSecret, doc, token)
+	if journalID == "" {
+		http.Redirect(w, r, "/verify?tab=dudi&error="+url.QueryEscape("Tautan persetujuan jurnal tidak valid atau sudah diganti."), http.StatusSeeOther)
+		return
+	}
+	journal := findJournalByID(doc, journalID)
+	if journal == nil {
+		http.Redirect(w, r, "/verify?tab=dudi&error="+url.QueryEscape("Jurnal tidak ditemukan."), http.StatusSeeOther)
+		return
+	}
+	view := parsePklJournal(journal)
+	renderComponent(w, r, http.StatusOK, pages.PublicVerify(ui.PublicVerifyPage{
+		ActiveTab:       "dudi",
+		SelectedJournal: &view,
+		ApprovalToken:   token,
+		Notice:          r.URL.Query().Get("notice"),
+		Error:           r.URL.Query().Get("error"),
+		CSRFToken:       s.csrfTokenFor("verify"),
+	}))
 }
 
 func (s *Server) handlePublicVerifyPage(w http.ResponseWriter, r *http.Request) {
@@ -990,16 +1010,22 @@ func (s *Server) handlePublicDudiApprove(w http.ResponseWriter, r *http.Request)
 			return
 		}
 	}
-	journalID := strings.TrimSpace(r.FormValue("journal_id"))
+	token := strings.TrimSpace(r.FormValue("token"))
 	pin := strings.TrimSpace(r.FormValue("pin"))
+	doc, _ := s.loadOrSeedState(r.Context())
+	journalID := pklJournalIDFromApprovalToken(s.cfg.ReceiptSecret, doc, token)
+	if journalID == "" {
+		http.Redirect(w, r, "/verify?tab=dudi&error="+url.QueryEscape("Tautan persetujuan jurnal tidak valid. Minta tautan resmi dari sekolah."), http.StatusSeeOther)
+		return
+	}
 	err := s.mutateStateDoc(r.Context(), func(doc map[string]any) error {
 		return state.ApprovePklJournalByDudi(doc, journalID, pin, time.Now())
 	})
 	if err != nil {
-		http.Redirect(w, r, "/verify?tab=dudi&error="+url.QueryEscape(err.Error()), http.StatusSeeOther)
+		http.Redirect(w, r, "/pkl/approve/"+token+"?error="+url.QueryEscape(err.Error()), http.StatusSeeOther)
 		return
 	}
-	http.Redirect(w, r, "/verify?tab=dudi&notice="+url.QueryEscape("Jurnal magang siswa berhasil disahkan oleh Supervisor DUDI dengan PIN resmi!"), http.StatusSeeOther)
+	http.Redirect(w, r, "/pkl/approve/"+token+"?notice="+url.QueryEscape("Jurnal magang siswa berhasil disahkan oleh Supervisor DUDI dengan PIN resmi!"), http.StatusSeeOther)
 }
 
 // Student Handlers

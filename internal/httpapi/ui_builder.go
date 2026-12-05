@@ -930,6 +930,10 @@ func (s *Server) buildStudentPortal(ctx context.Context, doc map[string]any, she
 		tier = "green"
 	}
 
+	for i := range pklJournals {
+		pklJournals[i].ApprovalToken = pklApprovalToken(s.cfg.ReceiptSecret, pklJournals[i].ID)
+	}
+
 	return ui.StudentPortalPage{
 		Shell:                  shell,
 		Tab:                    tab,

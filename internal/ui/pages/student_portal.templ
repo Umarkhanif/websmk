@@ -873,6 +873,7 @@ templ StudentPortal(data ui.StudentPortalPage) {
 								<th>Kompetensi</th>
 								<th>Validasi DUDI</th>
 								<th>Validasi Guru</th>
+								<th>Tautan DUDI</th>
 							</tr>
 						</thead>
 						<tbody>
@@ -893,6 +894,13 @@ templ StudentPortal(data ui.StudentPortalPage) {
 											<span class="badge badge-success">ACC Guru</span>
 										} else {
 											<span class="badge badge-neutral">Proses</span>
+										}
+									</td>
+									<td class="mono">
+										if j.ApprovalToken != "" && !j.SupervisorApproved {
+											<a href={ templ.SafeURL("/pkl/approve/" + j.ApprovalToken) } target="_blank" rel="noopener">Buka</a>
+										} else {
+											<span class="muted">-</span>
 										}
 									</td>
 								</tr>

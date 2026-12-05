@@ -76,6 +76,7 @@ type PklJournalView struct {
 	CompetencyLearned  string
 	SupervisorApproved bool
 	TeacherApproved    bool
+	ApprovalToken      string
 }
 
 type StudentDocView struct {
@@ -334,6 +335,7 @@ type PublicVerifyPage struct {
 	VerifiedReceipt *LedgerEntryView
 	NotFound        bool
 	SelectedJournal *PklJournalView
+	ApprovalToken   string
 	Notice          string
 	Error           string
 	CSRFToken       string
