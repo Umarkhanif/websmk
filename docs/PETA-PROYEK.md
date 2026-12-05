@@ -434,12 +434,19 @@ Aturan repo yang tetap berlaku:
 | Dokumen | Status | Pakai untuk |
 |---|---|---|
 | `docs/PETA-PROYEK.md` (ini) | **aktif** | pintu masuk, status, arah |
+| `docs/PRD.md` | **aktif** | produk: masalah, peran, kebutuhan fungsional, aturan bisnis, ruang lingkup rilis |
+| `docs/review-2026-12-05.md` | **aktif** | temuan review kode (P0–P2) + penilaian blueprint V3 |
 | `docs/production-readiness.md` | **aktif** | detail blocker teknis + checklist deploy |
 | `docs/master-plan-2026-11-23.md` | **aktif** | rincian fase A–I, matriks kepemilikan data |
 | `docs/pelajaran/` | **aktif** | catatan bug nyata & pelajarannya (wajib diisi tiap fix) |
 | `README.md` | **aktif** | cara jalan & ringkasan cepat |
 | `AGENTS.md` | **aktif** | satu-satunya aturan kerja + style visual repo |
 | `docs/arsip/` | arsip | audit lama, rencana awal, matriks blueprint React-era |
+
+Catatan 5 Des 2026: beberapa klaim status di atas sudah tidak akurat menurut review terbaru
+(data demo masih ter-seed otomatis, gatekeeper SPP belum dicek di server, check-in PKL belum
+memakai GPS nyata). Rincian dan bukti ada di [`review-2026-12-05.md`](review-2026-12-05.md);
+perbaikan masuk Fase 0 di [`PRD.md`](PRD.md) §14.
 
 Dokumen arsip sudah dikeluarkan dari root supaya tidak terbaca sebagai status terkini; indeksnya
 ada di [`docs/arsip/README.md`](arsip/README.md). Kalau dokumen lama menyebut `WESMK_DEMO_MODE`
