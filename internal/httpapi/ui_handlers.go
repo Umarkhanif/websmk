@@ -294,7 +294,7 @@ func (s *Server) handleFavicon(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleRootUI(w http.ResponseWriter, r *http.Request) {
 	if r.URL.Path != "/" {
-		http.NotFound(w, r)
+		s.renderNotFoundUI(w, r)
 		return
 	}
 	if authVal, ok := currentAuth(r); ok {
@@ -302,6 +302,19 @@ func (s *Server) handleRootUI(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.renderHomePage(w, r)
+}
+
+// renderNotFoundUI keeps an unknown page inside the school's identity instead
+// of a bare "404 page not found" text response.
+func (s *Server) renderNotFoundUI(w http.ResponseWriter, r *http.Request) {
+	home := "/"
+	if authVal, ok := currentAuth(r); ok {
+		home = ui.RoleHome(authVal.user.Role)
+	}
+	renderComponent(w, r, http.StatusNotFound, pages.NotFound(ui.NotFoundPage{
+		Path:     r.URL.Path,
+		HomeHref: home,
+	}))
 }
 
 // renderHomePage builds the public landing page from normalized master data.

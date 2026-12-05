@@ -328,6 +328,11 @@ type DapodikLogView struct {
 	Status        string
 }
 
+type NotFoundPage struct {
+	Path     string
+	HomeHref string
+}
+
 type PublicVerifyPage struct {
 	ActiveTab       string
 	Query           string

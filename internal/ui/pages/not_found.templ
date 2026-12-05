@@ -1,0 +1,51 @@
+package pages
+
+import "wesmk/internal/ui"
+
+templ NotFound(data ui.NotFoundPage) {
+	<!DOCTYPE html>
+	<html lang="id">
+		<head>
+			<meta charset="UTF-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+			<meta name="color-scheme" content="light"/>
+			<meta name="theme-color" content="#C60C46"/>
+			<meta name="robots" content="noindex"/>
+			<title>Halaman Tidak Ditemukan — { ui.SchoolName() }</title>
+			<link rel="icon" type="image/svg+xml" href="/ui-assets/favicon.svg"/>
+			<link rel="stylesheet" href="/ui-assets/app.css?v=20261205e"/>
+		</head>
+		<body class="app-body">
+			<header class="public-topbar">
+				<div class="public-topbar-inner">
+					<a class="public-brand" href="/" aria-label={ ui.SchoolName() + " beranda" }>
+						<img src="/ui-assets/images/logo-emblem.png" alt="" width="120" height="108"/>
+						<span><strong>{ ui.SchoolName() }</strong><small>Portal Layanan Sekolah</small></span>
+					</a>
+					<nav class="public-topbar-nav" aria-label="Navigasi publik">
+						<a href="/">Beranda</a>
+						<a href="/contact">Bantuan</a>
+						<a class="button button-primary button-small" href={ templ.SafeURL(data.HomeHref) }>Kembali ke Portal</a>
+					</nav>
+				</div>
+			</header>
+			<main class="page public-main">
+				<div class="page-stack">
+					<section class="card form-stack">
+						<span class="eyebrow">Halaman tidak ditemukan</span>
+						<h1 class="mono">404</h1>
+						<p class="muted">
+							Alamat <span class="mono">{ data.Path }</span> tidak ada atau sudah dipindahkan.
+						</p>
+						<p class="muted">Periksa kembali tautan, atau gunakan salah satu jalan keluar di bawah.</p>
+						<div class="flex-actions" style="display:flex; gap:8px; flex-wrap:wrap;">
+							<a class="button button-primary" href={ templ.SafeURL(data.HomeHref) }>Buka Portal</a>
+							<a class="button button-secondary" href="/verify">Verifikasi Dokumen</a>
+							<a class="button button-secondary" href="/contact">Laporkan Kendala</a>
+						</div>
+					</section>
+				</div>
+			</main>
+		</body>
+	</html>
+}
