@@ -20,3 +20,6 @@
 .agents/
 .claude/
 skills-lock.json
+
+# backups lokal
+/backups/
