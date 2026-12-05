@@ -248,7 +248,6 @@ func NavFor(role string) []NavItem {
 			{ID: "exam-kiosk", Label: "Ujian CBT", ShortLabel: "Ujian", Badge: "Terjadwal", Icon: "monitor", Href: "/student/exam-kiosk"},
 			{ID: "documents", Label: "Berkas & Tugas", ShortLabel: "Berkas", Icon: "file-text", Href: "/student/documents"},
 			{ID: "academic", Label: "Rapor, PKL & Karir", ShortLabel: "Rapor & PKL", Badge: "Prestasi", Icon: "award", Href: "/student/academic"},
-			{ID: "rewind", Label: "Kilas Balik", ShortLabel: "Kilas", Badge: "Ringkasan", Icon: "sparkles", Href: "/student/rewind"},
 		}
 	case "parent":
 		return []NavItem{

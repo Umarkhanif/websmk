@@ -33,14 +33,6 @@ templ StudentDashboardPage(data ui.StudentDashboard) {
 					<p class="identity-parent">Wali: { data.Student.ParentName }</p>
 				</div>
 			</div>
-			<div class="appreciation-card">
-				<span class="appreciation-icon">@components.Icon("award", "icon")</span>
-				<div>
-					<span class="eyebrow">Apresiasi Siswa</span>
-					<strong>{ data.Student.ActiveBadge }</strong>
-					<p>“{ data.Student.ActiveBadgeReason }”</p>
-				</div>
-			</div>
 		</section>
 
 		@components.RoleBrief(data.Shell.Role)

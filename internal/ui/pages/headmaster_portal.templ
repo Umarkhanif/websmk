@@ -1,7 +1,6 @@
 package pages
 
 import (
-	"fmt"
 	"strconv"
 
 	"wesmk/internal/ui"
@@ -62,38 +61,11 @@ templ HeadmasterPortal(data ui.HeadmasterPortalPage) {
 			<div class="stat-card-head">
 				<div>
 					<span class="eyebrow">Evaluasi Dampak Pengajaran</span>
-					<h3>Peringkat Kinerja Guru</h3>
+					<h3>Ringkasan Privat per Guru</h3>
 				</div>
-				@components.InfoBubble("Dihitung terpadu dari pertumbuhan nilai CBT siswa, kejelasan materi, dan validasi kelas.")
+				@components.InfoBubble("Ringkasan dampak bersifat privat, tanpa peringkat, dan baru tersedia setelah engine dampak guru aktif (M5).")
 			</div>
-			<div class="table-wrap" tabindex="0" role="region" aria-label="Tabel data">
-				<table class="data-table">
-					<thead>
-						<tr>
-							<th>Nama Pendidik</th>
-							<th>Mata Pelajaran</th>
-							<th>Pertumbuhan Nilai</th>
-							<th>Kejelasan Materi</th>
-							<th>Validasi Kelas</th>
-							<th>Bonus Inval</th>
-							<th>Skor Akhir</th>
-						</tr>
-					</thead>
-					<tbody>
-						for _, t := range data.Teachers {
-							<tr>
-								<td><strong>{ t.TeacherName }</strong><br/><span class="muted mono">NIP { t.NIP }</span></td>
-								<td>{ t.Subject }</td>
-								<td class="mono">{ fmt.Sprintf("%.0f%%", t.CalibratedScoreGrowth) }</td>
-								<td class="mono">{ fmt.Sprintf("%.0f%%", t.LowConfusionRate) }</td>
-								<td class="mono">{ fmt.Sprintf("%.0f%%", t.LeaderValidationRate) }</td>
-								<td class="mono">+{ fmt.Sprintf("%.0f", t.SubstituteBonusPoints) }</td>
-								<td class="mono"><span class="badge badge-teal">{ fmt.Sprintf("%.1f / 100", t.FinalImpactScore) }</span></td>
-							</tr>
-						}
-					</tbody>
-				</table>
-			</div>
+			<p class="muted">Peringkat lama tidak ditampilkan lagi karena berasal dari nilai contoh, bukan perhitungan dari data siswa.</p>
 		</section>
 
 		<div class="grid-2">
