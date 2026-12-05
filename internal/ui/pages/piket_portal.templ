@@ -29,11 +29,12 @@ templ PiketPortal(data ui.PiketPortalPage) {
 						<article class="card stat-card">
 							<div class="stat-card-head">
 								<strong>{ cls.Name }</strong>
-								<span class="badge badge-teal">TERJADWAL</span>
+								<span class={ "badge " + cls.StatusClass }>{ cls.Status }</span>
 							</div>
 							<p class="stat-title">{ cls.Subject }</p>
 							<p class="stat-note">{ cls.Time } · { cls.Room }</p>
 							<p class="muted">Pengampu: { cls.Teacher }</p>
+							<p class="muted">{ cls.Note }</p>
 						</article>
 					}
 				</div>

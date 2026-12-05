@@ -1457,20 +1457,67 @@ func (s *Server) buildDisciplinePortal(doc map[string]any, shell ui.RoleShell, t
 	}
 }
 
+// piketClassStatus derives a classroom's radar state from the clock and the
+// master schedule. It never defaults to "TERJADWAL" without checking the slot.
+func piketClassStatus(startTime, endTime string, now time.Time) (string, string, string) {
+	parseClock := func(value string) (int, bool) {
+		parsed, err := time.Parse("15:04", strings.TrimSpace(value))
+		if err != nil {
+			return 0, false
+		}
+		return parsed.Hour()*60 + parsed.Minute(), true
+	}
+	start, startOK := parseClock(startTime)
+	end, endOK := parseClock(endTime)
+	if !startOK || !endOK {
+		return "JAM TIDAK LENGKAP", "badge-neutral", "Jam mulai/selesai belum diisi di master jadwal."
+	}
+	nowMinute := now.Hour()*60 + now.Minute()
+	switch {
+	case nowMinute < start:
+		return "TERJADWAL", "badge-neutral", "Belum mulai."
+	case nowMinute <= end:
+		return "BERLANGSUNG", "badge-teal", "Slot sedang berlangsung."
+	default:
+		return "SELESAI", "badge-neutral", "Slot sudah selesai."
+	}
+}
+
 func (s *Server) buildPiketPortal(ctx context.Context, shell ui.RoleShell) ui.PiketPortalPage {
 	todaySchedules := s.schedulesForToday(ctx, "")
+
+	assignments := make([]ui.SubstituteAssignmentView, 0)
+	assignmentBySchedule := map[string]string{}
+	if s.storeDB != nil {
+		if rows, err := s.storeDB.SubstituteAssignmentsForDate(ctx, schoolDate()); err == nil {
+			for _, row := range rows {
+				assignments = append(assignments, ui.SubstituteAssignmentView{
+					ID: row.ID, ClassName: row.ClassName, Subject: row.SubjectID,
+					TeacherName: row.TeacherName, OriginalTeacher: row.OriginalTeacher, Note: row.Note,
+				})
+				if row.ScheduleID != "" {
+					assignmentBySchedule[row.ScheduleID] = row.TeacherName
+				}
+			}
+		}
+	}
+
+	now := time.Now().In(time.FixedZone("WIB", 7*3600))
 	clsList := make([]ui.PiketClassroomView, 0, len(todaySchedules))
 	for _, schedule := range todaySchedules {
+		status, class, note := piketClassStatus(schedule.StartTime, schedule.EndTime, now)
+		if substitute, ok := assignmentBySchedule[schedule.ID]; ok {
+			status, class, note = "DIGANTIKAN", "badge-success", "Guru pengganti: "+substitute
+		}
 		clsList = append(clsList, ui.PiketClassroomView{
 			ID: schedule.ClassroomID, Name: schedule.ClassName, Subject: schedule.SubjectID,
 			Teacher: schedule.TeacherName, Time: schedule.StartTime + "–" + schedule.EndTime,
-			Room: schedule.RoomName, ScheduleID: schedule.ID, Status: "TERJADWAL",
-			Note: "Slot jadwal hari ini.",
+			Room: schedule.RoomName, ScheduleID: schedule.ID, Status: status,
+			StatusClass: class, Note: note,
 		})
 	}
 
 	gateLogs := make([]ui.GateLogView, 0)
-	assignments := make([]ui.SubstituteAssignmentView, 0)
 	teachers := make([]ui.TeacherImpactView, 0)
 	if s.storeDB != nil {
 		if rows, err := s.storeDB.RecentGateLogs(ctx, 50); err == nil {
@@ -1478,14 +1525,6 @@ func (s *Server) buildPiketPortal(ctx context.Context, shell ui.RoleShell) ui.Pi
 				gateLogs = append(gateLogs, ui.GateLogView{
 					ID: row.ID, NISN: row.NISN, StudentName: row.StudentName, LogType: row.LogType,
 					Reason: row.Reason, RecordedAt: row.RecordedAt, QrPassHash: row.PassCode,
-				})
-			}
-		}
-		if rows, err := s.storeDB.SubstituteAssignmentsForDate(ctx, schoolDate()); err == nil {
-			for _, row := range rows {
-				assignments = append(assignments, ui.SubstituteAssignmentView{
-					ID: row.ID, ClassName: row.ClassName, Subject: row.SubjectID,
-					TeacherName: row.TeacherName, OriginalTeacher: row.OriginalTeacher, Note: row.Note,
 				})
 			}
 		}

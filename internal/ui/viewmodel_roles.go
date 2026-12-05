@@ -269,15 +269,16 @@ type CounselingView struct {
 }
 
 type PiketClassroomView struct {
-	ID         string
-	Name       string
-	Subject    string
-	Teacher    string
-	Time       string
-	Room       string
-	ScheduleID string
-	Status     string
-	Note       string
+	ID          string
+	Name        string
+	Subject     string
+	Teacher     string
+	Time        string
+	Room        string
+	ScheduleID  string
+	Status      string
+	StatusClass string
+	Note        string
 }
 
 type SubstituteAssignmentView struct {
