@@ -2,6 +2,8 @@ package httpapi
 
 import (
 	"context"
+	"crypto/rand"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"log"
@@ -86,7 +88,50 @@ func (s *Server) Handler() http.Handler {
 	handler = s.securityHeaders(handler)
 	handler = s.recoverPanic(handler)
 	handler = s.accessLog(handler)
+	handler = requestID(handler)
 	return handler
+}
+
+const requestIDHeader = "X-Request-ID"
+
+type requestIDKey struct{}
+
+// requestID tags every request with a client-supplied or generated ID so one
+// log line can be traced from the browser report to the server entry.
+func requestID(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		id := strings.TrimSpace(r.Header.Get(requestIDHeader))
+		if id == "" || len(id) > 64 || !validRequestID(id) {
+			buf := make([]byte, 8)
+			if _, err := rand.Read(buf); err != nil {
+				id = ""
+			} else {
+				id = hex.EncodeToString(buf)
+			}
+		}
+		if id == "" {
+			next.ServeHTTP(w, r)
+			return
+		}
+		w.Header().Set(requestIDHeader, id)
+		next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), requestIDKey{}, id)))
+	})
+}
+
+// validRequestID keeps log fields parseable: letters, digits, dash, underscore.
+func validRequestID(id string) bool {
+	for _, c := range id {
+		if (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' || c == '_' {
+			continue
+		}
+		return false
+	}
+	return true
+}
+
+func requestIDFromContext(ctx context.Context) string {
+	id, _ := ctx.Value(requestIDKey{}).(string)
+	return id
 }
 
 func (s *Server) routes() {
@@ -212,8 +257,8 @@ func (s *Server) accessLog(next http.Handler) http.Handler {
 		if recorder.status == 0 {
 			recorder.status = http.StatusOK
 		}
-		log.Printf("http %s %s %d %s %s", r.Method, r.URL.Path, recorder.status,
-			time.Since(start).Round(time.Millisecond), s.clientIP(r))
+		log.Printf("http %s %s %d %s %s request_id=%s", r.Method, r.URL.Path, recorder.status,
+			time.Since(start).Round(time.Millisecond), s.clientIP(r), requestIDFromContext(r.Context()))
 	})
 }
 
