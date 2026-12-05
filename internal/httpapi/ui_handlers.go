@@ -87,6 +87,8 @@ func (s *Server) registerUIRoutes() {
 	s.mux.HandleFunc("GET /treasurer", s.handleTreasurerRedirect)
 	s.mux.HandleFunc("GET /treasurer/{tab}", s.handleTreasurerPage)
 	s.mux.HandleFunc("POST /treasurer/scholarship", s.handleTreasurerScholarshipForm)
+	s.mux.HandleFunc("POST /treasurer/tariff", s.handleTreasurerTariffForm)
+	s.mux.HandleFunc("POST /treasurer/invoices/generate", s.handleTreasurerGenerateInvoicesForm)
 	s.mux.HandleFunc("POST /treasurer/wa-reminder", s.handleTreasurerWaReminderForm)
 	s.mux.HandleFunc("POST /treasurer/cash-payment", s.handleTreasurerCashPaymentForm)
 	s.mux.HandleFunc("POST /treasurer/dispensation", s.handleTreasurerDispensationForm)
@@ -1612,6 +1614,45 @@ func (s *Server) handleTreasurerScholarshipForm(w http.ResponseWriter, r *http.R
 		return
 	}
 	redirectWithFlash(w, r, "/treasurer/dashboard", "Potongan beasiswa siswa dan nominal tagihan SPP berhasil dihitung ulang.", "success")
+}
+
+func (s *Server) handleTreasurerTariffForm(w http.ResponseWriter, r *http.Request) {
+	_, ok := requireWebRole(w, r, "treasurer")
+	if !ok {
+		return
+	}
+	_ = r.ParseForm()
+	amount, _ := strconv.ParseInt(r.FormValue("amount"), 10, 64)
+	dueDay, _ := strconv.Atoi(r.FormValue("due_day"))
+	if err := s.mutateStateDoc(r.Context(), func(doc map[string]any) error {
+		return state.UpsertFeeTariff(doc, r.FormValue("fee_type"), r.FormValue("major_code"),
+			r.FormValue("grade_level"), amount, dueDay, time.Now())
+	}); err != nil {
+		redirectWithFlash(w, r, "/treasurer/billing", "Tarif gagal disimpan: "+err.Error(), "danger")
+		return
+	}
+	redirectWithFlash(w, r, "/treasurer/billing", "Tarif resmi tersimpan. Tagihan lama tidak diubah.", "success")
+}
+
+func (s *Server) handleTreasurerGenerateInvoicesForm(w http.ResponseWriter, r *http.Request) {
+	_, ok := requireWebRole(w, r, "treasurer")
+	if !ok {
+		return
+	}
+	_ = r.ParseForm()
+	period := strings.TrimSpace(r.FormValue("period"))
+	var result state.InvoiceRunResult
+	if err := s.mutateStateDoc(r.Context(), func(doc map[string]any) error {
+		value, err := state.GenerateMonthlyInvoices(doc, period, time.Now())
+		result = value
+		return err
+	}); err != nil {
+		redirectWithFlash(w, r, "/treasurer/billing", "Gagal membuat tagihan: "+err.Error(), "danger")
+		return
+	}
+	redirectWithFlash(w, r, "/treasurer/billing", fmt.Sprintf(
+		"Tagihan %s: %d dibuat, %d sudah ada, %d tanpa tarif, %d beasiswa penuh.",
+		result.Period, result.Created, result.Skipped, result.NoTariff, result.Discounted), "success")
 }
 
 func (s *Server) handleTreasurerWaReminderForm(w http.ResponseWriter, r *http.Request) {

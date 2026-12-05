@@ -96,6 +96,78 @@ templ TreasurerPortal(data ui.TreasurerPortalPage) {
 			</div>
 		} else if data.Tab == "billing" {
 			<section class="card form-stack">
+				<span class="eyebrow">Tarif Resmi</span>
+				<h3>Tarif &amp; Pembuatan Tagihan</h3>
+				<form method="post" action="/treasurer/tariff" class="form-stack">
+					<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
+					<div class="form-row">
+						<div class="field">
+							<label class="field-label">Jenis</label>
+							<select class="input" name="fee_type">
+								<option value="SPP">SPP</option>
+								<option value="PKL">PKL</option>
+								<option value="UKK">UKK</option>
+							</select>
+						</div>
+						<div class="field">
+							<label class="field-label">Tingkat</label>
+							<select class="input" name="grade_level">
+								<option value="">Semua</option>
+								<option value="X">X</option>
+								<option value="XI">XI</option>
+								<option value="XII">XII</option>
+							</select>
+						</div>
+						<div class="field">
+							<label class="field-label">Jurusan</label>
+							<input class="input input-mono" type="text" name="major_code" placeholder="TKJ (kosong = semua)"/>
+						</div>
+					</div>
+					<div class="form-row">
+						<div class="field">
+							<label class="field-label">Nominal (Rp)</label>
+							<input class="input input-mono" type="number" name="amount" min="1000" required/>
+						</div>
+						<div class="field">
+							<label class="field-label">Jatuh Tempo (tanggal)</label>
+							<input class="input input-mono" type="number" name="due_day" value="10" min="1" max="28"/>
+						</div>
+					</div>
+					<button type="submit" class="button button-secondary">Simpan Tarif</button>
+				</form>
+
+				<form method="post" action="/treasurer/invoices/generate" class="form-row">
+					<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
+					<label class="field">
+						<span class="field-label">Periode Tagihan</span>
+						<input class="input input-mono" type="month" name="period" required/>
+					</label>
+					<button type="submit" class="button button-primary">Buat Tagihan SPP</button>
+				</form>
+
+				if len(data.Tariffs) > 0 {
+					<div class="table-wrap" tabindex="0" role="region" aria-label="Tarif aktif">
+						<table class="data-table">
+							<thead>
+								<tr><th>Jenis</th><th>Tingkat</th><th>Jurusan</th><th>Nominal</th><th>Jatuh Tempo</th></tr>
+							</thead>
+							<tbody>
+								for _, t := range data.Tariffs {
+									<tr>
+										<td>{ t.Type }</td>
+										<td>{ t.GradeLevel }</td>
+										<td>{ t.MajorCode }</td>
+										<td class="mono">{ ui.FormatRupiah(t.Amount) }</td>
+										<td class="mono">Tanggal { strconv.Itoa(t.DueDay) }</td>
+									</tr>
+								}
+							</tbody>
+						</table>
+					</div>
+				}
+			</section>
+
+			<section class="card form-stack">
 				<div class="stat-card-head">
 					<div>
 						<span class="eyebrow">Kasir Pembayaran</span>

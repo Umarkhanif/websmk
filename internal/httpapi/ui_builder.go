@@ -1104,6 +1104,17 @@ func (s *Server) buildTreasurerPortal(ctx context.Context, doc map[string]any, s
 		revs = append(revs, parseReversalReq(rm))
 	}
 
+	tariffs := make([]ui.FeeTariffView, 0)
+	for _, tm := range asMapSlice(doc["feeTariffs"]) {
+		tariffs = append(tariffs, ui.FeeTariffView{
+			Type:       strVal(tm, "type"),
+			MajorCode:  strVal(tm, "majorCode"),
+			GradeLevel: strVal(tm, "gradeLevel"),
+			Amount:     intVal(tm, "amount"),
+			DueDay:     intVal(tm, "dueDay"),
+		})
+	}
+
 	return ui.TreasurerPortalPage{
 		Shell:            shell,
 		Tab:              tab,
@@ -1116,6 +1127,7 @@ func (s *Server) buildTreasurerPortal(ctx context.Context, doc map[string]any, s
 		Dispensations:    disps,
 		Ledger:           ledger,
 		ReversalRequests: revs,
+		Tariffs:          tariffs,
 	}
 }
 

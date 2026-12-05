@@ -423,7 +423,16 @@ type TreasurerPortalPage struct {
 	Dispensations    []DispensationView
 	Ledger           []LedgerEntryView
 	ReversalRequests []ReversalRequestView
+	Tariffs          []FeeTariffView
 	ExpectedOTP      string
+}
+
+type FeeTariffView struct {
+	Type       string
+	MajorCode  string
+	GradeLevel string
+	Amount     int
+	DueDay     int
 }
 
 type ClassOptionView struct {
