@@ -51,7 +51,7 @@ tangan surat, unggahan dokumen, dan seluruh data sekolah masih satu dokumen JSON
 | Selesai | Lifecycle akun, MFA wajib untuk Admin TU/Bendahara/Kepala Sekolah/Developer, recovery code sekali pakai, secret TOTP terenkripsi AES-256-GCM, sesi aktif, dan audit login append-only | `internal/auth/{totp,recovery,policy}.go`, `internal/secure/mfa.go`, `internal/store/{security,totp,redis}.go`, migrasi `012`, `014`, `015` | Rotasi `WESMK_MFA_KEY` harus disertai reset MFA semua akun; halaman sesi saat ini menampilkan satu sesi karena desain single-device |
 | Selesai | Halaman sesi aktif dan audit login tersedia di `/security`; Admin TU/Developer juga melihat audit login seluruh akun | `internal/httpapi/ui_handlers.go`, `internal/store/security.go`, `internal/ui/pages/security.templ` | Ekspor audit ke SIEM/retensi eksternal belum ada |
 | Selesai | Onboarding siswa dari Admin TU membuat profil `students`, akun login siswa, akun wali, dan relasi `users.student_profile_id` secara transaksional; form mengisi nama/WA wali dan kata sandi awal | `internal/store/onboarding.go`, `internal/httpapi/ui_handlers.go`, `internal/state/mutations.go` | Satu akun wali masih terhubung ke satu anak; keluarga dengan saudara kandung butuh tabel relasi multi-anak |
-| Selesai | Master data tahun ajaran (satu aktif), kelas per jurusan/wali kelas, dan jadwal per kelas tersimpan di Postgres; kelas/jadwal bisa diubah dan dihapus dengan proteksi relasi | `internal/store/masterdata.go`, `internal/store/portal_ops.go`, migrasi `016`–`017` | Tarif SPP per tahun dan profil sekolah belum ada |
+| Selesai | Master data tahun ajaran (satu aktif), kelas per jurusan/wali kelas, dan jadwal per kelas tersimpan di Postgres; kelas/jadwal bisa diubah dan dihapus dengan proteksi relasi | `internal/store/masterdata.go`, `internal/store/portal_ops.go`, migrasi `016`–`017` | Tarif SPP/PKL/UKK + pembuatan tagihan sudah ada (`internal/state/billing.go`, masih di `app_state`); profil sekolah belum ada |
 | Selesai | Rollover tahun ajaran eksplisit: setiap kelas dipetakan ke kelas tujuan sejurusan, tingkat 12 diluluskan, siswa aktif dipindahkan beserta sinkronisasi nama/jurusan, lalu tahun tujuan diaktifkan dalam satu transaksi dan audit | `internal/store/masterdata.go` `RolloverStudents`, `internal/httpapi/ui_handlers.go`, `internal/ui/pages/admin_portal.templ` | Belum ada rollover otomatis dari kalender atau pembatalan rollover |
 | Selesai | Presensi per kelas/tanggal, izin orang tua per tanggal, jurnal mengajar per slot jadwal, log gerbang tervalidasi NISN, dan penugasan inval tersimpan di tabel domain | `internal/db/migrations/017_portal_operations.sql`, `internal/store/portal_ops.go` | Timer/status proctor dan rekap presensi lintas semester belum |
 | Selesai | Tugas guru difilter berdasarkan guru dan kelas yang diampu; penilaian ditolak bila tugas bukan milik kelas tersebut | `internal/httpapi/ui_builder.go`, `internal/httpapi/ui_handlers.go` | Tugas masih disimpan di `app_state`, belum menjadi tabel domain |
@@ -60,6 +60,10 @@ tangan surat, unggahan dokumen, dan seluruh data sekolah masih satu dokumen JSON
 | Tinggi | Adapter gateway VA nyata, rekonsiliasi harian, dan tombol tarik status belum ada | Endpoint intent/callback sudah siap, tetapi belum ada kredensial gateway | Sambungkan provider VA, jadwalkan rekonsiliasi, dan uji callback sandbox |
 
 ## Catatan penting (bukan blocker demo)
+
+- Sinkron 5 Des 2026: seed demo hanya non-production, gatekeeper SPP dicek server, check-in PKL
+  memakai GPS nyata, dan artefak demo di logika mutasi (ID/kelas/perusahaan/foto/URL/kode pass)
+  sudah dihapus. Lihat `docs/pelajaran/database.md` dan `docs/pelajaran/ui.md`.
 
 - CSRF mengandalkan `Origin` + `SameSite=Lax`; belum ada token CSRF eksplisit.
 - Login dibatasi per IP+identifier (5/10 menit); belum ada batas global per IP untuk credential spraying.

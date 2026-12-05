@@ -366,10 +366,10 @@ otorisasi server + audit + idempoten + error jelas + ada test + tanpa data demo.
 |---|---|---|
 | **A** | Tutup P0: demo payment, PIN DUDI, OTP, `/verify` bocor, CSP, error ditelan | ✅ selesai 23 Nov |
 | **B** | Platform & data: paket domain, authz, lifecycle akun, MFA, master data, worker, storage, backfill | 🔶 sebagian (B.1–B.3 jalan; worker/storage/backfill penuh belum) |
-| **C** | Keuangan & gatekeeper: tabel jadi sumber utama, gateway VA nyata, rekonsiliasi, PDF | ⬜ belum |
+| **C** | Keuangan & gatekeeper: tabel jadi sumber utama, gateway VA nyata, rekonsiliasi, PDF | 🔶 gatekeeper SPP dicek server (`state.ExamEligible`); tarif/tagihan jalan di `app_state`; VA/PDF belum |
 | **D** | CBT & proctoring: timer di Redis, lock server, SSE, antrean esai, uji 1.000 sesi | ⬜ belum |
 | **E** | Akademik & kelas: presensi, jurnal, rapor 360 reproducible, badge "Si Paling" | 🔶 presensi & jurnal sudah; rapor belum |
-| **F** | PKL/BKK/karier: geofence, PIN DUDI aman, tracer study | 🔶 data & portal jalan; geofence belum |
+| **F** | PKL/BKK/karier: geofence, PIN DUDI aman, tracer study | 🔶 data & portal jalan; geofence check-in nyata (tanpa foto/EXIF); token jurnal HMAC; tracer study belum |
 | **G** | Peran lain & admin: pelanggaran, peer report, surat PDF, KPI kepsek, audit viewer | 🔶 tersebar, belum tuntas |
 | **H** | Integrasi: WA nyata, VA, object storage, notifikasi, job terjadwal | ⬜ belum |
 | **I** | Kualitas: E2E CI, load test, backup drill, monitoring, a11y | ⬜ belum |
@@ -443,10 +443,12 @@ Aturan repo yang tetap berlaku:
 | `AGENTS.md` | **aktif** | satu-satunya aturan kerja + style visual repo |
 | `docs/arsip/` | arsip | audit lama, rencana awal, matriks blueprint React-era |
 
-Catatan 5 Des 2026: beberapa klaim status di atas sudah tidak akurat menurut review terbaru
-(data demo masih ter-seed otomatis, gatekeeper SPP belum dicek di server, check-in PKL belum
-memakai GPS nyata). Rincian dan bukti ada di [`review-2026-12-05.md`](review-2026-12-05.md);
-perbaikan masuk Fase 0 di [`PRD.md`](PRD.md) §14.
+Catatan 5 Des 2026: klaim status di atas sudah disinkronkan dengan kode setelah Fase 0.
+Seed demo kini hanya jalan bila `WESMK_ENV` bukan production; gatekeeper SPP dicek di server
+(`state.ExamEligible`); check-in PKL memakai koordinat GPS nyata + tolak di luar radius; artefak
+demo (ID jurnal/kelas/penempatan/foto/URL PDF/kode pass gerbang) sudah dihapus dari logika
+mutasi. Rincian dan bukti ada di [`review-2026-12-05.md`](review-2026-12-05.md); sisa Fase 0
+(T0.8 backup/monitoring, T0.10 test IDOR, T0.14 nav ujian) ada di [`PRD.md`](PRD.md) §12.3.
 
 Dokumen arsip sudah dikeluarkan dari root supaya tidak terbaca sebagai status terkini; indeksnya
 ada di [`docs/arsip/README.md`](arsip/README.md). Kalau dokumen lama menyebut `WESMK_DEMO_MODE`
