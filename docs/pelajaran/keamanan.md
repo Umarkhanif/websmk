@@ -69,3 +69,9 @@ Masalah: siswa menunggak tetap bisa memulai ujian lewat `POST /api/learning/exam
 Penyebab: handler tidak memeriksa tagihan/dispensasi, dan `hx-trigger="load"` di kiosk memulai sesi tanpa aksi siswa.
 Perbaikan: `state.ExamEligible` jadi satu-satunya definisi (semua tagihan lunas atau dispensasi aktif), dipakai handler dan badge UI; timer mulai saat tombol "Masuk Layar Penuh & Mulai Ujian" diklik; presensi tanpa record tidak lagi menampilkan HADIR 06:48.
 Verifikasi: 6 test eligibility (tanpa tagihan, lunas, sebagian, dispensasi aktif/kedaluwarsa, siswa tidak dikenal); `go vet ./...` dan `go test ./...` hijau.
+
+## 2026-12-05 — OTP deterministik & seed di produksi
+Masalah: OTP reversal kepala sekolah dihitung dari `UnixNano`, sehingga bisa diprediksi dari waktu permintaan; OTP juga disimpan di daftar permintaan. Database kosong selalu di-seed data demo, termasuk di produksi.
+Penyebab: generator memakai jam, bukan entropi; `loadOrSeedState` tidak memeriksa environment.
+Perbaikan: OTP dari `crypto/rand` (6 digit, TTL 5 menit, sekali pakai), `otpCode` tidak lagi disimpan di request; produksi mengembalikan state kosong dan gagal keras bila state rusak, bukan men-seed demo.
+Verifikasi: test OTP single-use tetap hijau; `go vet ./...` dan `go test ./...` hijau.

@@ -2,8 +2,10 @@ package state
 
 import (
 	"crypto/hmac"
+	"crypto/rand"
 	"crypto/sha256"
 	"crypto/subtle"
+	"encoding/binary"
 	"encoding/hex"
 	"fmt"
 	"math"
@@ -1230,19 +1232,22 @@ func AddBkkJob(doc map[string]any, companyName, jobTitle, salaryRange string, ma
 }
 
 // GenerateReversalOTP generates a fresh 6-digit Headmaster OTP for ledger reversal.
-func GenerateReversalOTP(doc map[string]any, reqID string, now time.Time) string {
-	otp := fmt.Sprintf("%06d", 100000+(now.UnixNano()%900000))
+func GenerateReversalOTP(doc map[string]any, reqID string, now time.Time) (string, error) {
+	var buf [4]byte
+	if _, err := rand.Read(buf[:]); err != nil {
+		return "", fmt.Errorf("otp: %w", err)
+	}
+	otp := fmt.Sprintf("%06d", 100000+int(binary.BigEndian.Uint32(buf[:])%900000))
 	doc["activeHeadmasterOtp"] = otp
 	doc["activeHeadmasterOtpExpiresAt"] = now.Add(5 * time.Minute).UTC().Format(time.RFC3339)
 	if reqID != "" {
 		for _, item := range asList(doc["reversalRequests"]) {
 			if r := asMap(item); r != nil && text(r["id"]) == reqID {
 				r["status"] = "OTORISASI_OTP_TERBIT"
-				r["otpCode"] = otp
 			}
 		}
 	}
-	return otp
+	return otp, nil
 }
 
 const supervisorPinHashPrefix = "sha256:"

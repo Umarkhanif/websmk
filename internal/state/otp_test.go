@@ -19,7 +19,10 @@ func TestReversalOTPIsSingleUseAndNotPersisted(t *testing.T) {
 		},
 	}
 
-	otp := GenerateReversalOTP(doc, "req-1", now)
+	otp, err := GenerateReversalOTP(doc, "req-1", now)
+	if err != nil {
+		t.Fatalf("generate otp: %v", err)
+	}
 	if len(otp) != 6 {
 		t.Fatalf("otp = %q, want six digits", otp)
 	}

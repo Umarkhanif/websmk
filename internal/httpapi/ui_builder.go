@@ -59,6 +59,10 @@ func (s *Server) loadOrSeedState(ctx context.Context) (map[string]any, error) {
 		return nil, err
 	}
 	if len(raw) == 0 {
+		// Production never seeds demo data; the first admin bootstraps real data.
+		if s.cfg.Env == "production" {
+			return map[string]any{}, nil
+		}
 		defBytes := state.DefaultStateBytes()
 		if putErr := s.storeDB.PutState(ctx, defBytes); putErr != nil {
 			return state.DefaultStateMap()
@@ -67,6 +71,9 @@ func (s *Server) loadOrSeedState(ctx context.Context) (map[string]any, error) {
 	}
 	doc, err := decodeState(raw)
 	if err != nil {
+		if s.cfg.Env == "production" {
+			return nil, err
+		}
 		return state.DefaultStateMap()
 	}
 	return doc, nil

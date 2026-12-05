@@ -2897,7 +2897,9 @@ func (s *Server) handleHeadmasterOTPForm(w http.ResponseWriter, r *http.Request)
 	}
 	_ = r.ParseForm()
 	if err := s.mutateStateDoc(r.Context(), func(doc map[string]any) error {
-		state.GenerateReversalOTP(doc, r.FormValue("req_id"), time.Now())
+		if _, err := state.GenerateReversalOTP(doc, r.FormValue("req_id"), time.Now()); err != nil {
+			return err
+		}
 		return nil
 	}); err != nil {
 		redirectWithFlash(w, r, "/headmaster/executive", "Perubahan gagal disimpan: "+err.Error(), "danger")
