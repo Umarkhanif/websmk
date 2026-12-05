@@ -115,3 +115,22 @@ func TestSubmitPeerReportLinksRealStudentID(t *testing.T) {
 		t.Fatalf("target not linked to the real student: %+v", entry)
 	}
 }
+
+func TestUpdateStudentRecordKeepsIdentityAndEditsProfile(t *testing.T) {
+	doc := map[string]any{
+		"students": []any{map[string]any{
+			"id": "std-1", "fullName": "Budi", "classroomName": "X TKJ 1",
+			"majorCode": "TKJ", "parentName": "Ayah", "parentPhone": "0812",
+		}},
+	}
+	if err := UpdateStudentRecord(doc, "std-1", "Budi Santoso", "XI TKJ 1", "TKJ", "Ayah Budi", "0813"); err != nil {
+		t.Fatalf("update: %v", err)
+	}
+	student := asMap(asList(doc["students"])[0])
+	if student["fullName"] != "Budi Santoso" || student["classroomName"] != "XI TKJ 1" || student["parentPhone"] != "0813" {
+		t.Fatalf("unexpected student: %+v", student)
+	}
+	if err := UpdateStudentRecord(doc, "std-missing", "X", "", "", "", ""); err != ErrNotFound {
+		t.Fatalf("missing student error = %v, want ErrNotFound", err)
+	}
+}

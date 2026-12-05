@@ -1503,3 +1503,27 @@ func UpdateBugReportStatus(doc map[string]any, reportID, status, devNotes string
 	}
 	return ErrNotFound
 }
+
+// UpdateStudentRecord edits the student snapshot kept in app_state. The
+// normalized students row is updated by the caller in the same request so the
+// directed and table views do not drift.
+func UpdateStudentRecord(doc map[string]any, studentID, fullName, classroomName, majorCode, parentName, parentPhone string) error {
+	student := findStudent(doc, studentID)
+	if student == nil {
+		return ErrNotFound
+	}
+	fullName = strings.TrimSpace(fullName)
+	if fullName == "" {
+		return ErrInvalid
+	}
+	student["fullName"] = fullName
+	if v := strings.TrimSpace(classroomName); v != "" {
+		student["classroomName"] = v
+	}
+	if v := strings.ToUpper(strings.TrimSpace(majorCode)); v != "" {
+		student["majorCode"] = v
+	}
+	student["parentName"] = strings.TrimSpace(parentName)
+	student["parentPhone"] = strings.TrimSpace(parentPhone)
+	return nil
+}

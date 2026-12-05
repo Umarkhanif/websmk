@@ -1566,9 +1566,10 @@ func (s *Server) buildAdminTuPortal(ctx context.Context, user *model.User, doc m
 			}
 			for _, row := range rows {
 				studentRows = append(studentRows, ui.StudentDirectoryView{
-					ID: row.ID, NISN: row.NISN, FullName: row.FullName, ClassroomName: row.ClassroomName,
+					ID: row.ID, UserID: row.UserID, NISN: row.NISN, FullName: row.FullName,
+					ClassroomName: row.ClassroomName, ClassroomID: row.ClassroomID,
 					MajorCode: row.MajorCode, ParentName: row.ParentName, ParentPhone: row.ParentPhone,
-					IsAlumni: row.IsAlumni,
+					IsAlumni: row.IsAlumni, AccountActive: row.AccountActive,
 				})
 			}
 		}
@@ -1596,6 +1597,18 @@ func (s *Server) buildAdminTuPortal(ctx context.Context, user *model.User, doc m
 		}
 	}
 
+	teacherProfiles := make([]ui.TeacherProfileView, 0)
+	if s.storeDB != nil {
+		if profiles, err := s.storeDB.ListTeacherProfiles(ctx); err == nil {
+			for _, p := range profiles {
+				teacherProfiles = append(teacherProfiles, ui.TeacherProfileView{
+					UserID: p.UserID, FullName: p.FullName, Identifier: p.Identifier,
+					NIP: p.NIP, Phone: p.Phone, Active: p.Active,
+				})
+			}
+		}
+	}
+
 	if jobRows, appRows, ok := s.domainAdminBkk(ctx, user); ok {
 		if len(jobRows) >= len(jobs) && len(jobs) > 0 {
 			jobs = make([]ui.BkkJobView, 0, len(jobRows))
@@ -1612,30 +1625,31 @@ func (s *Server) buildAdminTuPortal(ctx context.Context, user *model.User, doc m
 	}
 
 	return ui.AdminTuPortalPage{
-		Shell:         shell,
-		Tab:           tab,
-		Section:       section,
-		Query:         query,
-		Page:          page,
-		PageCount:     pageCount,
-		StudentTotal:  studentTotal,
-		StudentRows:   studentRows,
-		Students:      students,
-		Majors:        majors,
-		Teachers:      parseTeachers(doc),
-		Documents:     docs,
-		Letters:       letters,
-		DapodikLogs:   dapodik,
-		PklPlacements: placements,
-		BkkJobs:       jobs,
-		BkkApps:       apps,
-		Accounts:      accounts,
-		AcademicYears: academicYears,
-		Classrooms:    classrooms,
-		Schedules:     schedules,
-		RolloverRows:  rolloverRows,
-		RolloverYears: rolloverYears,
-		RolloverReady: rolloverReady,
+		Shell:           shell,
+		Tab:             tab,
+		Section:         section,
+		Query:           query,
+		Page:            page,
+		PageCount:       pageCount,
+		StudentTotal:    studentTotal,
+		StudentRows:     studentRows,
+		TeacherProfiles: teacherProfiles,
+		Students:        students,
+		Majors:          majors,
+		Teachers:        parseTeachers(doc),
+		Documents:       docs,
+		Letters:         letters,
+		DapodikLogs:     dapodik,
+		PklPlacements:   placements,
+		BkkJobs:         jobs,
+		BkkApps:         apps,
+		Accounts:        accounts,
+		AcademicYears:   academicYears,
+		Classrooms:      classrooms,
+		Schedules:       schedules,
+		RolloverRows:    rolloverRows,
+		RolloverYears:   rolloverYears,
+		RolloverReady:   rolloverReady,
 	}
 }
 

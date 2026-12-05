@@ -10,8 +10,9 @@ import (
 )
 
 var (
-	ErrMasterDataExists = errors.New("data master dengan nama tersebut sudah ada")
-	ErrMasterDataInUse  = errors.New("data master masih dipakai")
+	ErrMasterDataExists  = errors.New("data master dengan nama tersebut sudah ada")
+	ErrMasterDataInUse   = errors.New("data master masih dipakai")
+	ErrInvalidMasterData = errors.New("data master tidak valid")
 )
 
 // AcademicYear is one semester of a school year. Exactly one row may be active.

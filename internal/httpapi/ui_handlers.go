@@ -134,6 +134,10 @@ func (s *Server) registerUIRoutes() {
 	s.mux.HandleFunc("GET /admin/{tab}", s.handleAdminPage)
 	s.mux.HandleFunc("POST /admin/document/verify", s.handleAdminVerifyDocForm)
 	s.mux.HandleFunc("POST /admin/student/add", s.handleAdminAddStudentForm)
+	s.mux.HandleFunc("POST /admin/student/update", s.handleAdminUpdateStudentForm)
+	s.mux.HandleFunc("POST /admin/student/status", s.handleAdminStudentStatusForm)
+	s.mux.HandleFunc("POST /admin/teacher/create", s.handleAdminCreateTeacherForm)
+	s.mux.HandleFunc("POST /admin/teacher/update", s.handleAdminUpdateTeacherForm)
 	s.mux.HandleFunc("POST /admin/master/academic-year", s.handleAdminCreateAcademicYearForm)
 	s.mux.HandleFunc("POST /admin/master/academic-year/activate", s.handleAdminActivateAcademicYearForm)
 	s.mux.HandleFunc("POST /admin/master/rollover", s.handleAdminRolloverForm)
@@ -2436,6 +2440,130 @@ func (s *Server) handleAdminAddStudentForm(w http.ResponseWriter, r *http.Reques
 	s.auditAccount(r.Context(), authVal, "account.create", studentUserID, "student", map[string]any{"student_id": studentID, "nisn": nisn})
 	s.auditAccount(r.Context(), authVal, "account.create", parentUserID, "parent", map[string]any{"student_id": studentID})
 	redirectWithFlash(w, r, "/admin/master-data", "Siswa, akun login, dan akun wali berhasil dibuat. Siswa masuk dengan NISN + kata sandi awal; wali masuk lewat tautan WhatsApp.", "success")
+}
+
+func (s *Server) handleAdminUpdateStudentForm(w http.ResponseWriter, r *http.Request) {
+	authVal, ok := requireWebRole(w, r, "admin_tu")
+	if !ok {
+		return
+	}
+	_ = r.ParseForm()
+	studentID := strings.TrimSpace(r.FormValue("student_id"))
+	fullName := strings.TrimSpace(r.FormValue("full_name"))
+	classroomID := strings.TrimSpace(r.FormValue("classroom_id"))
+	parentName := strings.TrimSpace(r.FormValue("parent_name"))
+	parentPhone := strings.TrimSpace(r.FormValue("parent_phone"))
+	if studentID == "" || fullName == "" {
+		redirectWithFlash(w, r, "/admin/master-data?section=students", "Nama siswa wajib diisi.", "danger")
+		return
+	}
+	classroomName, majorCode := "", ""
+	if classroomID != "" {
+		class, err := s.storeDB.ClassroomByID(r.Context(), classroomID)
+		if err != nil {
+			redirectWithFlash(w, r, "/admin/master-data?section=students", "Kelas yang dipilih tidak ditemukan.", "danger")
+			return
+		}
+		classroomName, majorCode = class.Name, class.MajorCode
+	}
+	if len(parentPhone) >= 10 {
+		parentPhone = model.NormalizePhone(parentPhone)
+	}
+	if err := s.storeDB.UpdateStudentProfile(r.Context(), studentID, store.StudentProfileUpdate{
+		FullName: fullName, ClassroomID: classroomID, ClassroomName: classroomName,
+		MajorCode: majorCode, ParentName: parentName, ParentPhone: parentPhone,
+	}); err != nil {
+		redirectWithFlash(w, r, "/admin/master-data?section=students", "Profil siswa gagal diubah: "+err.Error(), "danger")
+		return
+	}
+	if err := s.mutateStateDoc(r.Context(), func(doc map[string]any) error {
+		return state.UpdateStudentRecord(doc, studentID, fullName, classroomName, majorCode, parentName, parentPhone)
+	}); err != nil {
+		redirectWithFlash(w, r, "/admin/master-data?section=students", "Direktori siswa tersimpan, tetapi snapshot portal gagal diperbarui: "+err.Error(), "warning")
+		return
+	}
+	s.auditAccount(r.Context(), authVal, "student.update", studentID, "student", map[string]any{"classroom": classroomName})
+	redirectWithFlash(w, r, "/admin/master-data?section=students", "Profil siswa diperbarui.", "success")
+}
+
+func (s *Server) handleAdminStudentStatusForm(w http.ResponseWriter, r *http.Request) {
+	authVal, ok := requireWebRole(w, r, "admin_tu")
+	if !ok {
+		return
+	}
+	_ = r.ParseForm()
+	studentID := strings.TrimSpace(r.FormValue("student_id"))
+	active := r.FormValue("active") == "true"
+	if studentID == "" {
+		redirectWithFlash(w, r, "/admin/master-data?section=students", "Siswa tidak dikenali.", "danger")
+		return
+	}
+	changed, err := s.storeDB.SetStudentAccountActive(r.Context(), studentID, active)
+	if err != nil || !changed {
+		redirectWithFlash(w, r, "/admin/master-data?section=students", "Status akun siswa gagal diubah.", "danger")
+		return
+	}
+	s.auditAccount(r.Context(), authVal, "student.account_status", studentID, "student", map[string]any{"active": active})
+	message := "Akun siswa dinonaktifkan; riwayat tetap tersimpan."
+	if active {
+		message = "Akun siswa diaktifkan kembali."
+	}
+	redirectWithFlash(w, r, "/admin/master-data?section=students", message, "success")
+}
+
+func (s *Server) handleAdminCreateTeacherForm(w http.ResponseWriter, r *http.Request) {
+	authVal, ok := requireWebRole(w, r, "admin_tu")
+	if !ok {
+		return
+	}
+	_ = r.ParseForm()
+	fullName := strings.TrimSpace(r.FormValue("full_name"))
+	nip := strings.TrimSpace(r.FormValue("nip"))
+	phone := strings.TrimSpace(r.FormValue("phone_wa"))
+	password := r.FormValue("password")
+	if fullName == "" || nip == "" || len(password) < 8 {
+		redirectWithFlash(w, r, "/admin/master-data?section=accounts", "Nama, NIP, dan kata sandi minimal 8 karakter wajib diisi.", "danger")
+		return
+	}
+	hash, err := auth.HashPassword(password)
+	if err != nil {
+		renderInternalError(w, r)
+		return
+	}
+	buf := make([]byte, 8)
+	if _, err := rand.Read(buf); err != nil {
+		renderInternalError(w, r)
+		return
+	}
+	userID := "usr-" + hex.EncodeToString(buf)
+	if err := s.storeDB.CreateTeacherProfile(r.Context(), model.User{
+		ID: userID, Username: nip, FullName: fullName, Role: "teacher",
+		PhoneWA: phone, PasswordHash: hash, IsActive: true,
+	}, nip); err != nil {
+		redirectWithFlash(w, r, "/admin/master-data?section=accounts", "Profil guru gagal dibuat: "+err.Error(), "danger")
+		return
+	}
+	s.auditAccount(r.Context(), authVal, "teacher.create", userID, "teacher", map[string]any{"nip": nip})
+	redirectWithFlash(w, r, "/admin/master-data?section=accounts", "Profil guru dan akun login berhasil dibuat.", "success")
+}
+
+func (s *Server) handleAdminUpdateTeacherForm(w http.ResponseWriter, r *http.Request) {
+	authVal, ok := requireWebRole(w, r, "admin_tu")
+	if !ok {
+		return
+	}
+	_ = r.ParseForm()
+	userID := strings.TrimSpace(r.FormValue("user_id"))
+	fullName := strings.TrimSpace(r.FormValue("full_name"))
+	nip := strings.TrimSpace(r.FormValue("nip"))
+	phone := strings.TrimSpace(r.FormValue("phone_wa"))
+	changed, err := s.storeDB.UpdateTeacherProfile(r.Context(), userID, fullName, nip, phone)
+	if err != nil || !changed {
+		redirectWithFlash(w, r, "/admin/master-data?section=accounts", "Profil guru gagal diperbarui.", "danger")
+		return
+	}
+	s.auditAccount(r.Context(), authVal, "teacher.update", userID, "teacher", map[string]any{"nip": nip})
+	redirectWithFlash(w, r, "/admin/master-data?section=accounts", "Profil guru diperbarui.", "success")
 }
 
 func (s *Server) handleAdminCreateAcademicYearForm(w http.ResponseWriter, r *http.Request) {

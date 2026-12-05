@@ -69,13 +69,16 @@ type ClassJournalEntry struct {
 
 type StudentDirectoryEntry struct {
 	ID            string
+	UserID        string
 	NISN          string
 	FullName      string
 	ClassroomName string
+	ClassroomID   string
 	MajorCode     string
 	ParentName    string
 	ParentPhone   string
 	IsAlumni      bool
+	AccountActive bool
 }
 
 // ClassroomRoster returns the enrolled students and their latest attendance
@@ -460,11 +463,14 @@ func (p *Postgres) StudentDirectory(ctx context.Context, query string, limit, of
 		return nil, 0, err
 	}
 	rows, err := p.pool.Query(ctx, `
-		SELECT s.app_id, COALESCE(s.nisn, ''), COALESCE(s.full_name, ''),
-		       COALESCE(c.name, s.classroom_name, ''), COALESCE(s.major_code, c.major_code, ''),
-		       COALESCE(s.parent_name, ''), COALESCE(s.parent_phone, ''), s.is_alumni
+		SELECT s.app_id, s.user_id, COALESCE(s.nisn, ''), COALESCE(s.full_name, ''),
+		       COALESCE(c.name, s.classroom_name, ''), COALESCE(s.classroom_id::text, ''),
+		       COALESCE(s.major_code, c.major_code, ''),
+		       COALESCE(s.parent_name, ''), COALESCE(s.parent_phone, ''), s.is_alumni,
+		       COALESCE(u.is_active, FALSE)
 		FROM students s
 		LEFT JOIN classrooms c ON c.id = s.classroom_id
+		LEFT JOIN users u ON u.id = s.user_id
 		WHERE ($1 = '' OR s.full_name ILIKE $1 OR s.nisn ILIKE $1 OR c.name ILIKE $1)
 		ORDER BY s.is_alumni, c.name, s.full_name
 		LIMIT $2 OFFSET $3
@@ -476,8 +482,9 @@ func (p *Postgres) StudentDirectory(ctx context.Context, query string, limit, of
 	entries := make([]StudentDirectoryEntry, 0)
 	for rows.Next() {
 		var entry StudentDirectoryEntry
-		if err := rows.Scan(&entry.ID, &entry.NISN, &entry.FullName, &entry.ClassroomName,
-			&entry.MajorCode, &entry.ParentName, &entry.ParentPhone, &entry.IsAlumni); err != nil {
+		if err := rows.Scan(&entry.ID, &entry.UserID, &entry.NISN, &entry.FullName, &entry.ClassroomName,
+			&entry.ClassroomID, &entry.MajorCode, &entry.ParentName, &entry.ParentPhone, &entry.IsAlumni,
+			&entry.AccountActive); err != nil {
 			return nil, 0, err
 		}
 		entries = append(entries, entry)

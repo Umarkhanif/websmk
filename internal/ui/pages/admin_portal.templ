@@ -1,7 +1,6 @@
 package pages
 
 import (
-	"fmt"
 	"strconv"
 
 	"wesmk/internal/ui"
@@ -448,10 +447,10 @@ templ AdminTuPortal(data ui.AdminTuPortalPage) {
 					</div>
 					<div class="table-wrap" tabindex="0" role="region" aria-label="Tabel data">
 						<table class="data-table">
-							<thead><tr><th>Nama</th><th>NISN</th><th>Kelas</th><th>Jurusan</th><th>Wali</th><th>Status</th></tr></thead>
+							<thead><tr><th>Nama</th><th>NISN</th><th>Kelas</th><th>Jurusan</th><th>Wali</th><th>Status</th><th>Aksi</th></tr></thead>
 							<tbody>
 								if len(data.StudentRows) == 0 {
-									<tr><td colspan="6" class="muted">Tidak ada siswa yang cocok.</td></tr>
+									<tr><td colspan="7" class="muted">Tidak ada siswa yang cocok.</td></tr>
 								}
 								for _, s := range data.StudentRows {
 									<tr>
@@ -463,9 +462,46 @@ templ AdminTuPortal(data ui.AdminTuPortalPage) {
 										<td>
 											if s.IsAlumni {
 												<span class="badge">Alumni</span>
-											} else {
+											} else if s.AccountActive {
 												<span class="badge badge-success">Aktif</span>
+											} else {
+												<span class="badge badge-danger">Akun nonaktif</span>
 											}
+										</td>
+										<td>
+											<details class="row-actions">
+												<summary>Ubah</summary>
+												<form method="post" action="/admin/student/update" class="form-stack">
+													<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
+													<input type="hidden" name="student_id" value={ s.ID }/>
+													<label class="field"><span class="field-label">Nama</span><input class="input" type="text" name="full_name" value={ s.FullName } required/></label>
+													<label class="field"><span class="field-label">Kelas</span>
+														<select class="input" name="classroom_id">
+															<option value="">Tetap di { s.ClassroomName }</option>
+															for _, c := range data.Classrooms {
+																<option value={ c.ID } selected?={ c.ID == s.ClassroomID }>{ c.Name } — { c.MajorCode }</option>
+															}
+														</select>
+													</label>
+													<label class="field"><span class="field-label">Nama Wali</span><input class="input" type="text" name="parent_name" value={ s.ParentName }/></label>
+													<label class="field"><span class="field-label">WhatsApp Wali</span><input class="input input-mono" type="tel" name="parent_phone" value={ s.ParentPhone }/></label>
+													<p class="muted">NISN dan nomor login wali tidak berubah dari formulir ini.</p>
+													<button type="submit" class="button button-primary button-small">Simpan Profil</button>
+												</form>
+												if s.UserID != "" {
+													<form method="post" action="/admin/student/status">
+														<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
+														<input type="hidden" name="student_id" value={ s.ID }/>
+														if s.AccountActive {
+															<input type="hidden" name="active" value="false"/>
+															<button type="submit" class="button button-danger button-small" data-confirm="Nonaktifkan akun siswa ini? Siswa tidak bisa login sampai diaktifkan lagi.">Nonaktifkan Akun</button>
+														} else {
+															<input type="hidden" name="active" value="true"/>
+															<button type="submit" class="button button-primary button-small">Aktifkan Akun</button>
+														}
+													</form>
+												}
+											</details>
 										</td>
 									</tr>
 								}
@@ -487,32 +523,72 @@ templ AdminTuPortal(data ui.AdminTuPortalPage) {
 				</div>
 				}					if data.Section == "accounts" {
 					<p class="muted">Kelola direktori pendidik, kata sandi, status akun, sesi, dan MFA.</p>
-					<section class="card form-stack">
+										<section class="card form-stack">
 						<span class="eyebrow">Data Guru &amp; Staf</span>
-					<h3>Direktori Pendidik ({ strconv.Itoa(len(data.Teachers)) })</h3>
-					<div class="table-wrap" tabindex="0" role="region" aria-label="Tabel data">
-						<table class="data-table">
-							<thead>
-								<tr>
-									<th>Nama Guru</th>
-									<th>NIP</th>
-									<th>Mata Pelajaran</th>
-									<th>Skor Impact</th>
-								</tr>
-							</thead>
-							<tbody>
-								for _, t := range data.Teachers {
+						<h3>Direktori Pendidik ({ strconv.Itoa(len(data.TeacherProfiles)) })</h3>
+						<div class="table-wrap" tabindex="0" role="region" aria-label="Tabel data">
+							<table class="data-table">
+								<thead>
 									<tr>
-										<td><strong>{ t.TeacherName }</strong></td>
-										<td class="mono">{ t.NIP }</td>
-										<td>{ t.Subject }</td>
-										<td class="mono">{ fmt.Sprintf("%.1f", t.FinalImpactScore) }</td>
+										<th>Nama Guru</th>
+										<th>NIP</th>
+										<th>Login</th>
+										<th>WhatsApp</th>
+										<th>Status</th>
+										<th>Aksi</th>
 									</tr>
-								}
-							</tbody>
-						</table>
-					</div>
-				</section>
+								</thead>
+								<tbody>
+									if len(data.TeacherProfiles) == 0 {
+										<tr><td colspan="6" class="muted">Belum ada akun guru.</td></tr>
+									}
+									for _, t := range data.TeacherProfiles {
+										<tr>
+											<td><strong>{ t.FullName }</strong></td>
+											<td class="mono">{ t.NIP }</td>
+											<td class="mono">{ t.Identifier }</td>
+											<td class="mono">{ t.Phone }</td>
+											<td>
+												if t.Active {
+													<span class="badge badge-success">Aktif</span>
+												} else {
+													<span class="badge badge-danger">Nonaktif</span>
+												}
+											</td>
+											<td>
+												<details class="row-actions">
+													<summary>Ubah</summary>
+													<form method="post" action="/admin/teacher/update" class="form-stack">
+														<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
+														<input type="hidden" name="user_id" value={ t.UserID }/>
+														<label class="field"><span class="field-label">Nama</span><input class="input" type="text" name="full_name" value={ t.FullName } required/></label>
+														<label class="field"><span class="field-label">NIP</span><input class="input input-mono" type="text" name="nip" value={ t.NIP }/></label>
+														<label class="field"><span class="field-label">WhatsApp</span><input class="input input-mono" type="tel" name="phone_wa" value={ t.Phone }/></label>
+														<p class="muted">Identitas login ({ t.Identifier }) tidak berubah.</p>
+														<button type="submit" class="button button-primary button-small">Simpan Profil</button>
+													</form>
+												</details>
+											</td>
+										</tr>
+									}
+								</tbody>
+							</table>
+						</div>
+
+						<form method="post" action="/admin/teacher/create" class="form-stack">
+							<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
+							<h4>Tambah Profil Pendidik</h4>
+							<div class="form-row">
+								<label class="field"><span class="field-label">Nama Lengkap</span><input class="input" type="text" name="full_name" required/></label>
+								<label class="field"><span class="field-label">NIP / Identitas Login</span><input class="input input-mono" type="text" name="nip" required/></label>
+							</div>
+							<div class="form-row">
+								<label class="field"><span class="field-label">WhatsApp</span><input class="input input-mono" type="tel" name="phone_wa"/></label>
+								<label class="field"><span class="field-label">Kata Sandi Awal</span><input class="input" type="password" name="password" minlength="8" autocomplete="new-password" required/></label>
+							</div>
+							<button type="submit" class="button button-primary">Buat Profil Guru</button>
+						</form>
+					</section>
 
 			<section class="card form-stack">
 				<div class="stat-card-head">

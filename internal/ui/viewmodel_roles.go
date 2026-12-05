@@ -552,41 +552,54 @@ type RolloverRowView struct {
 }
 
 type AdminTuPortalPage struct {
-	Shell         RoleShell
-	Tab           string
-	Section       string
-	Query         string
-	Page          int
-	PageCount     int
-	StudentTotal  int
-	StudentRows   []StudentDirectoryView
-	Students      []StudentView
-	Majors        []MajorView
-	Teachers      []TeacherImpactView
-	Documents     []StudentDocView
-	Letters       []LetterView
-	DapodikLogs   []DapodikLogView
-	PklPlacements []PklPlacementView
-	BkkJobs       []BkkJobView
-	BkkApps       []BkkAppView
-	Accounts      []AccountView
-	AcademicYears []AcademicYearView
-	Classrooms    []ClassroomView
-	Schedules     []ScheduleView
-	RolloverRows  []RolloverRowView
-	RolloverYears []AcademicYearView
-	RolloverReady bool
+	Shell           RoleShell
+	Tab             string
+	Section         string
+	Query           string
+	Page            int
+	PageCount       int
+	StudentTotal    int
+	StudentRows     []StudentDirectoryView
+	TeacherProfiles []TeacherProfileView
+	Students        []StudentView
+	Majors          []MajorView
+	Teachers        []TeacherImpactView
+	Documents       []StudentDocView
+	Letters         []LetterView
+	DapodikLogs     []DapodikLogView
+	PklPlacements   []PklPlacementView
+	BkkJobs         []BkkJobView
+	BkkApps         []BkkAppView
+	Accounts        []AccountView
+	AcademicYears   []AcademicYearView
+	Classrooms      []ClassroomView
+	Schedules       []ScheduleView
+	RolloverRows    []RolloverRowView
+	RolloverYears   []AcademicYearView
+	RolloverReady   bool
 }
 
 type StudentDirectoryView struct {
 	ID            string
+	UserID        string
 	NISN          string
 	FullName      string
 	ClassroomName string
+	ClassroomID   string
 	MajorCode     string
 	ParentName    string
 	ParentPhone   string
 	IsAlumni      bool
+	AccountActive bool
+}
+
+type TeacherProfileView struct {
+	UserID     string
+	FullName   string
+	Identifier string
+	NIP        string
+	Phone      string
+	Active     bool
 }
 
 type HeadmasterPortalPage struct {
