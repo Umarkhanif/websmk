@@ -1,9 +1,9 @@
-# PRD WESMK v3.0 — Jalur Sampai Beres
+# PRD WESMK v3.1 — Jalur Sampai Beres
 
-**Versi:** 3.0 (menggantikan v2.3)
+**Versi:** 3.1 (menggantikan v3.0)
 **Tanggal:** 5 Desember 2026
 **Status:** aktif — satu-satunya acuan produk & urutan kerja
-**Target GA:** 28 Juni 2027 (1 sekolah, data nyata, 1 semester)
+**Target GA:** 19 Juli 2027 (1 sekolah, data nyata, 1 semester)
 **Basis kode:** `main` @ 5 Des 2026 — 21.564 baris Go, 5.951 baris templ, 17 migrasi, 75 tabel, 49 file test
 **Dokumen pendamping:** [`review-2026-12-05.md`](review-2026-12-05.md), [`PETA-PROYEK.md`](PETA-PROYEK.md)
 
@@ -40,6 +40,17 @@
 | Konsistensi | belum diaudit | **13 temuan** diperbaiki (RPO, bobot rapor, durasi ujian, SLA, dll.) |
 | Target GA | 11 Jun 2027 | **28 Jun 2027** — 286 dev-days tidak muat di 26,5 minggu |
 | Syarat mulai task | FR ada | FR + spec §19 + acceptance |
+
+### Perubahan v3.0 → v3.1
+
+| Hal | v3.0 | v3.1 |
+|---|---|---|
+| Traceability | belum diaudit | **§20**: route, nav, dan 75 tabel diperiksa terhadap FR |
+| Celah ditemukan | — | **14 temuan**, 10 FR baru, 2 mock baru |
+| Kebutuhan fungsional | 125 FR | **134 FR** |
+| Mock register | 16 | **18** (roadmap biaya, consent WA) |
+| Task | 78 | **90** |
+| Target GA | 28 Jun 2027 | **19 Jul 2027** (+3 minggu) |
 
 ---
 
@@ -84,7 +95,7 @@ administrasi TU, dengan 9 peran dan scoping data per peran.
 | Nilai & ujian di server | ✅ kunci jawaban tidak ke siswa |
 | Keuangan | 🔶 terima bayar bisa; buat tagihan & bayar dari UI belum |
 | Administrasi | 🔶 tambah siswa bisa; edit/guru/mapel/tarif belum |
-| **Pilar unggulan** | ❌ **16 fitur masih mock** (§18.4): penilaian guru, bullying, radar piket, badge, empati ortu, dll. |
+| **Pilar unggulan** | ❌ **18 fitur masih mock** (§18.4): penilaian guru, bullying, radar piket, badge, empati ortu, roadmap biaya, dll. |
 | Sumber data | 🔶 blob `app_state` + 5 domain dual-read; beberapa tulis–baca terputus (§11.3) |
 | Integritas data | ❌ ada nilai karangan (M0) |
 | Operasional | ❌ belum ada backup/monitoring/worker |
@@ -143,7 +154,7 @@ Yayasan bukan peran v1.0 (D-02). Publik: `/`, `/login`, `/login/mfa`, `/verify/{
 
 ## 6. Ruang lingkup
 
-### 6.1 v1.0 — GA (28 Juni 2027)
+### 6.1 v1.0 — GA (19 Juli 2027)
 
 Integritas + fondasi tagihan (M0), platform + administrasi (M1), keuangan penuh (M2), CBT (M3),
 akademik + deteksi jam kosong + timer kuis server (M4), peran lain + **penilaian guru nyata**
@@ -154,10 +165,24 @@ akademik + deteksi jam kosong + timer kuis server (M4), peran lain + **penilaian
 Rewind, AI advisor, AI empathy, lencana "Si Paling", multi-anak, PWA, QR gerbang, refleksi
 "Bekal Ilmu", e-Rapor dua arah, Dapodik otomatis, BKK lanjutan.
 
-### 6.3 Tidak dikerjakan
+### 6.3 Tidak dikerjakan v1.0
 
-Ranking siswa/publik, ranking guru, fitur sosial, marketplace, LMS/video, aplikasi native,
-multi-tenant, chatbot siswa.
+| Area | Alasan | Status |
+|---|---|---|
+| Ranking siswa/guru | merusak tujuan produk (BR-14) | tidak pernah |
+| PPDB/SPMB | alur penerimaan murid baru di luar ERP semester | evaluasi v1.1 |
+| Perpustakaan | tidak dipakai pada pilot 1 jurusan | evaluasi v2 |
+| Inventaris/sarana | butuh data aset yang belum ada | evaluasi v2 |
+| UKS | bukan inti akademik | evaluasi v2 |
+| Ekstrakurikuler | belum ada data pembina/nilai ekskul | evaluasi v2 |
+| Pengumuman | belum ada kebutuhan yang disepakati | evaluasi v1.1 |
+| LMS/video | di luar batas stack & fokus | tidak pernah |
+| Email gateway | WA sudah jadi kanal utama | tidak v1.0 |
+| Aplikasi native | web responsif cukup | tidak v1.0 |
+| Multi-sekolah | 1 sekolah per instance | tidak v1.0 |
+| Chatbot siswa | risiko konten & privasi | tidak v1.0 |
+| Denda/cicilan terjadwal | kebijakan sekolah belum ada | evaluasi v1.1 |
+| Marketplace, fitur sosial | bukan produk sekolah | tidak pernah |
 
 ---
 
@@ -196,6 +221,7 @@ Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum 
 | FR-PUB-07 | Satu sesi aktif per akun | P1 | ✅ |
 | FR-PUB-08 | `/security`: TOTP, recovery, sesi, riwayat | P1 | ✅ |
 | FR-PUB-09 | 404 beridentitas | P2 | ⬜ |
+| FR-PUB-10 | Kebijakan privasi, syarat layanan, consent wali (halaman `/privacy`) | P0 | ⬜ |
 
 ### 8.2 Identitas & master data
 | ID | Kebutuhan | Pri | Status |
@@ -213,6 +239,8 @@ Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum 
 | FR-IDN-11 | Ganti sandi mandiri + lupa sandi | P0 | ⬜ |
 | FR-IDN-12 | Onboarding Admin TU terpandu | P1 | ⬜ |
 | FR-IDN-13 | Profil sekolah untuk kop surat | P1 | ⬜ |
+| FR-IDN-14 | Admin TU kelola akun: buat, reset sandi, reset MFA, nonaktifkan, cabut sesi + audit + alasan | P0 | 🔶 |
+| FR-IDN-15 | Lupa sandi mandiri via OTP WhatsApp 5 menit, sekali pakai, tanpa enumerasi akun | P0 | ⬜ |
 
 ### 8.3 Keuangan
 | ID | Kebutuhan | Pri | Status |
@@ -232,6 +260,8 @@ Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum 
 | FR-FIN-13 | UI bayar siswa/ortu + instruksi VA | P0 | ⬜ |
 | FR-FIN-14 | Arsip kwitansi + PDF ber-QR | P1 | ⬜ |
 | FR-FIN-15 | Ekspor kas & tunggakan | P1 | ⬜ |
+| FR-FIN-16 | Beasiswa & potongan: jenis, persen, periode; mengubah tagihan belum dibayar + audit | P1 | 🔶 |
+| FR-FIN-17 | Roadmap biaya 3 tahun + pengeluaran alat praktik dari data, bukan teks statis | P1 | ⬜ |
 
 ### 8.4 CBT
 | ID | Kebutuhan | Pri | Status |
@@ -249,6 +279,7 @@ Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum 
 | FR-CBT-11 | Uji beban 1.000 sesi | P0 | ⬜ |
 | FR-CBT-12 | Timer mulai saat sesi dimulai | P0 | ⬜ |
 | FR-CBT-13 | Menu ujian hanya saat ada jadwal | P1 | ⬜ |
+| FR-CBT-14 | Ujian susulan/remedial: jadwal baru, alasan, batas, kebijakan nilai dipakai | P1 | ⬜ |
 
 ### 8.5 Akademik
 | ID | Kebutuhan | Pri | Status |
@@ -320,12 +351,15 @@ Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum 
 | FR-DEV-01 | Bug report + status | P2 | ✅ |
 | FR-DEV-02 | Audit viewer | P1 | ⬜ |
 | FR-DEV-03 | Satu halaman status sistem | P2 | 🔶 |
+| FR-DEV-04 | Audit reset ujian: aktor, alasan, waktu; terlihat developer & kepsek | P1 | ⬜ |
 | FR-OPS-01 | Backup harian + restore drill | P0 | ⬜ |
 | FR-OPS-02 | Monitoring + alert | P0 | ⬜ |
 | FR-OPS-03 | Produksi tidak men-seed demo | P0 | ⬜ |
 | FR-OPS-04 | Inbox notifikasi in-app | P1 | ⬜ |
 | FR-OPS-05 | Audit viewer admin/kepsek | P1 | ⬜ |
 | FR-OPS-06 | Mutasi lintas fitur lewat fungsi domain dengan ID (bukan string nama); kontrak §11.4 | P0 | ⬜ |
+| FR-OPS-07 | Consent WhatsApp (opt-in/opt-out) + handshake nomor; antrean menghormati status | P0 | ⬜ |
+| FR-OPS-08 | Manajemen kunci MFA/receipt/case: panjang minimum, rotasi, fail-closed, tanpa fallback produksi | P0 | ⬜ |
 | FR-UI-01 | Hygiene UI: tanpa tombol mati, copy konsisten | P1 | ⬜ |
 | FR-UI-02 | **Fitur mock disembunyikan/ditandai; tidak ada data seed tampil sebagai nyata** | P0 | ⬜ |
 | FR-UI-03 | **Status di UI berasal dari server; tidak ada default lokal yang menyerupai data nyata** | P0 | ⬜ |
@@ -531,12 +565,12 @@ Des        Jan        Feb        Mar        Apr        Mei        Jun
 | MS | Nama | Target | Durasi | Gate |
 |---|---|---|---|---|
 | **M0** | Integritas + fondasi tagihan + UI honesty | 25 Des 2026 | 3 mg | 0 record karangan; 0 UI mock tampil; tagihan bisa dibuat; backup + alert hidup |
-| **M1** | Platform + administrasi dasar | 29 Jan 2027 | 5 mg | worker/storage staging; 2 cutover 0 diff; admin kelola siswa/guru/mapel/sandi |
-| **M2** | Uang nyata | 26 Feb 2027 | 4 mg | tagihan → bayar → ledger, selisih 0; ortu bisa bayar dari UI |
-| **M3** | CBT siap ujian nyata | 19 Feb 2027 | 3 mg | 1.000 sesi; 0 kebocoran kunci; 0 cara menambah waktu |
-| **M4** | Akademik + operasional | 19 Mar 2027 | 4 mg | rapor reproducible; rekap; **deteksi jam kosong nyata**; timer kuis server |
-| **M5** | Peran lain + keadilan + keselamatan | 30 Apr 2027 | 6 mg | **guru & bullying nyata**; E2E 9 peran; IDOR hijau; 0 mock |
-| **M6** | Pilot & GA | 28 Jun 2027 | 8 mg | §1.1 dua belas syarat terpenuhi |
+| **M1** | Platform + administrasi dasar | 5 Feb 2027 | 6 mg | worker/storage staging; 2 cutover 0 diff; admin kelola siswa/guru/mapel/akun |
+| **M2** | Uang nyata | 5 Mar 2027 | 4 mg | tagihan → bayar → ledger, selisih 0; ortu bisa bayar dari UI |
+| **M3** | CBT siap ujian nyata | 26 Feb 2027 | 3 mg | 1.000 sesi; 0 kebocoran kunci; 0 cara menambah waktu |
+| **M4** | Akademik + operasional | 26 Mar 2027 | 4 mg | rapor reproducible; rekap; **deteksi jam kosong nyata**; timer kuis server |
+| **M5** | Peran lain + keadilan + keselamatan | 7 Mei 2027 | 6 mg | **guru & bullying nyata**; E2E 9 peran; IDOR hijau; 0 mock |
+| **M6** | Pilot & GA | 19 Jul 2027 | 10 mg | §1.1 dua belas syarat terpenuhi |
 
 Gagal gate = potong scope, bukan turunkan standar.
 
@@ -583,6 +617,11 @@ Format `T<ms>.<n>`. Satu PR = satu task ID.
 | T1.11 | Master jurusan & mapel | FR-IDN-10 |
 | T1.12 | Ganti sandi mandiri + lupa sandi | FR-IDN-11 |
 | T1.13 | Onboarding Admin TU terpandu | FR-IDN-12 |
+| T1.14 | Akun lifecycle: buat, reset sandi/MFA, nonaktifkan, cabut sesi + audit | FR-IDN-14 |
+| T1.15 | Lupa sandi via OTP WhatsApp (5 menit, sekali pakai) | FR-IDN-15 |
+| T1.16 | Halaman privasi, syarat layanan, consent wali | FR-PUB-10 |
+| T1.17 | Consent WhatsApp + handshake nomor | FR-OPS-07, MK-18 |
+| T1.18 | Manajemen kunci + rotasi + fail-closed | FR-OPS-08 |
 
 #### M2 — Uang nyata (G2)
 | ID | Task | Menutup |
@@ -596,6 +635,8 @@ Format `T<ms>.<n>`. Satu PR = satu task ID.
 | T2.7 | Ekspor kas & tunggakan | FR-FIN-15 |
 | T2.8 | Lengkapi tarif/tagihan: edit, batal, massal | FR-FIN-11/12 |
 | T2.9 | Test: bayar ganda, replay, kas bersamaan, nominal negatif | G2 |
+| T2.10 | Beasiswa & potongan yang mengubah tagihan belum dibayar | FR-FIN-16 |
+| T2.11 | Roadmap biaya 3 tahun + pengeluaran dari data | FR-FIN-17, MK-17 |
 
 #### M3 — CBT (G3)
 | ID | Task | Menutup |
@@ -608,6 +649,7 @@ Format `T<ms>.<n>`. Satu PR = satu task ID.
 | T3.6 | Jadwal sesi + token | FR-CBT-10 |
 | T3.7 | Load test 300 → 1.000 | FR-CBT-11 |
 | T3.8 | Edge case deadline, submit ganda, reconnect | BR-09 |
+| T3.9 | Ujian susulan/remedial: jadwal, alasan, kebijakan nilai | FR-CBT-14 |
 
 #### M4 — Akademik + operasional (G4)
 | ID | Task | Menutup |
@@ -638,6 +680,7 @@ Format `T<ms>.<n>`. Satu PR = satu task ID.
 | T5.10 | **Alur bullying penuh**: enkripsi identitas, bukti, triage SLA, status pelapor, dua arah, anti-retaliasi, audit akses, eskalasi | FR-BLY-01..12, MK-02/13 |
 | T5.11 | Indeks transformasi dari kasus & konseling nyata | FR-DSC-05, MK-04 |
 | T5.12 | Ringkasan dampak privat menggantikan ranking | FR-TCH-02, MK-14 |
+| T5.13 | Audit reset ujian (aktor, alasan, waktu) | FR-DEV-04 |
 
 #### M6 — Pilot (G6)
 | ID | Task | Menutup |
@@ -649,6 +692,9 @@ Format `T<ms>.<n>`. Satu PR = satu task ID.
 | T6.5 | Runbook insiden + on-call | §1.1 #7 |
 | T6.6 | Audit gap & mock register | §1.1 #10, #11 |
 | T6.7 | Keputusan GA + checklist | §1.1 semua |
+| T6.8 | Staging environment + mapping migrasi data | §1.1 #5, #6 |
+| T6.9 | Pentest eksternal + perbaikan temuan | §1.1 #8 |
+| T6.10 | Hypercare 2 minggu + SLA dukungan | §1.1 #9 |
 
 ### 12.4 Critical path
 
@@ -667,16 +713,16 @@ M0 ──▶ M1 (platform + admin) ──▶ M2 (uang) ──▶ M6
 | MS | Dev-days | Isi |
 |---|---|---|
 | M0 | 30 | integritas + tagihan + UI honesty + fix gerbang & status default |
-| M1 | 44 | platform + administrasi |
-| M2 | 38 | VA, billing, bayar, PDF, ekspor |
-| M3 | 26 | autosave/SSE/load |
+| M1 | 56 | platform + administrasi + akun/privasi/consent/kunci |
+| M2 | 44 | VA, billing, bayar, PDF, ekspor, beasiswa, roadmap |
+| M3 | 30 | autosave/SSE/load + ujian susulan |
 | M4 | 32 | rapor, rekap, piket, timer kuis |
-| M5 | 55 | guru + bullying + transformasi + peran lain |
-| M6 | 24 | pilot |
-| **Total** | **249** | +15% ≈ **286 dev-days** |
+| M5 | 56 | guru + bullying + transformasi + audit reset |
+| M6 | 32 | pilot + staging/migrasi + pentest + hypercare |
+| **Total** | **280** | +15% ≈ **322 dev-days** |
 
-286 dev-days ≈ 2 developer × 29 minggu efektif. Satu developer ≈ 52 minggu.
-Target 28 Juni 2027 memakai 2 developer, dengan M6 sebagai buffer.
+322 dev-days ≈ 2 developer × 32 minggu efektif. Satu developer ≈ 64 minggu.
+Target 19 Juli 2027 memakai 2 developer, dengan M6 sebagai buffer.
 
 ---
 
@@ -728,12 +774,12 @@ runbook · rollback diuji.
 | MS | Status | Mulai | Target | Gate | Bukti |
 |---|---|---|---|---|---|
 | M0 | ⬜ | 7 Des 2026 | 25 Des 2026 | G0 | — |
-| M1 | ⬜ | 28 Des 2026 | 29 Jan 2027 | G1 | — |
-| M2 | ⬜ | 1 Feb 2027 | 26 Feb 2027 | G2 | — |
-| M3 | ⬜ | 1 Feb 2027 | 19 Feb 2027 | G3 | — |
-| M4 | ⬜ | 22 Feb 2027 | 19 Mar 2027 | G4 | — |
-| M5 | ⬜ | 22 Mar 2027 | 30 Apr 2027 | G5 | — |
-| M6 | ⬜ | 3 Mei 2027 | 28 Jun 2027 | G6 | — |
+| M1 | ⬜ | 28 Des 2026 | 5 Feb 2027 | G1 | — |
+| M2 | ⬜ | 8 Feb 2027 | 5 Mar 2027 | G2 | — |
+| M3 | ⬜ | 8 Feb 2027 | 26 Feb 2027 | G3 | — |
+| M4 | ⬜ | 1 Mar 2027 | 26 Mar 2027 | G4 | — |
+| M5 | ⬜ | 29 Mar 2027 | 7 Mei 2027 | G5 | — |
+| M6 | ⬜ | 10 Mei 2027 | 19 Jul 2027 | G6 | — |
 
 Status naik hanya jika bukti gate ada di kolom terakhir.
 
@@ -864,8 +910,10 @@ dibiarkan tampil. T0.17 adalah pembersihan awal; T5.9/T5.10 membangun dua yang p
 | MK-14 | Peringkat guru | Tabel ranking dari seed | FR-TCH-02 | hapus, ganti ringkasan privat | M0, M5 |
 | MK-15 | Rewind | Halaman statis, nav aktif | FR-AKD-10 | sembunyikan, v1.1 | M0 |
 | MK-16 | Presensi default "HADIR 06:48" | Dashboard mengarang saat tidak ada record (`ui_builder.go:302-308`) | FR-UI-03 | hapus default | M0 |
+| MK-17 | Roadmap biaya pendidikan | Teks 3 tahun hardcode di templ; tabel `education_cost_roadmaps` tak dipakai | FR-FIN-17 | bangun dari data | M2 |
+| MK-18 | Consent WhatsApp | Tabel `whatsapp_handshake_contacts` tanpa handler; antrean tetap kirim | FR-OPS-07 | bangun di onboarding | M1 |
 
-**Rekap:** 9 dibangun/diperbaiki sampai GA · 2 diperbaiki sebagian (sisa v1.1) ·
+**Rekap:** 11 dibangun/diperbaiki sampai GA · 2 diperbaiki sebagian (sisa v1.1) ·
 4 disembunyikan/ditunda ke v1.1 · 1 dihapus. Tidak ada baris tanpa tujuan.
 
 ---
@@ -1124,3 +1172,136 @@ terkait di-refresh lewat HTMX/OOB; tanpa reload manual. 3) navigasi per peran; t
 **Tepi:** JS mati, HTMX gagal, sesi habis di tengah form, layar 360px, pembaca layar.
 **Acceptance:** uji keyboard 3 alur lolos; tidak ada tombol tanpa aksi; status berubah di layar lain
 setelah aksi; axe tanpa pelanggaran kritis.
+
+### 19.16 Akun, pemulihan & privasi (FR-IDN-14/15, FR-PUB-10, FR-OPS-08)
+
+**Tujuan:** akun bisa dipulihkan tanpa membocorkan data, dan kunci tidak bisa ditebak.
+**Aktor:** semua, Admin TU, kepsek.
+
+**Alur:** 1) lupa sandi: masukkan identitas → respons sama ada/tidak → OTP 6 digit WA, TTL 5 menit,
+3 percobaan → sandi baru → **semua sesi dicabut** → audit. 2) Admin TU: buat akun, reset sandi/MFA,
+nonaktifkan, cabut sesi; alasan wajib; akun tidak dihapus. 3) consent wali saat onboarding:
+checkbox + versi kebijakan + timestamp. 4) kunci: `WESMK_MFA_KEY` ≥32, `WESMK_RECEIPT_SECRET` ≥16,
+`WESMK_CASE_KEY` 32; produksi menolak start bila kurang; rotasi dengan jendela dua kunci.
+
+**Tepi:** nomor tidak terdaftar, OTP dipakai ulang, akun nonaktif, kunci hilang, permintaan hapus data.
+**Acceptance:** OTP kedua → 410; reset mencabut semua sesi; consent menyimpan versi; produksi gagal
+start tanpa kunci; tidak ada fallback MFA ke receipt secret di produksi.
+
+### 19.17 Ujian susulan & remedial (FR-CBT-14)
+
+**Tujuan:** siswa yang berhalangan tetap dinilai adil tanpa membuka celah.
+**Aktor:** guru, piket, kepsek, siswa.
+
+**Alur:** 1) guru/piket ajukan: siswa, ujian asal, alasan (sakit/izin/bencana), bukti, tanggal usul.
+2) kepsek menyetujui → sesi baru dengan durasi & jadwal sendiri. 3) `attempt_kind` = `SUSULAN`
+(nilai terakhir) atau `REMEDIAL` (nilai terbaik, hanya bila < KKM). 4) hasil tertaut ke ujian asal.
+
+**Validasi:** satu susulan per ujian; remedial butuh nilai < KKM; tidak bisa dijadwalkan sendiri;
+geerbang ujian tetap berlaku; audit persetujuan.
+**Tepi:** jadwal bentrok, sesi terkunci, siswa pindah kelas, ujian asal dibatalkan.
+**Acceptance:** siswa tidak bisa membuat sesi sendiri; rapor memakai kebijakan yang tersimpan;
+setiap susulan punya approver + alasan.
+
+### 19.18 Beasiswa, roadmap & pengeluaran (FR-FIN-16/17)
+
+**Tujuan:** keringanan dan rencana biaya bisa dihitung, bukan teks statis.
+**Aktor:** Bendahara, kepsek, ortu, siswa.
+
+**Alur:** 1) beasiswa: jenis, persen, periode; hanya mengubah tagihan **belum dibayar**; >50% butuh
+persetujuan kepsek; audit. 2) roadmap: sisa semester × tarif SPP + biaya sekali (PKL/UKK) + pengeluaran
+alat praktik; tampilkan sudah dibayar vs sisa. 3) pengeluaran: kategori, nominal, tanggal, catatan;
+siswa/ortu hanya melihat miliknya.
+
+**Validasi:** tarif dari tabel; tidak retroaktif untuk tagihan lunas; total roadmap = Σ komponen;
+pengeluaran > 0; akses per siswa.
+**Tepi:** tarif berubah, beasiswa dicabut, siswa lulus, biaya PKL berbeda per jurusan.
+**Acceptance:** mengubah beasiswa tidak mengubah kwitansi lama; roadmap cocok dengan tarif aktif;
+ortu tidak bisa melihat pengeluaran siswa lain.
+
+### 19.19 Consent & antrean WhatsApp (FR-OPS-07)
+
+**Tujuan:** pesan hanya ke nomor yang setuju dan terverifikasi.
+**Aktor:** wali, Admin TU, sistem.
+
+**Alur:** 1) onboarding menyimpan nomor + consent + versi. 2) handshake: kirim PIN/pesan uji → wali
+konfirmasi → `verified`. 3) antrean hanya mengirim bila `verified` dan tidak `opt-out`; status per
+pesan (queued/sent/failed). 4) kata kunci berhenti menghentikan pesan non-darurat.
+
+**Validasi:** nomor `+62`; satu nomor satu wali; retry 3× backoff; pesan darurat tetap dicatat walau
+opt-out; tanpa PII berlebih.
+**Tepi:** nomor berubah, opt-out lalu darurat, provider mati, nomor dipakai dua siswa.
+**Acceptance:** opt-out menghentikan reminder; handshake tersimpan; kegagalan terlihat di antrean.
+
+### 19.20 Audit reset ujian (FR-DEV-04)
+
+**Tujuan:** setiap pembukaan sesi bisa dipertanggungjawabkan.
+**Aktor:** guru, developer, kepsek.
+
+**Alur:** reset/unlock/mass-reset menulis: aktor, siswa, ujian, alasan, waktu, deadline sebelum/sesudah.
+Daftar bisa difilter per guru/siswa/tanggal; hanya developer & kepsek.
+
+**Validasi:** log tidak bisa diubah/dihapus; reset tanpa alasan ditolak; mass-reset mencatat setiap siswa.
+**Tepi:** reset gagal, siswa sudah submit, sesi tidak ada.
+**Acceptance:** setiap reset punya baris audit; mass-reset menghasilkan N baris; tidak ada tombol reset
+tanpa alasan.
+
+---
+
+## 20. Audit traceability
+
+Dijalankan 5 Des 2026 terhadap `main`: **126 route**, **9 nav peran**, **75 tabel**, dan seluruh
+FR. Tujuannya memastikan tidak ada kemampuan di kode yang tidak punya FR, dan tidak ada FR tanpa
+pemilik data.
+
+### 20.1 Temuan
+
+| # | Temuan | Bukti | Keputusan |
+|---|---|---|---|
+| T-01 | Route akun (buat/reset/nonaktif/cabut) tanpa FR | `ui_handlers.go:143-152` | FR-IDN-14 |
+| T-02 | Tidak ada alur lupa sandi mandiri | hanya reset oleh Admin | FR-IDN-15 |
+| T-03 | Beasiswa punya route & fungsi, tanpa FR | `ui_handlers.go:1601`, `UpdateScholarship` | FR-FIN-16 |
+| T-04 | Roadmap biaya statis; tabel `education_cost_roadmaps` tak dipakai | `parent_portal.templ:71-85` | FR-FIN-17, MK-17 |
+| T-05 | Pengeluaran siswa ditulis tanpa FR | `/student/expense/add` | FR-FIN-17 |
+| T-06 | Tidak ada ujian susulan/remedial | daftar route | FR-CBT-14 |
+| T-07 | Tidak ada halaman privasi/consent | daftar route | FR-PUB-10 |
+| T-08 | Tabel consent WA tanpa handler | `003_schema.sql:531` | FR-OPS-07, MK-18 |
+| T-09 | Kunci MFA fallback ke receipt di dev | `config.go:113-116` | FR-OPS-08 |
+| T-10 | Audit reset ujian ada route, tanpa FR | `/developer/resets` | FR-DEV-04 |
+| T-11 | Staging & mapping migrasi data tidak eksplisit | §12 | T6.8 |
+| T-12 | Pentest & hypercare tidak ada | §12 | T6.9, T6.10 |
+| T-13 | Area sekolah (PPDB, perpus, inventaris, UKS, ekskul) tidak dinyatakan keluar | §6.3 | dinyatakan keluar v1.0 |
+| T-14 | `parent_investment_records`, `student_expenses` tanpa pemilik | `003_schema.sql:458-475` | FR-FIN-17 |
+
+### 20.2 Cakupan setelah v3.1
+
+| Ukuran | Jumlah |
+|---|---|
+| FR | 134 (125 + 9 baru) |
+| Lembar spec | 20 (15 + 5 baru) |
+| Gap register | 28, semua punya FR + milestone |
+| Mock register | 18, semua punya keputusan |
+| Task | 90 |
+| Route tanpa FR | 0 (kecuali demo `/state/reset`) |
+| Tabel tanpa pemilik | 0 |
+
+### 20.3 Unknown yang harus dijawab (bukan tugas developer)
+
+| # | Pertanyaan | Pemilik | Batas |
+|---|---|---|---|
+| U-01 | Provider VA & WhatsApp | Kepsek/Bendahara | 11 Jan 2027 |
+| U-02 | Kalender sekolah & tanggal ujian | Kurikulum | sebelum M3 |
+| U-03 | Daftar jurusan, kelas, guru nyata | Admin TU | M1 |
+| U-04 | Kebijakan SPP: prorata, denda, beasiswa | Bendahara | M2 |
+| U-05 | DPO & kebijakan retensi data | Kepsek | M6 |
+| U-06 | Hosting, domain, TLS | Developer | M6 |
+| U-07 | SK tim BK & kewenangan keputusan | Kepsek | M5 |
+| U-08 | Format data lama (Excel/ebook) | Admin TU | M6 |
+
+### 20.4 Cara mengulang audit
+
+1. `grep -o 'HandleFunc("[A-Z]* /[^"]*' internal/httpapi/*.go` → bandingkan dengan §8.
+2. `grep -rho 'CREATE TABLE IF NOT EXISTS [a-z_]*' internal/db/migrations` → setiap tabel harus muncul
+di §11.5 atau dinyatakan arsip.
+3. `NavFor` di `internal/ui/viewmodel.go` → setiap nav harus punya FR.
+4. Setiap FR P0/P1 harus muncul di §19; setiap baris §18.3/§18.4 harus punya keputusan.
