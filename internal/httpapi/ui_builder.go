@@ -811,14 +811,16 @@ func (s *Server) buildStudentPortal(ctx context.Context, doc map[string]any, she
 	}
 
 	var pklPlacement ui.PklPlacementView
-	blobPlacementCount := 0
 	if list := asMapSlice(doc["pklPlacements"]); len(list) > 0 {
 		for _, pm := range list {
 			if strVal(pm, "studentId") == dash.Student.ID {
-				blobPlacementCount++
+				pklPlacement = parsePklPlacement(pm)
+				break
 			}
 		}
-		pklPlacement = parsePklPlacement(list[0])
+		if pklPlacement.ID == "" && len(list) == 1 {
+			pklPlacement = parsePklPlacement(list[0])
+		}
 	}
 
 	pklLogs := make([]ui.PklLogView, 0)
@@ -853,7 +855,7 @@ func (s *Server) buildStudentPortal(ctx context.Context, doc map[string]any, she
 	}
 
 	if placements, logs, journals, ok := s.domainStudentPkl(ctx, user, dash.Student.ID); ok {
-		if len(placements) > 0 && len(placements) >= blobPlacementCount {
+		if len(placements) > 0 {
 			pklPlacement = pklPlacementViewFromDomain(placements[0])
 		}
 		if len(logs) >= len(pklLogs) && len(pklLogs) > 0 {

@@ -239,26 +239,44 @@ func GradeTaskSubmission(doc map[string]any, taskID string, score int, now time.
 	return ErrNotFound
 }
 
-// AddPklCheckin validates GPS distance with Haversine and records a PKL attendance log.
+// AddPklCheckin validates posted GPS coordinates with Haversine and records a
+// PKL attendance log. Missing or out-of-range coordinates are rejected: the
+// server never invents a location, EXIF verification, or a selfie.
 func AddPklCheckin(doc map[string]any, studentID string, lat, lng float64, now time.Time) error {
 	student := findStudent(doc, studentID)
 	if student == nil {
 		return ErrNotFound
 	}
+	if lat < -90 || lat > 90 || lng < -180 || lng > 180 || (lat == 0 && lng == 0) {
+		return ErrInvalid
+	}
 	placements := asList(doc["pklPlacements"])
+	if len(placements) == 0 {
+		return ErrUnavailable
+	}
 	var placement map[string]any
-	if len(placements) > 0 {
+	for _, item := range placements {
+		if candidate := asMap(item); candidate != nil && text(candidate["studentId"]) == studentID {
+			placement = candidate
+			break
+		}
+	}
+	if placement == nil {
+		// Legacy placements predate the student link. Only accept an unlinked
+		// list when it is unambiguous (a single partner).
+		if len(placements) != 1 {
+			return ErrUnavailable
+		}
 		placement = asMap(placements[0])
 	}
-	targetLat, _ := number(placement["gpsLat"])
-	targetLng, _ := number(placement["gpsLng"])
+	targetLat, okLat := number(placement["gpsLat"])
+	targetLng, okLng := number(placement["gpsLng"])
+	if !okLat || !okLng {
+		return ErrUnavailable
+	}
 	radius, _ := number(placement["radiusMeters"])
 	if radius <= 0 {
 		radius = 100
-	}
-	if lat == 0 && lng == 0 {
-		lat = targetLat + 0.00015
-		lng = targetLng + 0.00012
 	}
 	dist := CalculateHaversineMeters(lat, lng, targetLat, targetLng)
 	status := "VALID_IN_RADIUS"
@@ -266,17 +284,17 @@ func AddPklCheckin(doc map[string]any, studentID string, lat, lng float64, now t
 		status = "OUT_OF_GEOFENCE"
 	}
 	entry := map[string]any{
-		"id":               fmt.Sprintf("pkl-att-%04d", now.UnixNano()%10000),
-		"studentId":        studentID,
-		"studentName":      text(student["fullName"]),
-		"companyName":      text(placement["companyName"]),
-		"timestamp":        now.In(time.FixedZone("WIB", 7*3600)).Format("2006-01-02 15:04 WIB"),
-		"studentLat":       lat,
-		"studentLng":       lng,
-		"distanceMeters":   dist,
-		"geofenceStatus":   status,
-		"exifVerified":     true,
-		"selfiePreviewUrl": "https://images.unsplash.com/photo-1581092921461-eab62e97a780?w=300",
+		"id":             fmt.Sprintf("pkl-att-%04d", now.UnixNano()%10000),
+		"studentId":      studentID,
+		"studentName":    text(student["fullName"]),
+		"placementId":    text(placement["id"]),
+		"companyName":    text(placement["companyName"]),
+		"timestamp":      now.In(time.FixedZone("WIB", 7*3600)).Format("2006-01-02 15:04 WIB"),
+		"studentLat":     lat,
+		"studentLng":     lng,
+		"distanceMeters": dist,
+		"geofenceStatus": status,
+		"exifVerified":   false,
 	}
 	doc["pklAttendanceLogs"] = append([]any{entry}, asList(doc["pklAttendanceLogs"])...)
 	return nil

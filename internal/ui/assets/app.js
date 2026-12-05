@@ -800,7 +800,39 @@
     }
   }
 
-  // 5. Rewind Story slides
+  // 5. PKL check-in: capture the browser's real position before submitting.
+  // The server rejects missing coordinates instead of inventing a location.
+  function initPklCheckin() {
+    document.querySelectorAll("[data-pkl-checkin]").forEach(function (form) {
+      if (form._geoBound) return;
+      form._geoBound = true;
+      form.addEventListener("submit", function (event) {
+        if (form.dataset.geoReady === "1") return;
+        event.preventDefault();
+        var status = form.querySelector("[data-geo-status]");
+        if (!navigator.geolocation) {
+          if (status) status.textContent = "Perangkat ini tidak mendukung GPS. Hubungi Guru PKL.";
+          return;
+        }
+        if (status) status.textContent = "Mengambil lokasi GPS...";
+        navigator.geolocation.getCurrentPosition(
+          function (pos) {
+            form.querySelector("[data-geo-lat]").value = pos.coords.latitude;
+            form.querySelector("[data-geo-lng]").value = pos.coords.longitude;
+            form.dataset.geoReady = "1";
+            if (status) status.textContent = "Lokasi didapat. Mengirim presensi...";
+            form.requestSubmit();
+          },
+          function () {
+            if (status) status.textContent = "Lokasi tidak tersedia. Izinkan akses lokasi lalu coba lagi.";
+          },
+          { enableHighAccuracy: true, timeout: 10000 }
+        );
+      });
+    });
+  }
+
+  // 6. Rewind Story slides
   function initRewindSlides() {
     var container = document.querySelector("[data-rewind-deck]");
     if (!container || container._bound) return;
@@ -1373,6 +1405,7 @@
     });
     focusFormError();
     initCbtKiosk();
+    initPklCheckin();
     initRewindSlides();
     initMysteryOrb();
     initMobileCards();
@@ -1391,6 +1424,7 @@
   document.addEventListener("htmx:afterSwap", function () {
     focusFormError();
     initCbtKiosk();
+    initPklCheckin();
     initRewindSlides();
     initMysteryOrb();
     initMobileCards();

@@ -1422,13 +1422,20 @@ func (s *Server) handleStudentPklCheckinForm(w http.ResponseWriter, r *http.Requ
 		redirectWithFlash(w, r, "/", "Akun ini belum terhubung ke profil siswa. Hubungi Admin TU.", "danger")
 		return
 	}
-	if err := s.mutateStateDoc(r.Context(), func(doc map[string]any) error {
-		return state.AddPklCheckin(doc, studentID, 0, 0, time.Now())
-	}); err != nil {
-		redirectWithFlash(w, r, "/student/academic", "Perubahan gagal disimpan: "+err.Error(), "danger")
+	_ = r.ParseForm()
+	lat, errLat := strconv.ParseFloat(r.FormValue("lat"), 64)
+	lng, errLng := strconv.ParseFloat(r.FormValue("lng"), 64)
+	if errLat != nil || errLng != nil {
+		redirectWithFlash(w, r, "/student/academic", "Lokasi GPS tidak terbaca. Aktifkan izin lokasi lalu coba lagi.", "danger")
 		return
 	}
-	redirectWithFlash(w, r, "/student/academic", "Presensi GPS Haversine & validasi EXIF di lokasi mitra DUDI berhasil dicatat.", "success")
+	if err := s.mutateStateDoc(r.Context(), func(doc map[string]any) error {
+		return state.AddPklCheckin(doc, studentID, lat, lng, time.Now())
+	}); err != nil {
+		redirectWithFlash(w, r, "/student/academic", "Presensi gagal dicatat: "+err.Error(), "danger")
+		return
+	}
+	redirectWithFlash(w, r, "/student/academic", "Presensi lokasi tercatat dan jarak ke titik mitra sudah dihitung server.", "success")
 }
 
 func (s *Server) handleStudentPklJournalForm(w http.ResponseWriter, r *http.Request) {

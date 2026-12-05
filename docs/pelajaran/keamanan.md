@@ -81,3 +81,9 @@ Masalah: setiap laporan langsung dianggap 12 pelapor dengan hash klaster acak, d
 Penyebab: nilai contoh dipindah ke jalur tulis, bukan hanya data demo.
 Perbaikan: hapus `distinctClusterCount`/`reporterClusterHash` dari laporan baru, UI menampilkan lokasi & waktu, copy tidak lagi mengklaim enkripsi (menyusul FR-BLY-03).
 Verifikasi: `go vet ./...` dan `go test ./...` hijau; laporan baru tidak lagi punya angka klaster.
+
+## 2026-12-05 — check-in PKL mengarang lokasi
+Masalah: `POST /student/pkl/checkin` mengirim 0,0 lalu server mengganti dengan koordinat dekat mitra, menandai EXIF terverifikasi dan selfie Unsplash; merge klien juga menerima log PKL buatan siswa.
+Penyebab: jalur tulis memakai nilai contoh agar demo selalu "berhasil".
+Perbaikan: endpoint membaca `lat`/`lng` asli dari browser, menolak koordinat kosong/di luar rentang, memakai penempatan milik siswa (ambigu = `ErrUnavailable`), menghitung jarak di server, tidak mengklaim EXIF/selfie; `pklAttendanceLogs` dihapus dari `MergeOwned`.
+Verifikasi: test koordinat kosong, dalam/luar radius, penempatan siswa, ambigu, dan merge klien ditolak; `go vet ./...` dan `go test ./...` hijau.

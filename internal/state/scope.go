@@ -224,7 +224,8 @@ func MergeOwned(existing, incoming map[string]any, access Access) (map[string]an
 			rec["status"] = "TERKIRIM"
 			delete(rec, "score")
 		})
-		appendRecords(existing, incoming, "pklAttendanceLogs", access.StudentID, nil)
+		// PKL attendance is written only by the geofence endpoint; a client
+		// snapshot must not be able to submit its own coordinates or status.
 		appendRecords(existing, incoming, "pklJournals", access.StudentID, func(rec map[string]any) {
 			rec["supervisorApproved"] = false
 			rec["teacherApproved"] = false

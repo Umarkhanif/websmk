@@ -845,6 +845,7 @@
   "pklPlacements": [
     {
       "id": "pkl-telkom-01",
+      "studentId": "std-budi-01",
       "companyName": "PT Telkom Akses Regional 2",
       "industrySector": "Telekomunikasi & Jaringan Fiber Optik",
       "address": "Jl. Letjen S. Parman No. 8, Tomang, Jakarta Barat",

@@ -837,12 +837,22 @@ templ StudentPortal(data ui.StudentPortalPage) {
 				</div>
 
 				<div class="grid-2">
-					<form method="post" action="/student/pkl/checkin" class="info-strip form-stack">
+					if data.PklPlacement.ID == "" {
+						<div class="info-strip form-stack">
+							<h4>Presensi Lokasi (GPS)</h4>
+							<p class="muted">Penempatan PKL belum ditetapkan Admin TU. Presensi dibuka setelah mitra DUDI dan titik geofence terhubung ke akun ini.</p>
+						</div>
+					} else {
+					<form method="post" action="/student/pkl/checkin" class="info-strip form-stack" data-pkl-checkin>
 						<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
-						<h4>Presensi Geotagging &amp; Selfie</h4>
-						<p class="muted">Titik Lokasi: <span class="mono">{ fmt.Sprintf("%.4f, %.4f", data.PklPlacement.GpsLat, data.PklPlacement.GpsLng) }</span></p>
+						<input type="hidden" name="lat" data-geo-lat/>
+						<input type="hidden" name="lng" data-geo-lng/>
+						<h4>Presensi Lokasi (GPS)</h4>
+						<p class="muted">Titik mitra: <span class="mono">{ fmt.Sprintf("%.4f, %.4f", data.PklPlacement.GpsLat, data.PklPlacement.GpsLng) }</span>. Browser akan meminta izin lokasi; jarak dihitung di server.</p>
+						<p class="muted" data-geo-status>Lokasi belum diambil.</p>
 						<button type="submit" class="button button-primary button-small">Check-In GPS Sekarang</button>
 					</form>
+					}
 
 					<form method="post" action="/student/pkl/journal" class="info-strip form-stack">
 						<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
