@@ -1524,7 +1524,7 @@ func (s *Server) buildPiketPortal(ctx context.Context, shell ui.RoleShell) ui.Pi
 			for _, row := range rows {
 				gateLogs = append(gateLogs, ui.GateLogView{
 					ID: row.ID, NISN: row.NISN, StudentName: row.StudentName, LogType: row.LogType,
-					Reason: row.Reason, RecordedAt: row.RecordedAt, QrPassHash: row.PassCode,
+					Reason: row.Reason, RecordedAt: row.RecordedAt,
 				})
 			}
 		}

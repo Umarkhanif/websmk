@@ -297,7 +297,6 @@ type GateLogView struct {
 	LogType     string
 	Reason      string
 	RecordedAt  string
-	QrPassHash  string
 }
 
 type TeacherImpactView struct {

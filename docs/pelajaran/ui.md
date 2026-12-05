@@ -149,3 +149,8 @@ Penyebab: Salah membaca `.card-subtemplate` (height:450px) dan menganggap hover 
 Perbaikan: Kartu `height:450px` + hover absolut terpusat, kontainer bertingkat 1290/1110/930/690/510, heading 60px, intro 24px, statistik 80px teal.
 Catatan: padding horizontal section membuat `100% - 90px` terpotong dua kali; padding sisi dipindah ke wrapper.
 Verifikasi: CDP 1500/1280/1080/950/760 → wrap 1290/1110/930/690/510, hero 1420×650 lalu 950×380, kartu 300/255/450/690.
+
+## 2026-12-05 — kode pass gerbang yang tidak pernah divalidasi
+Masalah: setiap log gerbang membuat kode acak "PASS-…" lalu menampilkannya sebagai "Kode Pass"/hash, padahal tidak ada kartu atau QR yang divalidasi.
+Perbaikan: kode tidak lagi dibuat/ditampilkan; kolom di tabel gerbang dan field `QrPassHash` dihapus. QR asli menyusul v1.1.
+Verifikasi: `templ generate`, `go vet ./...`, `go test ./...` hijau.

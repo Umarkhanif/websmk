@@ -2261,18 +2261,12 @@ func (s *Server) handlePiketGateLogForm(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	_ = r.ParseForm()
-	passBytes := make([]byte, 4)
-	if _, err := rand.Read(passBytes); err != nil {
-		renderInternalError(w, r)
-		return
-	}
-	passCode := "PASS-" + strings.ToUpper(hex.EncodeToString(passBytes))
 	if _, err := s.storeDB.CreateGateLog(r.Context(), r.FormValue("nisn"), r.FormValue("log_type"),
-		r.FormValue("reason"), passCode, authVal.user.ID); err != nil {
+		r.FormValue("reason"), "", authVal.user.ID); err != nil {
 		redirectWithFlash(w, r, "/piket/dashboard", "Log gerbang gagal disimpan: "+err.Error(), "danger")
 		return
 	}
-	redirectWithFlash(w, r, "/piket/dashboard", "Log gerbang tersimpan dengan kode pass "+passCode+".", "success")
+	redirectWithFlash(w, r, "/piket/dashboard", "Log gerbang tersimpan.", "success")
 }
 
 func (s *Server) teacherOwnsTask(ctx context.Context, user *model.User, doc map[string]any, taskID string) bool {
