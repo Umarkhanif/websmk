@@ -297,14 +297,13 @@ func (s *Server) buildStudentDashboard(ctx context.Context, doc map[string]any, 
 		hasDisp = true
 		break
 	}
-	isCleared := !hasInvoice || invoice.IsPaid || hasDisp
+	// The exam gate must have exactly one definition; the UI only mirrors it.
+	isCleared, _ := state.ExamEligible(doc, student.ID, time.Now())
 
+	// No record means no record. Never show a fabricated HADIR 06:48.
 	att := ui.AttendanceView{
-		Status:      "HADIR_GERBANG",
-		StatusLabel: ui.StatusLabel("HADIR_GERBANG"),
 		Label:       "Presensi Hari Ini",
-		Time:        "06:48 WIB",
-		Source:      "Tap Kartu RFID Gerbang Utama",
+		StatusLabel: "Belum tercatat",
 	}
 	for _, aMap := range asMapSlice(doc["attendances"]) {
 		if strVal(aMap, "studentId") == student.ID {

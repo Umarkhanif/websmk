@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"errors"
 	"net/http"
 	"time"
 
@@ -117,7 +118,12 @@ func (s *Server) handleStartExam(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var deadline time.Time
+	denied := ""
 	err := s.mutateStateDoc(r.Context(), func(doc map[string]any) error {
+		if ok, reason := state.ExamEligible(doc, studentID, time.Now()); !ok {
+			denied = reason
+			return state.ErrForbidden
+		}
 		value, err := state.StartExam(doc, studentID, time.Now(), 90*time.Minute)
 		if err != nil {
 			return err
@@ -126,6 +132,13 @@ func (s *Server) handleStartExam(w http.ResponseWriter, r *http.Request) {
 		return nil
 	})
 	if err != nil {
+		if errors.Is(err, state.ErrForbidden) {
+			if denied == "" {
+				denied = "tidak memenuhi syarat administrasi"
+			}
+			writeError(w, http.StatusForbidden, "Ujian belum bisa dimulai: "+denied+".")
+			return
+		}
 		writeError(w, http.StatusBadRequest, "Gagal memulai ujian.")
 		return
 	}

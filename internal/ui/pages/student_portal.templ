@@ -313,7 +313,6 @@ templ StudentPortal(data ui.StudentPortalPage) {
 					</div>
 				</section>
 			} else {
-				<div hx-post="/api/learning/exam/start" hx-trigger="load" hx-swap="none" hidden></div>
 				<form id="cbt-violation-form" method="post" action="/student/proctor-status" hidden>
 					<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
 					<input type="hidden" name="status" value="LOCKED"/>
@@ -342,7 +341,8 @@ templ StudentPortal(data ui.StudentPortalPage) {
 							</div>
 						</div>
 						<div class="leader-actions">
-							<button type="button" class="button button-primary button-large" data-cbt-enter-fullscreen>
+							<button type="button" class="button button-primary button-large" data-cbt-enter-fullscreen
+								hx-post="/api/learning/exam/start" hx-trigger="click" hx-swap="none">
 								@components.Icon("maximize", "icon")
 								<span>Masuk Layar Penuh &amp; Mulai Ujian</span>
 							</button>

@@ -63,3 +63,9 @@ Masalah: PIN DUDI tercetak di halaman publik, bocor di pesan error, dan endpoint
 Penyebab: hint literal di template, error menyertakan PIN benar, PIN plaintext di `app_state` dan payload siswa.
 Perbaikan: hint dihapus, error generik, PIN di-hash (legacy di-upgrade), redaksi di `ScopedView`/`StaffView`, rate limit 20/10 menit.
 Verifikasi: test hashing, error tanpa kebocoran, redaksi payload, dan render template tanpa PIN; `go test ./...` hijau.
+
+## 2026-12-05 — gerbang ujian hanya di UI
+Masalah: siswa menunggak tetap bisa memulai ujian lewat `POST /api/learning/exam/start`; tombol hanya disembunyikan, dan timer mulai otomatis saat halaman dibuka.
+Penyebab: handler tidak memeriksa tagihan/dispensasi, dan `hx-trigger="load"` di kiosk memulai sesi tanpa aksi siswa.
+Perbaikan: `state.ExamEligible` jadi satu-satunya definisi (semua tagihan lunas atau dispensasi aktif), dipakai handler dan badge UI; timer mulai saat tombol "Masuk Layar Penuh & Mulai Ujian" diklik; presensi tanpa record tidak lagi menampilkan HADIR 06:48.
+Verifikasi: 6 test eligibility (tanpa tagihan, lunas, sebagian, dispensasi aktif/kedaluwarsa, siswa tidak dikenal); `go vet ./...` dan `go test ./...` hijau.
