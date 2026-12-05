@@ -278,12 +278,29 @@ func (p *Postgres) CreateGateLog(ctx context.Context, nisn, logType, reason, pas
 		return GateLogEntry{}, errors.New("NISN dan jenis log wajib diisi")
 	}
 	var entry GateLogEntry
+	// Late gate entries also create a discipline violation linked to the
+	// student UUID from the students table. The old blob path invented
+	// "std-"+NISN, which never matched a real student.
 	err := p.pool.QueryRow(ctx, `
-		INSERT INTO gate_logs (student_id, nisn, student_name, log_type, reason, pass_code, created_by_user_id)
-		SELECT s.id, s.nisn, COALESCE(s.full_name, ''), $2, $3, $4, NULLIF($5, '')
-		FROM students s WHERE s.nisn = $1
-		RETURNING id::text, nisn, student_name, log_type, reason, pass_code,
-		          to_char(recorded_at AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI')
+		WITH target AS (
+			SELECT id, nisn, COALESCE(full_name, '') AS full_name
+			FROM students WHERE nisn = $1
+		), inserted AS (
+			INSERT INTO gate_logs (student_id, nisn, student_name, log_type, reason, pass_code, created_by_user_id)
+			SELECT id, nisn, full_name, $2, $3, $4, NULLIF($5, '')
+			FROM target
+			RETURNING id, nisn, student_name, log_type, reason, pass_code, recorded_at
+		), violation AS (
+			INSERT INTO student_violations (student_id, article_id, source_type, points_deducted)
+			SELECT target.id,
+			       (SELECT id FROM discipline_articles WHERE code = 'PASAL-02'),
+			       'GATE_TAP',
+			       COALESCE((SELECT points FROM discipline_articles WHERE code = 'PASAL-02'), 5)
+			FROM target WHERE $2 = 'TERLAMBAT_MASUK'
+		)
+		SELECT id::text, nisn, student_name, log_type, reason, pass_code,
+		       to_char(recorded_at AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI')
+		FROM inserted
 	`, nisn, logType, strings.TrimSpace(reason), passCode, createdBy).Scan(
 		&entry.ID, &entry.NISN, &entry.StudentName, &entry.LogType, &entry.Reason, &entry.PassCode, &entry.RecordedAt)
 	if err != nil {

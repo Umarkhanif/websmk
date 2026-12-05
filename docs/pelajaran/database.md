@@ -72,3 +72,8 @@ Penyebab: belum ada operasi rollover dan kelas dipakai sebagai slot lintas tahun
 Perbaikan: `RolloverStudents` memetakan kelas asal ke kelas tujuan sejurusan/tingkat berikutnya, meluluskan tingkat 12, memindahkan siswa aktif beserta `classroom_name`/`major_code`, lalu mengaktifkan tahun tujuan dalam satu transaksi. Kelas tujuan harus kosong; proses dari tingkat tertinggi lebih dulu agar slot XII turun ke XI dan XI ke X. Audit mencatat jumlah naik/lulus dan pemetaannya.
 Verifikasi: test integrasi Postgres untuk penolakan mapping tidak valid, rantai X→XI→XII + kelulusan XII, sinkronisasi profil, dan aktivasi tahun; E2E Admin TU.
 Pelajaran: rollover harus memproses tingkat tertinggi lebih dulu. Tanpa urutan itu, siswa XI dan X bisa bercampur di kelas tujuan yang belum dikosongkan.
+
+## 2026-12-05 — pelanggaran gerbang tanpa siswa nyata
+Masalah: fungsi blob mengarang NISN/nama default dan memakai `studentId` "std-"+NISN yang tidak pernah cocok; jalur DB tidak mencatat pelanggaran sama sekali.
+Perbaikan: hapus `AddGateLog`; `CreateGateLog` menulis `student_violations` memakai `students.id` asli (PASAL-02, 5 poin) untuk `TERLAMBAT_MASUK` dalam CTE yang sama.
+Verifikasi: migrasi 001–017 di Postgres 16 + query CTE manual (link `t`, 5 poin, log non-terlambat tidak membuat pelanggaran); `go vet`/`go test` hijau.

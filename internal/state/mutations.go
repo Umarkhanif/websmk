@@ -1003,41 +1003,6 @@ func AssignInvalTeacher(doc map[string]any, classroomID, teacherName, taskNote s
 	}
 }
 
-// AddGateLog records a student gate entry/exit and auto-triggers PASAL-02 if late.
-func AddGateLog(doc map[string]any, nisn, studentName, logType, reason string, now time.Time) {
-	if strings.TrimSpace(nisn) == "" {
-		nisn = "0058471292"
-	}
-	if strings.TrimSpace(studentName) == "" {
-		studentName = "Deni Kurniawan (XII TKJ 1)"
-	}
-	entry := map[string]any{
-		"id":          fmt.Sprintf("gt-%04d", now.UnixNano()%10000),
-		"nisn":        strings.TrimSpace(nisn),
-		"studentName": strings.TrimSpace(studentName),
-		"logType":     logType,
-		"reason":      strings.TrimSpace(reason),
-		"recordedAt":  now.In(time.FixedZone("WIB", 7*3600)).Format("2006-01-02 15:04 WIB"),
-		"qrPassHash":  "PASS-GATE-" + randomHex(3),
-	}
-	doc["piketGateLogs"] = append([]any{entry}, asList(doc["piketGateLogs"])...)
-
-	if logType == "TERLAMBAT_MASUK" {
-		v := map[string]any{
-			"id":             fmt.Sprintf("v-%04d", now.UnixNano()%10000),
-			"studentId":      "std-" + nisn,
-			"studentName":    strings.TrimSpace(studentName),
-			"articleCode":    "PASAL-02",
-			"articleTitle":   fmt.Sprintf("Keterlambatan Masuk Gerbang >15m (%s)", strings.TrimSpace(reason)),
-			"sourceType":     "GATE_TAP",
-			"pointsDeducted": 5,
-			"status":         "TERCATAT",
-			"createdAt":      now.UTC().Format(time.RFC3339),
-		}
-		doc["violations"] = append([]any{v}, asList(doc["violations"])...)
-	}
-}
-
 // VerifyStudentDoc approves or rejects a student document in the Admin TU queue.
 func VerifyStudentDoc(doc map[string]any, docID string, approved bool, rejectReason string) {
 	for _, item := range asList(doc["studentDocuments"]) {

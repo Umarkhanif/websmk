@@ -35,6 +35,7 @@ func TestPortalOperationsUseNormalizedData(t *testing.T) {
 	nisn := fmt.Sprintf("%010d", suffix)
 	classID := ""
 	t.Cleanup(func() {
+		_, _ = pool.Exec(context.Background(), `DELETE FROM student_violations WHERE student_id IN (SELECT id FROM students WHERE nisn = $1)`, nisn)
 		_, _ = pool.Exec(context.Background(), `DELETE FROM gate_logs WHERE nisn = $1`, nisn)
 		_, _ = pool.Exec(context.Background(), `DELETE FROM substitute_assignments WHERE teacher_id = $1`, teacherID)
 		_, _ = pool.Exec(context.Background(), `DELETE FROM class_journals WHERE teacher_id = $1`, teacherID)
@@ -121,6 +122,16 @@ func TestPortalOperationsUseNormalizedData(t *testing.T) {
 	log, err := service.CreateGateLog(ctx, nisn, "TERLAMBAT_MASUK", "Uji", "PASS-UJI", teacherID)
 	if err != nil || log.StudentName != "Siswa Uji" {
 		t.Fatalf("gate log = %+v, %v", log, err)
+	}
+	var violationLinked bool
+	if err := pool.QueryRow(ctx, `
+		SELECT EXISTS (
+			SELECT 1 FROM student_violations v
+			JOIN students s ON s.id = v.student_id
+			WHERE s.nisn = $1 AND v.source_type = 'GATE_TAP' AND v.points_deducted > 0
+		)
+	`, nisn).Scan(&violationLinked); err != nil || !violationLinked {
+		t.Fatalf("late gate violation linked = %v, err = %v", violationLinked, err)
 	}
 	if _, err := service.CreateSubstituteAssignment(ctx, scheduleID, teacherID, "Titipan", teacherID, date); err != nil {
 		t.Fatalf("substitute: %v", err)
