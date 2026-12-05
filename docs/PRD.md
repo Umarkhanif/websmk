@@ -1,9 +1,9 @@
-# PRD WESMK v2.3 — Jalur Sampai Beres
+# PRD WESMK v3.0 — Jalur Sampai Beres
 
-**Versi:** 2.3 (menggantikan v2.2)
+**Versi:** 3.0 (menggantikan v2.3)
 **Tanggal:** 5 Desember 2026
 **Status:** aktif — satu-satunya acuan produk & urutan kerja
-**Target GA:** 11 Juni 2027 (1 sekolah, data nyata, 1 semester)
+**Target GA:** 28 Juni 2027 (1 sekolah, data nyata, 1 semester)
 **Basis kode:** `main` @ 5 Des 2026 — 21.564 baris Go, 5.951 baris templ, 17 migrasi, 75 tabel, 49 file test
 **Dokumen pendamping:** [`review-2026-12-05.md`](review-2026-12-05.md), [`PETA-PROYEK.md`](PETA-PROYEK.md)
 
@@ -20,7 +20,7 @@
 | Report bullying | FR-DSC-03/04 | **12 FR baru** (FR-BLY) + alur penanganan & perlindungan pelapor |
 | Deteksi jam kosong | dianggap ✅ | diakui mock (`cls-1`), dibangun ulang di M4 |
 | Kebutuhan fungsional | 102 FR | **123 FR** (21 baru) |
-| Target GA | 24 Mei 2027 | **11 Juni 2027** (+2,5 minggu) |
+| Target GA | 24 Mei 2027 | **28 Juni 2027** |
 
 ### Perubahan v2.2 → v2.3
 
@@ -31,6 +31,15 @@
 | Mock register | 15 | **16** (presensi default HADIR) |
 | Task M0 | 18 | **19** (hapus status default palsu) |
 | Syarat GA | 11 | **12** (rantai lintas fitur terbukti) |
+
+### Perubahan v2.3 → v3.0
+
+| Hal | v2.3 | v3.0 |
+|---|---|---|
+| Kedalaman rencana | FR satu baris | **§19: 15 spesifikasi fitur** — alur, state, validasi, kasus tepi, acceptance |
+| Konsistensi | belum diaudit | **13 temuan** diperbaiki (RPO, bobot rapor, durasi ujian, SLA, dll.) |
+| Target GA | 11 Jun 2027 | **28 Jun 2027** — 286 dev-days tidak muat di 26,5 minggu |
+| Syarat mulai task | FR ada | FR + spec §19 + acceptance |
 
 ---
 
@@ -134,7 +143,7 @@ Yayasan bukan peran v1.0 (D-02). Publik: `/`, `/login`, `/login/mfa`, `/verify/{
 
 ## 6. Ruang lingkup
 
-### 6.1 v1.0 — GA (11 Juni 2027)
+### 6.1 v1.0 — GA (28 Juni 2027)
 
 Integritas + fondasi tagihan (M0), platform + administrasi (M1), keuangan penuh (M2), CBT (M3),
 akademik + deteksi jam kosong + timer kuis server (M4), peran lain + **penilaian guru nyata**
@@ -380,6 +389,7 @@ Menggantikan alur "1 laporan = 12 klaster".
 | BR-16 | **Skor guru wajib punya sampel minimum, bukti, dan hak jawab; tidak untuk keputusan otomatis** |
 | BR-17 | **Identitas pelapor bullying terenkripsi; akses dicatat; tidak ada sanksi karena melapor** |
 | BR-18 | **Fitur yang belum nyata tidak boleh tampil seolah jalan** — sembunyikan atau tandai |
+| BR-19 | Ambang poin 50 = **usulan** konseling, 100 = tinjauan kepsek; keduanya tidak menjatuhkan sanksi otomatis |
 
 ---
 
@@ -526,7 +536,7 @@ Des        Jan        Feb        Mar        Apr        Mei        Jun
 | **M3** | CBT siap ujian nyata | 19 Feb 2027 | 3 mg | 1.000 sesi; 0 kebocoran kunci; 0 cara menambah waktu |
 | **M4** | Akademik + operasional | 19 Mar 2027 | 4 mg | rapor reproducible; rekap; **deteksi jam kosong nyata**; timer kuis server |
 | **M5** | Peran lain + keadilan + keselamatan | 30 Apr 2027 | 6 mg | **guru & bullying nyata**; E2E 9 peran; IDOR hijau; 0 mock |
-| **M6** | Pilot & GA | 11 Jun 2027 | 6 mg | §1.1 dua belas syarat terpenuhi |
+| **M6** | Pilot & GA | 28 Jun 2027 | 8 mg | §1.1 dua belas syarat terpenuhi |
 
 Gagal gate = potong scope, bukan turunkan standar.
 
@@ -665,8 +675,8 @@ M0 ──▶ M1 (platform + admin) ──▶ M2 (uang) ──▶ M6
 | M6 | 24 | pilot |
 | **Total** | **249** | +15% ≈ **286 dev-days** |
 
-286 dev-days ≈ 2 developer × 28 minggu efektif. Satu developer ≈ 51 minggu.
-Target 11 Juni 2027 memakai 2 developer.
+286 dev-days ≈ 2 developer × 29 minggu efektif. Satu developer ≈ 52 minggu.
+Target 28 Juni 2027 memakai 2 developer, dengan M6 sebagai buffer.
 
 ---
 
@@ -684,6 +694,7 @@ Target 11 Juni 2027 memakai 2 developer.
 9. Tidak ada tombol mati, copy campur bahasa, atau angka mock.
 10. `go vet` + `go test` hijau.
 11. Tracker §15, gap register §18.3, mock register §18.4 diperbarui.
+12. FR P0/P1 punya lembar spec §19 dan acceptance-nya diuji.
 
 ### 13.2 Checklist rilis
 `go vet` ✅ · `go test` ✅ · templ tanpa diff · migrasi DB kosong & berisi ✅ · `govulncheck` bersih ·
@@ -722,7 +733,7 @@ runbook · rollback diuji.
 | M3 | ⬜ | 1 Feb 2027 | 19 Feb 2027 | G3 | — |
 | M4 | ⬜ | 22 Feb 2027 | 19 Mar 2027 | G4 | — |
 | M5 | ⬜ | 22 Mar 2027 | 30 Apr 2027 | G5 | — |
-| M6 | ⬜ | 3 Mei 2027 | 11 Jun 2027 | G6 | — |
+| M6 | ⬜ | 3 Mei 2027 | 28 Jun 2027 | G6 | — |
 
 Status naik hanya jika bukti gate ada di kolom terakhir.
 
@@ -759,6 +770,7 @@ Status naik hanya jika bukti gate ada di kolom terakhir.
 5. Gate gagal = potong scope.
 6. Satu PR = satu task ID.
 7. Setiap baris register harus **selesai, ditunda, atau dihapus** dengan keputusan.
+8. Task P0/P1 tidak dimulai sebelum spec §19 dan acceptance-nya ada.
 
 ---
 
@@ -855,3 +867,260 @@ dibiarkan tampil. T0.17 adalah pembersihan awal; T5.9/T5.10 membangun dua yang p
 
 **Rekap:** 9 dibangun/diperbaiki sampai GA · 2 diperbaiki sebagian (sisa v1.1) ·
 4 disembunyikan/ditunda ke v1.1 · 1 dihapus. Tidak ada baris tanpa tujuan.
+
+---
+
+## 19. Spesifikasi fitur
+
+FR di §8 menjawab *apa*. Bagian ini menjawab *bagaimana*, cukup detail untuk dikerjakan tanpa
+menebak. Aturan: **satu FR P0/P1 tanpa lembar spec tidak boleh masuk sprint.**
+
+Format tiap lembar: tujuan · aktor · alur · state · validasi · kasus tepi · acceptance.
+Angka yang tertulis di sini adalah keputusan, bukan contoh.
+
+### 19.0 Temuan audit & koreksi
+
+| # | Temuan | Bukti / konflik | Koreksi |
+|---|---|---|---|
+| A-01 | 286 dev-days tidak muat 26,5 minggu | 286 ÷ 2 = 143 hari = 28,6 minggu | GA 28 Jun 2027; M6 8 mg sebagai buffer |
+| A-02 | RPO 15 menit vs "backup harian" | dump harian = RPO 24 jam | base harian + **arsip WAL**; restore drill bulanan |
+| A-03 | Rapor disebut konfigurabel, bobot hardcode | `math.go:10-13` | simpan bobot per tahun; default 35/25/25/15 |
+| A-04 | Durasi ujian dari jadwal vs 90 menit tetap | `learning_handlers.go:121` | durasi per jadwal; 90 menit hanya default |
+| A-05 | "MFA 4 peran" tanpa daftar | §8.1 | Admin TU, Bendahara, Kepsek, Developer |
+| A-06 | Dispensasi: periode & URL dokumen dikarang | `mutations.go:544,547` | periode dari konteks; dokumen wajib diunggah |
+| A-07 | Gerbang ujian ambigu: tagihan mana? | FR-FIN-07 | semua tagihan periode aktif; satu fungsi `ExamEligible` |
+| A-08 | SLA bullying "1×24 jam" tanpa jam kerja | FR-BLY-05 | jam sekolah; kasus berat 4 jam wall-clock |
+| A-09 | Ambang sampel dampak guru tidak ada | FR-TCH-04 | ≥20 siswa, ≥3 asesmen, ≥10 sesi |
+| A-10 | Retensi 90 hari vs kebutuhan audit | BR-11 | log teknis 90 hari; audit keuangan 5 tahun |
+| A-11 | Satu sesi aktif vs multi-perangkat | FR-PUB-07 | tetap satu; login baru mencabut sesi lama |
+| A-12 | Multi-anak v1.1 vs akun ortu duplikat | FR-IDN-02 | batas v1.0 dicatat; dedupe nomor HP v1.1 |
+| A-13 | Alert piket P2 padahal radar inti | FR-PKT-04 | status turunan radar jadi P1; notifikasi 15 menit tetap P2 |
+
+### 19.1 Auth & sesi (FR-PUB-02..09)
+
+**Tujuan:** satu pintu masuk yang tidak bisa dilewati. **Aktor:** semua peran.
+
+**Alur:** 1) identifier + sandi → verifikasi Argon2id. 2) peran privileged tanpa TOTP → sesi
+`mfa_pending`, hanya `/security` & `/login/mfa` terbuka. 3) TOTP ±1 langkah → sesi aktif.
+4) Orang tua memakai magic link 15 menit, sekali pakai, terikat hash nomor HP.
+
+**State:** `anon → mfa_pending → active → expired | revoked`.
+**Validasi:** 5 gagal / 15 menit per akun+IP → blok 15 menit; sandi ≥10 karakter; sesi Redis 8 jam
+absolut; satu sesi aktif per akun.
+**Tepi:** akun nonaktif, token kedaluwarsa, magic link dipakai ulang, TOTP salah 5×, reset MFA oleh
+Admin TU (audit + wajib enroll ulang), jam server bergeser.
+**Acceptance:** magic link kedua → 410; login ke-6 → 429; sesi lama mati saat login baru; reset MFA
+tercatat aktor + alasan.
+
+### 19.2 Identitas & master data (FR-IDN-01..13)
+
+**Tujuan:** data induk yang konsisten jadi dasar semua fitur. **Aktor:** Admin TU.
+
+**Alur:** 1) onboarding siswa: validasi NISN unik, kelas di tahun aktif, HP wali. 2) satu transaksi:
+user siswa + user wali + profil siswa + relasi wali. 3) master jurusan/mapel/kelas/jadwal.
+4) rollover: pratinjau → pilih naik/tinggal/lulus → transaksi → audit.
+
+**Validasi:** NISN & NIP unik; jadwal unik per (kelas, hari, jam); kelas tidak bisa dihapus bila berisi
+siswa; tahun aktif tunggal; nomor HP wali dinormalisasi `+62`.
+**Tepi:** NISN ganda, siswa pindahan, tahun aktif berganti saat ada tagihan, rollover diulang.
+**Acceptance:** gagal satu langkah → tidak ada user/profil yatim; rollover dua kali menghasilkan jumlah
+sama; siswa nonaktif tidak muncul di daftar kelas.
+
+### 19.3 Tarif & pembuatan tagihan (FR-FIN-01/11/12)
+
+**Tujuan:** tagihan lahir dari tarif resmi, bukan seed. **Aktor:** Bendahara, Admin TU.
+
+**Alur:** 1) tarif per (jenis, jurusan?, tingkat?, tahun). 2) jalankan tagihan periode `YYYY-MM`:
+untuk setiap siswa aktif non-alumni, buat satu tagihan per jenis bila belum ada. 3) diskon % dan
+beasiswa 100% diterapkan; beasiswa penuh melewati pembuatan + catat pengecualian. 4) jatuh tempo
+tanggal 10.
+
+**State tagihan:** `UNPAID → PARTIAL → PAID`, `OVERDUE` diturunkan dari tanggal (bukan disimpan).
+**Validasi:** unik (siswa, jenis, periode); nominal > 0; tarif hilang → lewati + laporan; siswa masuk
+tengah bulan → **bulan penuh** (koreksi lewat diskon); perubahan tarif tidak retroaktif.
+**Tepi:** jalankan dua kali, siswa lulus, beasiswa 100%, tagihan batal.
+**Acceptance:** dua kali jalan → jumlah & nominal sama; total tagihan = Σ komponen; pembatalan hanya
+untuk tagihan belum dibayar + audit.
+
+### 19.4 Pembayaran & ledger (FR-FIN-02..05/10/13/14)
+
+**Tujuan:** uang masuk sekali, tercatat sekali. **Aktor:** ortu/siswa, Bendahara, Kepsek.
+
+**Alur:** 1) buat intent unik per (tagihan, nominal), kedaluwarsa 24 jam. 2) callback: verifikasi HMAC
++ timestamp ≤5 menit + idempoten per `provider_ref`. 3) nominal harus sama; update tagihan; append
+ledger. 4) kas tunai: PIN 6 digit dibandingkan `hmac.Equal`; nominal ≤ sisa; kwitansi bernomor.
+5) reversal: OTP Kepsek 6 digit (hash di Redis, TTL 5 menit, sekali pakai) → entri negatif baru.
+
+**Validasi:** ledger tidak pernah di-UPDATE/DELETE; `SUM(ledger) = paid_amount`; satu `provider_ref`
+satu entri; kelebihan bayar ditolak.
+**Tepi:** callback ganda, nominal beda, intent kedaluwarsa, refund, kas bersamaan.
+**Acceptance:** replay callback tidak menambah saldo; reversal mengubah status tagihan; kwitansi bisa
+diunduh ulang oleh pemilik.
+
+### 19.5 Gerbang ujian (FR-FIN-07)
+
+**Tujuan:** satu definisi "boleh ujian" yang dipakai UI dan server. **Aktor:** siswa, Bendahara, Piket.
+
+**Alur:** `ExamEligible(siswa, periode)` → 1) tidak ada tagihan periode → **boleh**. 2) semua tagihan
+`PAID` → boleh. 3) ada tunggakan → cek dispensasi aktif (`valid_until > now`) atau tiket darurat aktif.
+4) selain itu tolak + alasan. Fungsi yang sama mengisi badge di UI.
+
+**Validasi:** endpoint mulai ujian memanggil fungsi ini; UI tidak bisa menimpa; tiket darurat 2 jam,
+satu per ujian, penerbit + alasan + audit.
+**Tepi:** alumni, profil kosong, VA `PENDING` (tidak dihitung lunas), kelebihan bayar.
+**Acceptance:** POST langsung saat menunggak → 403; setelah dispensasi → 200; badge UI berubah tanpa
+logika duplikat.
+
+### 19.6 CBT (FR-CBT-01..13)
+
+**Tujuan:** ujian yang tidak bisa diperpanjang atau dibuka dari klien. **Aktor:** guru, pengawas, siswa.
+
+**Alur:** 1) bank soal MC (4 opsi, 1 kunci) & esai (rubrik); kunci tidak pernah dikirim ke klien.
+2) jadwal: kelas, mapel, mulai/selesai, **durasi per jadwal**; token 6 karakter hanya v1.1 (FR-CBT-10). 3) mulai: di dalam
+jendela + eligible + belum submit → `deadline = min(mulai+durasi, selesai)`. 4) autosave 10 detik.
+5) submit idempoten; toleransi 60 detik; lewat itu ditolak. 6) esai masuk antrean guru, AI hanya draf,
+nilai final manusia.
+
+**State sesi:** `SCHEDULED → ACTIVE → SUBMITTED`, `ACTIVE → LOCKED` (3× pelanggaran fokus).
+**Validasi:** waktu dari server; satu submisi per exam; sesi `LOCKED` tidak bisa submit; unlock guru +
+alasan + audit; skor MC dihitung server.
+**Tepi:** reconnect, submit ganda, browser mati, jam klien dimajukan, soal tanpa kunci.
+**Acceptance:** mengubah jam perangkat tidak menambah waktu; submit kedua mengembalikan hasil pertama;
+sesi terkunci ditolak sampai di-unlock.
+
+### 19.7 Akademik, kuis & rapor (FR-AKD-01..14)
+
+**Tujuan:** nilai yang bisa dihitung ulang & dipertanggungjawabkan. **Aktor:** guru, wali kelas, siswa.
+
+**Alur:** 1) presensi unik per (siswa, jadwal, tanggal): HADIR/SAKIT/IZIN/ALPA. 2) izin ortu → antrean
+wali kelas → setujui → presensi diperbarui. 3) kuis: satu percobaan per siswa per kuis; **45 detik per
+soal dihitung server** dari `started_at`; lewat batas ditolak. 4) rapor: bobot per tahun (default
+35 CBT / 25 kuis / 25 sikap / 15 presensi), komponen hilang = 0 + tanda, snapshot, approval, publish.
+
+**Validasi:** guru hanya mengubah presensi jadwalnya; bobot total 100; rapor terbit tidak bisa diubah
+(hanya versi baru); skor kuis = benar/total × 100.
+**Tepi:** kuis belum ada (0 + tanda), siswa pindahan, hitung ulang setelah publish, guru terlambat
+mengisi nilai.
+**Acceptance:** hitung ulang input sama → angka sama; publish dua kali → versi baru; kuis setelah 45
+detik ditolak server.
+
+### 19.8 Kesiswaan & konseling (FR-DSC-01..08)
+
+**Tujuan:** disiplin berbasis bukti, bukan poin otomatis. **Aktor:** guru, piket, BK, kepsek.
+
+**Alur:** 1) pelanggaran dari gerbang / kelas / manual: pasal, poin, sumber, bukti. 2) duplikat dicegah
+per (siswa, peristiwa). 3) poin per semester; 50 → **usulan** konseling; 100 → tinjauan kepsek.
+4) kasus konseling: rencana, review 30/60 hari, status, catatan privat. 5) indeks transformasi dari
+jumlah kasus nyata.
+
+**Validasi:** pelanggaran punya `student_id` UUID + `class_id`; poin dari pasal; sanksi tidak otomatis;
+catatan konseling hanya BK; pembatalan pelanggaran butuh alasan + audit.
+**Tepi:** tap gerbang ganda, pelanggaran dicabut, banding, siswa pindah kelas.
+**Acceptance:** satu peristiwa → satu pelanggaran; indeks berubah saat status kasus berubah; guru tidak
+bisa membaca catatan konseling.
+
+### 19.9 Laporan perundungan (FR-BLY-01..12)
+
+**Tujuan:** laporan aman, ditangani dengan tenggat, pelapor terlindungi. **Aktor:** pelapor, BK, kepsek.
+
+**Alur:** 1) form: kategori, lokasi, waktu, target (pilih siswa / tidak diketahui), cerita, bukti opsional.
+2) identitas pelapor dienkripsi `AES-GCM` dengan `WESMK_CASE_KEY`; disimpan terpisah dari berkas.
+3) kode pelacakan 10 karakter diberikan sekali. 4) triase: risiko fisik/seksual/ancaman → **4 jam**;
+lainnya ≤ 1 hari sekolah. 5) status + alasan setiap transisi; komunikasi dua arah lewat kode.
+6) keputusan: temuan, tindakan, jadwal tindak lanjut.
+
+**State:** `BARU → TRIASE → DIPROSES → SELESAI | TIDAK_BERDASAR` (tidak ada hapus).
+**Validasi:** kode 10 karakter rate-limit 5/jam; identitas hanya BK pemegang kasus; setiap akses
+identitas dicatat; pelapor tidak boleh disanksi karena melapor; poin hanya setelah keputusan.
+**Tepi:** laporan palsu, target tidak diketahui, bukti bukan gambar/PDF, pelapor anonim, kasus lintas
+kelas, kunci enkripsi tidak diset (fitur mati, bukan plaintext).
+**Acceptance:** akses identitas selalu berjejak; laporan tidak bisa dihapus; pelanggaran SLA terlihat;
+kode salah tidak membocorkan keberadaan laporan.
+
+### 19.10 Piket & gerbang (FR-PKT-01..05)
+
+**Tujuan:** jam kosong terdeteksi dari jadwal & jurnal, bukan status hardcode. **Aktor:** piket, ketua kelas, guru.
+
+**Alur:** 1) radar per slot: `LIBUR`, `BELUM`, `TERJADWAL`, `KOSONG` (lewat mulai+15 menit tanpa jurnal
+& tanpa konfirmasi guru), `TERISI` (jurnal ada). 2) ketua kelas bisa menandai; alert masuk piket.
+3) inval: pilih guru yang tidak mengajar di slot itu; satu penugasan per slot; +5 dampak sekali.
+4) gerbang: NISN divalidasi; terlambat >15 menit → PASAL-02 unik per hari.
+
+**Validasi:** status dihitung saat render, bukan disimpan; alert dedupe 15 menit; guru bisa konfirmasi
+mengajar dalam 10 menit; tidak ada hash QR palsu.
+**Tepi:** guru lupa jurnal, kelas gabungan, jadwal kosong, tap ganda, hari libur.
+**Acceptance:** radar berubah setelah jurnal diisi; inval kedua ditolak; pelanggaran gerbang menunjuk
+siswa yang benar.
+
+### 19.11 PKL (FR-PKL-01..03)
+
+**Tujuan:** kehadiran magang yang jujur sesuai batas teknologi. **Aktor:** siswa, wali kelas, pembimbing DUDI.
+
+**Alur:** 1) penempatan: perusahaan, alamat, lat/lng, radius, pembimbing, PIN. 2) check-in: server
+menghitung Haversine dari koordinat yang dikirim; satu per hari; foto opsional. 3) jurnal harian +
+foto; approval lewat token sekali pakai 7 hari.
+
+**Validasi:** jarak ≤ radius; check-in kedua ditolak; jurnal tanpa foto ditolak; token approval terikat
+jurnal + kedaluwarsa.
+**Tepi:** GPS ditolak, di dalam gedung tapi akurasi buruk, di luar radius, check-in ganda, pembimbing
+tidak punya akun.
+**Acceptance:** di luar radius → ditolak + jarak ditampilkan; approval kedua → 410; koordinat klien
+tidak bisa diubah setelah tersimpan.
+
+### 19.12 Dokumen & surat (FR-TU-01/02/06)
+
+**Tujuan:** berkas dan surat resmi yang bisa diverifikasi. **Aktor:** siswa, Admin TU, kepsek.
+
+**Alur:** 1) unggah: maks 5 MB, PDF/JPG/PNG, cek magic bytes, simpan lokal/S3. 2) verifikasi:
+setuju/tolak + alasan; siswa melihat status. 3) surat: template, nomor urut per jenis/bulan, PDF, QR
+berisi hash verifikasi, penanda tangan, arsip.
+
+**Validasi:** satu nomor surat satu dokumen; QR hanya menjawab valid/tidak; tidak ada PII di halaman
+verifikasi; file tanpa ekstensi dikenal ditolak.
+**Tepi:** unggah ganda, nomor bentrok, template hilang, surat dibatalkan, file rusak.
+**Acceptance:** file `.exe` ditolak; verifikasi QR tidak membocorkan nama; surat bisa diunduh pemilik.
+
+### 19.13 Eksekutif, e-sign & operasi (FR-EXE-01..04, FR-OPS-01..06)
+
+**Tujuan:** keputusan berbasis data & sistem yang bisa dipulihkan. **Aktor:** kepsek, developer.
+
+**Alur:** 1) KPI dari tabel: kehadiran, kolektibilitas, kasus aktif, kelulusan. 2) e-sign: hash dokumen
++ HMAC kunci server + simpan tanda tangan + PDF. 3) backup: base harian + **arsip WAL** (RPO 15 menit),
+retensi 30 hari, restore drill bulanan. 4) monitoring: health, 5xx >1%, DB down, queue lag, disk >80%.
+5) worker: retry 3× backoff, dead-letter, halaman status. 6) seed hanya bila env ≠ production dan
+flag seed eksplisit (mis. `WESMK_SEED_DEMO=1`).
+
+**Validasi:** OTP reversal di-hash, TTL 5 menit, sekali pakai; tanda tangan bisa diverifikasi ulang;
+produksi menolak seed; alert punya pemilik.
+**Tepi:** WAL hilang, restore ke server baru, antrean macet, disk penuh, kunci HMAC diputar.
+**Acceptance:** restore drill < 2 jam; produksi tidak pernah men-seed; OTP kedua ditolak; 5xx memicu alert.
+
+### 19.14 Dampak guru (FR-TCH-01..07)
+
+**Tujuan:** bukti dampak pengajaran, tanpa peringkat. **Aktor:** guru, kepsek.
+
+**Alur:** 1) komponen: pertumbuhan nilai (delta asesmen sebanding), penurunan bingung (radar), validasi
+sesi ≥2 pengurus, kelengkapan jurnal ≤24 jam, bonus inval. 2) skor = `0.45 growth + 0.25 confusion +
+0.15 validation + 0.15 journal + bonus`, batas 100. 3) syarat tampil: ≥20 siswa, ≥3 asesmen, ≥10 sesi;
+kurang → "data belum cukup". 4) guru melihat komponen + n + periode; bisa menulis catatan; kepsek
+meninjau sebelum dipakai.
+
+**Validasi:** hanya baca agregat; tanpa nama di agregat sekolah; tidak untuk promosi otomatis; bonus
+inval maks 20.
+**Tepi:** kelas kecil, guru baru, asesmen tidak sebanding, guru mengajar 2 mapel, data < 1 semester.
+**Acceptance:** skor bisa dihitung ulang dari tabel; guru lain tidak bisa membuka; tidak ada tabel
+peringkat di UI.
+
+### 19.15 UI, aksesibilitas & keterhubungan (FR-UI-01..03, FR-OPS-06)
+
+**Tujuan:** layar yang jujur dan saling terhubung. **Aktor:** semua.
+
+**Alur:** 1) setiap status berasal dari server; tidak ada default lokal. 2) setelah mutasi, fragmen
+terkait di-refresh lewat HTMX/OOB; tanpa reload manual. 3) navigasi per peran; tidak ada tautan mati.
+4) empty/error state dengan jalan keluar.
+
+**Validasi:** fokus terlihat (`#00AFA9`), target sentuh ≥48px, urutan heading benar, keyboard-only untuk
+3 alur inti; kontrak §11.4 dipakai; tidak ada angka mock.
+**Tepi:** JS mati, HTMX gagal, sesi habis di tengah form, layar 360px, pembaca layar.
+**Acceptance:** uji keyboard 3 alur lolos; tidak ada tombol tanpa aksi; status berubah di layar lain
+setelah aksi; axe tanpa pelanggaran kritis.
