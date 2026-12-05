@@ -1294,7 +1294,8 @@ func (s *Server) handleStudentDocUploadForm(w http.ResponseWriter, r *http.Reque
 	}
 	fileName := filepath.Base(header.Filename)
 	if fileName == "" || fileName == "." {
-		fileName = "berkas_resmi.pdf"
+		fail("Nama berkas tidak terbaca. Silakan pilih ulang berkas.")
+		return
 	}
 	magic := data
 	if len(magic) > 4 {
@@ -1436,7 +1437,8 @@ func (s *Server) handleStudentTaskSubmitForm(w http.ResponseWriter, r *http.Requ
 	}
 	fileName := filepath.Base(header.Filename)
 	if fileName == "" || fileName == "." {
-		fileName = "tugas_praktik.pdf"
+		fail("Nama berkas tugas tidak terbaca. Silakan pilih ulang berkas.")
+		return
 	}
 	fileSizeKB := (len(data) + 1023) / 1024
 	if err := s.mutateStateDoc(r.Context(), func(doc map[string]any) error {
@@ -1802,8 +1804,7 @@ func (s *Server) handleTeacherAlertPiketForm(w http.ResponseWriter, r *http.Requ
 		return
 	}
 	if err := s.mutateStateDoc(r.Context(), func(doc map[string]any) error {
-		state.AlertPiketAbsent(doc, authVal.user.FullName)
-		return nil
+		return state.AlertPiketAbsent(doc, authVal.user.FullName)
 	}); err != nil {
 		redirectWithFlash(w, r, "/teacher/dashboard", "Perubahan gagal disimpan: "+err.Error(), "danger")
 		return

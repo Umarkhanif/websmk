@@ -1,0 +1,102 @@
+package state
+
+import (
+	"errors"
+	"testing"
+	"time"
+)
+
+func TestSubmitReflectionUsesRealJournalID(t *testing.T) {
+	doc := map[string]any{
+		"students":     []any{map[string]any{"id": "std-1", "fullName": "Budi"}},
+		"classJournal": map[string]any{"id": "jrn-nyata-01"},
+	}
+
+	if err := SubmitReflection(doc, "std-1", "UNDERSTOOD", "", time.Now()); err != nil {
+		t.Fatalf("reflection: %v", err)
+	}
+	entry := asMap(doc["studentReflection"])
+	if id := text(entry["journalId"]); id != "jrn-nyata-01" {
+		t.Fatalf("journalId = %q, want the real class journal id", id)
+	}
+}
+
+func TestSubmitReflectionRefusesWithoutJournal(t *testing.T) {
+	doc := map[string]any{"students": []any{map[string]any{"id": "std-1", "fullName": "Budi"}}}
+
+	if err := SubmitReflection(doc, "std-1", "UNDERSTOOD", "", time.Now()); !errors.Is(err, ErrUnavailable) {
+		t.Fatalf("error = %v, want ErrUnavailable when today's journal is missing", err)
+	}
+}
+
+func TestAddPklJournalRequiresStudentsOwnPlacement(t *testing.T) {
+	doc := map[string]any{
+		"students": []any{map[string]any{"id": "std-1", "fullName": "Budi"}},
+		"pklPlacements": []any{
+			map[string]any{"id": "pkl-2", "studentId": "std-2", "companyName": "PT B"},
+		},
+	}
+
+	if err := AddPklJournal(doc, "std-1", "Splicing fiber", "", time.Now()); !errors.Is(err, ErrUnavailable) {
+		t.Fatalf("error = %v, want ErrUnavailable without a student placement", err)
+	}
+	if got := len(asList(doc["pklJournals"])); got != 0 {
+		t.Fatalf("wrote %d journals, want none", got)
+	}
+}
+
+func TestAddPklJournalDoesNotInventPhoto(t *testing.T) {
+	doc := map[string]any{
+		"students":      []any{map[string]any{"id": "std-1", "fullName": "Budi"}},
+		"pklPlacements": []any{map[string]any{"id": "pkl-1", "studentId": "std-1", "companyName": "PT A"}},
+	}
+
+	if err := AddPklJournal(doc, "std-1", "Splicing fiber", "Instalasi", time.Now()); err != nil {
+		t.Fatalf("journal: %v", err)
+	}
+	entry := asMap(asList(doc["pklJournals"])[0])
+	if photo := text(entry["workPhotoUrl"]); photo != "" {
+		t.Fatalf("workPhotoUrl = %q, want empty because no photo was uploaded", photo)
+	}
+}
+
+func TestSubmitStudentTaskRejectsMissingFileMetadata(t *testing.T) {
+	doc := map[string]any{"students": []any{map[string]any{"id": "std-1", "fullName": "Budi"}}}
+
+	if err := SubmitStudentTask(doc, "std-1", "", "Tugas", "", "blob-1", "application/pdf", 12, time.Now()); !errors.Is(err, ErrInvalid) {
+		t.Fatalf("error = %v, want ErrInvalid without a file name", err)
+	}
+	if err := SubmitStudentTask(doc, "std-1", "", "Tugas", "x.pdf", "blob-1", "application/pdf", 0, time.Now()); !errors.Is(err, ErrInvalid) {
+		t.Fatalf("error = %v, want ErrInvalid without a file size", err)
+	}
+}
+
+func TestAlertPiketAbsentFlagsTeachersOwnClass(t *testing.T) {
+	doc := map[string]any{
+		"piketClassrooms": []any{
+			map[string]any{"id": "cls-1", "name": "XII TKJ 1", "teacher": "Guru Lain", "status": "GREEN"},
+			map[string]any{"id": "cls-2", "name": "XI RPL 2", "teacher": "Bu Dewi", "status": "GREEN"},
+		},
+	}
+
+	if err := AlertPiketAbsent(doc, "Bu Dewi"); err != nil {
+		t.Fatalf("alert: %v", err)
+	}
+	flagged := asMap(asList(doc["piketClassrooms"])[1])
+	if status := text(flagged["status"]); status != "RED_EMPTY" {
+		t.Fatalf("status = %q, want RED_EMPTY on the teacher's own class", status)
+	}
+	if status := text(asMap(asList(doc["piketClassrooms"])[0])["status"]); status != "GREEN" {
+		t.Fatalf("other class status = %q, want untouched", status)
+	}
+}
+
+func TestAlertPiketAbsentRejectsUnassignedTeacher(t *testing.T) {
+	doc := map[string]any{
+		"piketClassrooms": []any{map[string]any{"id": "cls-1", "name": "XII TKJ 1", "teacher": "Guru Lain"}},
+	}
+
+	if err := AlertPiketAbsent(doc, "Guru Baru"); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("error = %v, want ErrNotFound for a teacher without a radar class", err)
+	}
+}

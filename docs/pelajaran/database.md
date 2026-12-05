@@ -77,3 +77,8 @@ Pelajaran: rollover harus memproses tingkat tertinggi lebih dulu. Tanpa urutan i
 Masalah: fungsi blob mengarang NISN/nama default dan memakai `studentId` "std-"+NISN yang tidak pernah cocok; jalur DB tidak mencatat pelanggaran sama sekali.
 Perbaikan: hapus `AddGateLog`; `CreateGateLog` menulis `student_violations` memakai `students.id` asli (PASAL-02, 5 poin) untuk `TERLAMBAT_MASUK` dalam CTE yang sama.
 Verifikasi: migrasi 001–017 di Postgres 16 + query CTE manual (link `t`, 5 poin, log non-terlambat tidak membuat pelanggaran); `go vet`/`go test` hijau.
+
+## 2026-12-05 — artefak demo di logika mutasi
+Masalah: mutasi mengarang data nyata: `journalId` "jrn-tkj-01", kelas "Lintas Kelas SMK", penempatan/perusahaan PKL cadangan, foto Unsplash, URL PDF dispensasi, dan nama/kelas default; data karangan tak bisa dibedakan dari data asli.
+Perbaikan: refleksi memakai ID jurnal kelas nyata, laporan teman memakai `classroomName` siswa asli (kosong bila tak ketemu), jurnal PKL wajib penempatan milik siswa, metadata berkas wajib nyata, alert piket memakai kelas milik guru, URL dokumen fiktif dihapus.
+Verifikasi: `go test ./internal/state` (7 test baru) + `go vet`/`go test ./...` hijau.

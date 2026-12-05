@@ -21,10 +21,10 @@ func UpdateLeaderValidation(doc map[string]any, studentID, status string, now ti
 		return fmt.Errorf("%w: status validasi tidak valid", ErrInvalid)
 	}
 	student := findStudent(doc, studentID)
-	studentName := "Ketua Kelas"
-	if student != nil {
-		studentName = text(student["fullName"])
+	if student == nil {
+		return ErrNotFound
 	}
+	studentName := text(student["fullName"])
 	journal := asMap(doc["classJournal"])
 	if journal == nil {
 		journal = map[string]any{}
@@ -35,13 +35,19 @@ func UpdateLeaderValidation(doc map[string]any, studentID, status string, now ti
 	journal["validatedAt"] = now.UTC().Format(time.RFC3339)
 
 	if status == "EMPTY_CLASS" {
+		className := text(student["classroomName"])
+		if className == "" {
+			return fmt.Errorf("%w: kelas siswa belum tercatat", ErrUnavailable)
+		}
 		for _, item := range asList(doc["piketClassrooms"]) {
 			cls := asMap(item)
-			if cls != nil && text(cls["id"]) == "cls-1" {
+			if cls != nil && text(cls["name"]) == className {
 				cls["status"] = "RED_EMPTY"
-				cls["note"] = fmt.Sprintf("Sinyal Darurat (Laporan %s): Kelas XII TKJ 1 kosong & butuh Guru Inval segera!", studentName)
+				cls["note"] = fmt.Sprintf("Sinyal Darurat (Laporan %s): %s kosong & butuh Guru Inval segera!", studentName, className)
+				return nil
 			}
 		}
+		return fmt.Errorf("%w: kelas %s belum terdaftar di papan piket", ErrUnavailable, className)
 	}
 	return nil
 }
@@ -55,9 +61,13 @@ func SubmitReflection(doc map[string]any, studentID, level, complaint string, no
 	if level != "UNDERSTOOD" && level != "CONFUSED" {
 		level = "UNDERSTOOD"
 	}
+	journalID := text(asMap(doc["classJournal"])["id"])
+	if journalID == "" {
+		return fmt.Errorf("%w: jurnal kelas hari ini", ErrUnavailable)
+	}
 	doc["studentReflection"] = map[string]any{
 		"id":                   fmt.Sprintf("ref-%d", now.UnixNano()%100000),
-		"journalId":            "jrn-tkj-01",
+		"journalId":            journalID,
 		"studentId":            studentID,
 		"studentName":          text(student["fullName"]),
 		"understandingLevel":   level,
@@ -72,10 +82,17 @@ func SubmitPeerReport(doc map[string]any, category, location, targetName, descri
 	if strings.TrimSpace(targetName) == "" || strings.TrimSpace(description) == "" {
 		return ErrInvalid
 	}
+	className := ""
+	for _, item := range asList(doc["students"]) {
+		if candidate := asMap(item); candidate != nil && text(candidate["fullName"]) == strings.TrimSpace(targetName) {
+			className = text(candidate["classroomName"])
+			break
+		}
+	}
 	entry := map[string]any{
 		"id":                 fmt.Sprintf("pr-%04d", now.UnixNano()%10000),
 		"targetStudentName":  strings.TrimSpace(targetName),
-		"targetStudentClass": "Lintas Kelas SMK",
+		"targetStudentClass": className,
 		"articleCategory":    strings.TrimSpace(category),
 		"location":           strings.TrimSpace(location),
 		"description":        strings.TrimSpace(description),
@@ -105,7 +122,7 @@ func UploadStudentDocument(doc map[string]any, studentID, docID string, upload D
 		if rec != nil && text(rec["id"]) == docID && text(rec["studentId"]) == studentID {
 			fileName := strings.TrimSpace(upload.FileName)
 			if fileName == "" {
-				fileName = "berkas_resmi.pdf"
+				return ErrInvalid
 			}
 			sizeKB := (upload.SizeBytes + 1023) / 1024
 			if sizeKB <= 0 {
@@ -197,11 +214,8 @@ func SubmitStudentTask(doc map[string]any, studentID, assignmentID, taskTitle, f
 	if strings.TrimSpace(taskTitle) == "" {
 		return ErrInvalid
 	}
-	if strings.TrimSpace(fileName) == "" {
-		fileName = "laporan_praktik.pdf"
-	}
-	if fileSizeKB <= 0 {
-		fileSizeKB = 310
+	if strings.TrimSpace(fileName) == "" || fileSizeKB <= 0 {
+		return ErrInvalid
 	}
 	entry := map[string]any{
 		"id":           fmt.Sprintf("tsk-%04d", now.UnixNano()%10000),
@@ -306,14 +320,16 @@ func AddPklJournal(doc map[string]any, studentID, activityTitle, competency stri
 	if student == nil || strings.TrimSpace(activityTitle) == "" {
 		return ErrInvalid
 	}
-	placements := asList(doc["pklPlacements"])
-	placementID := "pkl-01"
-	companyName := "PT Telkom Akses Regional Jawa Barat"
-	if len(placements) > 0 {
-		if p := asMap(placements[0]); p != nil {
+	var placementID, companyName string
+	for _, item := range asList(doc["pklPlacements"]) {
+		if p := asMap(item); p != nil && text(p["studentId"]) == studentID {
 			placementID = text(p["id"])
 			companyName = text(p["companyName"])
+			break
 		}
+	}
+	if placementID == "" {
+		return fmt.Errorf("%w: penempatan PKL siswa", ErrUnavailable)
 	}
 	entry := map[string]any{
 		"id":                 fmt.Sprintf("pkl-jrn-%04d", now.UnixNano()%10000),
@@ -324,7 +340,7 @@ func AddPklJournal(doc map[string]any, studentID, activityTitle, competency stri
 		"date":               now.Format("2006-01-02"),
 		"activityTitle":      strings.TrimSpace(activityTitle),
 		"competencyLearned":  strings.TrimSpace(competency),
-		"workPhotoUrl":       "https://images.unsplash.com/photo-1544717305-2782549b5136?w=400",
+		"workPhotoUrl":       "",
 		"supervisorApproved": false,
 		"teacherApproved":    false,
 	}
@@ -562,7 +578,6 @@ func GrantDispensation(doc map[string]any, studentID, reason, grantedBy string, 
 		"examPeriod":      "Penilaian Akhir Semester Ganjil 2026",
 		"clearanceType":   "DISPENSATION_7D",
 		"reasonCategory":  strings.TrimSpace(reason),
-		"agreementDocUrl": "https://r2.wesmk.sch.id/dispensations/surat_perjanjian.pdf",
 		"validUntil":      now.Add(7 * 24 * time.Hour).UTC().Format(time.RFC3339),
 		"grantedBy":       grantedBy,
 	}
@@ -696,14 +711,18 @@ func ExecuteReversal(doc map[string]any, ledgerID int64, reason, otpInput, actor
 }
 
 // AlertPiketAbsent sends a 1-click teacher absence signal to the Piket radar.
-func AlertPiketAbsent(doc map[string]any, teacherName string) {
+// The classroom is resolved from the teacher assignment recorded in the radar,
+// so no class name is invented at write time.
+func AlertPiketAbsent(doc map[string]any, teacherName string) error {
 	for _, item := range asList(doc["piketClassrooms"]) {
 		cls := asMap(item)
-		if cls != nil && text(cls["id"]) == "cls-1" {
+		if cls != nil && text(cls["teacher"]) == teacherName {
 			cls["status"] = "RED_EMPTY"
-			cls["note"] = fmt.Sprintf("Sinyal Darurat (1-Klik Izin Guru %s): Kelas XII TKJ 1 membutuhkan Guru Inval segera!", teacherName)
+			cls["note"] = fmt.Sprintf("Sinyal Darurat (1-Klik Izin Guru %s): %s membutuhkan Guru Inval segera!", teacherName, text(cls["name"]))
+			return nil
 		}
 	}
+	return fmt.Errorf("%w: kelas yang Anda ampu belum terdaftar di papan piket", ErrNotFound)
 }
 
 // UpdateClassJournal updates the active syllabus topic, teacher notes, and daily quiz topic.
@@ -744,10 +763,14 @@ func ToggleStudentAlpa(doc map[string]any, attendanceID string, now time.Time) e
 			att["status"] = next
 			att["verifiedSource"] = source
 			if next == "ALPA_BOLOS" {
+				studentName := text(att["studentName"])
+				if student := findStudent(doc, text(att["studentId"])); student != nil && text(student["classroomName"]) != "" {
+					studentName += " (" + text(student["classroomName"]) + ")"
+				}
 				v := map[string]any{
 					"id":             fmt.Sprintf("v-%04d", now.UnixNano()%10000),
 					"studentId":      text(att["studentId"]),
-					"studentName":    text(att["studentName"]) + " (XII TKJ 1)",
+					"studentName":    studentName,
 					"articleCode":    "PASAL-14",
 					"articleTitle":   "Membolos Jam Pelajaran Kejuruan (Ditandai Guru Mapel)",
 					"sourceType":     "CLASS_ALPA",
@@ -862,7 +885,6 @@ func GrantEmergency2hTicket(doc map[string]any, studentID, grantedBy string, now
 		"examPeriod":      "Sesi Darurat 2 Jam Ujian CBT",
 		"clearanceType":   "EMERGENCY_SESSION_2H",
 		"reasonCategory":  "Tiket Darurat 2 Jam Pengawas Ruangan",
-		"agreementDocUrl": "https://r2.wesmk.sch.id/dispensations/tiket_darurat_2h.pdf",
 		"validUntil":      now.Add(2 * time.Hour).UTC().Format(time.RFC3339),
 		"grantedBy":       grantedBy,
 	}
