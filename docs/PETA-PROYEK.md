@@ -434,7 +434,7 @@ Aturan repo yang tetap berlaku:
 | Dokumen | Status | Pakai untuk |
 |---|---|---|
 | `docs/PETA-PROYEK.md` (ini) | **aktif** | pintu masuk, status, arah |
-| `docs/PRD.md` | **aktif** | produk: masalah, peran, kebutuhan fungsional, aturan bisnis, ruang lingkup rilis |
+| `docs/PRD.md` | **aktif** | produk + jalur eksekusi: definisi beres, kebutuhan, aturan bisnis, milestone M0–M6, gate, backlog |
 | `docs/review-2026-12-05.md` | **aktif** | temuan review kode (P0–P2) + penilaian blueprint V3 |
 | `docs/production-readiness.md` | **aktif** | detail blocker teknis + checklist deploy |
 | `docs/master-plan-2026-11-23.md` | **aktif** | rincian fase A–I, matriks kepemilikan data |
