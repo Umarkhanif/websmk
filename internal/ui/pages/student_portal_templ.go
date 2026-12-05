@@ -340,7 +340,7 @@ func StudentPortal(data ui.StudentPortalPage) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = components.InfoBubble("Identitas pelapor dienkripsi dan dijamin kerahasiaannya oleh sistem kesiswaan.").Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = components.InfoBubble("Laporan diteruskan ke BK. Portal tidak menampilkan identitas pelapor.").Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

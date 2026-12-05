@@ -111,7 +111,7 @@ templ DisciplinePortal(data ui.DisciplinePortalPage) {
 								<span class="badge badge-danger">{ pr.Status }</span>
 							</div>
 							<span><strong>{ pr.ArticleCategory }</strong>: { pr.Description }</span>
-							<span class="muted mono">Klaster: { pr.ReporterClusterHash } · { strconv.Itoa(pr.DistinctClusterCount) } Pelapor</span>
+							<span class="muted">{ pr.Location } · { pr.CreatedAt }</span>
 							<form method="post" action="/discipline/peer-report/resolve" class="leader-actions">
 								<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
 								<input type="hidden" name="report_id" value={ pr.ID }/>

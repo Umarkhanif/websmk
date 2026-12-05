@@ -73,16 +73,14 @@ func SubmitPeerReport(doc map[string]any, category, location, targetName, descri
 		return ErrInvalid
 	}
 	entry := map[string]any{
-		"id":                   fmt.Sprintf("pr-%04d", now.UnixNano()%10000),
-		"targetStudentName":    strings.TrimSpace(targetName),
-		"targetStudentClass":   "Lintas Kelas SMK",
-		"articleCategory":      strings.TrimSpace(category),
-		"location":             strings.TrimSpace(location),
-		"description":          strings.TrimSpace(description),
-		"reporterClusterHash":  "cluster_hash_" + strings.ToLower(randomHex(4)),
-		"distinctClusterCount": 12,
-		"status":               "PENDING_ESCROW",
-		"createdAt":            now.UTC().Format(time.RFC3339),
+		"id":                 fmt.Sprintf("pr-%04d", now.UnixNano()%10000),
+		"targetStudentName":  strings.TrimSpace(targetName),
+		"targetStudentClass": "Lintas Kelas SMK",
+		"articleCategory":    strings.TrimSpace(category),
+		"location":           strings.TrimSpace(location),
+		"description":        strings.TrimSpace(description),
+		"status":             "PENDING_ESCROW",
+		"createdAt":          now.UTC().Format(time.RFC3339),
 	}
 	doc["peerReports"] = append([]any{entry}, asList(doc["peerReports"])...)
 	return nil

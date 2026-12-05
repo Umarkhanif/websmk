@@ -99,7 +99,7 @@ templ StudentPortal(data ui.StudentPortalPage) {
 						<span class="eyebrow">Laporan Sebaya</span>
 						<h3>Laporan Perundungan &amp; Ketertiban</h3>
 					</div>
-					@components.InfoBubble("Identitas pelapor dienkripsi dan dijamin kerahasiaannya oleh sistem kesiswaan.")
+					@components.InfoBubble("Laporan diteruskan ke BK. Portal tidak menampilkan identitas pelapor.")
 				</div>
 				<form method="post" action="/student/peer-report" class="form-stack">
 					<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>

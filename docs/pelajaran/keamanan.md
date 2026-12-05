@@ -75,3 +75,9 @@ Masalah: OTP reversal kepala sekolah dihitung dari `UnixNano`, sehingga bisa dip
 Penyebab: generator memakai jam, bukan entropi; `loadOrSeedState` tidak memeriksa environment.
 Perbaikan: OTP dari `crypto/rand` (6 digit, TTL 5 menit, sekali pakai), `otpCode` tidak lagi disimpan di request; produksi mengembalikan state kosong dan gagal keras bila state rusak, bukan men-seed demo.
 Verifikasi: test OTP single-use tetap hijau; `go vet ./...` dan `go test ./...` hijau.
+
+## 2026-12-05 — klaster laporan perundungan dikarang
+Masalah: setiap laporan langsung dianggap 12 pelapor dengan hash klaster acak, dan UI menampilkan "12 Pelapor"; pesan sukses mengklaim laporan "dienkripsi" padahal tidak.
+Penyebab: nilai contoh dipindah ke jalur tulis, bukan hanya data demo.
+Perbaikan: hapus `distinctClusterCount`/`reporterClusterHash` dari laporan baru, UI menampilkan lokasi & waktu, copy tidak lagi mengklaim enkripsi (menyusul FR-BLY-03).
+Verifikasi: `go vet ./...` dan `go test ./...` hijau; laporan baru tidak lagi punya angka klaster.

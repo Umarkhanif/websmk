@@ -1128,7 +1128,7 @@ func (s *Server) handleStudentPeerReportForm(w http.ResponseWriter, r *http.Requ
 		redirectWithFlash(w, r, "/student/classroom", "Perubahan gagal disimpan: "+err.Error(), "danger")
 		return
 	}
-	redirectWithFlash(w, r, "/student/classroom", "Laporan berhasil dienkripsi dan dikirim ke Escrow Kesiswaan & BK.", "success")
+	redirectWithFlash(w, r, "/student/classroom", "Laporan diterima dan masuk antrean Kesiswaan & BK.", "success")
 }
 
 func (s *Server) handleStudentProctorStatusForm(w http.ResponseWriter, r *http.Request) {
