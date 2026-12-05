@@ -154,3 +154,8 @@ Verifikasi: CDP 1500/1280/1080/950/760 → wrap 1290/1110/930/690/510, hero 1420
 Masalah: setiap log gerbang membuat kode acak "PASS-…" lalu menampilkannya sebagai "Kode Pass"/hash, padahal tidak ada kartu atau QR yang divalidasi.
 Perbaikan: kode tidak lagi dibuat/ditampilkan; kolom di tabel gerbang dan field `QrPassHash` dihapus. QR asli menyusul v1.1.
 Verifikasi: `templ generate`, `go vet ./...`, `go test ./...` hijau.
+
+## 2026-12-05 — jadwal ujian hardcode di builder
+Masalah: daftar 4 mapel ujian, nilainya, dan nama guru ditulis di `ui_builder.go`; siswa melihat jadwal yang tidak pernah dipublikasikan sekolah.
+Perbaikan: jadwal dibaca dari `examSchedules`; status SUBMITTED/skor dari `examSubmissions`; tautan kiosk hanya untuk status READY; tanpa data tampil pesan kosong dan tombol mulai disembunyikan.
+Verifikasi: `go test ./internal/httpapi` (3 test baru), `templ generate`, `go vet`/`go test` hijau.

@@ -228,6 +228,11 @@ templ StudentPortal(data ui.StudentPortalPage) {
 								<span>Semua Ujian Selesai — Lihat Nilai di Rapor</span>
 							</a>
 						</div>
+					} else if data.ActiveExamID == "" {
+						<div class="alert alert-info">
+							@components.Icon("clock", "icon")
+							<span>Belum ada sesi ujian yang dibuka. Tombol mulai muncul saat pengawas membuka jadwal.</span>
+						</div>
 					} else {
 						<div class="leader-actions">
 							<a href={ templ.SafeURL("/student/exam-kiosk?subject=" + data.ActiveExamID) } class="button button-primary button-large">
@@ -249,6 +254,9 @@ templ StudentPortal(data ui.StudentPortalPage) {
 					</div>
 
 					<div class="cbt-sidebar-schedule-list">
+						if len(data.ExamSchedules) == 0 {
+							<p class="muted">Belum ada jadwal ujian untuk kelas Anda.</p>
+						}
 						for _, s := range data.ExamSchedules {
 							<div class={ "cbt-sidebar-item cbt-sidebar-item-" + strings.ToLower(s.Status) }>
 								<div class="cbt-sidebar-item-info">
@@ -779,7 +787,11 @@ templ StudentPortal(data ui.StudentPortalPage) {
 										<span class="cbt-score-item-sub muted">{ s.TeacherName }</span>
 									</div>
 									<div class="cbt-score-item-val-wrap">
-										<span class="cbt-score-val mono font-bold" data-cbt-score-val>{ strconv.Itoa(s.Score) }</span>
+										if s.Status == "SUBMITTED" {
+											<span class="cbt-score-val mono font-bold" data-cbt-score-val>{ strconv.Itoa(s.Score) }</span>
+										} else {
+											<span class="cbt-score-val mono font-bold" data-cbt-score-val>—</span>
+										}
 										<span class="cbt-score-masked mono font-bold" data-cbt-score-mask hidden>••••</span>
 									</div>
 								</div>

@@ -572,14 +572,14 @@ func GrantDispensation(doc map[string]any, studentID, reason, grantedBy string, 
 		reason = "Komitmen Cicilan Orang Tua Wali (Dispensasi 7 Hari)"
 	}
 	entry := map[string]any{
-		"id":              fmt.Sprintf("disp-%04d", now.UnixNano()%10000),
-		"studentId":       studentID,
-		"studentName":     text(student["fullName"]),
-		"examPeriod":      "Penilaian Akhir Semester Ganjil 2026",
-		"clearanceType":   "DISPENSATION_7D",
-		"reasonCategory":  strings.TrimSpace(reason),
-		"validUntil":      now.Add(7 * 24 * time.Hour).UTC().Format(time.RFC3339),
-		"grantedBy":       grantedBy,
+		"id":             fmt.Sprintf("disp-%04d", now.UnixNano()%10000),
+		"studentId":      studentID,
+		"studentName":    text(student["fullName"]),
+		"examPeriod":     "Penilaian Akhir Semester Ganjil 2026",
+		"clearanceType":  "DISPENSATION_7D",
+		"reasonCategory": strings.TrimSpace(reason),
+		"validUntil":     now.Add(7 * 24 * time.Hour).UTC().Format(time.RFC3339),
+		"grantedBy":      grantedBy,
 	}
 	doc["dispensations"] = append([]any{entry}, asList(doc["dispensations"])...)
 	return nil
@@ -879,14 +879,14 @@ func GrantEmergency2hTicket(doc map[string]any, studentID, grantedBy string, now
 		}
 	}
 	disp := map[string]any{
-		"id":              fmt.Sprintf("disp-2h-%04d", now.UnixNano()%10000),
-		"studentId":       studentID,
-		"studentName":     studentName,
-		"examPeriod":      "Sesi Darurat 2 Jam Ujian CBT",
-		"clearanceType":   "EMERGENCY_SESSION_2H",
-		"reasonCategory":  "Tiket Darurat 2 Jam Pengawas Ruangan",
-		"validUntil":      now.Add(2 * time.Hour).UTC().Format(time.RFC3339),
-		"grantedBy":       grantedBy,
+		"id":             fmt.Sprintf("disp-2h-%04d", now.UnixNano()%10000),
+		"studentId":      studentID,
+		"studentName":    studentName,
+		"examPeriod":     "Sesi Darurat 2 Jam Ujian CBT",
+		"clearanceType":  "EMERGENCY_SESSION_2H",
+		"reasonCategory": "Tiket Darurat 2 Jam Pengawas Ruangan",
+		"validUntil":     now.Add(2 * time.Hour).UTC().Format(time.RFC3339),
+		"grantedBy":      grantedBy,
 	}
 	doc["dispensations"] = append([]any{disp}, asList(doc["dispensations"])...)
 }

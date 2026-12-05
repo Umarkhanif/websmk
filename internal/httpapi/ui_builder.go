@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"log"
 	"math"
+	"net/url"
 	"sort"
 	"strconv"
 	"strings"
@@ -618,140 +619,14 @@ func (s *Server) buildStudentPortal(ctx context.Context, doc map[string]any, she
 		}
 	}
 
-	sch1Done := false
-	sch1Score := 0
-	if sc, ok := submittedScores["exam-sch-01"]; ok {
-		sch1Done = true
-		sch1Score = sc
-	}
-	sch2Done := false
-	sch2Score := 0
-	if sc, ok := submittedScores["exam-sch-02"]; ok {
-		sch2Done = true
-		sch2Score = sc
-	}
-	sch4Done := false
-	sch4Score := 0
-	if sc, ok := submittedScores["exam-sch-04"]; ok {
-		sch4Done = true
-		sch4Score = sc
-	}
+	// Jadwal ujian dibaca dari data sekolah, bukan daftar mapel karangan.
+	schedules := buildExamSchedules(doc, submittedScores)
 
-	schedules := make([]ui.ExamScheduleView, 0, 4)
-	{
-		sch1Status := "READY"
-		sch1Badge := "Bisa Dikerjakan"
-		sch1Class := "badge-success"
-		sch1URL := "/student/exam-kiosk?subject=exam-sch-01"
-		if sch1Done {
-			sch1Status = "SUBMITTED"
-			sch1Badge = "Selesai"
-			sch1Class = "badge-teal"
-			sch1URL = ""
-		}
-
-		sch2Status := "WAITING"
-		sch2Badge := "Menunggu Giliran"
-		sch2Class := "badge-warning"
-		sch2URL := ""
-		if sch2Done {
-			sch2Status = "SUBMITTED"
-			sch2Badge = "Selesai"
-			sch2Class = "badge-teal"
-		} else if sch1Done {
-			sch2Status = "READY"
-			sch2Badge = "Bisa Dikerjakan"
-			sch2Class = "badge-success"
-			sch2URL = "/student/exam-kiosk?subject=exam-sch-02"
-		}
-
-		sch4Status := "UPCOMING"
-		sch4Badge := "Belum Dibuka"
-		sch4Class := "badge-neutral"
-		sch4URL := ""
-		if sch4Done {
-			sch4Status = "SUBMITTED"
-			sch4Badge = "Selesai"
-			sch4Class = "badge-teal"
-		} else if sch1Done && sch2Done {
-			sch4Status = "READY"
-			sch4Badge = "Bisa Dikerjakan"
-			sch4Class = "badge-success"
-			sch4URL = "/student/exam-kiosk?subject=exam-sch-04"
-		}
-
-		schedules = []ui.ExamScheduleView{
-			{
-				ID:            "exam-sch-01",
-				SubjectName:   "Administrasi Infrastruktur Jaringan",
-				TeacherName:   "Ir. Hendro Wijaya",
-				DateLabel:     "Hari Ini · Sesi 1",
-				TimeSlot:      "08.00 - 09.30 WIB",
-				DurationMin:   90,
-				QuestionCount: len(examQs),
-				Room:          "Lab TKJ 1",
-				SessionNumber: 1,
-				Status:        sch1Status,
-				StatusBadge:   sch1Badge,
-				BadgeClass:    sch1Class,
-				Score:         sch1Score,
-				ActionURL:     sch1URL,
-			},
-			{
-				ID:            "exam-sch-02",
-				SubjectName:   "Keamanan Jaringan & Sistem Otomasi",
-				TeacherName:   "Ir. Hendro Wijaya",
-				DateLabel:     "Hari Ini · Sesi 2",
-				TimeSlot:      "10.00 - 11.30 WIB",
-				DurationMin:   90,
-				QuestionCount: len(examQs),
-				Room:          "Lab TKJ 1",
-				SessionNumber: 2,
-				Status:        sch2Status,
-				StatusBadge:   sch2Badge,
-				BadgeClass:    sch2Class,
-				Score:         sch2Score,
-				ActionURL:     sch2URL,
-			},
-			{
-				ID:            "exam-sch-03",
-				SubjectName:   "Teknologi Layanan Jaringan",
-				TeacherName:   "Rian Pratama, S.Pd.",
-				DateLabel:     "Kemarin · Sesi 1",
-				TimeSlot:      "08.00 - 09.30 WIB",
-				DurationMin:   90,
-				QuestionCount: len(examQs),
-				Room:          "Lab TKJ 2",
-				SessionNumber: 1,
-				Status:        "SUBMITTED",
-				StatusBadge:   "Selesai",
-				BadgeClass:    "badge-teal",
-				Score:         92,
-			},
-			{
-				ID:            "exam-sch-04",
-				SubjectName:   "Produk Kreatif & Kewirausahaan",
-				TeacherName:   "Hj. Ratna Sari, S.E.",
-				DateLabel:     "Jadwal Lanjutan",
-				TimeSlot:      "08.00 - 09.30 WIB",
-				DurationMin:   90,
-				QuestionCount: len(examQs),
-				Room:          "R. Teori 12",
-				SessionNumber: 1,
-				Status:        sch4Status,
-				StatusBadge:   sch4Badge,
-				BadgeClass:    sch4Class,
-				Score:         sch4Score,
-				ActionURL:     sch4URL,
-			},
-		}
-	}
-
-	activeExamID := "exam-sch-01"
-	activeSubjectName := "Administrasi Infrastruktur Jaringan"
-	activeSubjectTeacher := "Ir. Hendro Wijaya"
-	activeSubjectRoom := "Lab TKJ 1"
-	activeSubjectTime := "08.00 - 09.30 WIB"
+	activeExamID := ""
+	activeSubjectName := ""
+	activeSubjectTeacher := ""
+	activeSubjectRoom := ""
+	activeSubjectTime := ""
 	hasReadyExam := false
 	completedExamsCount := 0
 	for _, sc := range schedules {
@@ -767,12 +642,14 @@ func (s *Server) buildStudentPortal(ctx context.Context, doc map[string]any, she
 		}
 	}
 
-	examSubmitted := !hasReadyExam && completedExamsCount == len(schedules)
+	examSubmitted := len(schedules) > 0 && !hasReadyExam && completedExamsCount == len(schedules)
 	if hasReadyExam && proctor.Status == "SUBMITTED" {
 		proctor.Status = "ACTIVE"
 	}
-	for i := range examQs {
-		examQs[i].SubjectName = activeSubjectName
+	if activeExamID != "" {
+		for i := range examQs {
+			examQs[i].SubjectName = activeSubjectName
+		}
 	}
 
 	docs := make([]ui.StudentDocView, 0)
@@ -2214,4 +2091,51 @@ func (s *Server) buildContactPage(shell ui.RoleShell, reporterName, reporterEmai
 		SuccessMsg:    successMsg,
 		ErrorMsg:      errorMsg,
 	}
+}
+
+// buildExamSchedules renders the school's exam schedule rows for the student
+// lobby. Status and score come from server data; nothing is invented when the
+// school has not published a schedule yet.
+func buildExamSchedules(doc map[string]any, submittedScores map[string]int) []ui.ExamScheduleView {
+	schedules := make([]ui.ExamScheduleView, 0, len(asMapSlice(doc["examSchedules"])))
+	for _, item := range asMapSlice(doc["examSchedules"]) {
+		id := strVal(item, "id")
+		if id == "" {
+			continue
+		}
+		status := strVal(item, "status")
+		badge := strVal(item, "statusBadge")
+		class := strVal(item, "badgeClass")
+		score := 0
+		actionURL := ""
+		if sc, done := submittedScores[id]; done {
+			status, badge, class, score = "SUBMITTED", "Selesai", "badge-teal", sc
+		} else if status == "READY" {
+			actionURL = "/student/exam-kiosk?subject=" + url.QueryEscape(id)
+			if badge == "" {
+				badge = "Bisa Dikerjakan"
+			}
+			if class == "" {
+				class = "badge-success"
+			}
+		}
+		schedules = append(schedules, ui.ExamScheduleView{
+			ID:            id,
+			SubjectName:   strVal(item, "subjectName"),
+			TeacherName:   strVal(item, "teacherName"),
+			DateLabel:     strVal(item, "dateLabel"),
+			TimeSlot:      strVal(item, "timeSlot"),
+			DurationMin:   intVal(item, "durationMin"),
+			QuestionCount: intVal(item, "questionCount"),
+			Room:          strVal(item, "room"),
+			SessionNumber: intVal(item, "sessionNumber"),
+			Status:        status,
+			StatusBadge:   badge,
+			BadgeClass:    class,
+			Score:         score,
+			ActionURL:     actionURL,
+			Note:          strVal(item, "note"),
+		})
+	}
+	return schedules
 }

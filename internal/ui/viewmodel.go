@@ -245,7 +245,7 @@ func NavFor(role string) []NavItem {
 			{ID: "dashboard", Label: "Beranda Murid", ShortLabel: "Beranda", Icon: "dashboard", Href: "/student/dashboard"},
 			{ID: "classroom", Label: "Kelas & Kuis", ShortLabel: "Kelas", Badge: "Kuis", Icon: "book", Href: "/student/classroom"},
 			{ID: "exam-lobby", Label: "Persiapan Ujian", ShortLabel: "Persiapan", Icon: "file-check", Href: "/student/exam-lobby"},
-			{ID: "exam-kiosk", Label: "Ujian CBT", ShortLabel: "Ujian", Badge: "Terjadwal", Icon: "monitor", Href: "/student/exam-kiosk"},
+			{ID: "exam-kiosk", Label: "Ujian CBT", ShortLabel: "Ujian", Icon: "monitor", Href: "/student/exam-kiosk"},
 			{ID: "documents", Label: "Berkas & Tugas", ShortLabel: "Berkas", Icon: "file-text", Href: "/student/documents"},
 			{ID: "academic", Label: "Rapor, PKL & Karir", ShortLabel: "Rapor & PKL", Badge: "Prestasi", Icon: "award", Href: "/student/academic"},
 		}

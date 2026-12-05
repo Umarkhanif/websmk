@@ -40,3 +40,40 @@ func TestProctorViewFromDomain(t *testing.T) {
 		t.Fatalf("unexpected proctor view: %+v", view)
 	}
 }
+
+func TestBuildExamSchedulesUsesPublishedData(t *testing.T) {
+	doc := map[string]any{
+		"examSchedules": []any{
+			map[string]any{"id": "jadwal-1", "subjectName": "Jaringan", "status": "READY", "questionCount": 20},
+			map[string]any{"id": "jadwal-2", "subjectName": "Matematika", "status": "WAITING", "statusBadge": "Menunggu"},
+		},
+	}
+	schedules := buildExamSchedules(doc, map[string]int{"jadwal-1": 88})
+	if len(schedules) != 2 {
+		t.Fatalf("got %d schedules, want 2", len(schedules))
+	}
+	if schedules[0].Status != "SUBMITTED" || schedules[0].Score != 88 || schedules[0].ActionURL != "" {
+		t.Fatalf("submitted schedule not derived from server data: %+v", schedules[0])
+	}
+	if schedules[1].Status != "WAITING" || schedules[1].ActionURL != "" || schedules[1].SubjectName != "Matematika" {
+		t.Fatalf("unexpected waiting schedule: %+v", schedules[1])
+	}
+}
+
+func TestBuildExamSchedulesInviteOnlyWhenReady(t *testing.T) {
+	doc := map[string]any{
+		"examSchedules": []any{
+			map[string]any{"id": "jadwal-1", "subjectName": "Jaringan", "status": "READY"},
+		},
+	}
+	schedules := buildExamSchedules(doc, nil)
+	if schedules[0].ActionURL != "/student/exam-kiosk?subject=jadwal-1" {
+		t.Fatalf("ready schedule must link to its own exam: %+v", schedules[0])
+	}
+}
+
+func TestBuildExamSchedulesInventsNothingWithoutData(t *testing.T) {
+	if got := buildExamSchedules(map[string]any{}, nil); len(got) != 0 {
+		t.Fatalf("got %d fabricated schedules, want none", len(got))
+	}
+}
