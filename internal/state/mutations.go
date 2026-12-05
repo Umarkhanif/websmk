@@ -82,9 +82,13 @@ func SubmitPeerReport(doc map[string]any, category, location, targetName, descri
 	if strings.TrimSpace(targetName) == "" || strings.TrimSpace(description) == "" {
 		return ErrInvalid
 	}
+	// Resolve the reported name to a real student record when possible; the
+	// report keeps the typed name either way so BK can still follow up.
+	targetID := ""
 	className := ""
 	for _, item := range asList(doc["students"]) {
 		if candidate := asMap(item); candidate != nil && text(candidate["fullName"]) == strings.TrimSpace(targetName) {
+			targetID = text(candidate["id"])
 			className = text(candidate["classroomName"])
 			break
 		}
@@ -92,6 +96,7 @@ func SubmitPeerReport(doc map[string]any, category, location, targetName, descri
 	entry := map[string]any{
 		"id":                 fmt.Sprintf("pr-%04d", now.UnixNano()%10000),
 		"targetStudentName":  strings.TrimSpace(targetName),
+		"targetStudentId":    targetID,
 		"targetStudentClass": className,
 		"articleCategory":    strings.TrimSpace(category),
 		"location":           strings.TrimSpace(location),

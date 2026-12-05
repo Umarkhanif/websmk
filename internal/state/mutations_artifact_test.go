@@ -100,3 +100,18 @@ func TestAlertPiketAbsentRejectsUnassignedTeacher(t *testing.T) {
 		t.Fatalf("error = %v, want ErrNotFound for a teacher without a radar class", err)
 	}
 }
+
+func TestSubmitPeerReportLinksRealStudentID(t *testing.T) {
+	doc := map[string]any{
+		"students": []any{
+			map[string]any{"id": "std-1", "fullName": "Budi", "classroomName": "X TKJ 1"},
+		},
+	}
+	if err := SubmitPeerReport(doc, "BULLYING", "Kantin", "Budi", "Diejek berulang", time.Now()); err != nil {
+		t.Fatalf("report: %v", err)
+	}
+	entry := asMap(asList(doc["peerReports"])[0])
+	if entry["targetStudentId"] != "std-1" || entry["targetStudentClass"] != "X TKJ 1" {
+		t.Fatalf("target not linked to the real student: %+v", entry)
+	}
+}
