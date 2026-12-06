@@ -2117,6 +2117,11 @@ func (s *Server) homeroomClassForTeacher(ctx context.Context, teacherID string) 
 
 func (s *Server) buildHeadmasterPortal(ctx context.Context, doc map[string]any, shell ui.RoleShell, aiAdvice string) ui.HeadmasterPortalPage {
 	disc := s.buildDisciplinePortal(doc, shell, "transformation-index")
+	// FR-DSC-07: counseling notes are BK-only. The headmaster sees that a
+	// session exists (oversight) but not the sensitive issue summary.
+	for i := range disc.CounselingSessions {
+		disc.CounselingSessions[i].IssueSummary = ""
+	}
 	revs := make([]ui.ReversalRequestView, 0)
 	for _, rm := range asMapSlice(doc["reversalRequests"]) {
 		revs = append(revs, parseReversalReq(rm))
