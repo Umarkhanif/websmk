@@ -499,6 +499,64 @@ func (p *Postgres) syncDomain(ctx context.Context, doc map[string]any, overwrite
 		}
 	}
 
+	// Tugas (T1.4 slice 1): shadow assignments & task submissions. Read model is
+	// still the blob; these rows feed the dual-read slice behind WESMK_DOMAIN_TASKS.
+	for _, item := range asListAny(doc["assignments"]) {
+		record := asMapAny(item)
+		appID := textAny(record["id"])
+		if appID == "" {
+			continue
+		}
+		if _, err := tx.Exec(ctx, `
+			INSERT INTO assignments (app_id, class_name, subject_name, title, description, due_date, teacher_name)
+			VALUES ($1, $2, $3, $4, $5, $6, $7)
+			ON CONFLICT (app_id) DO UPDATE SET
+				class_name = EXCLUDED.class_name,
+				subject_name = EXCLUDED.subject_name,
+				title = EXCLUDED.title,
+				description = EXCLUDED.description,
+				due_date = EXCLUDED.due_date,
+				teacher_name = EXCLUDED.teacher_name
+		`, appID, textAny(record["className"]), textAny(record["subjectName"]),
+			textAny(record["title"]), textAny(record["description"]),
+			textAny(record["dueDate"]), textAny(record["teacherName"])); err != nil {
+			return err
+		}
+	}
+	for _, item := range asListAny(doc["taskSubmissions"]) {
+		record := asMapAny(item)
+		appID := textAny(record["id"])
+		studentUUID, ok := studentIDs[textAny(record["studentId"])]
+		if appID == "" || !ok {
+			continue
+		}
+		var scoreArg any
+		if raw, has := record["score"]; has && raw != nil {
+			scoreArg = int64(numberAny(raw))
+		}
+		if _, err := tx.Exec(ctx, `
+			INSERT INTO assignment_submissions (
+				app_id, student_id, assignment_id, r2_url, task_title,
+				file_name, file_size_kb, blob_id, mime_type, status, score
+			) VALUES ($1, $2::uuid, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+			ON CONFLICT (app_id) DO UPDATE SET
+				assignment_id = EXCLUDED.assignment_id,
+				r2_url = EXCLUDED.r2_url,
+				task_title = EXCLUDED.task_title,
+				file_name = EXCLUDED.file_name,
+				file_size_kb = EXCLUDED.file_size_kb,
+				blob_id = EXCLUDED.blob_id,
+				mime_type = EXCLUDED.mime_type,
+				status = EXCLUDED.status,
+				score = EXCLUDED.score
+		`, appID, studentUUID, textAny(record["assignmentId"]), textAny(record["blobId"]),
+			textAny(record["taskTitle"]), textAny(record["fileName"]),
+			int64(numberAny(record["fileSizeKb"])), textAny(record["blobId"]),
+			textAny(record["mimeType"]), orText(record["status"], "TERKIRIM"), scoreArg); err != nil {
+			return err
+		}
+	}
+
 	return tx.Commit(ctx)
 }
 

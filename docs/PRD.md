@@ -785,7 +785,7 @@ runbook · rollback diuji.
 | MS | Status | Mulai | Target | Gate | Bukti |
 |---|---|---|---|---|---|
 | M0 | ✅ selesai | 7 Des 2026 | 25 Des 2026 | G0 | Fase 0 + T0.14/15/18 tuntas: seed non-prod, PKL jujur, gatekeeper SPP, OTP `crypto/rand`, token DUDI, tarif+tagihan, backup script, nav ujian per jadwal, 404 web, pelanggaran by UUID nyata. `go vet`+`go test` hijau |
-| M1 | 🔶 hampir tuntas | 28 Des 2026 | 5 Feb 2027 | G1 | Tuntas di kode: worker retry+dead-letter, object storage S3+migrasi blob, observability (X-Request-ID+metrics), profil sekolah/pendidik/mapel, edit/nonaktif siswa, ganti/lupa sandi, onboarding terpandu, lifecycle akun (audit+alasan), consent WA+handshake, rotasi kunci, drop tabel mati, CI govulncheck+templ diff. Sisa: **cutover tugas (T1.4) & pelanggaran (T1.5)** + rollback drill (T1.6) |
+| M1 | 🔶 hampir tuntas | 28 Des 2026 | 5 Feb 2027 | G1 | Tuntas di kode: worker retry+dead-letter, object storage S3+migrasi blob, observability (X-Request-ID+metrics), profil sekolah/pendidik/mapel, edit/nonaktif siswa, ganti/lupa sandi, onboarding terpandu, lifecycle akun (audit+alasan), consent WA+handshake, rotasi kunci, drop tabel mati, CI govulncheck+templ diff. **T1.4 slice 1**: shadow tugas (migrasi 026 `assignments`+`assignment_submissions`, syncDomain, flag `WESMK_DOMAIN_TASKS` default OFF) — teruji idempoten. Sisa: **dual-read tugas (T1.4 lanjut) & cutover pelanggaran (T1.5)** + rollback drill (T1.6) |
 | M2 | ⬜ | 8 Feb 2027 | 5 Mar 2027 | G2 | — |
 | M3 | ⬜ | 8 Feb 2027 | 26 Feb 2027 | G3 | — |
 | M4 | ⬜ | 1 Mar 2027 | 26 Mar 2027 | G4 | — |

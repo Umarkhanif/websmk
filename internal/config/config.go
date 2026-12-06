@@ -61,6 +61,9 @@ type Config struct {
 	DomainExam bool
 	// DomainPklBkk reads PKL placements/journals/logs and BKK listings from tables.
 	DomainPklBkk bool
+	// DomainTasks reads assignments and task submissions from tables. Default off
+	// until the dual-read slice lands; the shadow copy is always written.
+	DomainTasks bool
 
 	SessionTTL time.Duration
 
@@ -122,6 +125,13 @@ func Load() Config {
 		domainPklBkk = parseBool(value, domainPklBkk)
 	}
 
+	// Task cutover is opt-in: the shadow copy is written, but reads stay on the
+	// blob until the dual-read slice is verified.
+	domainTasks := false
+	if value, ok := os.LookupEnv("WESMK_DOMAIN_TASKS"); ok {
+		domainTasks = parseBool(value, domainTasks)
+	}
+
 	receiptSecret := os.Getenv("WESMK_RECEIPT_SECRET")
 	if receiptSecret == "" {
 		receiptSecret = "dev-receipt-secret-bukan-untuk-produksi"
@@ -169,6 +179,7 @@ func Load() Config {
 		DomainAttendance:     domainAttendance,
 		DomainExam:           domainExam,
 		DomainPklBkk:         domainPklBkk,
+		DomainTasks:          domainTasks,
 		SessionTTL:           8 * time.Hour,
 		DemoNoAuth:           demoNoAuth,
 		DemoRole:             demoRole,
