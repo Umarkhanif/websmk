@@ -12,6 +12,40 @@ templ TreasurerPortal(data ui.TreasurerPortalPage) {
 		if data.Tab == "dashboard" {
 			@components.RoleBrief(data.Shell.Role)
 
+			<section class="card form-stack">
+				<div class="stat-card-head">
+					<div>
+						<span class="eyebrow">Rekonsiliasi Harian</span>
+						<h3>Kesetimbangan Ledger vs Tagihan</h3>
+					</div>
+					if data.Recon.Balanced {
+						<span class="badge badge-success">SEIMBANG</span>
+					} else {
+						<span class="badge badge-danger">{ strconv.Itoa(len(data.Recon.Issues)) } SELISIH</span>
+					}
+				</div>
+				<p class="muted">{ data.Recon.Date } · { strconv.Itoa(data.Recon.InvoiceCount) } tagihan · { strconv.Itoa(data.Recon.LedgerCount) } entri ledger.</p>
+				if !data.Recon.Balanced {
+					<div class="table-wrap" tabindex="0" role="region" aria-label="Selisih rekonsiliasi">
+						<table class="data-table">
+							<thead><tr><th>Jenis</th><th>Siswa</th><th>Tagihan</th><th>Diharapkan</th><th>Aktual</th><th>Keterangan</th></tr></thead>
+							<tbody>
+								for _, i := range data.Recon.Issues {
+									<tr>
+										<td class="mono">{ i.Kind }</td>
+										<td>{ i.StudentName }</td>
+										<td class="mono">{ i.InvoiceID }</td>
+										<td class="mono">{ ui.FormatRupiah(int(i.Expected)) }</td>
+										<td class="mono">{ ui.FormatRupiah(int(i.Actual)) }</td>
+										<td>{ i.Detail }</td>
+									</tr>
+								}
+							</tbody>
+						</table>
+					</div>
+				}
+			</section>
+
 			<div class="grid-4">
 				<article class="card stat-card">
 					<span class="eyebrow">Total Tagihan SPP</span>

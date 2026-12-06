@@ -1206,7 +1206,27 @@ func (s *Server) buildTreasurerPortal(ctx context.Context, doc map[string]any, s
 		Ledger:           ledger,
 		ReversalRequests: revs,
 		Tariffs:          tariffs,
+		Recon:            buildReconView(doc, time.Now()),
 	}
+}
+
+// buildReconView runs the daily ledger reconciliation for the treasurer alert.
+func buildReconView(doc map[string]any, now time.Time) ui.ReconView {
+	res := state.ReconcileLedger(doc, now)
+	view := ui.ReconView{
+		Balanced:     res.Balanced(),
+		Date:         res.Date,
+		InvoiceCount: res.InvoiceCount,
+		LedgerCount:  res.LedgerCount,
+		Issues:       make([]ui.ReconIssueView, 0, len(res.Issues)),
+	}
+	for _, issue := range res.Issues {
+		view.Issues = append(view.Issues, ui.ReconIssueView{
+			Kind: issue.Kind, InvoiceID: issue.InvoiceID, StudentName: issue.StudentName,
+			Expected: issue.Expected, Actual: issue.Actual, Detail: issue.Detail,
+		})
+	}
+	return view
 }
 
 func (s *Server) buildTeacherPortal(ctx context.Context, doc map[string]any, shell ui.RoleShell, user *model.User, tab string, selectedClassID string) ui.TeacherPortalPage {

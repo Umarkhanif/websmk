@@ -476,6 +476,26 @@ type TreasurerPortalPage struct {
 	ReversalRequests []ReversalRequestView
 	Tariffs          []FeeTariffView
 	ExpectedOTP      string
+	Recon            ReconView
+}
+
+// ReconIssueView is one ledger/invoice mismatch surfaced to the treasurer.
+type ReconIssueView struct {
+	Kind        string
+	InvoiceID   string
+	StudentName string
+	Expected    int64
+	Actual      int64
+	Detail      string
+}
+
+// ReconView is the daily reconciliation alert (FR-FIN-03).
+type ReconView struct {
+	Balanced     bool
+	Date         string
+	InvoiceCount int
+	LedgerCount  int
+	Issues       []ReconIssueView
 }
 
 type FeeTariffView struct {

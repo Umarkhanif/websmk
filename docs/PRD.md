@@ -257,7 +257,7 @@ Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum 
 |---|---|---|---|
 | FR-FIN-01 | Tagihan bulanan otomatis + diskon | P1 | ✅ |
 | FR-FIN-02 | VA: intent + callback HMAC + idempoten | P0 | ✅ |
-| FR-FIN-03 | Rekonsiliasi harian + alert | P1 | ⬜ |
+| FR-FIN-03 | Rekonsiliasi harian + alert | P1 | ✅ |
 | FR-FIN-04 | Kas tunai PIN + kwitansi | P0 | ✅ |
 | FR-FIN-05 | Ledger append-only + reversal OTP | P0 | ✅ |
 | FR-FIN-06 | Dispensasi 7 hari + tiket darurat | P0 | 🔶 |
