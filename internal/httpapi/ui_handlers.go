@@ -132,6 +132,8 @@ func (s *Server) registerUIRoutes() {
 	s.mux.HandleFunc("POST /discipline/violation/add", s.handleDisciplineAddViolationForm)
 	s.mux.HandleFunc("POST /discipline/violation/summon", s.handleDisciplineSummonForm)
 	s.mux.HandleFunc("POST /discipline/peer-report/resolve", s.handleDisciplineResolvePeerForm)
+	s.mux.HandleFunc("POST /discipline/peer-message", s.handleDisciplinePeerMessageForm)
+	s.mux.HandleFunc("POST /verify/peer-message", s.handlePublicPeerMessageForm)
 	s.mux.HandleFunc("POST /discipline/consultation/schedule", s.handleDisciplineScheduleConsultForm)
 	s.mux.HandleFunc("POST /discipline/counseling/update", s.handleDisciplineCounselingUpdateForm)
 
@@ -2604,6 +2606,60 @@ func (s *Server) handleDisciplineResolvePeerForm(w http.ResponseWriter, r *http.
 		return
 	}
 	redirectWithFlash(w, r, "/discipline/violations", "Keputusan laporan Escrow Perundungan tersimpan beserta alasan.", "success")
+}
+
+// handleDisciplinePeerMessageForm lets BK post into a report thread (FR-BLY-06).
+func (s *Server) handleDisciplinePeerMessageForm(w http.ResponseWriter, r *http.Request) {
+	authVal, ok := requireWebRole(w, r, "discipline")
+	if !ok {
+		return
+	}
+	_ = r.ParseForm()
+	reportID := strings.TrimSpace(r.FormValue("report_id"))
+	message := strings.TrimSpace(r.FormValue("message"))
+	if reportID == "" || message == "" {
+		redirectWithFlash(w, r, "/discipline/violations", "Pesan tidak boleh kosong.", "danger")
+		return
+	}
+	if err := s.storeDB.PostPeerReportMessage(r.Context(), reportID, "BK", message); err != nil {
+		redirectWithFlash(w, r, "/discipline/violations", "Pesan gagal dikirim: "+err.Error(), "danger")
+		return
+	}
+	s.auditAccount(r.Context(), authVal, "peer_report.message_bk", reportID, "", nil)
+	redirectWithFlash(w, r, "/discipline/violations", "Pesan terkirim ke utas laporan.", "success")
+}
+
+// handlePublicPeerMessageForm lets a reporter post anonymously using their
+// tracking code (FR-BLY-06). No identity is required or stored.
+func (s *Server) handlePublicPeerMessageForm(w http.ResponseWriter, r *http.Request) {
+	_ = r.ParseForm()
+	trackingCode := strings.ToUpper(strings.TrimSpace(r.FormValue("tracking_code")))
+	message := strings.TrimSpace(r.FormValue("message"))
+	if trackingCode == "" || message == "" {
+		redirectWithFlash(w, r, "/verify", "Kode dan pesan wajib diisi.", "danger")
+		return
+	}
+	doc, err := s.loadOrSeedState(r.Context())
+	if err != nil {
+		redirectWithFlash(w, r, "/verify", "Laporan tidak dapat dibaca.", "danger")
+		return
+	}
+	reportID := ""
+	for _, item := range asMapSlice(doc["peerReports"]) {
+		if strings.EqualFold(strVal(item, "trackingCode"), trackingCode) {
+			reportID = strVal(item, "id")
+			break
+		}
+	}
+	if reportID == "" {
+		redirectWithFlash(w, r, "/verify", "Kode pelacakan tidak ditemukan.", "danger")
+		return
+	}
+	if err := s.storeDB.PostPeerReportMessage(r.Context(), reportID, "REPORTER", message); err != nil {
+		redirectWithFlash(w, r, "/verify", "Pesan gagal dikirim: "+err.Error(), "danger")
+		return
+	}
+	redirectWithFlash(w, r, "/verify", "Pesan terkirim secara anonim ke BK.", "success")
 }
 
 func (s *Server) handleDisciplineScheduleConsultForm(w http.ResponseWriter, r *http.Request) {
