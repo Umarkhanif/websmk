@@ -947,6 +947,7 @@ templ AdminTuPortal(data ui.AdminTuPortalPage) {
 					</div>
 					<div class="leader-actions">
 						<a href="/admin/erapor/export.csv" class="button button-secondary button-small">Unduh CSV Nilai</a>
+						<a href="/admin/attendance/export.csv" class="button button-secondary button-small">Rekap Presensi CSV</a>
 						<form method="post" action="/admin/dapodik/sync">
 							<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
 							<button type="submit" class="button button-primary button-small">Sinkron Dapodik</button>

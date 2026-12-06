@@ -144,6 +144,7 @@ func (s *Server) registerUIRoutes() {
 	// Admin TU Routes
 	s.mux.HandleFunc("GET /admin", s.handleAdminRedirect)
 	s.mux.HandleFunc("GET /admin/erapor/export.csv", s.handleAdminExportCSV)
+	s.mux.HandleFunc("GET /admin/attendance/export.csv", s.handleAdminAttendanceExportCSV)
 	s.mux.HandleFunc("GET /admin/{tab}", s.handleAdminPage)
 	s.mux.HandleFunc("POST /admin/document/verify", s.handleAdminVerifyDocForm)
 	s.mux.HandleFunc("POST /admin/student/add", s.handleAdminAddStudentForm)
