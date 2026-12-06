@@ -102,6 +102,45 @@ func (s *Server) hydrateTaskSubmissions(ctx context.Context, doc map[string]any,
 	doc["taskSubmissions"] = list
 }
 
+// applyDisciplineFilters narrows doc["violations"] and doc["peerReports"] by the
+// status and category query params (FR-DSC-10). Empty params keep everything.
+func applyDisciplineFilters(doc map[string]any, status, kategori string) {
+	status = strings.TrimSpace(status)
+	kategori = strings.ToLower(strings.TrimSpace(kategori))
+	if status == "" && kategori == "" {
+		return
+	}
+	match := func(kind, code, title string) bool {
+		if status != "" && kind != status {
+			return false
+		}
+		if kategori != "" &&
+			!strings.Contains(strings.ToLower(code), kategori) &&
+			!strings.Contains(strings.ToLower(title), kategori) {
+			return false
+		}
+		return true
+	}
+	if list := asMapSlice(doc["violations"]); list != nil {
+		kept := make([]any, 0, len(list))
+		for _, v := range list {
+			if match(strVal(v, "status"), strVal(v, "articleCode"), strVal(v, "articleTitle")) {
+				kept = append(kept, v)
+			}
+		}
+		doc["violations"] = kept
+	}
+	if list := asMapSlice(doc["peerReports"]); list != nil {
+		kept := make([]any, 0, len(list))
+		for _, p := range list {
+			if match(strVal(p, "status"), strVal(p, "articleCategory"), strVal(p, "location")) {
+				kept = append(kept, p)
+			}
+		}
+		doc["peerReports"] = kept
+	}
+}
+
 // hydrateViolations replaces doc["violations"] with the shadow rows when
 // WESMK_DOMAIN_VIOLATIONS is on. Only the discipline portal reads violations and
 // that role is authorized for the full set, so no per-student scoping is needed.

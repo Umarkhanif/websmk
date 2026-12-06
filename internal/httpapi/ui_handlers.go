@@ -2464,6 +2464,7 @@ func (s *Server) handleDisciplinePage(w http.ResponseWriter, r *http.Request) {
 	}
 	doc, _ := s.loadStateForRole(r.Context(), authVal.user.Role)
 	s.hydrateViolations(r.Context(), doc)
+	applyDisciplineFilters(doc, r.URL.Query().Get("status"), r.URL.Query().Get("kategori"))
 	shell := s.buildRoleShell(r.Context(), authVal, tab, r.URL.Query().Get("flash"), r.URL.Query().Get("kind"))
 	data := s.buildDisciplinePortal(doc, shell, tab)
 	renderComponent(w, r, http.StatusOK, layout.Base(shell, pages.DisciplinePortal(data)))

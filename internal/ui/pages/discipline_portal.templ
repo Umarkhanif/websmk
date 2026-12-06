@@ -56,6 +56,26 @@ templ DisciplinePortal(data ui.DisciplinePortalPage) {
 					</div>
 				</form>
 
+				<form method="get" action="/discipline/violations" class="form-row" role="search" aria-label="Filter pelanggaran">
+					<div class="field">
+						<label class="field-label" for="filter-status">Status</label>
+						<select class="input" id="filter-status" name="status">
+							<option value="">Semua status</option>
+							<option value="TERCATAT">Tercatat</option>
+							<option value="SURAT_PANGGILAN_1">Surat Panggilan 1</option>
+							<option value="SURAT_PANGGILAN_2">Surat Panggilan 2</option>
+						</select>
+					</div>
+					<div class="field">
+						<label class="field-label" for="filter-kategori">Kategori / Kode Pasal</label>
+						<input class="input" id="filter-kategori" name="kategori" placeholder="mis. PASAL-01"/>
+					</div>
+					<div class="field" style="display:flex; align-items:flex-end; gap:8px;">
+						<button type="submit" class="button button-primary">Terapkan</button>
+						<a class="button button-secondary" href="/discipline/violations">Reset</a>
+					</div>
+				</form>
+
 				<div class="table-wrap" tabindex="0" role="region" aria-label="Tabel data">
 					<table class="data-table">
 						<thead>
