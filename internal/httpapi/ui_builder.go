@@ -1595,9 +1595,26 @@ func (s *Server) buildPiketPortal(ctx context.Context, shell ui.RoleShell) ui.Pi
 	}
 
 	now := time.Now().In(time.FixedZone("WIB", 7*3600))
+	// FR-PKT-01: the radar combines the timetable, the class journal, and the
+	// clock. An ongoing slot with no matching journal entry is a potential
+	// empty class, not just a time-based guess.
+	doc, _ := s.loadOrSeedState(ctx)
+	journal, _ := doc["classJournal"].(map[string]any)
 	clsList := make([]ui.PiketClassroomView, 0, len(todaySchedules))
 	for _, schedule := range todaySchedules {
 		status, class, note := piketClassStatus(schedule.StartTime, schedule.EndTime, now)
+		if status == "BERLANGSUNG" {
+			journalClass := strVal(journal, "className")
+			journalSubject := strVal(journal, "subjectName")
+			matches := journal != nil && journalClass != "" &&
+				strings.EqualFold(journalClass, schedule.ClassName) &&
+				(journalSubject == "" || strings.EqualFold(journalSubject, schedule.SubjectID))
+			if matches {
+				note = "Jurnal kelas terisi."
+			} else {
+				status, class, note = "POTENSI KOSONG", "badge-danger", "Slot berlangsung tanpa jurnal kelas."
+			}
+		}
 		if substitute, ok := assignmentBySchedule[schedule.ID]; ok {
 			status, class, note = "DIGANTIKAN", "badge-success", "Guru pengganti: "+substitute
 		}

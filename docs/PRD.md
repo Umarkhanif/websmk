@@ -324,7 +324,7 @@ Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum 
 ### 8.7 Piket
 | ID | Kebutuhan | Pri | Status |
 |---|---|---|---|
-| FR-PKT-01 | **Radar kelas kosong dihitung dari jadwal + jurnal + waktu** (**sekarang `cls-1` hardcode**) | P1 | 🔶 |
+| FR-PKT-01 | **Radar kelas kosong dihitung dari jadwal + jurnal + waktu** | P1 | ✅ |
 | FR-PKT-02 | Penugasan inval + poin | P1 | ✅ |
 | FR-PKT-03 | Log gerbang tervalidasi NISN (**hash QR masih palsu**) | P1 | 🔶 |
 | FR-PKT-04 | Alert otomatis 15 menit | P2 | ⬜ |
