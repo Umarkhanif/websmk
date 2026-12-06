@@ -104,11 +104,11 @@ administrasi TU, dengan 9 peran dan scoping data per peran.
 | Auth, sesi, MFA, scoping | ✅ teruji |
 | Nilai & ujian di server | ✅ kunci jawaban tidak ke siswa; deadline server (`handleStartExam`) |
 | Keuangan | 🔶 tarif & pembuatan tagihan periode jalan (`UpsertFeeTariff`, `CreateInvoices`); provider VA & UI bayar ortu belum |
-| Administrasi | 🔶 profil sekolah, profil pendidik, master mapel, edit/nonaktif siswa, ganti/lupa sandi sudah; CRUD akun penuh & onboarding terpandu belum |
+| Administrasi | ✅ profil sekolah, pendidik, mapel, edit/nonaktif siswa, ganti/lupa sandi, onboarding terpandu, lifecycle akun (audit+alasan) jalan |
 | **Pilar unggulan** | 🔶 Fase 0 ditutup (PKL jujur, peer report by-ID, OTP `crypto/rand`); **engine dampak guru & alur bullying penuh masih M5** (§18.4) |
-| Sumber data | 🔶 blob `app_state` + 5 domain dual-read; beberapa tulis–baca terputus (§11.3) |
+| Sumber data | 🔶 blob `app_state` + 5 domain dual-read; **cutover tugas & pelanggaran** belum (§11.5) |
 | Integritas data | ✅ artefak demo, seed produksi, & ID pelanggaran palsu ditutup (M0/Fase 0) |
-| Operasional | 🔶 backup/restore/uptime script + worker notifikasi ada; monitoring/alert & antrean penuh belum |
+| Operasional | ✅ backup/restore/uptime script, worker retry+dead-letter, observability (request ID+metrics), consent WA; **alert/paging & antrean penuh** belum |
 | **Layak data nyata** | 🟡 M0 tuntas (gate G0 lewat); M1 berjalan menuju data nyata |
 
 ---
@@ -247,9 +247,9 @@ Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum 
 | FR-IDN-09 | CRUD profil pendidik (NIP, mapel, wali) | P0 | ✅ |
 | FR-IDN-10 | Master jurusan & mapel | P0 | ✅ |
 | FR-IDN-11 | Ganti sandi mandiri + lupa sandi | P0 | ✅ |
-| FR-IDN-12 | Onboarding Admin TU terpandu | P1 | ⬜ |
+| FR-IDN-12 | Onboarding Admin TU terpandu | P1 | ✅ |
 | FR-IDN-13 | Profil sekolah untuk kop surat | P1 | ✅ |
-| FR-IDN-14 | Admin TU kelola akun: buat, reset sandi, reset MFA, nonaktifkan, cabut sesi + audit + alasan | P0 | 🔶 |
+| FR-IDN-14 | Admin TU kelola akun: buat, reset sandi, reset MFA, nonaktifkan, cabut sesi + audit + alasan | P0 | ✅ |
 | FR-IDN-15 | Lupa sandi mandiri via OTP WhatsApp 5 menit, sekali pakai, tanpa enumerasi akun | P0 | ✅ |
 
 ### 8.3 Keuangan
@@ -347,7 +347,7 @@ Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum 
 | FR-TU-02 | Surat resmi: nomor, PDF, QR | P1 | 🔶 |
 | FR-TU-03 | Ekspor e-Rapor + impor Excel | P2 | 🔶 |
 | FR-TU-04 | Dapodik ekspor/impor + laporan | P2 | 🔶 |
-| FR-TU-05 | Object storage S3/R2 | P2 | ⬜ |
+| FR-TU-05 | Object storage S3/R2 | P2 | ✅ |
 | FR-TU-06 | Arsip surat + unduh PDF | P1 | ⬜ |
 
 ### 8.10 Eksekutif, developer, ops
@@ -368,8 +368,8 @@ Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum 
 | FR-OPS-04 | Inbox notifikasi in-app | P1 | ⬜ |
 | FR-OPS-05 | Audit viewer admin/kepsek | P1 | ⬜ |
 | FR-OPS-06 | Mutasi lintas fitur lewat fungsi domain dengan ID (bukan string nama); kontrak §11.4 | P0 | ⬜ |
-| FR-OPS-07 | Consent WhatsApp (opt-in/opt-out) + handshake nomor; antrean menghormati status | P0 | ⬜ |
-| FR-OPS-08 | Manajemen kunci MFA/receipt/case: panjang minimum, rotasi, fail-closed, tanpa fallback produksi | P0 | ⬜ |
+| FR-OPS-07 | Consent WhatsApp (opt-in/opt-out) + handshake nomor; antrean menghormati status | P0 | ✅ |
+| FR-OPS-08 | Manajemen kunci MFA/receipt/case: panjang minimum, rotasi, fail-closed, tanpa fallback produksi | P0 | ✅ |
 | FR-UI-01 | Hygiene UI: tanpa tombol mati, copy konsisten | P1 | ⬜ |
 | FR-UI-02 | **Fitur mock disembunyikan/ditandai; tidak ada data seed tampil sebagai nyata** | P0 | ⬜ |
 | FR-UI-03 | **Status di UI berasal dari server; tidak ada default lokal yang menyerupai data nyata** | P0 | ✅ |
@@ -785,7 +785,7 @@ runbook · rollback diuji.
 | MS | Status | Mulai | Target | Gate | Bukti |
 |---|---|---|---|---|---|
 | M0 | ✅ selesai | 7 Des 2026 | 25 Des 2026 | G0 | Fase 0 + T0.14/15/18 tuntas: seed non-prod, PKL jujur, gatekeeper SPP, OTP `crypto/rand`, token DUDI, tarif+tagihan, backup script, nav ujian per jadwal, 404 web, pelanggaran by UUID nyata. `go vet`+`go test` hijau |
-| M1 | 🔶 berjalan | 28 Des 2026 | 5 Feb 2027 | G1 | Migrasi 018–025: profil sekolah, pendidik, mapel, consent, WA consent, object storage, drop tabel mati, worker notifikasi. Sisa: CRUD akun penuh, onboarding terpandu, cutover tugas/pelanggaran, CI govulncheck |
+| M1 | 🔶 hampir tuntas | 28 Des 2026 | 5 Feb 2027 | G1 | Tuntas di kode: worker retry+dead-letter, object storage S3+migrasi blob, observability (X-Request-ID+metrics), profil sekolah/pendidik/mapel, edit/nonaktif siswa, ganti/lupa sandi, onboarding terpandu, lifecycle akun (audit+alasan), consent WA+handshake, rotasi kunci, drop tabel mati, CI govulncheck+templ diff. Sisa: **cutover tugas (T1.4) & pelanggaran (T1.5)** + rollback drill (T1.6) |
 | M2 | ⬜ | 8 Feb 2027 | 5 Mar 2027 | G2 | — |
 | M3 | ⬜ | 8 Feb 2027 | 26 Feb 2027 | G3 | — |
 | M4 | ⬜ | 1 Mar 2027 | 26 Mar 2027 | G4 | — |
@@ -795,10 +795,11 @@ runbook · rollback diuji.
 Status naik hanya jika bukti gate ada di kolom terakhir.
 
 > **Catatan sinkronisasi 6 Des 2026:** penanda §8 dan tracker ini diselaraskan dengan kode nyata.
-> **M0 tuntas** (T0.14 nav ujian per jadwal, T0.15 404 web, T0.18 pelanggaran by UUID nyata — plus
-> Fase 0). `go vet ./...` + `go test ./...` hijau. Yang masih ⬜/🔶 benar-benar belum selesai
-> (M1 sisa + M2–M6 inti: VA nyata, proctoring CBT, rapor reproducible, radar piket, engine dampak
-> guru, alur bullying penuh, pilot).
+> **M0 tuntas** (Fase 0 + T0.14/15/18). **M1 hampir tuntas** — semua FR M1 sudah di kode (worker,
+> storage, observability, admin/master data, akun, consent WA, rotasi kunci, CI); sisa hanya
+> **cutover tugas (T1.4) & pelanggaran (T1.5)** + rollback drill (T1.6). `go vet`+`go test` hijau.
+> Yang masih ⬜/🔶 inti = M2–M6 (VA nyata, proctoring CBT, rapor reproducible, radar piket, engine
+> dampak guru, alur bullying penuh, pilot).
 
 ---
 
