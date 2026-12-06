@@ -285,7 +285,7 @@ Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum 
 | FR-CBT-07 | "Bekal Ilmu" tanpa bocor soal | P2 | ⬜ |
 | FR-CBT-08 | Proctoring SSE + polling (polling 5s via fragmen `/teacher/exam-control/proctor`; SSE belum) | P1 | 🔶 |
 | FR-CBT-09 | Variabel dinamis per siswa (fondasi `StudentVars` deterministik; wiring builder menyusul) | P2 | 🔶 |
-| FR-CBT-10 | Token ujian 6 karakter | P2 | ⬜ |
+| FR-CBT-10 | Token ujian 6 karakter (fondasi `ExamJoinCode`; alur join menyusul) | P2 | 🔶 |
 | FR-CBT-11 | Uji beban 1.000 sesi | P0 | ⬜ |
 | FR-CBT-12 | Timer mulai saat sesi dimulai | P0 | ✅ |
 | FR-CBT-13 | Menu ujian hanya saat ada jadwal | P1 | ✅ |

@@ -15,3 +15,15 @@ func TestStudentVarsDeterministicPerStudent(t *testing.T) {
 		t.Fatalf("std-1 and std-2 produced identical vars: %+v", a1)
 	}
 }
+
+func TestExamJoinCode(t *testing.T) {
+	a := ExamJoinCode("exam-1")
+	b := ExamJoinCode("exam-1")
+	c := ExamJoinCode("exam-2")
+	if len(a) != 6 || a != b {
+		t.Fatalf("code = %q vs %q, want stable 6 chars", a, b)
+	}
+	if a == c {
+		t.Fatalf("different seeds produced the same code: %q", a)
+	}
+}
