@@ -738,6 +738,14 @@ type HeadmasterPortalPage struct {
 	LastSignatureType   string
 	LastSignatureHash   string
 	LastSignatureAt     string
+	SLA                 SLARecapView
+}
+
+// SLARecapView is the peer-report triage SLA summary for the headmaster.
+type SLARecapView struct {
+	Total    int
+	Breached int
+	Urgent   int
 }
 
 type BugReportView struct {

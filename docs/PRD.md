@@ -407,7 +407,7 @@ Menggantikan alur "1 laporan = 12 klaster".
 | FR-BLY-09 | Tidak ada poin/sanksi otomatis dari laporan; poin hanya setelah keputusan | P0 | ✅ |
 | FR-BLY-10 | Laporan palsu ditangani sebagai kasus terpisah, bukan pembalasan otomatis | P1 | ✅ |
 | FR-BLY-11 | Laporan tidak bisa dihapus; hanya status berubah + audit | P0 | ✅ |
-| FR-BLY-12 | Eskalasi ke kepsek untuk kasus berat + rekap SLA (fondasi `PeerReportSLA`) | P0 | 🔶 |
+| FR-BLY-12 | Eskalasi ke kepsek untuk kasus berat + rekap SLA (kartu portal kepsek) | P0 | ✅ |
 
 ---
 

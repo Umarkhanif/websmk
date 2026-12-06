@@ -2091,6 +2091,7 @@ func (s *Server) buildHeadmasterPortal(ctx context.Context, doc map[string]any, 
 		}
 	}
 
+	recap, _ := state.PeerReportSLA(doc, time.Now())
 	return ui.HeadmasterPortalPage{
 		Shell:               shell,
 		Teachers:            teachers,
@@ -2103,6 +2104,7 @@ func (s *Server) buildHeadmasterPortal(ctx context.Context, doc map[string]any, 
 		LastSignatureType:   lastType,
 		LastSignatureHash:   lastHash,
 		LastSignatureAt:     lastAt,
+		SLA:                 ui.SLARecapView{Total: recap.Total, Breached: recap.Breached, Urgent: recap.Urgent},
 	}
 }
 

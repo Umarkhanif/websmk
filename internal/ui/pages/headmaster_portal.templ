@@ -9,6 +9,20 @@ import (
 
 templ HeadmasterPortal(data ui.HeadmasterPortalPage) {
 	<div class="page-stack">
+		<section class="card form-stack">
+			<div class="stat-card-head">
+				<div>
+					<span class="eyebrow">Rekap SLA Triage Laporan</span>
+					<h3>Eskalasi Kasus Perundungan</h3>
+				</div>
+				if data.SLA.Breached > 0 {
+					<span class="badge badge-danger">{ strconv.Itoa(data.SLA.Breached) } melewati SLA</span>
+				} else {
+					<span class="badge badge-success">Dalam SLA</span>
+				}
+			</div>
+			<p class="muted">{ strconv.Itoa(data.SLA.Total) } laporan · { strconv.Itoa(data.SLA.Urgent) } kategori berat (≤4 jam) · { strconv.Itoa(data.SLA.Breached) } belum ditriase.</p>
+		</section>
 		<section class="identity-card">
 			<div class="identity-main">
 				<span class="avatar avatar-lg">{ data.Shell.Initials }</span>
