@@ -90,6 +90,9 @@ func TestPaymentIntentKeepsProviderVirtualAccount(t *testing.T) {
 	if intent.VANumber != "8808123456789012" {
 		t.Fatalf("VA = %q, want the provider number", intent.VANumber)
 	}
+	if intent.Provider != "fake" {
+		t.Fatalf("result provider = %q, want fake", intent.Provider)
+	}
 	stored := findIntent(doc, intent.IntentID)
 	if got := text(stored["provider"]); got != "fake" {
 		t.Fatalf("provider = %q, want fake", got)

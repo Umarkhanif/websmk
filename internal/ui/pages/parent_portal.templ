@@ -256,7 +256,7 @@ templ ParentPortal(data ui.ParentPortalPage) {
 								<span class={ "badge " + statusBadgeClass(inv.Status) }>{ inv.StatusLabel }</span>
 							</div>
 							<span class="mono">Total: { ui.FormatRupiah(inv.FinalAmount) } · Sisa: { ui.FormatRupiah(inv.Remaining) }</span>
-							<span class="muted">VA { inv.Provider }: <strong class="mono">{ inv.VANumber }</strong></span>
+							@components.VAPaymentPanel(inv, data.Shell.CSRFToken)
 						</div>
 					}
 

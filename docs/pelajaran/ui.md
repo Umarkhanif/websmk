@@ -164,3 +164,8 @@ Verifikasi: `go test ./internal/httpapi` (3 test baru), `templ generate`, `go ve
 Masalah: tab `rewind` masih bisa dibuka lewat URL dan JS-nya hidup; halaman disiplin mengklaim laporan "diverifikasi otomatis dari beberapa klaster".
 Perbaikan: blok Rewind + `initRewindSlides` dihapus; judul jadi "Laporan Perundungan Masuk" dengan keterangan bahwa verifikasi otomatis belum ada.
 Verifikasi: `templ generate`, `go vet`, `go test ./...` hijau.
+
+## 2026-12-06 — templ `hidden={kondisi}` tetap menyembunyikan elemen
+Masalah: `hidden={ inv.VANumber == "" }` menghasilkan atribut `hidden="false"`; di HTML kehadiran atribut boolean sudah berarti tersembunyi, jadi instruksi VA tidak pernah tampil untuk tagihan yang sudah punya VA.
+Perbaikan: pakai sintaks boolean templ `hidden?={ kondisi }` agar atribut hanya ditulis saat true.
+Verifikasi: tes `internal/ui/components` (3 kasus) + `go vet`/`go test ./...` hijau.

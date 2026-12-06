@@ -136,10 +136,7 @@ templ FinanceCard(data ui.StudentDashboard) {
 			<p class="stat-title">SPP { data.Invoice.Period }</p>
 			<p class="stat-value mono">{ ui.FormatRupiah(data.Invoice.Remaining) }</p>
 			<p class="stat-note">Sisa tagihan · { data.Invoice.StatusLabel }</p>
-			<div class="va-box">
-				<span class="info-strip-label">VA Mandiri ({ data.Invoice.Provider })</span>
-				<strong class="mono">{ data.Invoice.VANumber }</strong>
-			</div>
+			@components.VAPaymentPanel(data.Invoice, data.Shell.CSRFToken)
 		} else {
 			<p class="stat-title">Belum ada tagihan</p>
 			<p class="stat-note">Tagihan SPP akan muncul di sini setelah diterbitkan bendahara.</p>

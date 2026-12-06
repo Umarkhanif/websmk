@@ -17,6 +17,7 @@ type PaymentResult struct {
 	Status        string `json:"status"`
 	Amount        int64  `json:"amount"`
 	VANumber      string `json:"vaNumber"`
+	Provider      string `json:"provider,omitempty"`
 	ReceiptNumber string `json:"receiptNumber,omitempty"`
 	ExpiresAt     string `json:"expiresAt,omitempty"`
 	PaidAt        string `json:"paidAt,omitempty"`
@@ -301,6 +302,7 @@ func intentResult(intent map[string]any) PaymentResult {
 		Status:        text(intent["status"]),
 		Amount:        int64(amount),
 		VANumber:      text(intent["vaNumber"]),
+		Provider:      text(intent["provider"]),
 		ReceiptNumber: text(intent["receiptNumber"]),
 		ExpiresAt:     text(intent["expiresAt"]),
 		PaidAt:        text(intent["paidAt"]),

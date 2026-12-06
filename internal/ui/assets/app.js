@@ -1468,4 +1468,69 @@
       }
     });
   })();
+
+  // 17. Invoice payment panel: ask the server for a virtual account for one
+  // invoice and show the number plus the payment steps. The API re-checks
+  // ownership and amount, so the page never decides how much is payable.
+  (function () {
+    function rupiah(value) {
+      var n = Number(value) || 0;
+      return "Rp" + n.toLocaleString("id-ID");
+    }
+    function expiryLabel(value) {
+      if (!value) return "";
+      var date = new Date(value);
+      if (isNaN(date.getTime())) return "";
+      return "Berlaku sampai " + date.toLocaleString("id-ID", {
+        dateStyle: "medium", timeStyle: "short"
+      }) + " WIB";
+    }
+    document.querySelectorAll("[data-va-payment]").forEach(function (panel) {
+      var button = panel.querySelector("[data-va-request]");
+      if (!button) return;
+      button.addEventListener("click", function () {
+        var invoiceID = panel.getAttribute("data-invoice-id");
+        var status = panel.querySelector("[data-va-status]");
+        if (!invoiceID) return;
+        button.disabled = true;
+        if (status) status.textContent = "Membuat kode pembayaran\u2026";
+        fetch("/api/payments/intent", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRF-Token": panel.getAttribute("data-csrf") || ""
+          },
+          body: JSON.stringify({ invoiceId: invoiceID })
+        }).then(function (res) {
+          return res.json().catch(function () { return {}; }).then(function (body) {
+            if (!res.ok) throw new Error(body.error || "Gagal membuat kode pembayaran.");
+            return body;
+          });
+        }).then(function (body) {
+          var result = body.result || {};
+          var box = panel.querySelector("[data-va-box]");
+          var number = panel.querySelector("[data-va-number]");
+          var provider = panel.querySelector("[data-va-provider]");
+          var instructions = panel.querySelector("[data-va-instructions]");
+          var amount = panel.querySelector("[data-va-amount]");
+          var expiry = panel.querySelector("[data-va-expiry]");
+          if (number) number.textContent = result.vaNumber || "";
+          if (provider) provider.textContent = result.provider ? "(" + result.provider + ")" : "";
+          if (amount && result.amount) amount.textContent = rupiah(result.amount);
+          if (expiry) expiry.textContent = expiryLabel(result.expiresAt);
+          if (box) box.hidden = !result.vaNumber;
+          if (instructions) instructions.hidden = !result.vaNumber;
+          button.hidden = true;
+          if (status) {
+            status.textContent = result.alreadyPaid
+              ? "Tagihan ini sudah lunas."
+              : "Kode dibuat. Selesaikan pembayaran sebelum masa berlaku habis.";
+          }
+        }).catch(function (err) {
+          button.disabled = false;
+          if (status) status.textContent = err.message || "Gagal membuat kode pembayaran.";
+        });
+      });
+    });
+  })();
 })();
