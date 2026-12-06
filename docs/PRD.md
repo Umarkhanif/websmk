@@ -402,7 +402,7 @@ Menggantikan alur "1 laporan = 12 klaster".
 | FR-BLY-04 | Kode pelacakan untuk pelapor + status: BARU / TRIASE / DIPROSES / SELESAI / TIDAK_BERDASAR (kode+status BARU; UI status penuh menyusul) | P0 | 🔶 |
 | FR-BLY-05 | Triage ≤ 1 hari sekolah; kekerasan fisik/seksual/ancaman ≤ 4 jam | P0 | ⬜ |
 | FR-BLY-06 | Komunikasi anonim dua arah antara pelapor dan BK | P1 | ⬜ |
-| FR-BLY-07 | Anti-retaliasi: pelapor tidak boleh disanksi karena melapor; setiap akses identitas dicatat | P0 | ⬜ |
+| FR-BLY-07 | Anti-retaliasi: pelapor tidak boleh disanksi karena melapor; setiap akses identitas dicatat | P0 | ✅ |
 | FR-BLY-08 | Keputusan BK + alasan + tindak lanjut (konseling / ortu / sanksi) (keputusan+alasan; tindak lanjut belum) | P0 | 🔶 |
 | FR-BLY-09 | Tidak ada poin/sanksi otomatis dari laporan; poin hanya setelah keputusan | P0 | ✅ |
 | FR-BLY-10 | Laporan palsu ditangani sebagai kasus terpisah, bukan pembalasan otomatis | P1 | ⬜ |
