@@ -386,7 +386,7 @@ ditelusuri. Menggantikan `teacherImpacts` seed dan tabel ranking.
 | FR-TCH-03 | Setiap komponen bisa di-drill-down (kelas, periode, jumlah sampel) | P1 | ⬜ |
 | FR-TCH-04 | Ambang data minimum; jika kurang → "data belum cukup", bukan skor (fondasi `TeacherImpactFromSamples`) | P1 | 🔶 |
 | FR-TCH-05 | Hak jawab: guru melihat skor & bukti dirinya, bisa menulis catatan; kepsek wajib meninjau sebelum dipakai | P1 | ⬜ |
-| FR-TCH-06 | Akses hanya guru sendiri + kepsek; admin TU & piket tidak menerima skor | P1 | ⬜ |
+| FR-TCH-06 | Akses hanya guru sendiri + kepsek; admin TU & piket tidak menerima skor | P1 | ✅ |
 | FR-TCH-07 | Tidak dipakai untuk keputusan kepegawaian otomatis; hanya pembinaan, kecuali proses formal sekolah dengan dokumentasi | P1 | ⬜ |
 
 ### 8.12 Laporan perundungan & keselamatan — FR-BLY

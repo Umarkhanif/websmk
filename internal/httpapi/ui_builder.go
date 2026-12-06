@@ -2066,8 +2066,9 @@ func (s *Server) buildHeadmasterPortal(ctx context.Context, doc map[string]any, 
 	}
 	otp := strVal(doc, "activeHeadmasterOtp")
 	teachers := parseTeachers(doc)
+	// FR-TCH-02: no ranking. Order alphabetically, never by impact score.
 	sort.Slice(teachers, func(i, j int) bool {
-		return teachers[i].FinalImpactScore > teachers[j].FinalImpactScore
+		return teachers[i].TeacherName < teachers[j].TeacherName
 	})
 
 	var lastType, lastHash, lastAt string
