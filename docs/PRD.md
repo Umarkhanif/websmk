@@ -327,7 +327,7 @@ Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum 
 | FR-PKT-01 | **Radar kelas kosong dihitung dari jadwal + jurnal + waktu** | P1 | ✅ |
 | FR-PKT-02 | Penugasan inval + poin | P1 | ✅ |
 | FR-PKT-03 | Log gerbang tervalidasi NISN (pass code HMAC) | P1 | ✅ |
-| FR-PKT-04 | Alert otomatis 15 menit | P2 | ⬜ |
+| FR-PKT-04 | Alert otomatis 15 menit (worker sweep, log + WESMK_ALERT_PHONE) | P2 | ✅ |
 | FR-PKT-05 | Riwayat keterlambatan & izin keluar | P1 | ✅ |
 
 ### 8.8 PKL, BKK, karier

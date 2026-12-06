@@ -4,7 +4,10 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log"
+	"os"
+	"strings"
 	"time"
 
 	"wesmk/internal/state"
@@ -25,6 +28,7 @@ type NotificationWorker struct {
 func (w *NotificationWorker) Run(ctx context.Context) {
 	log.Printf("[worker] notification worker started")
 	lastReminder := time.Time{}
+	lastAlert := time.Time{}
 	for {
 		if ctx.Err() != nil {
 			return
@@ -33,6 +37,10 @@ func (w *NotificationWorker) Run(ctx context.Context) {
 		if time.Since(lastReminder) >= 24*time.Hour {
 			lastReminder = time.Now()
 			w.EnqueueDueReminders(ctx)
+		}
+		if time.Since(lastAlert) >= 15*time.Minute {
+			lastAlert = time.Now()
+			w.AlertEmptyClasses(ctx)
 		}
 		id, err := w.Cache.WaitNotification(ctx, 5*time.Second)
 		if err != nil {
@@ -153,4 +161,63 @@ func markInvoiceReminded(doc map[string]any, invoiceID, today string) {
 func mustJSON(v any) []byte {
 	b, _ := json.Marshal(v)
 	return b
+}
+
+// AlertEmptyClasses flags ongoing scheduled classes that have no matching class
+// journal (a potential empty class) at most every 15 minutes (FR-PKT-04). Alerts
+// are logged and, when WESMK_ALERT_PHONE is set, enqueued to that number.
+func (w *NotificationWorker) AlertEmptyClasses(ctx context.Context) {
+	doc, err := w.Store.GetState(ctx)
+	if err != nil || len(doc) == 0 {
+		return
+	}
+	var stateDoc map[string]any
+	if err := json.Unmarshal(doc, &stateDoc); err != nil {
+		return
+	}
+	journal, _ := stateDoc["classJournal"].(map[string]any)
+	journalClass, _ := journal["className"].(string)
+	rows, err := w.Store.ListSchedules(ctx)
+	if err != nil {
+		return
+	}
+	wib := time.FixedZone("WIB", 7*3600)
+	now := time.Now().In(wib)
+	today := int(now.Weekday())
+	if today == 0 {
+		today = 7
+	}
+	nowMin := now.Hour()*60 + now.Minute()
+	parse := func(s string) int {
+		t, err := time.Parse("15:04", s)
+		if err != nil {
+			return -1
+		}
+		return t.Hour()*60 + t.Minute()
+	}
+	alertPhone := os.Getenv("WESMK_ALERT_PHONE")
+	count := 0
+	for _, s := range rows {
+		if s.DayOfWeek != today {
+			continue
+		}
+		start, end := parse(s.StartTime), parse(s.EndTime)
+		if start < 0 || end < 0 || nowMin < start || nowMin > end {
+			continue
+		}
+		if journalClass != "" && strings.EqualFold(journalClass, s.ClassName) {
+			continue
+		}
+		count++
+		msg := fmt.Sprintf("POTENSI KELAS KOSONG: %s (%s) jam %s-%s tanpa jurnal.", s.ClassName, s.SubjectID, s.StartTime, s.EndTime)
+		log.Printf("[piket] %s", msg)
+		if alertPhone != "" {
+			if jobID, qErr := w.Store.EnqueueOutgoingNotification(ctx, alertPhone, msg); qErr == nil {
+				_ = w.Cache.SignalNotification(ctx, jobID)
+			}
+		}
+	}
+	if count > 0 {
+		log.Printf("[piket] %d potential empty classes flagged", count)
+	}
 }
