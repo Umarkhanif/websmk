@@ -181,6 +181,7 @@ func (s *Server) registerUIRoutes() {
 	s.mux.HandleFunc("POST /admin/pkl/add", s.handleAdminAddPklForm)
 	s.mux.HandleFunc("POST /admin/bkk/add", s.handleAdminAddBkkForm)
 	s.mux.HandleFunc("POST /admin/account/create", s.handleAdminCreateAccountForm)
+	s.mux.HandleFunc("POST /admin/students/import", s.handleAdminImportStudentsForm)
 	s.mux.HandleFunc("POST /admin/account/password", s.handleAdminResetPasswordForm)
 	s.mux.HandleFunc("POST /admin/account/mfa-reset", s.handleAdminResetMFAForm)
 	s.mux.HandleFunc("POST /admin/account/status", s.handleAdminAccountStatusForm)
@@ -3791,6 +3792,100 @@ func (s *Server) handleAdminRevokeSessionsForm(w http.ResponseWriter, r *http.Re
 	}
 	s.auditAccount(r.Context(), authVal, "account.revoke_sessions", userID, "", map[string]any{"reason": reason})
 	redirectWithFlash(w, r, "/admin/master-data", "Semua sesi aktif akun tersebut telah dicabut.", "success")
+}
+
+// handleAdminImportStudentsForm imports students from an uploaded CSV (FR-IDN-06).
+func (s *Server) handleAdminImportStudentsForm(w http.ResponseWriter, r *http.Request) {
+	authVal, ok := requireWebRole(w, r, "admin_tu")
+	if !ok {
+		return
+	}
+	file, _, err := r.FormFile("csv")
+	if err != nil {
+		redirectWithFlash(w, r, "/admin/master-data?section=classes", "Berkas CSV wajib diunggah.", "danger")
+		return
+	}
+	defer file.Close()
+	valid, failures := state.ParseStudentImportCSV(file)
+	classes, _ := s.storeDB.ListClassrooms(r.Context())
+	byName := map[string]store.Classroom{}
+	for _, c := range classes {
+		byName[strings.ToLower(strings.TrimSpace(c.Name))] = c
+	}
+	created := 0
+	for _, row := range valid {
+		class, found := byName[strings.ToLower(strings.TrimSpace(row.Classroom))]
+		if !found {
+			failures = append(failures, state.ImportFailure{Line: 0, Reason: "kelas tidak dikenal: " + row.Classroom})
+			continue
+		}
+		if err := s.createStudentFromImport(r.Context(), authVal, row, class); err != nil {
+			failures = append(failures, state.ImportFailure{Line: 0, Reason: row.FullName + ": " + err.Error()})
+			continue
+		}
+		created++
+	}
+	msg := fmt.Sprintf("Impor selesai: %d siswa dibuat, %d gagal.", created, len(failures))
+	if len(failures) > 0 {
+		msg += " Kegagalan: " + failures[0].Reason
+		if len(failures) > 1 {
+			msg += fmt.Sprintf(" (+%d lagi)", len(failures)-1)
+		}
+	}
+	redirectWithFlash(w, r, "/admin/master-data?section=classes", msg, "success")
+}
+
+// createStudentFromImport creates one student + login + guardian account.
+func (s *Server) createStudentFromImport(ctx context.Context, authVal requestAuth, row state.NewStudentInput, class store.Classroom) error {
+	nisn := strings.TrimSpace(row.NISN)
+	if len(nisn) != 10 {
+		return fmt.Errorf("NISN harus 10 digit")
+	}
+	phone := model.NormalizePhone(row.ParentPhone)
+	if len(phone) < 10 {
+		return fmt.Errorf("nomor wali tidak valid")
+	}
+	studentPasswordHash, err := auth.HashPassword("NISN#2026")
+	if err != nil {
+		return err
+	}
+	parentSecret := make([]byte, 16)
+	if _, err := rand.Read(parentSecret); err != nil {
+		return err
+	}
+	parentPasswordHash, err := auth.HashPassword(hex.EncodeToString(parentSecret))
+	if err != nil {
+		return err
+	}
+	suffix := make([]byte, 6)
+	if _, err := rand.Read(suffix); err != nil {
+		return err
+	}
+	studentID := "std-" + hex.EncodeToString(suffix)
+	studentUserID := "usr-std-" + hex.EncodeToString(suffix)
+	parentUserID := "usr-prt-" + hex.EncodeToString(suffix)
+	if err := s.storeDB.CreateStudentWithAccounts(ctx, store.StudentOnboarding{
+		StudentID: studentID, StudentUserID: studentUserID, ParentUserID: parentUserID,
+		FullName: row.FullName, NISN: nisn, ClassroomID: class.ID, ClassroomName: class.Name,
+		MajorCode: class.MajorCode, ParentName: row.ParentName, ParentPhone: phone,
+		StudentPasswordHash: studentPasswordHash, ParentPasswordHash: parentPasswordHash,
+		ConsentVersion: ui.PolicyVersion,
+	}); err != nil {
+		return err
+	}
+	input := state.NewStudentInput{
+		ID: studentID, UserID: studentUserID, ParentUserID: parentUserID,
+		FullName: row.FullName, NISN: nisn, ClassroomID: class.ID, Classroom: class.Name,
+		MajorCode: class.MajorCode, ParentName: row.ParentName, ParentPhone: phone,
+	}
+	if err := s.mutateStateDoc(ctx, func(doc map[string]any) error {
+		return state.AddNewStudent(doc, input, time.Now())
+	}); err != nil {
+		_ = s.storeDB.DeleteStudentOnboarding(ctx, studentUserID, parentUserID)
+		return err
+	}
+	s.auditAccount(ctx, authVal, "account.import", studentUserID, "student", map[string]any{"student_id": studentID, "nisn": nisn})
+	return nil
 }
 
 // handleAdminRoleForm changes an account's role (FR-IDN-07). The new role must be

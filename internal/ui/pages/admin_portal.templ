@@ -639,6 +639,21 @@ templ AdminTuPortal(data ui.AdminTuPortalPage) {
 				<section class="card form-stack">
 					<div class="stat-card-head">
 						<div>
+							<span class="eyebrow">Impor Massal</span>
+							<h3>Impor Siswa dari CSV</h3>
+						</div>
+					</div>
+					<p class="muted">Header: <span class="mono">nisn,name,class,major,parent_phone,parent_name,consent</span>. Baris dengan consent bukan "yes" akan dilewati dan dilaporkan.</p>
+					<form method="post" action="/admin/students/import" enctype="multipart/form-data" class="form-stack">
+						<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
+						<div class="field"><label class="field-label">Berkas CSV</label><input class="input" type="file" name="csv" accept=".csv" required/></div>
+						<button type="submit" class="button button-primary">Impor</button>
+					</form>
+				</section>
+
+				<section class="card form-stack">
+					<div class="stat-card-head">
+						<div>
 							<span class="eyebrow">Direktori Siswa</span>
 							<h3>{ strconv.Itoa(data.StudentTotal) } siswa terdaftar</h3>
 						</div>

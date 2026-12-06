@@ -241,7 +241,7 @@ Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum 
 | FR-IDN-03 | Tahun aktif tunggal, kelas, jadwal | P0 | ✅ |
 | FR-IDN-04 | Rollover + audit | P1 | ✅ |
 | FR-IDN-05 | Profil sekolah + tarif SPP | P0 | ✅ |
-| FR-IDN-06 | Impor CSV + laporan gagal (fondasi `ParseStudentImportCSV`; handler UI menyusul) | P2 | 🔶 |
+| FR-IDN-06 | Impor CSV + laporan gagal (form impor + buat akun) | P2 | ✅ |
 | FR-IDN-07 | Ubah peran akun + audit | P2 | ✅ |
 | FR-IDN-08 | Edit & nonaktifkan siswa + audit | P0 | ✅ |
 | FR-IDN-09 | CRUD profil pendidik (NIP, mapel, wali) | P0 | ✅ |
