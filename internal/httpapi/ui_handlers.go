@@ -155,6 +155,7 @@ func (s *Server) registerUIRoutes() {
 	s.mux.HandleFunc("GET /admin", s.handleAdminRedirect)
 	s.mux.HandleFunc("GET /admin/erapor/export.csv", s.handleAdminExportCSV)
 	s.mux.HandleFunc("POST /admin/erapor/import", s.handleAdminImportGradesXLSX)
+	s.mux.HandleFunc("POST /admin/dapodik/import", s.handleAdminImportDapodikForm)
 	s.mux.HandleFunc("GET /admin/attendance/export.csv", s.handleAdminAttendanceExportCSV)
 	s.mux.HandleFunc("GET /admin/rapor/{studentID}", s.handleRaporPage)
 	s.mux.HandleFunc("GET /admin/{tab}", s.handleAdminPage)

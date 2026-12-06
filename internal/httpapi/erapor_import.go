@@ -11,6 +11,7 @@ import (
 	"github.com/tealeg/xlsx/v3"
 
 	"wesmk/internal/state"
+	"wesmk/internal/store"
 )
 
 // handleAdminImportGradesXLSX imports an e-Rapor grade spreadsheet (FR-TU-03/04).
@@ -100,6 +101,84 @@ func parseGradesXLSX(r io.Reader) ([]importedGrade, []state.ImportFailure) {
 			return nil
 		}
 		out = append(out, importedGrade{NISN: nisn, Subject: subject, Score: score})
+		return nil
+	})
+	return out, failures
+}
+
+// handleAdminImportDapodikForm imports a Dapodik roster spreadsheet and creates
+// student + guardian accounts (FR-TU-04). Columns:
+// nisn, name, class, major, parent_phone, parent_name, consent.
+func (s *Server) handleAdminImportDapodikForm(w http.ResponseWriter, r *http.Request) {
+	authVal, ok := requireWebRole(w, r, "admin_tu")
+	if !ok {
+		return
+	}
+	file, _, err := r.FormFile("xlsx")
+	if err != nil {
+		redirectWithFlash(w, r, "/admin/dapodik-erapor", "Berkas Excel wajib diunggah.", "danger")
+		return
+	}
+	defer file.Close()
+	rows, failures := parseRosterXLSX(file)
+	classes, _ := s.storeDB.ListClassrooms(r.Context())
+	byName := map[string]store.Classroom{}
+	for _, c := range classes {
+		byName[strings.ToLower(strings.TrimSpace(c.Name))] = c
+	}
+	created := 0
+	for _, row := range rows {
+		class, found := byName[strings.ToLower(strings.TrimSpace(row.Classroom))]
+		if !found {
+			failures = append(failures, state.ImportFailure{Reason: "kelas tidak dikenal: " + row.Classroom})
+			continue
+		}
+		if err := s.createStudentFromImport(r.Context(), authVal, row, class); err != nil {
+			failures = append(failures, state.ImportFailure{Reason: row.FullName + ": " + err.Error()})
+			continue
+		}
+		created++
+	}
+	s.auditAccount(r.Context(), authVal, "dapodik.import", "", "", map[string]any{"rows": created})
+	redirectWithFlash(w, r, "/admin/dapodik-erapor", fmt.Sprintf("Impor Dapodik: %d siswa dibuat, %d dilewati.", created, len(failures)), "success")
+}
+
+func parseRosterXLSX(r io.Reader) ([]state.NewStudentInput, []state.ImportFailure) {
+	out := make([]state.NewStudentInput, 0)
+	failures := make([]state.ImportFailure, 0)
+	data, _ := io.ReadAll(r)
+	f, err := xlsx.OpenBinary(data)
+	if err != nil || len(f.Sheets) == 0 {
+		return out, append(failures, state.ImportFailure{Reason: "Excel tidak dapat dibaca"})
+	}
+	rowIdx := 0
+	_ = f.Sheets[0].ForEachRow(func(row *xlsx.Row) error {
+		rowIdx++
+		if rowIdx == 1 {
+			return nil
+		}
+		get := func(idx int) string {
+			c := row.GetCell(idx)
+			if c == nil {
+				return ""
+			}
+			return strings.TrimSpace(c.String())
+		}
+		nisn, name, class := get(0), get(1), get(2)
+		major, phone, parentName := get(3), get(4), get(5)
+		consent := strings.ToLower(get(6))
+		if nisn == "" || name == "" || class == "" || parentName == "" {
+			failures = append(failures, state.ImportFailure{Line: rowIdx, Reason: "kolom wajib kosong"})
+			return nil
+		}
+		if consent != "yes" && consent != "on" {
+			failures = append(failures, state.ImportFailure{Line: rowIdx, Reason: "consent wali belum disetujui"})
+			return nil
+		}
+		out = append(out, state.NewStudentInput{
+			NISN: nisn, FullName: name, Classroom: class, MajorCode: major,
+			ParentPhone: phone, ParentName: parentName,
+		})
 		return nil
 	})
 	return out, failures

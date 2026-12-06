@@ -973,6 +973,11 @@ templ AdminTuPortal(data ui.AdminTuPortalPage) {
 						<div class="field"><label class="field-label">Impor Nilai Excel (kolom: nisn, subject, score)</label><input class="input" type="file" name="xlsx" accept=".xlsx" required/></div>
 						<button type="submit" class="button button-primary button-small">Impor Nilai</button>
 					</form>
+					<form method="post" action="/admin/dapodik/import" enctype="multipart/form-data" class="form-stack">
+						<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
+						<div class="field"><label class="field-label">Impor Roster Dapodik (kolom: nisn, name, class, major, parent_phone, parent_name, consent)</label><input class="input" type="file" name="xlsx" accept=".xlsx" required/></div>
+						<button type="submit" class="button button-primary button-small">Impor Dapodik</button>
+					</form>
 				</div>
 
 				<div class="table-wrap" tabindex="0" role="region" aria-label="Tabel data">
