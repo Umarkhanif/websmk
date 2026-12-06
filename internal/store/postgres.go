@@ -131,6 +131,14 @@ func (p *Postgres) ParentByPhone(ctx context.Context, normalizedPhone string) (*
 	return p.scanUser(row)
 }
 
+// UserByPhone finds one active account for password recovery, regardless of
+// role. Inactive accounts are treated as unknown so recovery cannot revive them.
+func (p *Postgres) UserByPhone(ctx context.Context, normalizedPhone string) (*model.User, error) {
+	row := p.pool.QueryRow(ctx,
+		`SELECT `+userColumns+` FROM users WHERE phone_wa = $1 AND is_active ORDER BY id LIMIT 1`, normalizedPhone)
+	return p.scanUser(row)
+}
+
 func (p *Postgres) DeleteDemoUsers(ctx context.Context) error {
 	_, err := p.pool.Exec(ctx, `DELETE FROM users WHERE is_demo = true`)
 	return err

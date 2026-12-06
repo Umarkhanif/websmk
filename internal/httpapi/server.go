@@ -304,6 +304,8 @@ func (s *Server) csrfGuard(next http.Handler) http.Handler {
 			switch {
 			case strings.HasPrefix(path, "/login"):
 				seed = "login"
+			case strings.HasPrefix(path, "/forgot-password"), strings.HasPrefix(path, "/reset-password"):
+				seed = "forgot"
 			case strings.HasPrefix(path, "/verify"):
 				seed = "verify"
 			case strings.HasPrefix(path, "/contact"):
@@ -340,7 +342,7 @@ func (s *Server) csrfGuard(next http.Handler) http.Handler {
 // open the demo role, which is the point of demo mode.
 func guestFacingPath(path string) bool {
 	switch {
-	case path == "/", path == "/contact", path == "/verify",
+	case path == "/", path == "/contact", path == "/forgot-password", path == "/reset-password", path == "/verify",
 		strings.HasPrefix(path, "/verify/"):
 		return true
 	}

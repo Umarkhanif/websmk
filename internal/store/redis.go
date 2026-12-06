@@ -186,6 +186,25 @@ func (c *Cache) ConsumeMagicToken(ctx context.Context, tokenHash string) (string
 	return value, nil
 }
 
+func (c *Cache) StorePasswordResetCode(ctx context.Context, phone, codeHash string, ttl time.Duration) error {
+	return c.client.Set(ctx, "auth:pwdreset:"+phone, codeHash, ttl).Err()
+}
+
+func (c *Cache) PasswordResetCode(ctx context.Context, phone string) (string, error) {
+	value, err := c.client.Get(ctx, "auth:pwdreset:"+phone).Result()
+	if errors.Is(err, redis.Nil) {
+		return "", nil
+	}
+	if err != nil {
+		return "", err
+	}
+	return value, nil
+}
+
+func (c *Cache) DeletePasswordResetCode(ctx context.Context, phone string) error {
+	return c.client.Del(ctx, "auth:pwdreset:"+phone).Err()
+}
+
 func (c *Cache) StoreMFAChallenge(ctx context.Context, tokenHash, userID string, ttl time.Duration) error {
 	return c.client.Set(ctx, "auth:mfa:"+tokenHash, userID, ttl).Err()
 }

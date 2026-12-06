@@ -45,6 +45,24 @@ func (r *fakeRepo) ParentByPhone(_ context.Context, normalized string) (*model.U
 	return nil, nil
 }
 
+func (r *fakeRepo) UserByPhone(_ context.Context, normalized string) (*model.User, error) {
+	for _, user := range r.byID {
+		if model.NormalizePhone(user.PhoneWA) == normalized {
+			return user, nil
+		}
+	}
+	return nil, nil
+}
+
+func (r *fakeRepo) SetUserPasswordHash(_ context.Context, id, hash string) (bool, error) {
+	user := r.byID[id]
+	if user == nil {
+		return false, nil
+	}
+	user.PasswordHash = hash
+	return true, nil
+}
+
 func (r *fakeRepo) ConsumeRecoveryCode(_ context.Context, userID, codeHash string) (bool, error) {
 	key := userID + ":" + codeHash
 	if !r.recovery[key] {
@@ -61,6 +79,7 @@ type fakeCache struct {
 	failures   map[string]int
 	magic      map[string]string
 	mfa        map[string]string
+	reset      map[string]string
 	counters   map[string]int
 }
 
@@ -71,6 +90,7 @@ func newFakeCache() *fakeCache {
 		failures:   map[string]int{},
 		magic:      map[string]string{},
 		mfa:        map[string]string{},
+		reset:      map[string]string{},
 		counters:   map[string]int{},
 	}
 }
@@ -155,6 +175,36 @@ func (c *fakeCache) DeleteMFAChallenge(_ context.Context, tokenHash string) erro
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	delete(c.mfa, tokenHash)
+	return nil
+}
+
+func (c *fakeCache) StorePasswordResetCode(_ context.Context, phone, codeHash string, _ time.Duration) error {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.reset[phone] = codeHash
+	return nil
+}
+
+func (c *fakeCache) PasswordResetCode(_ context.Context, phone string) (string, error) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.reset[phone], nil
+}
+
+func (c *fakeCache) DeletePasswordResetCode(_ context.Context, phone string) error {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	delete(c.reset, phone)
+	return nil
+}
+
+func (c *fakeCache) RevokeUserSessions(_ context.Context, userID string) error {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if token, ok := c.userTokens[userID]; ok {
+		delete(c.sessions, token)
+		delete(c.userTokens, userID)
+	}
 	return nil
 }
 
@@ -305,5 +355,48 @@ func TestMagicLinkIsSingleUse(t *testing.T) {
 	}
 	if second, _ := service.ConsumeMagicToken(ctx, token); second != nil {
 		t.Fatal("magic link must be single use")
+	}
+}
+
+func TestPasswordResetOTPIsSingleUseAndRevokesSessions(t *testing.T) {
+	service, _, _ := newTestService(t, Options{})
+	ctx := context.Background()
+
+	if code, issued, err := service.RequestPasswordReset(ctx, "081200000000", "10.0.0.8"); err != nil || issued || code != "" {
+		t.Fatalf("unknown number should not issue a code: %q %v %v", code, issued, err)
+	}
+
+	session, err := service.Login(ctx, "0058471290", testDemoPassword, "10.0.0.8")
+	if err != nil {
+		t.Fatalf("login before reset: %v", err)
+	}
+
+	code, issued, err := service.RequestPasswordReset(ctx, "081234567801", "10.0.0.8")
+	if err != nil || !issued || len(code) != 6 {
+		t.Fatalf("expected six-digit code, got %q %v %v", code, issued, err)
+	}
+
+	if _, err := service.ResetPasswordWithOTP(ctx, "081234567801", "000000", "Sandi#Baru123"); !IsErrorCode(err, CodeInvalidCredentials) {
+		t.Fatalf("wrong code = %v, want invalid credentials", err)
+	}
+	if _, err := service.Login(ctx, "0058471290", testDemoPassword, "10.0.0.8"); err != nil {
+		t.Fatalf("wrong code must not change the password: %v", err)
+	}
+
+	user, err := service.ResetPasswordWithOTP(ctx, "081234567801", code, "Sandi#Baru123")
+	if err != nil || user == nil || user.ID != "usr-student" {
+		t.Fatalf("reset = %+v, %v", user, err)
+	}
+	if remaining, _ := service.UserForToken(ctx, session.Token); remaining != nil {
+		t.Fatal("reset must revoke existing sessions")
+	}
+	if _, err := service.ResetPasswordWithOTP(ctx, "081234567801", code, "Sandi#Lain123"); !IsErrorCode(err, CodeInvalidCredentials) {
+		t.Fatalf("reused code = %v, want invalid credentials", err)
+	}
+	if _, err := service.Login(ctx, "0058471290", testDemoPassword, "10.0.0.8"); !IsErrorCode(err, CodeInvalidCredentials) {
+		t.Fatalf("old password should stop working, got %v", err)
+	}
+	if _, err := service.Login(ctx, "0058471290", "Sandi#Baru123", "10.0.0.8"); err != nil {
+		t.Fatalf("new password should work: %v", err)
 	}
 }

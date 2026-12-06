@@ -4,9 +4,11 @@ import (
 	"context"
 	"crypto/rand"
 	"crypto/sha256"
+	"crypto/subtle"
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"math/big"
 	"strings"
 	"time"
 
@@ -35,7 +37,9 @@ type Repository interface {
 	UserByIdentifier(ctx context.Context, identifier string) (*model.User, error)
 	UserByID(ctx context.Context, id string) (*model.User, error)
 	ParentByPhone(ctx context.Context, normalizedPhone string) (*model.User, error)
+	UserByPhone(ctx context.Context, normalizedPhone string) (*model.User, error)
 	ConsumeRecoveryCode(ctx context.Context, userID, codeHash string) (bool, error)
+	SetUserPasswordHash(ctx context.Context, id, hash string) (bool, error)
 }
 
 type Cache interface {
@@ -50,6 +54,10 @@ type Cache interface {
 	StoreMFAChallenge(ctx context.Context, tokenHash, userID string, ttl time.Duration) error
 	MFAChallengeUser(ctx context.Context, tokenHash string) (string, error)
 	DeleteMFAChallenge(ctx context.Context, tokenHash string) error
+	StorePasswordResetCode(ctx context.Context, phone, codeHash string, ttl time.Duration) error
+	PasswordResetCode(ctx context.Context, phone string) (string, error)
+	DeletePasswordResetCode(ctx context.Context, phone string) error
+	RevokeUserSessions(ctx context.Context, userID string) error
 	IncrementCounter(ctx context.Context, key string, window time.Duration) (int, error)
 }
 
@@ -58,6 +66,7 @@ type Options struct {
 	MaxLoginAttempts int
 	LoginWindow      time.Duration
 	MagicTokenTTL    time.Duration
+	ResetCodeTTL     time.Duration
 }
 
 type Service struct {
@@ -87,6 +96,9 @@ func New(repo Repository, cache Cache, options Options) *Service {
 	}
 	if options.MagicTokenTTL == 0 {
 		options.MagicTokenTTL = 5 * time.Minute
+	}
+	if options.ResetCodeTTL == 0 {
+		options.ResetCodeTTL = 5 * time.Minute
 	}
 	return &Service{repo: repo, cache: cache, opts: options}
 }
@@ -249,6 +261,99 @@ func (s *Service) ConsumeMagicToken(ctx context.Context, token string) (*Session
 	return s.issueSession(ctx, user, "magic")
 }
 
+// RequestPasswordReset returns a six-digit code only when the phone belongs to
+// an active account. Callers must return the same response for unknown numbers
+// so the endpoint cannot be used to enumerate accounts.
+func (s *Service) RequestPasswordReset(ctx context.Context, phone, ip string) (string, bool, error) {
+	normalized := model.NormalizePhone(phone)
+	if len(normalized) < 8 {
+		return "", false, &Error{Code: CodeInvalidCredentials, Message: "Nomor WhatsApp tidak valid."}
+	}
+
+	key := "ratelimit:pwdreset:" + ip + "|" + normalized
+	count, err := s.cache.IncrementCounter(ctx, key, s.opts.LoginWindow)
+	if err != nil {
+		return "", false, fmt.Errorf("record password reset request: %w", err)
+	}
+	if count > 5 {
+		return "", false, &Error{
+			Code:       CodeRateLimited,
+			Message:    "Terlalu banyak permintaan kode. Coba lagi nanti.",
+			RetryAfter: s.opts.LoginWindow,
+		}
+	}
+
+	user, err := s.repo.UserByPhone(ctx, normalized)
+	if err != nil {
+		return "", false, fmt.Errorf("lookup reset user: %w", err)
+	}
+	if user == nil || !user.IsActive {
+		return "", false, nil
+	}
+
+	code, err := randomDigits(6)
+	if err != nil {
+		return "", false, fmt.Errorf("generate reset code: %w", err)
+	}
+	if err := s.cache.StorePasswordResetCode(ctx, normalized, hashToken(code), s.opts.ResetCodeTTL); err != nil {
+		return "", false, fmt.Errorf("store reset code: %w", err)
+	}
+	// A fresh code starts with a fresh attempt budget.
+	_ = s.cache.ClearLoginFailures(ctx, "ratelimit:pwdreset:verify:"+normalized)
+	return code, true, nil
+}
+
+// ResetPasswordWithOTP consumes a valid code, rotates the password, and revokes
+// existing sessions. The code is deleted before the write so it is single-use.
+func (s *Service) ResetPasswordWithOTP(ctx context.Context, phone, code, newPassword string) (*model.User, error) {
+	normalized := model.NormalizePhone(phone)
+	code = strings.TrimSpace(code)
+	if len(normalized) < 8 || len(code) != 6 || len(newPassword) < 8 {
+		return nil, &Error{Code: CodeInvalidCredentials, Message: "Kode OTP atau kata sandi baru tidak valid."}
+	}
+
+	attemptKey := "ratelimit:pwdreset:verify:" + normalized
+	attempts, err := s.cache.IncrementCounter(ctx, attemptKey, s.opts.ResetCodeTTL)
+	if err != nil {
+		return nil, fmt.Errorf("record reset attempt: %w", err)
+	}
+	if attempts > 5 {
+		_ = s.cache.DeletePasswordResetCode(ctx, normalized)
+		return nil, &Error{Code: CodeRateLimited, Message: "Terlalu banyak percobaan kode. Minta kode baru."}
+	}
+
+	stored, err := s.cache.PasswordResetCode(ctx, normalized)
+	if err != nil {
+		return nil, fmt.Errorf("read reset code: %w", err)
+	}
+	if stored == "" || subtle.ConstantTimeCompare([]byte(hashToken(code)), []byte(stored)) != 1 {
+		return nil, &Error{Code: CodeInvalidCredentials, Message: "Kode OTP salah atau kedaluwarsa."}
+	}
+
+	user, err := s.repo.UserByPhone(ctx, normalized)
+	if err != nil {
+		return nil, fmt.Errorf("load reset user: %w", err)
+	}
+	if user == nil || !user.IsActive {
+		return nil, &Error{Code: CodeInvalidCredentials, Message: "Kode OTP salah atau kedaluwarsa."}
+	}
+
+	hash, err := HashPassword(newPassword)
+	if err != nil {
+		return nil, fmt.Errorf("hash new password: %w", err)
+	}
+	if err := s.cache.DeletePasswordResetCode(ctx, normalized); err != nil {
+		return nil, fmt.Errorf("consume reset code: %w", err)
+	}
+	found, err := s.repo.SetUserPasswordHash(ctx, user.ID, hash)
+	if err != nil || !found {
+		return nil, fmt.Errorf("save new password: %w", err)
+	}
+	_ = s.cache.ClearLoginFailures(ctx, attemptKey)
+	_ = s.cache.RevokeUserSessions(ctx, user.ID)
+	return user, nil
+}
+
 // VerifyMFA finishes a password login that required a TOTP code. The challenge
 // is single-use and the attempt counter is bounded so a stolen challenge cannot
 // be brute-forced.
@@ -315,6 +420,15 @@ func userIDOf(user *model.User) string {
 		return ""
 	}
 	return user.ID
+}
+
+func randomDigits(count int) (string, error) {
+	limit := new(big.Int).Exp(big.NewInt(10), big.NewInt(int64(count)), nil)
+	n, err := rand.Int(rand.Reader, limit)
+	if err != nil {
+		return "", err
+	}
+	return fmt.Sprintf("%0*d", count, n.Int64()), nil
 }
 
 func randomString(bytesCount int) string {

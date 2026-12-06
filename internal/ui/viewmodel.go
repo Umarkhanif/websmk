@@ -190,6 +190,14 @@ type LoginPage struct {
 	AcademicYear string
 }
 
+type ForgotPasswordPage struct {
+	Step      string
+	Phone     string
+	Error     string
+	Notice    string
+	CSRFToken string
+}
+
 type MagicLinkPage struct {
 	Token     string
 	CSRFToken string

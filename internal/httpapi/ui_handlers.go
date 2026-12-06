@@ -48,6 +48,9 @@ func (s *Server) registerUIRoutes() {
 	s.mux.HandleFunc("POST /security/totp/confirm", s.handleTOTPConfirmForm)
 	s.mux.HandleFunc("POST /security/totp/disable", s.handleTOTPDisableForm)
 	s.mux.HandleFunc("POST /security/recovery/regenerate", s.handleRecoveryRegenerateForm)
+	s.mux.HandleFunc("GET /forgot-password", s.handleForgotPasswordPage)
+	s.mux.HandleFunc("POST /forgot-password", s.handleForgotPasswordForm)
+	s.mux.HandleFunc("POST /reset-password", s.handleResetPasswordForm)
 	s.mux.HandleFunc("POST /login/magic", s.handleMagicLinkForm)
 	s.mux.HandleFunc("GET /login/magic/{token}", s.handleMagicLinkConfirmUI)
 	s.mux.HandleFunc("POST /login/magic/{token}", s.handleMagicLinkConsumeUI)
@@ -518,6 +521,108 @@ func (s *Server) handleLoginPage(w http.ResponseWriter, r *http.Request) {
 		AcademicYear: s.activeAcademicYearLabel(r.Context()),
 	}
 	renderComponent(w, r, http.StatusOK, pages.Login(page))
+}
+
+func (s *Server) handleForgotPasswordPage(w http.ResponseWriter, r *http.Request) {
+	if authVal, ok := currentAuth(r); ok {
+		http.Redirect(w, r, ui.RoleHome(authVal.user.Role), http.StatusFound)
+		return
+	}
+	renderComponent(w, r, http.StatusOK, pages.ForgotPassword(ui.ForgotPasswordPage{
+		Step:      "request",
+		CSRFToken: s.csrfTokenFor("forgot"),
+	}))
+}
+
+func (s *Server) handleForgotPasswordForm(w http.ResponseWriter, r *http.Request) {
+	_ = r.ParseForm()
+	phone := strings.TrimSpace(r.FormValue("phone"))
+	page := ui.ForgotPasswordPage{
+		Step:      "verify",
+		Phone:     phone,
+		CSRFToken: s.csrfTokenFor("forgot"),
+		Notice:    "Jika nomor terdaftar di sekolah, kode OTP 6 digit telah dikirim ke WhatsApp Anda.",
+	}
+	// Fail closed for every number so the response cannot reveal whether the
+	// account exists while delivery is unavailable.
+	if s.cfg.Env == "production" && s.cfg.WANotifyURL == "" {
+		page.Step = "request"
+		page.Notice = ""
+		page.Error = "Pemulihan kata sandi via WhatsApp belum tersedia. Hubungi Admin TU."
+		renderComponent(w, r, http.StatusServiceUnavailable, pages.ForgotPassword(page))
+		return
+	}
+
+	code, issued, err := s.authSvc.RequestPasswordReset(r.Context(), phone, s.clientIP(r))
+	if err != nil {
+		page.Step = "request"
+		page.Notice = ""
+		status := http.StatusBadRequest
+		var authErr *auth.Error
+		if errors.As(err, &authErr) {
+			page.Error = authErr.Message
+			if authErr.Code == auth.CodeRateLimited {
+				status = http.StatusTooManyRequests
+			}
+		} else {
+			log.Printf("[auth] permintaan reset sandi gagal: %v", err)
+			page.Error = "Terjadi kesalahan pada server."
+			status = http.StatusInternalServerError
+		}
+		renderComponent(w, r, status, pages.ForgotPassword(page))
+		return
+	}
+	if issued {
+		if err := s.sendPasswordResetCode(r.Context(), phone, code); err != nil {
+			// Delivery failures are logged, never shown, because only existing
+			// accounts reach this branch.
+			log.Printf("[auth] kirim kode reset sandi gagal: %v", err)
+		}
+	}
+	renderComponent(w, r, http.StatusOK, pages.ForgotPassword(page))
+}
+
+func (s *Server) handleResetPasswordForm(w http.ResponseWriter, r *http.Request) {
+	_ = r.ParseForm()
+	phone := strings.TrimSpace(r.FormValue("phone"))
+	code := strings.TrimSpace(r.FormValue("code"))
+	newPassword := r.FormValue("new_password")
+	page := ui.ForgotPasswordPage{
+		Step:      "verify",
+		Phone:     phone,
+		CSRFToken: s.csrfTokenFor("forgot"),
+	}
+	if len(newPassword) < 8 {
+		page.Error = "Kata sandi baru minimal 8 karakter."
+		renderComponent(w, r, http.StatusBadRequest, pages.ForgotPassword(page))
+		return
+	}
+	if newPassword != r.FormValue("confirm_password") {
+		page.Error = "Konfirmasi kata sandi baru tidak sama."
+		renderComponent(w, r, http.StatusBadRequest, pages.ForgotPassword(page))
+		return
+	}
+
+	user, err := s.authSvc.ResetPasswordWithOTP(r.Context(), phone, code, newPassword)
+	if err != nil {
+		status := http.StatusBadRequest
+		var authErr *auth.Error
+		if errors.As(err, &authErr) {
+			page.Error = authErr.Message
+			if authErr.Code == auth.CodeRateLimited {
+				status = http.StatusTooManyRequests
+			}
+		} else {
+			log.Printf("[auth] reset sandi gagal: %v", err)
+			page.Error = "Terjadi kesalahan pada server."
+			status = http.StatusInternalServerError
+		}
+		renderComponent(w, r, status, pages.ForgotPassword(page))
+		return
+	}
+
+	s.auditAccount(r.Context(), requestAuth{user: user}, "account.password_reset_otp", user.ID, user.Role, map[string]any{"via": "whatsapp_otp"})
+	http.Redirect(w, r, "/login?notice="+url.QueryEscape("Kata sandi berhasil diperbarui. Silakan masuk dengan kata sandi baru."), http.StatusSeeOther)
 }
 
 const mfaCookieName = "wesmk_mfa"
