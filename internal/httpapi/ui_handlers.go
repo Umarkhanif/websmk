@@ -43,6 +43,7 @@ func (s *Server) registerUIRoutes() {
 	s.mux.HandleFunc("POST /login/mfa", s.handleMFAVerifyForm)
 	s.mux.HandleFunc("POST /login/mfa/cancel", s.handleMFACancelForm)
 	s.mux.HandleFunc("GET /security", s.handleSecurityPage)
+	s.mux.HandleFunc("POST /security/password", s.handleSecurityPasswordForm)
 	s.mux.HandleFunc("POST /security/totp/start", s.handleTOTPStartForm)
 	s.mux.HandleFunc("POST /security/totp/confirm", s.handleTOTPConfirmForm)
 	s.mux.HandleFunc("POST /security/totp/disable", s.handleTOTPDisableForm)
@@ -591,8 +592,11 @@ func (s *Server) handleMFACancelForm(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleSecurityPage(w http.ResponseWriter, r *http.Request) {
-	authVal, ok := requireWebRole(w, r, "admin_tu", "treasurer", "headmaster", "developer")
+	// Every role may manage its own password here, so this page cannot be
+	// limited to privileged accounts.
+	authVal, ok := currentAuth(r)
 	if !ok {
+		webRedirect(w, r, "/login")
 		return
 	}
 	user, err := s.storeDB.UserByID(r.Context(), authVal.user.ID)
@@ -664,6 +668,51 @@ func securityLoginEvents(events []model.LoginEvent) []ui.SecurityLoginEvent {
 		})
 	}
 	return items
+}
+
+func (s *Server) handleSecurityPasswordForm(w http.ResponseWriter, r *http.Request) {
+	authVal, ok := currentAuth(r)
+	if !ok {
+		webRedirect(w, r, "/login")
+		return
+	}
+	_ = r.ParseForm()
+	current := r.FormValue("current_password")
+	next := r.FormValue("new_password")
+	confirm := r.FormValue("confirm_password")
+	user, err := s.storeDB.UserByID(r.Context(), authVal.user.ID)
+	if err != nil || user == nil {
+		redirectWithFlash(w, r, "/security", "Akun tidak ditemukan.", "danger")
+		return
+	}
+	if !auth.VerifyPassword(current, user.PasswordHash) {
+		redirectWithFlash(w, r, "/security", "Kata sandi saat ini salah.", "danger")
+		return
+	}
+	if len(next) < 8 {
+		redirectWithFlash(w, r, "/security", "Kata sandi baru minimal 8 karakter.", "danger")
+		return
+	}
+	if next != confirm {
+		redirectWithFlash(w, r, "/security", "Konfirmasi kata sandi baru tidak sama.", "danger")
+		return
+	}
+	if next == current {
+		redirectWithFlash(w, r, "/security", "Kata sandi baru harus berbeda dari kata sandi saat ini.", "danger")
+		return
+	}
+	hash, err := auth.HashPassword(next)
+	if err != nil {
+		redirectWithFlash(w, r, "/security", "Kata sandi gagal diproses.", "danger")
+		return
+	}
+	found, err := s.storeDB.SetUserPasswordHash(r.Context(), user.ID, hash)
+	if err != nil || !found {
+		redirectWithFlash(w, r, "/security", "Kata sandi gagal disimpan.", "danger")
+		return
+	}
+	s.auditAccount(r.Context(), authVal, "account.password_change", user.ID, user.Role, nil)
+	redirectWithFlash(w, r, "/security", "Kata sandi diperbarui. Gunakan kata sandi baru pada login berikutnya.", "success")
 }
 
 func (s *Server) handleTOTPStartForm(w http.ResponseWriter, r *http.Request) {

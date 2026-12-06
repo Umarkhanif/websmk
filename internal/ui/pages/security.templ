@@ -44,6 +44,35 @@ templ Security(data ui.SecurityPage) {
 			<div class="stat-card-head">
 				<div>
 					<span class="eyebrow">Keamanan Akun</span>
+					<h2>Kata Sandi</h2>
+				</div>
+				<span class="badge badge-neutral">{ data.Shell.Username }</span>
+			</div>
+			<p class="muted">Ganti kata sandi akun Anda sendiri. Kata sandi saat ini tetap diperlukan, dan sesi ini tidak berakhir setelah perubahan.</p>
+			<form method="post" action="/security/password" class="form-stack">
+				<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
+				<div class="grid-2">
+					<label class="field">
+						<span class="field-label">Kata sandi saat ini</span>
+						<input class="input" type="password" name="current_password" autocomplete="current-password" required/>
+					</label>
+					<label class="field">
+						<span class="field-label">Kata sandi baru</span>
+						<input class="input" type="password" name="new_password" minlength="8" autocomplete="new-password" required/>
+					</label>
+				</div>
+				<label class="field">
+					<span class="field-label">Ulangi kata sandi baru</span>
+					<input class="input" type="password" name="confirm_password" minlength="8" autocomplete="new-password" required/>
+				</label>
+				<button type="submit" class="button button-primary">Simpan Kata Sandi Baru</button>
+			</form>
+		</section>
+
+		<section class="card form-stack">
+			<div class="stat-card-head">
+				<div>
+					<span class="eyebrow">Keamanan Akun</span>
 					<h2>Autentikasi Dua Langkah (TOTP)</h2>
 				</div>
 				if data.Enabled {

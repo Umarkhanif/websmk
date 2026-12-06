@@ -43,12 +43,10 @@ templ Topbar(shell ui.RoleShell) {
 						</div>
 					</div>
 					<div class="user-menu-divider"></div>
-					if shell.Role == "admin_tu" || shell.Role == "treasurer" || shell.Role == "headmaster" || shell.Role == "developer" {
-						<a class="menu-button" href="/security">
-							@Icon("lock", "icon")
-							<span>Keamanan Akun &amp; MFA</span>
-						</a>
-					}
+					<a class="menu-button" href="/security">
+						@Icon("lock", "icon")
+						<span>Keamanan Akun &amp; Sandi</span>
+					</a>
 					if shell.Role == "admin_tu" || shell.Role == "headmaster" {
 						<form method="post" action="/state/reset" class="menu-form">
 							<input type="hidden" name="_csrf" value={ shell.CSRFToken }/>
