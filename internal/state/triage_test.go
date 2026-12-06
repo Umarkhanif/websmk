@@ -21,3 +21,16 @@ func TestTriageDeadline(t *testing.T) {
 		t.Fatalf("triaged report must not be breached")
 	}
 }
+func TestPeerReportSLA(t *testing.T) {
+	now := time.Date(2026, 12, 6, 12, 0, 0, 0, time.UTC)
+	doc := map[string]any{
+		"peerReports": []any{
+			map[string]any{"id": "p1", "articleCategory": "Kekerasan", "status": "BARU", "createdAt": now.Add(-5 * time.Hour).Format(time.RFC3339)},
+			map[string]any{"id": "p2", "articleCategory": "Bullying", "status": "TRIASE", "createdAt": now.Add(-30 * time.Hour).Format(time.RFC3339)},
+		},
+	}
+	recap, breached := PeerReportSLA(doc, now)
+	if recap.Total != 2 || recap.Urgent != 1 || recap.Breached != 1 || len(breached) != 1 {
+		t.Fatalf("recap = %+v breached=%d, want total2 urgent1 breached1", recap, len(breached))
+	}
+}

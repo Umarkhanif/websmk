@@ -31,3 +31,38 @@ func TriageBreached(category, status string, now, createdAt time.Time) bool {
 	}
 	return now.After(TriageDeadline(category, createdAt))
 }
+
+// SLARecap summarizes the peer-report triage SLA for the headmaster escalation
+// view (FR-BLY-12): totals plus how many breached and how many are urgent.
+type SLARecap struct {
+	Total    int
+	Breached int
+	Urgent   int
+}
+
+// PeerReportSLA scans the peer reports and returns the SLA recap plus the list
+// of breached reports that need escalation.
+func PeerReportSLA(doc map[string]any, now time.Time) (SLARecap, []map[string]any) {
+	recap := SLARecap{}
+	breached := make([]map[string]any, 0)
+	for _, item := range asList(doc["peerReports"]) {
+		report := asMap(item)
+		if report == nil {
+			continue
+		}
+		recap.Total++
+		category := text(report["articleCategory"])
+		createdAt, err := time.Parse(time.RFC3339, text(report["createdAt"]))
+		if err != nil {
+			continue
+		}
+		if TriageDeadline(category, createdAt).Sub(createdAt) <= 4*time.Hour {
+			recap.Urgent++
+		}
+		if TriageBreached(category, text(report["status"]), now, createdAt) {
+			recap.Breached++
+			breached = append(breached, report)
+		}
+	}
+	return recap, breached
+}
