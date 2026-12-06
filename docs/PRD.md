@@ -360,8 +360,8 @@ Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum 
 | FR-EXE-05 | AI advisor | P2 | 🔶 |
 | FR-DEV-01 | Bug report + status | P2 | ✅ |
 | FR-DEV-02 | Audit viewer | P1 | ⬜ |
-| FR-DEV-03 | Satu halaman status sistem | P2 | 🔶 |
-| FR-DEV-04 | Audit reset ujian: aktor, alasan, waktu; terlihat developer & kepsek | P1 | ⬜ |
+| FR-DEV-03 | Satu halaman status sistem | P2 | ✅ |
+| FR-DEV-04 | Audit reset ujian: aktor, alasan, waktu; terlihat developer & kepsek | P1 | ✅ |
 | FR-OPS-01 | Backup harian + restore drill | P0 | ✅ |
 | FR-OPS-02 | Monitoring + alert | P0 | 🔶 |
 | FR-OPS-03 | Produksi tidak men-seed demo | P0 | ✅ |
