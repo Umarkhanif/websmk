@@ -52,6 +52,7 @@ type Server struct {
 	pklSvc          *pkl.Service
 	bkkSvc          *bkk.Service
 	mux             *http.ServeMux
+	metrics         *httpMetrics
 }
 
 func New(
@@ -74,6 +75,7 @@ func New(
 		pklSvc:          pkl.NewService(storeDB),
 		bkkSvc:          bkk.NewService(storeDB),
 		mux:             http.NewServeMux(),
+		metrics:         &httpMetrics{},
 	}
 	server.routes()
 	return server
@@ -89,6 +91,7 @@ func (s *Server) Handler() http.Handler {
 	handler = s.recoverPanic(handler)
 	handler = s.accessLog(handler)
 	handler = requestID(handler)
+	handler = s.metrics.middleware(handler)
 	return handler
 }
 
@@ -136,6 +139,7 @@ func requestIDFromContext(ctx context.Context) string {
 
 func (s *Server) routes() {
 	s.mux.HandleFunc("GET /api/health", s.handleHealth)
+	s.mux.HandleFunc("GET /api/metrics", s.handleMetrics)
 
 	s.mux.HandleFunc("GET /api/auth/config", s.handleAuthConfig)
 	s.mux.HandleFunc("POST /api/auth/login", s.handleLogin)
