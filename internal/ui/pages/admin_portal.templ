@@ -808,6 +808,7 @@ templ AdminTuPortal(data ui.AdminTuPortalPage) {
 											<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
 											<input type="hidden" name="user_id" value={ a.ID }/>
 											<input class="input" type="password" name="password" placeholder="Min. 8 karakter" minlength="8" required/>
+											<input class="input" type="text" name="reason" placeholder="Alasan reset (wajib)" minlength="5" required/>
 											<button type="submit" class="button button-secondary button-small">Reset</button>
 										</form>
 									</td>
@@ -818,6 +819,7 @@ templ AdminTuPortal(data ui.AdminTuPortalPage) {
 												<input type="hidden" name="user_id" value={ a.ID }/>
 												if a.Active {
 													<input type="hidden" name="active" value="false"/>
+													<input class="input" type="text" name="reason" placeholder="Alasan (wajib)" minlength="5" required/>
 													if a.IsSelf {
 														<button type="button" class="button button-secondary button-small" disabled>Akun Sendiri</button>
 													} else {
@@ -825,18 +827,21 @@ templ AdminTuPortal(data ui.AdminTuPortalPage) {
 													}
 												} else {
 													<input type="hidden" name="active" value="true"/>
+													<input class="input" type="text" name="reason" placeholder="Alasan (wajib)" minlength="5" required/>
 													<button type="submit" class="button button-primary button-small">Aktifkan</button>
 												}
 											</form>
 											<form method="post" action="/admin/account/revoke" data-confirm="Cabut semua sesi akun ini? Pengguna harus login ulang.">
 												<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
 												<input type="hidden" name="user_id" value={ a.ID }/>
+												<input class="input" type="text" name="reason" placeholder="Alasan (wajib)" minlength="5" required/>
 												<button type="submit" class="button button-secondary button-small">Cabut Sesi</button>
 											</form>
 											if a.TOTPEnabled && !a.IsSelf {
 												<form method="post" action="/admin/account/mfa-reset" data-confirm="Reset MFA akun ini? Semua sesinya dicabut dan pengguna harus mendaftarkan perangkat baru.">
 													<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
 													<input type="hidden" name="user_id" value={ a.ID }/>
+													<input class="input" type="text" name="reason" placeholder="Alasan (wajib)" minlength="5" required/>
 													<button type="submit" class="button button-danger button-small">Reset MFA</button>
 												</form>
 											}

@@ -3259,6 +3259,10 @@ func (s *Server) handleAdminResetMFAForm(w http.ResponseWriter, r *http.Request)
 		redirectWithFlash(w, r, "/admin/master-data", "Reset MFA akun sendiri harus lewat halaman Keamanan Akun.", "danger")
 		return
 	}
+	reason, ok := requireAdminReason(w, r)
+	if !ok {
+		return
+	}
 	found, err := s.storeDB.SetTOTP(r.Context(), userID, "", false)
 	if err != nil || !found {
 		redirectWithFlash(w, r, "/admin/master-data", "MFA gagal direset.", "danger")
@@ -3268,7 +3272,7 @@ func (s *Server) handleAdminResetMFAForm(w http.ResponseWriter, r *http.Request)
 	if s.cache != nil {
 		_ = s.cache.RevokeUserSessions(r.Context(), userID)
 	}
-	s.auditAccount(r.Context(), authVal, "account.mfa_reset", userID, "", nil)
+	s.auditAccount(r.Context(), authVal, "account.mfa_reset", userID, "", map[string]any{"reason": reason})
 	redirectWithFlash(w, r, "/admin/master-data", "MFA direset dan semua sesi akun tersebut dicabut. Pengguna dapat mendaftarkan perangkat baru.", "success")
 }
 
@@ -3284,6 +3288,10 @@ func (s *Server) handleAdminResetPasswordForm(w http.ResponseWriter, r *http.Req
 		redirectWithFlash(w, r, "/admin/master-data", "Kata sandi baru minimal 8 karakter.", "danger")
 		return
 	}
+	reason, ok := requireAdminReason(w, r)
+	if !ok {
+		return
+	}
 	hash, err := auth.HashPassword(password)
 	if err != nil {
 		redirectWithFlash(w, r, "/admin/master-data", "Kata sandi gagal diproses.", "danger")
@@ -3297,7 +3305,7 @@ func (s *Server) handleAdminResetPasswordForm(w http.ResponseWriter, r *http.Req
 	if s.cache != nil {
 		_ = s.cache.RevokeUserSessions(r.Context(), userID)
 	}
-	s.auditAccount(r.Context(), authVal, "account.password_reset", userID, "", nil)
+	s.auditAccount(r.Context(), authVal, "account.password_reset", userID, "", map[string]any{"reason": reason})
 	redirectWithFlash(w, r, "/admin/master-data", "Kata sandi diperbarui dan semua sesi akun tersebut dicabut.", "success")
 }
 
@@ -3317,6 +3325,10 @@ func (s *Server) handleAdminAccountStatusForm(w http.ResponseWriter, r *http.Req
 		redirectWithFlash(w, r, "/admin/master-data", "Anda tidak dapat menonaktifkan akun sendiri.", "danger")
 		return
 	}
+	reason, ok := requireAdminReason(w, r)
+	if !ok {
+		return
+	}
 	found, err := s.storeDB.SetUserActive(r.Context(), userID, active)
 	if err != nil || !found {
 		redirectWithFlash(w, r, "/admin/master-data", "Status akun gagal disimpan.", "danger")
@@ -3331,7 +3343,7 @@ func (s *Server) handleAdminAccountStatusForm(w http.ResponseWriter, r *http.Req
 		action = "account.activate"
 		message = "Akun diaktifkan kembali."
 	}
-	s.auditAccount(r.Context(), authVal, action, userID, "", map[string]any{"active": active})
+	s.auditAccount(r.Context(), authVal, action, userID, "", map[string]any{"active": active, "reason": reason})
 	redirectWithFlash(w, r, "/admin/master-data", message, "success")
 }
 
@@ -3346,12 +3358,27 @@ func (s *Server) handleAdminRevokeSessionsForm(w http.ResponseWriter, r *http.Re
 		redirectWithFlash(w, r, "/admin/master-data", "Sesi gagal dicabut.", "danger")
 		return
 	}
+	reason, ok := requireAdminReason(w, r)
+	if !ok {
+		return
+	}
 	if err := s.cache.RevokeUserSessions(r.Context(), userID); err != nil {
 		redirectWithFlash(w, r, "/admin/master-data", "Sesi gagal dicabut: "+err.Error(), "danger")
 		return
 	}
-	s.auditAccount(r.Context(), authVal, "account.revoke_sessions", userID, "", nil)
+	s.auditAccount(r.Context(), authVal, "account.revoke_sessions", userID, "", map[string]any{"reason": reason})
 	redirectWithFlash(w, r, "/admin/master-data", "Semua sesi aktif akun tersebut telah dicabut.", "success")
+}
+
+// requireAdminReason enforces a written reason on sensitive account actions so
+// the audit log explains why access changed.
+func requireAdminReason(w http.ResponseWriter, r *http.Request) (string, bool) {
+	reason := strings.TrimSpace(r.FormValue("reason"))
+	if len(reason) < 5 {
+		redirectWithFlash(w, r, "/admin/master-data?section=accounts", "Alasan tindakan wajib diisi minimal 5 karakter.", "danger")
+		return "", false
+	}
+	return reason, true
 }
 
 func (s *Server) auditAccount(ctx context.Context, authVal requestAuth, action, targetID, targetRole string, extra map[string]any) {
