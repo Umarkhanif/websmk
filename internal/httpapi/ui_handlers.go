@@ -2693,7 +2693,7 @@ func (s *Server) handleDisciplineResolvePeerForm(w http.ResponseWriter, r *http.
 		return
 	}
 	if err := s.mutateStateDoc(r.Context(), func(doc map[string]any) error {
-		state.ResolvePeerReport(doc, r.FormValue("report_id"), r.FormValue("status"), reason, authVal.user.FullName, time.Now())
+		state.ResolvePeerReport(doc, r.FormValue("report_id"), r.FormValue("status"), reason, r.FormValue("follow_up"), authVal.user.FullName, time.Now())
 		return nil
 	}); err != nil {
 		redirectWithFlash(w, r, "/discipline/violations", "Perubahan gagal disimpan: "+err.Error(), "danger")

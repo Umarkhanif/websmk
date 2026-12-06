@@ -181,6 +181,12 @@ templ DisciplinePortal(data ui.DisciplinePortalPage) {
 								<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
 								<input type="hidden" name="report_id" value={ pr.ID }/>
 								<input class="input" type="text" name="reason" placeholder="Alasan keputusan (wajib)" minlength="5" required/>
+								<select class="input" name="follow_up" aria-label="Tindak lanjut">
+									<option value="KONSELING">Konseling</option>
+									<option value="ORTU">Panggil Orang Tua</option>
+									<option value="SANKSI">Sanksi</option>
+									<option value="TINDAKAN_LAIN">Tindakan Lain</option>
+								</select>
 								<button type="submit" name="status" value="INVESTIGATING_BK" class="button button-secondary button-small">Investigasi BK</button>
 								<button type="submit" name="status" value="RESOLVED" class="button button-primary button-small">Tandai Selesai</button>
 							</form>
