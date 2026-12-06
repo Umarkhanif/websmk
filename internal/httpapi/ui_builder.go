@@ -1548,7 +1548,17 @@ func (s *Server) buildDisciplinePortal(doc map[string]any, shell ui.RoleShell, t
 		TransformationTrend: tTrend,
 		RecoveredCount:      recovered,
 		ActiveCount:         active,
+		LetterArchive:       buildLetterArchive(doc),
 	}
+}
+
+// buildLetterArchive lists issued official letters for the discipline case archive (FR-DSC-08).
+func buildLetterArchive(doc map[string]any) []ui.LetterView {
+	out := make([]ui.LetterView, 0)
+	for _, lm := range asMapSlice(doc["officialLetters"]) {
+		out = append(out, parseLetter(lm))
+	}
+	return out
 }
 
 // piketClassStatus derives a classroom's radar state from the clock and the

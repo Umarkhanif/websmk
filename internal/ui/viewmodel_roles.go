@@ -564,6 +564,7 @@ type DisciplinePortalPage struct {
 	TransformationTrend string
 	RecoveredCount      int
 	ActiveCount         int
+	LetterArchive       []LetterView
 }
 
 type PiketPortalPage struct {
