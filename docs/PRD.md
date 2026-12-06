@@ -263,7 +263,7 @@ Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum 
 | FR-FIN-06 | Dispensasi 7 hari + tiket darurat | P0 | 🔶 |
 | FR-FIN-07 | Gatekeeper SPP di server | P0 | ✅ |
 | FR-FIN-08 | Reminder WA H-3..H+7 | P2 | ⬜ |
-| FR-FIN-09 | Laporan kas/tunggakan | P1 | 🔶 |
+| FR-FIN-09 | Laporan kas/tunggakan | P1 | ✅ |
 | FR-FIN-10 | Refund/void via entri pembalik | P1 | ✅ |
 | FR-FIN-11 | Tarif & jenis tagihan | P0 | ✅ |
 | FR-FIN-12 | Buat tagihan periode | P0 | ✅ |
