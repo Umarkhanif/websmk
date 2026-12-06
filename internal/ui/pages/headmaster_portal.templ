@@ -75,7 +75,24 @@ templ HeadmasterPortal(data ui.HeadmasterPortalPage) {
 								<tr>
 									<td><strong>{ t.TeacherName }</strong></td>
 									<td class="mono">{ t.NIP }</td>
-									<td><span class="badge badge-neutral">Data belum cukup (engine M5)</span></td>
+									<td>
+										<span class="badge badge-neutral">Data belum cukup (engine M5)</span>
+										for _, n := range t.Notes {
+											<div class="info-strip">
+												<span>{ n.Note }</span>
+												if n.Reviewed {
+													<span class="badge badge-success">Ditinjau</span>
+												} else {
+													<form method="post" action="/headmaster/impact-note/review" style="display:inline-flex;">
+														<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
+														<input type="hidden" name="teacher_name" value={ t.TeacherName }/>
+														<input type="hidden" name="note_id" value={ n.ID }/>
+														<button type="submit" class="button button-secondary button-small">Tinjau</button>
+													</form>
+												}
+											</div>
+										}
+									</td>
 								</tr>
 							}
 						</tbody>

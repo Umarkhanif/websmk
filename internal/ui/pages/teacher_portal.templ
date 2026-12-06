@@ -10,6 +10,19 @@ import (
 templ TeacherPortal(data ui.TeacherPortalPage) {
 	<div class="page-stack">
 		if data.Tab == "dashboard" {
+			<section class="card form-stack">
+				<div class="stat-card-head">
+					<div>
+						<span class="eyebrow">Hak Jawab</span>
+						<h3>Catatan atas Ringkasan Dampak</h3>
+					</div>
+				</div>
+				<form method="post" action="/teacher/impact-note" class="form-stack">
+					<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
+					<div class="field"><label class="field-label">Catatan (ditinjau kepsek sebelum dipakai)</label><textarea class="input" name="note" rows="3" minlength="5" required></textarea></div>
+					<button type="submit" class="button button-primary">Kirim Catatan</button>
+				</form>
+			</section>
 			<section class="identity-card">
 				<div class="identity-main">
 					<span class="avatar avatar-lg">{ data.Shell.Initials }</span>

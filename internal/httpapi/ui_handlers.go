@@ -113,6 +113,8 @@ func (s *Server) registerUIRoutes() {
 	s.mux.HandleFunc("GET /teacher/{tab}", s.handleTeacherPage)
 	s.mux.HandleFunc("GET /teacher/exam-control/proctor", s.handleTeacherProctorFragment)
 	s.mux.HandleFunc("POST /teacher/resit-schedule", s.handleTeacherResitForm)
+	s.mux.HandleFunc("POST /teacher/impact-note", s.handleTeacherImpactNoteForm)
+	s.mux.HandleFunc("POST /headmaster/impact-note/review", s.handleHeadmasterImpactReviewForm)
 	s.mux.HandleFunc("POST /teacher/alert-piket", s.handleTeacherAlertPiketForm)
 	s.mux.HandleFunc("POST /teacher/journal", s.handleTeacherJournalForm)
 	s.mux.HandleFunc("POST /teacher/task/grade", s.handleTeacherTaskGradeForm)
@@ -2243,6 +2245,43 @@ func (s *Server) handleTeacherResitForm(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	redirectWithFlash(w, r, "/teacher/exam-control", "Jadwal ujian susulan/remedial tersimpan.", "success")
+}
+
+// handleTeacherImpactNoteForm records a teacher's right-of-reply note (FR-TCH-05).
+func (s *Server) handleTeacherImpactNoteForm(w http.ResponseWriter, r *http.Request) {
+	authVal, ok := requireWebRole(w, r, "teacher")
+	if !ok {
+		return
+	}
+	_ = r.ParseForm()
+	note := strings.TrimSpace(r.FormValue("note"))
+	if len(note) < 5 {
+		redirectWithFlash(w, r, "/teacher/dashboard", "Catatan wajib diisi (min. 5 karakter).", "danger")
+		return
+	}
+	if err := s.mutateStateDoc(r.Context(), func(doc map[string]any) error {
+		return state.AddTeacherImpactNote(doc, authVal.user.FullName, note, time.Now())
+	}); err != nil {
+		redirectWithFlash(w, r, "/teacher/dashboard", "Catatan gagal disimpan: "+err.Error(), "danger")
+		return
+	}
+	redirectWithFlash(w, r, "/teacher/dashboard", "Catatan hak jawab terkirim; menunggu tinjauan kepsek.", "success")
+}
+
+// handleHeadmasterImpactReviewForm marks a teacher note as reviewed (FR-TCH-05).
+func (s *Server) handleHeadmasterImpactReviewForm(w http.ResponseWriter, r *http.Request) {
+	_, ok := requireWebRole(w, r, "headmaster")
+	if !ok {
+		return
+	}
+	_ = r.ParseForm()
+	if err := s.mutateStateDoc(r.Context(), func(doc map[string]any) error {
+		return state.ReviewTeacherImpactNote(doc, r.FormValue("teacher_name"), r.FormValue("note_id"), time.Now())
+	}); err != nil {
+		redirectWithFlash(w, r, "/headmaster/executive", "Tinjauan gagal: "+err.Error(), "danger")
+		return
+	}
+	redirectWithFlash(w, r, "/headmaster/executive", "Catatan guru ditandai telah ditinjau.", "success")
 }
 
 func (s *Server) handleTeacherPage(w http.ResponseWriter, r *http.Request) {

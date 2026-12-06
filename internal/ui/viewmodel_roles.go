@@ -331,6 +331,14 @@ type TeacherImpactView struct {
 	LeaderValidationRate  float64
 	SubstituteBonusPoints float64
 	FinalImpactScore      float64
+	Notes                 []TeacherNoteView
+}
+
+// TeacherNoteView is one right-of-reply note with its review state.
+type TeacherNoteView struct {
+	ID       string
+	Note     string
+	Reviewed bool
 }
 
 type MajorView struct {

@@ -2114,6 +2114,17 @@ func parseTeachers(doc map[string]any) []ui.TeacherImpactView {
 			LeaderValidationRate:  floatVal(tm, "leaderValidationRate"),
 			SubstituteBonusPoints: floatVal(tm, "substituteBonusPoints"),
 			FinalImpactScore:      floatVal(tm, "finalImpactScore"),
+			Notes:                 parseTeacherNotes(tm["teacherNotes"]),
+		})
+	}
+	return out
+}
+
+func parseTeacherNotes(v any) []ui.TeacherNoteView {
+	out := make([]ui.TeacherNoteView, 0)
+	for _, raw := range asMapSlice(v) {
+		out = append(out, ui.TeacherNoteView{
+			ID: strVal(raw, "id"), Note: strVal(raw, "note"), Reviewed: boolVal(raw, "reviewed"),
 		})
 	}
 	return out
