@@ -333,7 +333,7 @@ Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum 
 ### 8.8 PKL, BKK, karier
 | ID | Kebutuhan | Pri | Status |
 |---|---|---|---|
-| FR-PKL-01 | Mitra DUDI + geofence di tabel | P1 | 🔶 |
+| FR-PKL-01 | Mitra DUDI di tabel (migrasi 031) + geofence server | P1 | ✅ |
 | FR-PKL-02 | Check-in server-validated | P0 | ✅ |
 | FR-PKL-03 | Jurnal + foto (ID bukti) + approval DUDI | P1 | ✅ |
 | FR-PKL-04 | BKK lowongan + lamaran | P2 | ✅ |

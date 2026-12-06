@@ -499,6 +499,31 @@ func (p *Postgres) syncDomain(ctx context.Context, doc map[string]any, overwrite
 		}
 	}
 
+	// Mitra DUDI (PKL-01): shadow partner master from the blob.
+	for _, item := range asListAny(doc["dudiPartners"]) {
+		record := asMapAny(item)
+		appID := textAny(record["id"])
+		if appID == "" {
+			continue
+		}
+		var latArg, lngArg any
+		if raw, ok := record["lat"]; ok && raw != nil {
+			latArg = numberAny(raw)
+		}
+		if raw, ok := record["lng"]; ok && raw != nil {
+			lngArg = numberAny(raw)
+		}
+		if _, err := tx.Exec(ctx, `
+			INSERT INTO dudi_partners (app_id, name, address, lat, lng, contact)
+			VALUES ($1, $2, $3, $4, $5, $6)
+			ON CONFLICT (app_id) DO UPDATE SET
+				name = EXCLUDED.name, address = EXCLUDED.address,
+				lat = EXCLUDED.lat, lng = EXCLUDED.lng, contact = EXCLUDED.contact
+		`, appID, textAny(record["name"]), textAny(record["address"]), latArg, lngArg, textAny(record["contact"])); err != nil {
+			return err
+		}
+	}
+
 	// Tugas (T1.4 slice 1): shadow assignments & task submissions. Read model is
 	// still the blob; these rows feed the dual-read slice behind WESMK_DOMAIN_TASKS.
 	for _, item := range asListAny(doc["assignments"]) {
