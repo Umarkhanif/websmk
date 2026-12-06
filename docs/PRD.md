@@ -302,7 +302,7 @@ Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum 
 | FR-AKD-06 | Kuesioner sikap + MAD (form guru + hitung MAD) | P2 | ✅ |
 | FR-AKD-07 | Rapor 360 konfigurabel + versi (halaman /admin/rapor, hash reproduksi) | P1 | ✅ |
 | FR-AKD-08 | Lencana "Si Paling" (**statis — disembunyikan, tidak dirender**) | P2 | ✅ |
-| FR-AKD-09 | Radar keluh kesah agregat anonim (**terjemahan ortu masih statis**) | P2 | 🔶 |
+| FR-AKD-09 | Radar keluh anak anonim di portal ortu (dari refleksi nyata) | P2 | ✅ |
 | FR-AKD-10 | Rewind (kartu riwayat ujian & kuis di portal siswa) | P2 | ✅ |
 | FR-AKD-11 | Rekap presensi + ekspor | P1 | ✅ |
 | FR-AKD-12 | Jadwal mingguan siswa/ortu | P1 | ✅ |

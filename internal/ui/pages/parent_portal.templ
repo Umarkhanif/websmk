@@ -37,6 +37,20 @@ templ ParentPortal(data ui.ParentPortalPage) {
 		if data.Tab == "dashboard" {
 			@components.RoleBrief(data.Shell.Role)
 
+			<section class="card form-stack">
+				<div class="stat-card-head">
+					<div>
+						<span class="eyebrow">Keluh Anak</span>
+						<h3>Radar Keluh (Anonim)</h3>
+					</div>
+				</div>
+				if data.ReflectionComplaint != "" {
+					<p class="muted">{ data.ReflectionComplaint }</p>
+				} else {
+					<p class="muted">Belum ada keluhan yang dicatat dari refleksi anak.</p>
+				}
+			</section>
+
 			if len(data.WeeklySchedule) > 0 {
 				<section class="card form-stack">
 					<div class="stat-card-head">
