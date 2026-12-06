@@ -80,6 +80,22 @@ templ TeacherPortal(data ui.TeacherPortalPage) {
 			<section class="card form-stack">
 				<div class="stat-card-head">
 					<div>
+						<span class="eyebrow">Kuesioner Sikap</span>
+						<h3>Survei Sikap + MAD</h3>
+					</div>
+				</div>
+				<form method="post" action="/teacher/attitude-survey" class="form-stack">
+					<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
+					<div class="form-row">
+						<div class="field"><label class="field-label">ID Siswa</label><input class="input" name="student_id" required/></div>
+						<div class="field"><label class="field-label">Jawaban (1..5, pisah koma)</label><input class="input" name="responses" placeholder="4,5,4,3,5" required/></div>
+					</div>
+					<button type="submit" class="button button-primary">Simpan &amp; Hitung MAD</button>
+				</form>
+			</section>
+			<section class="card form-stack">
+				<div class="stat-card-head">
+					<div>
 						<span class="eyebrow">Kelas Aktif</span>
 						<h2>Ruang Mengajar &amp; Agenda</h2>
 					</div>

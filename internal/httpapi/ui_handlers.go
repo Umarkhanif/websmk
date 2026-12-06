@@ -114,6 +114,7 @@ func (s *Server) registerUIRoutes() {
 	s.mux.HandleFunc("GET /teacher/exam-control/proctor", s.handleTeacherProctorFragment)
 	s.mux.HandleFunc("POST /teacher/resit-schedule", s.handleTeacherResitForm)
 	s.mux.HandleFunc("POST /teacher/impact-note", s.handleTeacherImpactNoteForm)
+	s.mux.HandleFunc("POST /teacher/attitude-survey", s.handleTeacherAttitudeSurveyForm)
 	s.mux.HandleFunc("POST /headmaster/impact-note/review", s.handleHeadmasterImpactReviewForm)
 	s.mux.HandleFunc("POST /teacher/alert-piket", s.handleTeacherAlertPiketForm)
 	s.mux.HandleFunc("POST /teacher/journal", s.handleTeacherJournalForm)
@@ -2281,6 +2282,30 @@ func (s *Server) handleTeacherImpactNoteForm(w http.ResponseWriter, r *http.Requ
 		return
 	}
 	redirectWithFlash(w, r, "/teacher/dashboard", "Catatan hak jawab terkirim; menunggu tinjauan kepsek.", "success")
+}
+
+// handleTeacherAttitudeSurveyForm records an attitude questionnaire and its MAD (FR-AKD-06).
+func (s *Server) handleTeacherAttitudeSurveyForm(w http.ResponseWriter, r *http.Request) {
+	_, ok := requireWebRole(w, r, "teacher")
+	if !ok {
+		return
+	}
+	_ = r.ParseForm()
+	responses, valid := state.ParseAttitudeResponses(r.FormValue("responses"))
+	if !valid {
+		redirectWithFlash(w, r, "/teacher/classroom", "Jawaban harus 1..5 dipisah koma (mis. 4,5,4,3).", "danger")
+		return
+	}
+	var stats state.AttitudeStats
+	if err := s.mutateStateDoc(r.Context(), func(doc map[string]any) error {
+		var err error
+		stats, err = state.RecordAttitudeSurvey(doc, r.FormValue("student_id"), responses, time.Now())
+		return err
+	}); err != nil {
+		redirectWithFlash(w, r, "/teacher/classroom", "Gagal: "+err.Error(), "danger")
+		return
+	}
+	redirectWithFlash(w, r, "/teacher/classroom", fmt.Sprintf("Kuesioner tersimpan. MAD=%.2f (mean=%.2f).", stats.MAD, stats.Mean), "success")
 }
 
 // handleHeadmasterImpactReviewForm marks a teacher note as reviewed (FR-TCH-05).
