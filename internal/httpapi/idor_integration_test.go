@@ -20,6 +20,7 @@ import (
 	"wesmk/internal/auth"
 	"wesmk/internal/config"
 	"wesmk/internal/db"
+	"wesmk/internal/payments"
 	"wesmk/internal/store"
 )
 
@@ -56,7 +57,7 @@ func setupIDORServer(t *testing.T) (*httptest.Server, *pgxpool.Pool, *store.Post
 		ReceiptSecret: "idor-test-receipt-secret-32-chars",
 		MFAKey:        "idor-test-mfa-key-32-chars",
 	}
-	srv := New(cfg, authSvc, storeDB, cache, nil)
+	srv := New(cfg, authSvc, storeDB, cache, nil, payments.NewFake())
 	ts := httptest.NewServer(srv.Handler())
 	t.Cleanup(ts.Close)
 	return ts, pool, storeDB

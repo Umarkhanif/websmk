@@ -29,7 +29,10 @@ type Config struct {
 	// PaymentWebhookSecret authenticates gateway callbacks. Empty disables the
 	// webhook instead of accepting unsigned settlements.
 	PaymentWebhookSecret string
-	TreasurerPin         string
+	// PaymentProvider selects the virtual-account gateway. "fake" is the sandbox
+	// issuer and is refused in production.
+	PaymentProvider string
+	TreasurerPin    string
 
 	// WANotifyURL is an HTTP webhook that delivers magic links to parents.
 	// The webhook receives {"to","message"}; WANotifyToken is sent as a Bearer token.
@@ -150,6 +153,7 @@ func Load() Config {
 		MFAKeyPrevious:       os.Getenv("WESMK_MFA_KEY_PREVIOUS"),
 		CaseKey:              os.Getenv("WESMK_CASE_KEY"),
 		PaymentWebhookSecret: os.Getenv("WESMK_PAYMENT_WEBHOOK_SECRET"),
+		PaymentProvider:      envOrDefault("WESMK_PAYMENT_PROVIDER", "fake"),
 		TreasurerPin:         envOrDefault("WESMK_TREASURER_PIN", "123456"),
 		WANotifyURL:          os.Getenv("WESMK_WA_WEBHOOK_URL"),
 		WANotifyToken:        os.Getenv("WESMK_WA_WEBHOOK_TOKEN"),
@@ -200,6 +204,11 @@ func (c Config) Validate() error {
 	}
 	if len(strings.TrimSpace(os.Getenv("WESMK_CASE_KEY"))) < 32 {
 		return errors.New("WESMK_CASE_KEY (minimal 32 karakter) wajib diisi saat WESMK_ENV=production")
+	}
+	// The fake issuer never moves money, so production must name a real gateway.
+	provider := strings.ToLower(strings.TrimSpace(os.Getenv("WESMK_PAYMENT_PROVIDER")))
+	if provider == "" || provider == "fake" {
+		return errors.New("WESMK_PAYMENT_PROVIDER (provider VA nyata, bukan fake) wajib diisi saat WESMK_ENV=production")
 	}
 	// The fallback PIN is public knowledge, so production has to set its own.
 	pin := strings.TrimSpace(os.Getenv("WESMK_TREASURER_PIN"))

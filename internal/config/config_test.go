@@ -38,8 +38,14 @@ func TestProductionRequiresExplicitDatastores(t *testing.T) {
 	}
 
 	t.Setenv("WESMK_CASE_KEY", "kunci-enkripsi-kasus-produksi-32-karakter")
+	t.Setenv("WESMK_PAYMENT_PROVIDER", "fake")
+	if err := Load().Validate(); err == nil {
+		t.Fatal("production must refuse the fake payment provider")
+	}
+
+	t.Setenv("WESMK_PAYMENT_PROVIDER", "xendit")
 	if err := Load().Validate(); err != nil {
-		t.Fatalf("production with explicit datastores, receipt secret, MFA key, case key, and PIN: %v", err)
+		t.Fatalf("production with explicit datastores, keys, PIN, and a real payment provider: %v", err)
 	}
 }
 

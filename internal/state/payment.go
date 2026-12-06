@@ -23,9 +23,23 @@ type PaymentResult struct {
 	AlreadyPaid   bool   `json:"alreadyPaid,omitempty"`
 }
 
+// VAIssue carries a virtual account issued by the payment provider. A zero
+// value keeps the local development fallback number.
+type VAIssue struct {
+	Number    string
+	Provider  string
+	ExpiresAt time.Time
+}
+
 // CreatePaymentIntent records a pending VA payment without changing the
 // invoice. The gateway settles it later through the signed webhook.
 func CreatePaymentIntent(doc map[string]any, studentID, invoiceID string, now time.Time) (PaymentResult, error) {
+	return CreatePaymentIntentWithVA(doc, studentID, invoiceID, VAIssue{}, now)
+}
+
+// CreatePaymentIntentWithVA is CreatePaymentIntent for a VA already issued by
+// the provider, so the stored number is the one a parent actually pays.
+func CreatePaymentIntentWithVA(doc map[string]any, studentID, invoiceID string, va VAIssue, now time.Time) (PaymentResult, error) {
 	invoice, _, err := payableInvoice(doc, studentID, invoiceID)
 	if err != nil {
 		return PaymentResult{}, err
@@ -34,9 +48,28 @@ func CreatePaymentIntent(doc map[string]any, studentID, invoiceID string, now ti
 		return intentResult(intent), nil
 	}
 
-	intent := newIntent(invoiceID, studentID, dueAmount(invoice), now)
+	intent := newIntent(invoiceID, studentID, dueAmount(invoice), va, now)
 	doc["paymentIntents"] = append(asList(doc["paymentIntents"]), intent)
 	return intentResult(intent), nil
+}
+
+// PendingPaymentIntent reports an existing unexpired intent so the handler can
+// reuse it without calling the provider again.
+func PendingPaymentIntent(doc map[string]any, studentID, invoiceID string, now time.Time) (PaymentResult, bool) {
+	intent := pendingIntent(doc, invoiceID, studentID, now)
+	if intent == nil {
+		return PaymentResult{}, false
+	}
+	return intentResult(intent), true
+}
+
+// PayableAmount returns the outstanding amount of an invoice owned by student.
+func PayableAmount(doc map[string]any, studentID, invoiceID string) (int64, error) {
+	invoice, _, err := payableInvoice(doc, studentID, invoiceID)
+	if err != nil {
+		return 0, err
+	}
+	return dueAmount(invoice), nil
 }
 
 // SettlePaymentIntent is the production path after a gateway callback.
@@ -131,17 +164,29 @@ func findInvoice(doc map[string]any, invoiceID, studentID string) map[string]any
 	return nil
 }
 
-func newIntent(invoiceID, studentID string, amount int64, now time.Time) map[string]any {
+func newIntent(invoiceID, studentID string, amount int64, va VAIssue, now time.Time) map[string]any {
+	number := strings.TrimSpace(va.Number)
+	if number == "" {
+		number = vaNumber(now)
+	}
+	provider := strings.TrimSpace(va.Provider)
+	if provider == "" {
+		provider = "va"
+	}
+	expiresAt := va.ExpiresAt
+	if expiresAt.IsZero() {
+		expiresAt = now.Add(24 * time.Hour)
+	}
 	return map[string]any{
 		"id":        fmt.Sprintf("pi-%d", now.UnixNano()),
 		"invoiceId": invoiceID,
 		"studentId": studentID,
 		"amount":    float64(amount),
 		"status":    "PENDING",
-		"vaNumber":  vaNumber(now),
-		"provider":  "va",
+		"vaNumber":  number,
+		"provider":  provider,
 		"createdAt": now.UTC().Format(time.RFC3339),
-		"expiresAt": now.Add(24 * time.Hour).UTC().Format(time.RFC3339),
+		"expiresAt": expiresAt.UTC().Format(time.RFC3339),
 	}
 }
 

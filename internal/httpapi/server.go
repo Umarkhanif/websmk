@@ -26,6 +26,7 @@ import (
 	"wesmk/internal/domain/identity"
 	"wesmk/internal/domain/pkl"
 	"wesmk/internal/model"
+	"wesmk/internal/payments"
 	"wesmk/internal/store"
 )
 
@@ -44,6 +45,8 @@ type Server struct {
 	storeDB  *store.Postgres
 	cache    *store.Cache
 	aiClient *ai.Client
+	// vaProvider issues virtual accounts; the state layer never invents one.
+	vaProvider payments.Provider
 	// Domain slices that read normalized tables instead of the blob.
 	studentProfiles *identity.Service
 	financeSvc      *finance.Service
@@ -61,6 +64,7 @@ func New(
 	storeDB *store.Postgres,
 	cache *store.Cache,
 	aiClient *ai.Client,
+	vaProvider payments.Provider,
 ) *Server {
 	server := &Server{
 		cfg:             cfg,
@@ -68,6 +72,7 @@ func New(
 		storeDB:         storeDB,
 		cache:           cache,
 		aiClient:        aiClient,
+		vaProvider:      vaProvider,
 		studentProfiles: identity.NewService(storeDB),
 		financeSvc:      finance.NewService(storeDB),
 		attendanceSvc:   attendance.NewService(storeDB),

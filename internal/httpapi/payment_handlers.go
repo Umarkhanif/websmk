@@ -7,11 +7,13 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"io"
+	"log"
 	"net/http"
 	"strconv"
 	"strings"
 	"time"
 
+	"wesmk/internal/payments"
 	"wesmk/internal/state"
 )
 
@@ -48,8 +50,52 @@ func (s *Server) handleCreatePaymentIntent(w http.ResponseWriter, r *http.Reques
 	}
 
 	now := time.Now()
+	data, err := s.storeDB.GetState(r.Context())
+	if err != nil {
+		log.Printf("read state for payment intent failed: %v", err)
+		writeError(w, http.StatusInternalServerError, "Gagal membaca data tagihan.")
+		return
+	}
+	if data == nil {
+		writeError(w, http.StatusConflict, "Data sekolah belum diinisialisasi di server.")
+		return
+	}
+	doc, err := decodeState(data)
+	if err != nil {
+		log.Printf("decode state for payment intent failed: %v", err)
+		writeError(w, http.StatusInternalServerError, "Format state tidak valid.")
+		return
+	}
+
+	// Reuse a live intent before calling the gateway, so opening the payment page
+	// twice never issues two payable numbers.
+	if pending, found := state.PendingPaymentIntent(doc, studentID, invoiceID, now); found {
+		writeJSON(w, http.StatusOK, map[string]any{"result": pending})
+		return
+	}
+	amount, err := state.PayableAmount(doc, studentID, invoiceID)
+	if err != nil {
+		writeStateError(w, err)
+		return
+	}
+	va, err := s.vaProvider.CreateVirtualAccount(r.Context(), payments.VARequest{
+		InvoiceID: invoiceID,
+		StudentID: studentID,
+		Amount:    amount,
+		ExpiresAt: now.Add(payments.VirtualAccountTTL),
+	})
+	if err != nil {
+		log.Printf("issue virtual account failed: %v", err)
+		writeError(w, http.StatusBadGateway, "Gateway pembayaran sedang tidak tersedia.")
+		return
+	}
+
 	s.updateState(w, r, func(doc map[string]any) (any, error) {
-		return state.CreatePaymentIntent(doc, studentID, invoiceID, now)
+		return state.CreatePaymentIntentWithVA(doc, studentID, invoiceID, state.VAIssue{
+			Number:    va.Number,
+			Provider:  va.Provider,
+			ExpiresAt: va.ExpiresAt,
+		}, now)
 	})
 }
 

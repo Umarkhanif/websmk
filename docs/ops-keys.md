@@ -54,6 +54,14 @@ bucket (`documents/<id>`), lalu baris ditandai `backend='s3'`. Salinan BYTEA lam
 tetap disimpan sebagai cadangan — jangan hapus kolom `data` sebelum rollout stabil
 dan backup diverifikasi.
 
+## Provider virtual account
+
+`WESMK_PAYMENT_PROVIDER` memilih gateway VA. Nilai `fake` (default saat
+development) menerbitkan nomor sandbox deterministik dari `invoiceId` + nominal
+dan tidak pernah memindahkan uang. Produksi menolak `fake`/kosong saat boot;
+pasang adapter provider nyata di `internal/payments` lalu daftarkan namanya di
+`payments.ForName` sebelum mengisi nilai ini.
+
 ## Pemeriksaan sebelum deploy
 
 ```bash

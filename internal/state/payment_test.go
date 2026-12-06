@@ -74,6 +74,39 @@ func TestSettlePaymentIntentIssuesServerReceipt(t *testing.T) {
 	}
 }
 
+func TestPaymentIntentKeepsProviderVirtualAccount(t *testing.T) {
+	doc := mustDoc(t, paymentState)
+	now := time.Date(2026, 10, 25, 10, 30, 0, 0, time.UTC)
+	expires := now.Add(12 * time.Hour)
+
+	intent, err := CreatePaymentIntentWithVA(doc, "std-2", "inv-2", VAIssue{
+		Number:    "8808123456789012",
+		Provider:  "fake",
+		ExpiresAt: expires,
+	}, now)
+	if err != nil {
+		t.Fatalf("create intent with VA: %v", err)
+	}
+	if intent.VANumber != "8808123456789012" {
+		t.Fatalf("VA = %q, want the provider number", intent.VANumber)
+	}
+	stored := findIntent(doc, intent.IntentID)
+	if got := text(stored["provider"]); got != "fake" {
+		t.Fatalf("provider = %q, want fake", got)
+	}
+	if got := text(stored["expiresAt"]); got != expires.UTC().Format(time.RFC3339) {
+		t.Fatalf("expiresAt = %q, want the provider expiry", got)
+	}
+
+	pending, ok := PendingPaymentIntent(doc, "std-2", "inv-2", now.Add(time.Hour))
+	if !ok || pending.IntentID != intent.IntentID || pending.VANumber != intent.VANumber {
+		t.Fatalf("pending = %+v, %v, want the stored intent", pending, ok)
+	}
+	if _, ok := PendingPaymentIntent(doc, "std-1", "inv-2", now); ok {
+		t.Fatal("foreign student must not see the intent")
+	}
+}
+
 func TestPaymentIsScopedToTheOwner(t *testing.T) {
 	doc := mustDoc(t, paymentState)
 

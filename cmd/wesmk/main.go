@@ -20,6 +20,7 @@ import (
 	"wesmk/internal/httpapi"
 	"wesmk/internal/model"
 	"wesmk/internal/notify"
+	"wesmk/internal/payments"
 	"wesmk/internal/secure"
 	"wesmk/internal/seed"
 	"wesmk/internal/store"
@@ -131,7 +132,13 @@ func main() {
 	}
 	go notificationWorker.Run(ctx)
 
-	api := httpapi.New(cfg, authSvc, storeDB, cache, ai.New(cfg.GeminiAPIKey, cfg.GeminiModel))
+	vaProvider, err := payments.ForName(cfg.PaymentProvider)
+	if err != nil {
+		log.Fatalf("provider VA tidak valid: %v", err)
+	}
+	log.Printf("[payments] provider VA aktif: %s", vaProvider.Name())
+
+	api := httpapi.New(cfg, authSvc, storeDB, cache, ai.New(cfg.GeminiAPIKey, cfg.GeminiModel), vaProvider)
 	server := &http.Server{
 		Addr:              ":" + cfg.Port,
 		Handler:           api.Handler(),
