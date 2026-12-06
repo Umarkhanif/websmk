@@ -91,6 +91,52 @@ func TestGenerateMonthlyInvoicesUsesMostSpecificTariff(t *testing.T) {
 	}
 }
 
+func TestGenerateMonthlyInvoicesRecordsExceptions(t *testing.T) {
+	doc := billingDoc(t)
+	students := asList(doc["students"])
+	asMap(students[1])["discountPercent"] = 100
+	// std-2 becomes a full-scholarship student; std-1 has no tariff at all.
+	doc["students"] = students
+
+	now := time.Date(2026, 10, 1, 8, 0, 0, 0, time.UTC)
+	if _, err := GenerateMonthlyInvoices(doc, "2026-10", now); !errors.Is(err, ErrUnavailable) {
+		t.Fatalf("tanpa tarif harus ErrUnavailable, dapat %v", err)
+	}
+
+	if err := UpsertFeeTariff(doc, "SPP", "", "XI", 300000, 10, now); err != nil {
+		t.Fatalf("tarif XI: %v", err)
+	}
+	result, err := GenerateMonthlyInvoices(doc, "2026-10", now)
+	if err != nil {
+		t.Fatalf("generate: %v", err)
+	}
+	if result.Created != 0 || result.Discounted != 1 || result.NoTariff != 1 {
+		t.Fatalf("result = %+v, want created 0, beasiswa penuh 1, tanpa tarif 1", result)
+	}
+	exceptions := asList(doc["billingExceptions"])
+	if len(exceptions) != 2 {
+		t.Fatalf("exceptions = %d, want 2: %v", len(exceptions), exceptions)
+	}
+	reasons := map[string]bool{}
+	for _, item := range exceptions {
+		entry := asMap(item)
+		reasons[text(entry["reason"])] = true
+		if text(entry["period"]) != "2026-10" {
+			t.Fatalf("periode pengecualian = %q, want 2026-10", text(entry["period"]))
+		}
+	}
+	if !reasons["TARIF_HILANG"] || !reasons["BEASISWA_PENUH"] {
+		t.Fatalf("alasan pengecualian = %v, want TARIF_HILANG dan BEASISWA_PENUH", reasons)
+	}
+
+	if _, err := GenerateMonthlyInvoices(doc, "2026-10", now); err != nil {
+		t.Fatalf("run kedua: %v", err)
+	}
+	if got := len(asList(doc["billingExceptions"])); got != 2 {
+		t.Fatalf("pengecualian setelah run kedua = %d, want 2 (tidak duplikat)", got)
+	}
+}
+
 func TestGenerateMonthlyInvoicesRequiresTariff(t *testing.T) {
 	doc := billingDoc(t)
 	if _, err := GenerateMonthlyInvoices(doc, "2026-10", time.Now()); !errors.Is(err, ErrUnavailable) {

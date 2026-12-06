@@ -73,7 +73,9 @@ func UpsertFeeTariff(doc map[string]any, feeType, majorCode, gradeLevel string, 
 
 // GenerateMonthlyInvoices creates one SPP invoice per active non-alumni
 // student for period YYYY-MM. It is idempotent: running it twice produces the
-// same invoices and reports the second run as skipped.
+// same invoices and reports the second run as skipped. Students that cannot be
+// billed (missing tariff, 100% scholarship) are recorded in billingExceptions
+// so the run leaves an audit trail instead of silently skipping them.
 func GenerateMonthlyInvoices(doc map[string]any, period string, now time.Time) (InvoiceRunResult, error) {
 	period = strings.TrimSpace(period)
 	month, err := time.Parse("2006-01", period)
@@ -103,22 +105,7 @@ func GenerateMonthlyInvoices(doc map[string]any, period string, now time.Time) (
 		if studentID == "" {
 			continue
 		}
-		already := false
-		for _, invItem := range invoices {
-			inv := asMap(invItem)
-			if inv == nil || text(inv["studentId"]) != studentID || text(inv["periodMonthYear"]) != period {
-				continue
-			}
-			invoiceType := text(inv["invoiceType"])
-			if invoiceType == "" {
-				invoiceType = "SPP"
-			}
-			if invoiceType == "SPP" {
-				already = true
-				break
-			}
-		}
-		if already {
+		if hasMonthlyInvoice(invoices, studentID, period) {
 			result.Skipped++
 			continue
 		}
@@ -128,6 +115,7 @@ func GenerateMonthlyInvoices(doc map[string]any, period string, now time.Time) (
 		tariff := matchTariff(tariffs, grade, major)
 		if tariff == nil {
 			result.NoTariff++
+			appendBillingException(doc, period, student, "TARIF_HILANG", "Tarif SPP untuk tingkat/jurusan siswa belum dibuat", now)
 			continue
 		}
 
@@ -135,6 +123,7 @@ func GenerateMonthlyInvoices(doc map[string]any, period string, now time.Time) (
 		discountPct, _ := number(student["discountPercent"])
 		if discountPct >= 100 {
 			result.Discounted++
+			appendBillingException(doc, period, student, "BEASISWA_PENUH", "Beasiswa 100%: tagihan tidak dibuat", now)
 			continue
 		}
 		deduction := int64(base * discountPct / 100)
@@ -166,6 +155,50 @@ func GenerateMonthlyInvoices(doc map[string]any, period string, now time.Time) (
 
 	doc["invoices"] = invoices
 	return result, nil
+}
+
+// hasMonthlyInvoice reports whether the student already has an SPP invoice for
+// the period, which keeps repeated runs from creating duplicates.
+func hasMonthlyInvoice(invoices []any, studentID, period string) bool {
+	for _, invItem := range invoices {
+		inv := asMap(invItem)
+		if inv == nil || text(inv["studentId"]) != studentID || text(inv["periodMonthYear"]) != period {
+			continue
+		}
+		invoiceType := text(inv["invoiceType"])
+		if invoiceType == "" {
+			invoiceType = "SPP"
+		}
+		if invoiceType == "SPP" {
+			return true
+		}
+	}
+	return false
+}
+
+// appendBillingException records why a student was skipped. Entries are keyed
+// by (period, student, reason) so a rerun does not duplicate the report.
+func appendBillingException(doc map[string]any, period string, student map[string]any, reason, note string, now time.Time) {
+	studentID := text(student["id"])
+	for _, item := range asList(doc["billingExceptions"]) {
+		existing := asMap(item)
+		if existing == nil {
+			continue
+		}
+		if text(existing["period"]) == period && text(existing["studentId"]) == studentID && text(existing["reason"]) == reason {
+			return
+		}
+	}
+	entry := map[string]any{
+		"id":          fmt.Sprintf("bex-%s-%s-%s", period, studentID, strings.ToLower(reason)),
+		"period":      period,
+		"studentId":   studentID,
+		"studentName": text(student["fullName"]),
+		"reason":      reason,
+		"note":        note,
+		"createdAt":   now.UTC().Format(time.RFC3339),
+	}
+	doc["billingExceptions"] = append(asList(doc["billingExceptions"]), entry)
 }
 
 func gradeLevelOf(classroomName string) string {

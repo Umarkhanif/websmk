@@ -139,6 +139,7 @@ func main() {
 	log.Printf("[payments] provider VA aktif: %s", vaProvider.Name())
 
 	api := httpapi.New(cfg, authSvc, storeDB, cache, ai.New(cfg.GeminiAPIKey, cfg.GeminiModel), vaProvider)
+	go api.RunBillingScheduler(ctx)
 	server := &http.Server{
 		Addr:              ":" + cfg.Port,
 		Handler:           api.Handler(),
