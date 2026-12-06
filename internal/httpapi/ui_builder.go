@@ -1028,7 +1028,63 @@ func (s *Server) buildParentPortal(ctx context.Context, doc map[string]any, shel
 		TotalExpense:           sp.TotalExpense,
 		Consultations:          consults,
 		Leaves:                 leaves,
+		Roadmap:                computeRoadmap(doc, sp.Student, invs, sp.TotalExpense),
 	}
+}
+
+// computeRoadmap builds the data-driven cost plan (FR-FIN-17). It uses the
+// official SPP/PKL/UKK tariffs and the student's level; when no SPP tariff
+// exists it returns Available=false so the UI shows an empty state, never
+// fabricated numbers.
+func computeRoadmap(doc map[string]any, student ui.StudentView, invoices []ui.InvoiceView, toolExpenses int) ui.RoadmapView {
+	spp, pkl, ukk := 0, 0, 0
+	for _, tm := range asMapSlice(doc["feeTariffs"]) {
+		switch strings.ToUpper(strVal(tm, "type")) {
+		case "SPP":
+			spp = intVal(tm, "amount")
+		case "PKL":
+			pkl = intVal(tm, "amount")
+		case "UKK":
+			ukk = intVal(tm, "amount")
+		}
+	}
+	out := ui.RoadmapView{ToolExpenses: toolExpenses}
+	if spp <= 0 {
+		return out
+	}
+	out.Available = true
+	out.SPPMonthly = spp
+
+	level := ""
+	if fields := strings.Fields(student.ClassroomName); len(fields) > 0 {
+		level = strings.ToUpper(fields[0])
+	}
+	now := time.Now()
+	month := int(now.Month())
+	remaining := 0
+	if month >= 7 { // semester ganjil (Jul–Dec)
+		remaining = 13 - month
+		if level != "XII" {
+			remaining += 6 // semester genap berikutnya
+		}
+	} else { // semester genap (Jan–Jun)
+		remaining = 7 - month
+	}
+	out.RemainingMonths = remaining
+	out.TotalSPP = spp * remaining
+	if level == "X" || level == "XI" {
+		out.PKLCost = pkl
+		out.UKKCost = ukk
+	}
+	for _, inv := range invoices {
+		out.PaidSoFar += inv.PaidAmount
+	}
+	out.PaidSoFar += toolExpenses
+	out.RemainingBalance = out.TotalSPP + out.PKLCost + out.UKKCost + toolExpenses - out.PaidSoFar
+	if out.RemainingBalance < 0 {
+		out.RemainingBalance = 0
+	}
+	return out
 }
 
 func (s *Server) buildTreasurerPortal(ctx context.Context, doc map[string]any, shell ui.RoleShell, user *model.User, tab string) ui.TreasurerPortalPage {

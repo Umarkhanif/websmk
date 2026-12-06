@@ -445,6 +445,21 @@ type ParentPortalPage struct {
 	TotalExpense           int
 	Consultations          []ConsultationView
 	Leaves                 []ParentLeaveView
+	Roadmap                RoadmapView
+}
+
+// RoadmapView is the data-driven cost plan (FR-FIN-17). Available is false when
+// no SPP tariff exists yet, so the UI shows an empty state instead of fake numbers.
+type RoadmapView struct {
+	Available        bool
+	RemainingMonths  int
+	SPPMonthly       int
+	TotalSPP         int
+	PKLCost          int
+	UKKCost          int
+	ToolExpenses     int
+	PaidSoFar        int
+	RemainingBalance int
 }
 
 type TreasurerPortalPage struct {

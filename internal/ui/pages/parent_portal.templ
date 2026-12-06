@@ -64,6 +64,29 @@ templ ParentPortal(data ui.ParentPortalPage) {
 			<section class="card form-stack">
 				<span class="eyebrow">Rencana Biaya</span>
 				<h2>Perjalanan Biaya Pendidikan (3 Tahun)</h2>
+				if data.Roadmap.Available {
+					<div class="dashboard-grid">
+						<div class="info-strip">
+							<span class="badge badge-teal">{ "Sisa " + strconv.Itoa(data.Roadmap.RemainingMonths) + " bulan" }</span>
+							<h4>SPP { ui.FormatRupiah(data.Roadmap.SPPMonthly) }/bulan</h4>
+							<p class="muted">Total SPP sisa { ui.FormatRupiah(data.Roadmap.TotalSPP) }.</p>
+						</div>
+						<div class="info-strip">
+							<span class="badge badge-gold">Biaya Sekali</span>
+							<h4>PKL { ui.FormatRupiah(data.Roadmap.PKLCost) } · UKK { ui.FormatRupiah(data.Roadmap.UKKCost) }</h4>
+							<p class="muted">Alat praktik tercatat { ui.FormatRupiah(data.Roadmap.ToolExpenses) }.</p>
+						</div>
+						<div class="info-strip">
+							<span class="badge badge-success">Sudah Dibayar</span>
+							<h4>{ ui.FormatRupiah(data.Roadmap.PaidSoFar) }</h4>
+							<p class="muted">Sisa perkiraan { ui.FormatRupiah(data.Roadmap.RemainingBalance) }.</p>
+						</div>
+					</div>
+				} else {
+					<div class="info-strip">
+						<p class="muted">Rencana biaya dihitung dari tarif resmi sekolah. Tarif SPP belum tersedia, jadi angka belum dapat ditampilkan. Hubungi Admin TU untuk menetapkan tarif.</p>
+					</div>
+				}
 				<div class="dashboard-grid">
 					<div class="info-strip">
 						<span class="badge badge-teal">Tahun 1 · Kelas X</span>
