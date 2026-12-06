@@ -6,13 +6,14 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 )
 
 // NilaiComponent is one reproducible score component (exam or quiz).
 type NilaiComponent struct {
-	ID        string
-	Kind      string // EXAM | QUIZ
-	Score     int
+	ID          string
+	Kind        string // EXAM | QUIZ
+	Score       int
 	SubmittedAt string
 }
 
@@ -58,6 +59,47 @@ func ComputeNilaiRapor(doc map[string]any, studentID string) RaporRecap {
 	})
 	recap.ReproHash = nilaiDigest(recap.Components)
 	return recap
+}
+
+// RaporConfig holds the configurable identity for a rapor snapshot.
+type RaporConfig struct {
+	SchoolName   string
+	AcademicYear string
+}
+
+// RaporSnapshot is a versioned, reproducible holistic report (FR-AKD-07).
+type RaporSnapshot struct {
+	StudentID   string
+	Version     string
+	GeneratedAt string
+	ReproHash   string
+	Holistic    float64
+	Nilai       []NilaiComponent
+}
+
+// GenerateRapor builds a versioned rapor snapshot from the reproducible recap
+// plus the student's holistic components. The repro hash lets the same inputs be
+// re-verified later.
+func GenerateRapor(doc map[string]any, studentID string, cfg RaporConfig, now time.Time) RaporSnapshot {
+	recap := ComputeNilaiRapor(doc, studentID)
+	student := findStudent(doc, studentID)
+	holistic := 0.0
+	if student != nil {
+		cbt, _ := number(student["cbtScore"])
+		quiz, _ := number(student["dailyQuizAvg"])
+		attitude, _ := number(student["attitudeScore"])
+		conduct, _ := number(student["attendanceConductScore"])
+		holistic = CalculateHolisticScore(cbt, quiz, attitude, conduct)
+	}
+	snap := RaporSnapshot{
+		StudentID:   studentID,
+		Version:     now.UTC().Format("20060102T150405"),
+		GeneratedAt: now.UTC().Format(time.RFC3339),
+		Holistic:    holistic,
+		Nilai:       recap.Components,
+	}
+	snap.ReproHash = nilaiDigest(recap.Components) + "|" + strconv.Itoa(int(holistic))
+	return snap
 }
 
 func nilaiDigest(components []NilaiComponent) string {
