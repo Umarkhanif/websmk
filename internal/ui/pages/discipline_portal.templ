@@ -157,6 +157,9 @@ templ DisciplinePortal(data ui.DisciplinePortalPage) {
 							<div class="stat-card-head">
 								<strong>{ pr.TargetStudentName } ({ pr.Location })</strong>
 								<span class="badge badge-danger">{ pr.Status }</span>
+								if pr.SLABreached {
+									<span class="badge badge-danger">Lewati SLA</span>
+								}
 							</div>
 							<span><strong>{ pr.ArticleCategory }</strong>: { pr.Description }</span>
 							<span class="muted">{ pr.Location } · { pr.CreatedAt }</span>

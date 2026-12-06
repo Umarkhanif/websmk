@@ -275,6 +275,7 @@ type PeerReportView struct {
 	DistinctClusterCount int
 	Status               string
 	CreatedAt            string
+	SLABreached          bool
 }
 
 type CounselingView struct {

@@ -1501,7 +1501,9 @@ func (s *Server) buildDisciplinePortal(doc map[string]any, shell ui.RoleShell, t
 	}
 
 	prs := make([]ui.PeerReportView, 0)
+	now := time.Now()
 	for _, pm := range asMapSlice(doc["peerReports"]) {
+		createdAt, _ := time.Parse(time.RFC3339, strVal(pm, "createdAt"))
 		prs = append(prs, ui.PeerReportView{
 			ID:                   strVal(pm, "id"),
 			TargetStudentName:    strVal(pm, "targetStudentName"),
@@ -1513,6 +1515,7 @@ func (s *Server) buildDisciplinePortal(doc map[string]any, shell ui.RoleShell, t
 			DistinctClusterCount: intVal(pm, "distinctClusterCount"),
 			Status:               strVal(pm, "status"),
 			CreatedAt:            strVal(pm, "createdAt"),
+			SLABreached:          state.TriageBreached(strVal(pm, "articleCategory"), strVal(pm, "status"), now, createdAt),
 		})
 	}
 
