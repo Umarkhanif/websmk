@@ -29,16 +29,111 @@ templ AdminTuPortal(data ui.AdminTuPortalPage) {
 				</nav>
 
 				if data.Section == "classes" {
-				<div class="grid-4 major-summary" aria-label="Ringkasan program keahlian">
-					for _, m := range data.Majors {
-						<article class="info-strip">
-							<span class="badge badge-teal">{ m.Code }</span>
-							<strong>{ m.Name }</strong>
-							<span class="muted">Kaprog: { m.HeadOfMajor }</span>
-							<span class="mono">{ strconv.Itoa(m.StudentCount) } Siswa · { strconv.Itoa(m.DudiPartnerCount) } Mitra</span>
-						</article>
-					}
-				</div>
+				<section class="card form-stack">
+					<div class="stat-card-head">
+						<div>
+							<span class="eyebrow">Kamus Akademik</span>
+							<h3>Jurusan &amp; Mata Pelajaran</h3>
+						</div>
+						@components.InfoBubble("Kelas memakai kode jurusan, dan jadwal memakai kode mata pelajaran dari daftar ini. Ubah kode berarti semua kelas, jadwal, jurnal, dan ujian terkait ikut diperbarui.")
+					</div>
+					<div class="grid-2">
+						<div class="form-stack">
+							<h4>Jurusan ({ strconv.Itoa(len(data.MajorMasters)) })</h4>
+							if len(data.MajorMasters) == 0 {
+								<p class="muted">Belum ada jurusan. Tambahkan minimal satu sebelum membuat kelas.</p>
+							} else {
+								<div class="table-wrap" tabindex="0" role="region" aria-label="Tabel jurusan">
+									<table class="data-table">
+										<thead><tr><th>Kode</th><th>Nama</th></tr></thead>
+										<tbody>
+											for _, m := range data.MajorMasters {
+												<tr><td class="mono">{ m.Code }</td><td><strong>{ m.Name }</strong></td></tr>
+												<tr class="edit-row">
+													<td colspan="2">
+														<details>
+															<summary>Ubah / hapus { m.Code }</summary>
+															<form method="post" action="/admin/master/major/update" class="form-stack edit-form">
+																<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
+																<input type="hidden" name="major_id" value={ m.ID }/>
+																<div class="form-row">
+																	<div class="field"><label class="field-label">Kode</label><input class="input input-mono" name="code" value={ m.Code } required/></div>
+																	<div class="field"><label class="field-label">Nama Jurusan</label><input class="input" name="name" value={ m.Name } required/></div>
+																</div>
+																<button type="submit" class="button button-primary button-small">Simpan Perubahan</button>
+															</form>
+															<form method="post" action="/admin/master/major/delete" data-confirm={ "Hapus jurusan " + m.Code + "?" }>
+																<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
+																<input type="hidden" name="major_id" value={ m.ID }/>
+																<button type="submit" class="button button-danger button-small">Hapus Jurusan</button>
+															</form>
+														</details>
+													</td>
+												</tr>
+											}
+										</tbody>
+									</table>
+								</div>
+							}
+						</div>
+						<div class="form-stack">
+							<h4>Mata Pelajaran ({ strconv.Itoa(len(data.Subjects)) })</h4>
+							if len(data.Subjects) == 0 {
+								<p class="muted">Belum ada mata pelajaran. Tambahkan minimal satu sebelum menyusun jadwal.</p>
+							} else {
+								<div class="table-wrap" tabindex="0" role="region" aria-label="Tabel mata pelajaran">
+									<table class="data-table">
+										<thead><tr><th>Kode</th><th>Nama</th></tr></thead>
+										<tbody>
+											for _, s := range data.Subjects {
+												<tr><td class="mono">{ s.Code }</td><td><strong>{ s.Name }</strong></td></tr>
+												<tr class="edit-row">
+													<td colspan="2">
+														<details>
+															<summary>Ubah / hapus { s.Code }</summary>
+															<form method="post" action="/admin/master/subject/update" class="form-stack edit-form">
+																<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
+																<input type="hidden" name="subject_id" value={ s.ID }/>
+																<div class="form-row">
+																	<div class="field"><label class="field-label">Kode</label><input class="input input-mono" name="code" value={ s.Code } required/></div>
+																	<div class="field"><label class="field-label">Nama Mapel</label><input class="input" name="name" value={ s.Name } required/></div>
+																</div>
+																<button type="submit" class="button button-primary button-small">Simpan Perubahan</button>
+															</form>
+															<form method="post" action="/admin/master/subject/delete" data-confirm={ "Hapus mata pelajaran " + s.Code + "?" }>
+																<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
+																<input type="hidden" name="subject_id" value={ s.ID }/>
+																<button type="submit" class="button button-danger button-small">Hapus Mapel</button>
+															</form>
+														</details>
+													</td>
+												</tr>
+											}
+										</tbody>
+									</table>
+								</div>
+							}
+						</div>
+					</div>
+					<div class="grid-2">
+						<form method="post" action="/admin/master/major" class="form-stack">
+							<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
+							<div class="form-row">
+								<div class="field"><label class="field-label">Kode Jurusan</label><input class="input input-mono" name="code" placeholder="TKJ" required/></div>
+								<div class="field"><label class="field-label">Nama Jurusan</label><input class="input" name="name" placeholder="Teknik Komputer dan Jaringan" required/></div>
+							</div>
+							<button type="submit" class="button button-secondary">Tambah Jurusan</button>
+						</form>
+						<form method="post" action="/admin/master/subject" class="form-stack">
+							<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
+							<div class="form-row">
+								<div class="field"><label class="field-label">Kode Mapel</label><input class="input input-mono" name="code" placeholder="MTK" required/></div>
+								<div class="field"><label class="field-label">Nama Mapel</label><input class="input" name="name" placeholder="Matematika" required/></div>
+							</div>
+							<button type="submit" class="button button-secondary">Tambah Mata Pelajaran</button>
+						</form>
+					</div>
+				</section>
 
 				<section class="card form-stack">
 					<div class="stat-card-head">
@@ -118,7 +213,7 @@ templ AdminTuPortal(data ui.AdminTuPortalPage) {
 															</div>
 															<div class="form-row">
 																<div class="field"><label class="field-label">Jurusan</label><select class="input" name="major_code">
-																	for _, m := range data.Majors {
+																	for _, m := range data.MajorMasters {
 																		<option value={ m.Code } selected?={ c.MajorCode == m.Code }>{ m.Code } — { m.Name }</option>
 																	}
 																</select></div>
@@ -151,8 +246,11 @@ templ AdminTuPortal(data ui.AdminTuPortalPage) {
 									<div class="field"><label class="field-label">Tingkat</label><select class="input" name="grade_level"><option>10</option><option>11</option><option>12</option></select></div>
 								</div>
 								<div class="form-row">
-									<div class="field"><label class="field-label">Jurusan</label><select class="input" name="major_code">
-										for _, m := range data.Majors {
+									<div class="field"><label class="field-label">Jurusan</label><select class="input" name="major_code" required>
+										if len(data.MajorMasters) == 0 {
+											<option value="">Tambahkan jurusan dulu</option>
+										}
+										for _, m := range data.MajorMasters {
 											<option value={ m.Code }>{ m.Code } — { m.Name }</option>
 										}
 									</select></div>
@@ -260,7 +358,11 @@ templ AdminTuPortal(data ui.AdminTuPortalPage) {
 																<option value={ c.ID } selected?={ c.ID == s.ClassroomID }>{ c.Name }</option>
 															}
 														</select></div>
-														<div class="field"><label class="field-label">Mata Pelajaran</label><input class="input" name="subject_id" value={ s.SubjectID } required/></div>
+																														<div class="field"><label class="field-label">Mata Pelajaran</label><select class="input" name="subject_id" required>
+																	for _, sub := range data.Subjects {
+																		<option value={ sub.Code } selected?={ sub.Code == s.SubjectID }>{ sub.Code } — { sub.Name }</option>
+																	}
+																</select></div>
 														<div class="field"><label class="field-label">Guru</label><select class="input" name="teacher_id"><option value="">Belum ditentukan</option>
 															for _, a := range data.Accounts {
 																if a.Role == "teacher" {
@@ -304,7 +406,12 @@ templ AdminTuPortal(data ui.AdminTuPortalPage) {
 									<option value={ c.ID }>{ c.Name }</option>
 								}
 							</select></div>
-							<div class="field"><label class="field-label">Mata Pelajaran</label><input class="input" name="subject_id" placeholder="Matematika" required/></div>
+							<div class="field"><label class="field-label">Mata Pelajaran</label><select class="input" name="subject_id" required>
+								<option value="">Pilih mata pelajaran</option>
+								for _, sub := range data.Subjects {
+									<option value={ sub.Code }>{ sub.Code } — { sub.Name }</option>
+								}
+							</select></div>
 							<div class="field"><label class="field-label">Guru</label><select class="input" name="teacher_id"><option value="">Belum ditentukan</option>
 								for _, a := range data.Accounts {
 									if a.Role == "teacher" {

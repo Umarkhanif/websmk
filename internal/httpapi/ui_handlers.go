@@ -147,6 +147,12 @@ func (s *Server) registerUIRoutes() {
 	s.mux.HandleFunc("POST /admin/master/schedule", s.handleAdminCreateScheduleForm)
 	s.mux.HandleFunc("POST /admin/master/schedule/update", s.handleAdminUpdateScheduleForm)
 	s.mux.HandleFunc("POST /admin/master/schedule/delete", s.handleAdminDeleteScheduleForm)
+	s.mux.HandleFunc("POST /admin/master/major", s.handleAdminCreateMajorForm)
+	s.mux.HandleFunc("POST /admin/master/major/update", s.handleAdminUpdateMajorForm)
+	s.mux.HandleFunc("POST /admin/master/major/delete", s.handleAdminDeleteMajorForm)
+	s.mux.HandleFunc("POST /admin/master/subject", s.handleAdminCreateSubjectForm)
+	s.mux.HandleFunc("POST /admin/master/subject/update", s.handleAdminUpdateSubjectForm)
+	s.mux.HandleFunc("POST /admin/master/subject/delete", s.handleAdminDeleteSubjectForm)
 	s.mux.HandleFunc("POST /admin/dapodik/sync", s.handleAdminDapodikSyncForm)
 	s.mux.HandleFunc("POST /admin/letter/create", s.handleAdminCreateLetterForm)
 	s.mux.HandleFunc("POST /admin/pkl/add", s.handleAdminAddPklForm)
@@ -2655,6 +2661,96 @@ func (s *Server) handleAdminRolloverForm(w http.ResponseWriter, r *http.Request)
 	redirectWithFlash(w, r, masterDataClassesPath, fmt.Sprintf(
 		"Kenaikan kelas selesai: %d siswa naik kelas, %d siswa lulus. Tahun ajaran %s %s sekarang aktif.",
 		result.MovedStudents, result.GraduatedStudents, result.TargetYear.Label, result.TargetYear.Semester), "success")
+}
+
+func (s *Server) handleAdminCreateMajorForm(w http.ResponseWriter, r *http.Request) {
+	authVal, ok := requireWebRole(w, r, "admin_tu")
+	if !ok {
+		return
+	}
+	_ = r.ParseForm()
+	major, err := s.storeDB.CreateMajor(r.Context(), r.FormValue("code"), r.FormValue("name"))
+	if err != nil {
+		redirectWithFlash(w, r, masterDataClassesPath, "Jurusan gagal disimpan: "+err.Error(), "danger")
+		return
+	}
+	s.auditMasterData(r.Context(), authVal, "masterdata.major.create", major.ID, map[string]any{"code": major.Code, "name": major.Name})
+	redirectWithFlash(w, r, masterDataClassesPath, "Jurusan "+major.Code+" berhasil ditambahkan.", "success")
+}
+
+func (s *Server) handleAdminUpdateMajorForm(w http.ResponseWriter, r *http.Request) {
+	authVal, ok := requireWebRole(w, r, "admin_tu")
+	if !ok {
+		return
+	}
+	_ = r.ParseForm()
+	major, err := s.storeDB.UpdateMajor(r.Context(), strings.TrimSpace(r.FormValue("major_id")), r.FormValue("code"), r.FormValue("name"))
+	if err != nil {
+		redirectWithFlash(w, r, masterDataClassesPath, "Jurusan gagal diperbarui: "+err.Error(), "danger")
+		return
+	}
+	s.auditMasterData(r.Context(), authVal, "masterdata.major.update", major.ID, map[string]any{"code": major.Code, "name": major.Name})
+	redirectWithFlash(w, r, masterDataClassesPath, "Jurusan "+major.Code+" berhasil diperbarui.", "success")
+}
+
+func (s *Server) handleAdminDeleteMajorForm(w http.ResponseWriter, r *http.Request) {
+	authVal, ok := requireWebRole(w, r, "admin_tu")
+	if !ok {
+		return
+	}
+	_ = r.ParseForm()
+	id := strings.TrimSpace(r.FormValue("major_id"))
+	if err := s.storeDB.DeleteMajor(r.Context(), id); err != nil {
+		redirectWithFlash(w, r, masterDataClassesPath, "Jurusan gagal dihapus: "+err.Error(), "danger")
+		return
+	}
+	s.auditMasterData(r.Context(), authVal, "masterdata.major.delete", id, nil)
+	redirectWithFlash(w, r, masterDataClassesPath, "Jurusan berhasil dihapus.", "success")
+}
+
+func (s *Server) handleAdminCreateSubjectForm(w http.ResponseWriter, r *http.Request) {
+	authVal, ok := requireWebRole(w, r, "admin_tu")
+	if !ok {
+		return
+	}
+	_ = r.ParseForm()
+	subject, err := s.storeDB.CreateSubject(r.Context(), r.FormValue("code"), r.FormValue("name"))
+	if err != nil {
+		redirectWithFlash(w, r, masterDataClassesPath, "Mata pelajaran gagal disimpan: "+err.Error(), "danger")
+		return
+	}
+	s.auditMasterData(r.Context(), authVal, "masterdata.subject.create", subject.ID, map[string]any{"code": subject.Code, "name": subject.Name})
+	redirectWithFlash(w, r, masterDataClassesPath, "Mata pelajaran "+subject.Code+" berhasil ditambahkan.", "success")
+}
+
+func (s *Server) handleAdminUpdateSubjectForm(w http.ResponseWriter, r *http.Request) {
+	authVal, ok := requireWebRole(w, r, "admin_tu")
+	if !ok {
+		return
+	}
+	_ = r.ParseForm()
+	subject, err := s.storeDB.UpdateSubject(r.Context(), strings.TrimSpace(r.FormValue("subject_id")), r.FormValue("code"), r.FormValue("name"))
+	if err != nil {
+		redirectWithFlash(w, r, masterDataClassesPath, "Mata pelajaran gagal diperbarui: "+err.Error(), "danger")
+		return
+	}
+	s.auditMasterData(r.Context(), authVal, "masterdata.subject.update", subject.ID, map[string]any{"code": subject.Code, "name": subject.Name})
+	redirectWithFlash(w, r, masterDataClassesPath, "Mata pelajaran "+subject.Code+" berhasil diperbarui.", "success")
+}
+
+func (s *Server) handleAdminDeleteSubjectForm(w http.ResponseWriter, r *http.Request) {
+	authVal, ok := requireWebRole(w, r, "admin_tu")
+	if !ok {
+		return
+	}
+	_ = r.ParseForm()
+	id := strings.TrimSpace(r.FormValue("subject_id"))
+	if err := s.storeDB.DeleteSubject(r.Context(), id); err != nil {
+		redirectWithFlash(w, r, masterDataClassesPath, "Mata pelajaran gagal dihapus: "+err.Error(), "danger")
+		return
+	}
+	s.auditMasterData(r.Context(), authVal, "masterdata.subject.delete", id, nil)
+	redirectWithFlash(w, r, masterDataClassesPath, "Mata pelajaran berhasil dihapus.", "success")
 }
 
 func (s *Server) handleAdminCreateClassroomForm(w http.ResponseWriter, r *http.Request) {

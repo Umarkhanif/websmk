@@ -1519,6 +1519,21 @@ func (s *Server) buildAdminTuPortal(ctx context.Context, user *model.User, doc m
 		}
 	}
 
+	majorMasters := make([]ui.MajorView, 0)
+	subjects := make([]ui.SubjectView, 0)
+	if s.storeDB != nil {
+		if rows, err := s.storeDB.ListMajors(ctx); err == nil {
+			for _, major := range rows {
+				majorMasters = append(majorMasters, ui.MajorView{ID: major.ID, Code: major.Code, Name: major.Name})
+			}
+		}
+		if rows, err := s.storeDB.ListSubjects(ctx); err == nil {
+			for _, subject := range rows {
+				subjects = append(subjects, ui.SubjectView{ID: subject.ID, Code: subject.Code, Name: subject.Name})
+			}
+		}
+	}
+
 	rolloverYears := make([]ui.AcademicYearView, 0)
 	for _, year := range academicYears {
 		if !year.Active {
@@ -1636,6 +1651,8 @@ func (s *Server) buildAdminTuPortal(ctx context.Context, user *model.User, doc m
 		TeacherProfiles: teacherProfiles,
 		Students:        students,
 		Majors:          majors,
+		MajorMasters:    majorMasters,
+		Subjects:        subjects,
 		Teachers:        parseTeachers(doc),
 		Documents:       docs,
 		Letters:         letters,

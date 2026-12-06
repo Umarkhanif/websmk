@@ -86,7 +86,14 @@ func TestPortalOperationsUseNormalizedData(t *testing.T) {
 		t.Fatalf("roster status = %+v, %v", roster, err)
 	}
 
-	if err := service.CreateSchedule(ctx, class.ID, "Matematika", teacherID, int(date.Weekday()), "08:00", "09:30", "Lab Uji"); err != nil {
+	subjectCode := fmt.Sprintf("MTK-UJI-%d", suffix)
+	if _, err := service.CreateSubject(ctx, subjectCode, "Matematika Uji"); err != nil {
+		t.Fatalf("create subject: %v", err)
+	}
+	t.Cleanup(func() {
+		_, _ = pool.Exec(context.Background(), `DELETE FROM subjects WHERE code = $1`, subjectCode)
+	})
+	if err := service.CreateSchedule(ctx, class.ID, subjectCode, teacherID, int(date.Weekday()), "08:00", "09:30", "Lab Uji"); err != nil {
 		t.Fatalf("create schedule: %v", err)
 	}
 	schedules, err := service.ListSchedules(ctx)
@@ -160,7 +167,7 @@ func TestPortalOperationsUseNormalizedData(t *testing.T) {
 	if err != nil || profile.ClassroomName != class.Name+" Baru" || profile.ClassroomID != class.ID {
 		t.Fatalf("student classroom sync = %+v, %v", profile, err)
 	}
-	if err := service.UpdateSchedule(ctx, scheduleID, class.ID, "Matematika", teacherID, int(date.Weekday()), "10:00", "11:30", "Lab Baru"); err != nil {
+	if err := service.UpdateSchedule(ctx, scheduleID, class.ID, subjectCode, teacherID, int(date.Weekday()), "10:00", "11:30", "Lab Baru"); err != nil {
 		t.Fatalf("update schedule: %v", err)
 	}
 	if err := service.DeleteClassroom(ctx, class.ID); !errors.Is(err, ErrMasterDataInUse) {

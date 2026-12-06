@@ -121,6 +121,226 @@ func (p *Postgres) ActivateAcademicYear(ctx context.Context, id string) error {
 	return tx.Commit(ctx)
 }
 
+// Major is one vocational program (jurusan). Its code is what classrooms and
+// student profiles store, so renaming a code cascades to both.
+type Major struct {
+	ID   string
+	Code string
+	Name string
+}
+
+// Subject is one mata pelajaran. Schedules reference the code, matching the
+// existing TEXT subject_id columns used by journals and exams.
+type Subject struct {
+	ID   string
+	Code string
+	Name string
+}
+
+func normalizeMasterCode(code string) string {
+	return strings.ToUpper(strings.TrimSpace(code))
+}
+
+func (p *Postgres) ListMajors(ctx context.Context) ([]Major, error) {
+	rows, err := p.pool.Query(ctx, `
+		SELECT id::text, code, name FROM vocational_majors ORDER BY code
+	`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var majors []Major
+	for rows.Next() {
+		var major Major
+		if err := rows.Scan(&major.ID, &major.Code, &major.Name); err != nil {
+			return nil, err
+		}
+		majors = append(majors, major)
+	}
+	return majors, rows.Err()
+}
+
+func (p *Postgres) CreateMajor(ctx context.Context, code, name string) (Major, error) {
+	code, name = normalizeMasterCode(code), strings.TrimSpace(name)
+	if code == "" || name == "" {
+		return Major{}, fmt.Errorf("%w: kode dan nama jurusan wajib diisi", ErrInvalidMasterData)
+	}
+	var major Major
+	err := p.pool.QueryRow(ctx, `
+		INSERT INTO vocational_majors (code, name) VALUES ($1, $2)
+		RETURNING id::text, code, name
+	`, code, name).Scan(&major.ID, &major.Code, &major.Name)
+	if err != nil {
+		if isUniqueViolation(err, "vocational_majors_code_key") {
+			return Major{}, ErrMasterDataExists
+		}
+		return Major{}, fmt.Errorf("create major: %w", err)
+	}
+	return major, nil
+}
+
+func (p *Postgres) UpdateMajor(ctx context.Context, id, code, name string) (Major, error) {
+	code, name = normalizeMasterCode(code), strings.TrimSpace(name)
+	if id == "" || code == "" || name == "" {
+		return Major{}, fmt.Errorf("%w: kode dan nama jurusan wajib diisi", ErrInvalidMasterData)
+	}
+	tx, err := p.pool.Begin(ctx)
+	if err != nil {
+		return Major{}, err
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+	var oldCode string
+	if err := tx.QueryRow(ctx, `SELECT code FROM vocational_majors WHERE id = $1::uuid FOR UPDATE`, id).Scan(&oldCode); err != nil {
+		return Major{}, fmt.Errorf("jurusan tidak ditemukan: %w", err)
+	}
+	var major Major
+	err = tx.QueryRow(ctx, `
+		UPDATE vocational_majors SET code = $2, name = $3, updated_at = now()
+		WHERE id = $1::uuid
+		RETURNING id::text, code, name
+	`, id, code, name).Scan(&major.ID, &major.Code, &major.Name)
+	if err != nil {
+		if isUniqueViolation(err, "vocational_majors_code_key") {
+			return Major{}, ErrMasterDataExists
+		}
+		return Major{}, fmt.Errorf("update major: %w", err)
+	}
+	if oldCode != code {
+		if _, err := tx.Exec(ctx, `UPDATE classrooms SET major_code = $2, updated_at = now() WHERE major_code = $1`, oldCode, code); err != nil {
+			return Major{}, fmt.Errorf("sync classrooms: %w", err)
+		}
+		if _, err := tx.Exec(ctx, `UPDATE students SET major_code = $2, updated_at = now() WHERE major_code = $1`, oldCode, code); err != nil {
+			return Major{}, fmt.Errorf("sync students: %w", err)
+		}
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return Major{}, err
+	}
+	return major, nil
+}
+
+func (p *Postgres) DeleteMajor(ctx context.Context, id string) error {
+	var code string
+	if err := p.pool.QueryRow(ctx, `SELECT code FROM vocational_majors WHERE id = $1::uuid`, id).Scan(&code); err != nil {
+		return fmt.Errorf("jurusan tidak ditemukan: %w", err)
+	}
+	var used int
+	if err := p.pool.QueryRow(ctx, `SELECT COUNT(*) FROM classrooms WHERE major_code = $1`, code).Scan(&used); err != nil {
+		return err
+	}
+	if used > 0 {
+		return fmt.Errorf("%w: jurusan %s masih dipakai %d kelas", ErrMasterDataInUse, code, used)
+	}
+	if _, err := p.pool.Exec(ctx, `DELETE FROM vocational_majors WHERE id = $1::uuid`, id); err != nil {
+		return fmt.Errorf("delete major: %w", err)
+	}
+	return nil
+}
+
+func (p *Postgres) ListSubjects(ctx context.Context) ([]Subject, error) {
+	rows, err := p.pool.Query(ctx, `
+		SELECT id::text, code, name FROM subjects ORDER BY code
+	`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var subjects []Subject
+	for rows.Next() {
+		var subject Subject
+		if err := rows.Scan(&subject.ID, &subject.Code, &subject.Name); err != nil {
+			return nil, err
+		}
+		subjects = append(subjects, subject)
+	}
+	return subjects, rows.Err()
+}
+
+func (p *Postgres) CreateSubject(ctx context.Context, code, name string) (Subject, error) {
+	code, name = normalizeMasterCode(code), strings.TrimSpace(name)
+	if code == "" || name == "" {
+		return Subject{}, fmt.Errorf("%w: kode dan nama mata pelajaran wajib diisi", ErrInvalidMasterData)
+	}
+	var subject Subject
+	err := p.pool.QueryRow(ctx, `
+		INSERT INTO subjects (code, name) VALUES ($1, $2)
+		RETURNING id::text, code, name
+	`, code, name).Scan(&subject.ID, &subject.Code, &subject.Name)
+	if err != nil {
+		if isUniqueViolation(err, "subjects_code_key") {
+			return Subject{}, ErrMasterDataExists
+		}
+		return Subject{}, fmt.Errorf("create subject: %w", err)
+	}
+	return subject, nil
+}
+
+func (p *Postgres) UpdateSubject(ctx context.Context, id, code, name string) (Subject, error) {
+	code, name = normalizeMasterCode(code), strings.TrimSpace(name)
+	if id == "" || code == "" || name == "" {
+		return Subject{}, fmt.Errorf("%w: kode dan nama mata pelajaran wajib diisi", ErrInvalidMasterData)
+	}
+	tx, err := p.pool.Begin(ctx)
+	if err != nil {
+		return Subject{}, err
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+	var oldCode string
+	if err := tx.QueryRow(ctx, `SELECT code FROM subjects WHERE id = $1::uuid FOR UPDATE`, id).Scan(&oldCode); err != nil {
+		return Subject{}, fmt.Errorf("mata pelajaran tidak ditemukan: %w", err)
+	}
+	var subject Subject
+	err = tx.QueryRow(ctx, `
+		UPDATE subjects SET code = $2, name = $3, updated_at = now()
+		WHERE id = $1::uuid
+		RETURNING id::text, code, name
+	`, id, code, name).Scan(&subject.ID, &subject.Code, &subject.Name)
+	if err != nil {
+		if isUniqueViolation(err, "subjects_code_key") {
+			return Subject{}, ErrMasterDataExists
+		}
+		return Subject{}, fmt.Errorf("update subject: %w", err)
+	}
+	if oldCode != code {
+		for _, statement := range []string{
+			`UPDATE schedules SET subject_id = $2 WHERE subject_id = $1`,
+			`UPDATE class_journals SET subject_id = $2 WHERE subject_id = $1`,
+			`UPDATE exams SET subject_id = $2 WHERE subject_id = $1`,
+		} {
+			if _, err := tx.Exec(ctx, statement, oldCode, code); err != nil {
+				return Subject{}, fmt.Errorf("sync subject references: %w", err)
+			}
+		}
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return Subject{}, err
+	}
+	return subject, nil
+}
+
+func (p *Postgres) DeleteSubject(ctx context.Context, id string) error {
+	var code string
+	if err := p.pool.QueryRow(ctx, `SELECT code FROM subjects WHERE id = $1::uuid`, id).Scan(&code); err != nil {
+		return fmt.Errorf("mata pelajaran tidak ditemukan: %w", err)
+	}
+	var used int
+	if err := p.pool.QueryRow(ctx, `
+		SELECT (SELECT COUNT(*) FROM schedules WHERE subject_id = $1)
+		     + (SELECT COUNT(*) FROM class_journals WHERE subject_id = $1)
+		     + (SELECT COUNT(*) FROM exams WHERE subject_id = $1)
+		     + (SELECT COUNT(*) FROM teachers WHERE $1 = ANY(subject_ids))
+	`, code).Scan(&used); err != nil {
+		return err
+	}
+	if used > 0 {
+		return fmt.Errorf("%w: mata pelajaran %s masih dipakai di %d jadwal/jurnal/ujian/profil guru", ErrMasterDataInUse, code, used)
+	}
+	if _, err := p.pool.Exec(ctx, `DELETE FROM subjects WHERE id = $1::uuid`, id); err != nil {
+		return fmt.Errorf("delete subject: %w", err)
+	}
+	return nil
+}
+
 func (p *Postgres) ListClassrooms(ctx context.Context) ([]Classroom, error) {
 	rows, err := p.pool.Query(ctx, `
 		SELECT c.id::text, c.name, c.grade_level, c.major_code,
@@ -274,8 +494,11 @@ func (p *Postgres) ListSchedules(ctx context.Context) ([]Schedule, error) {
 }
 
 func (p *Postgres) CreateSchedule(ctx context.Context, classroomID, subjectID, teacherID string, dayOfWeek int, startTime, endTime, roomName string) error {
-	subjectID = strings.TrimSpace(subjectID)
+	subjectID = normalizeMasterCode(subjectID)
 	if err := validateSchedule(classroomID, subjectID, dayOfWeek, startTime, endTime); err != nil {
+		return err
+	}
+	if err := p.requireSubject(ctx, subjectID); err != nil {
 		return err
 	}
 	_, err := p.pool.Exec(ctx, `
@@ -289,11 +512,14 @@ func (p *Postgres) CreateSchedule(ctx context.Context, classroomID, subjectID, t
 }
 
 func (p *Postgres) UpdateSchedule(ctx context.Context, id, classroomID, subjectID, teacherID string, dayOfWeek int, startTime, endTime, roomName string) error {
-	subjectID = strings.TrimSpace(subjectID)
+	subjectID = normalizeMasterCode(subjectID)
 	if id == "" {
 		return errors.New("jadwal tidak ditemukan")
 	}
 	if err := validateSchedule(classroomID, subjectID, dayOfWeek, startTime, endTime); err != nil {
+		return err
+	}
+	if err := p.requireSubject(ctx, subjectID); err != nil {
 		return err
 	}
 	tag, err := p.pool.Exec(ctx, `
@@ -505,6 +731,19 @@ func (p *Postgres) RolloverStudents(ctx context.Context, targetYearID string, mo
 	year.Active = true
 	result.TargetYear = year
 	return result, nil
+}
+
+// requireSubject keeps schedules on the master list instead of accepting a
+// freshly typed name that no report can group by.
+func (p *Postgres) requireSubject(ctx context.Context, code string) error {
+	var exists bool
+	if err := p.pool.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM subjects WHERE code = $1)`, code).Scan(&exists); err != nil {
+		return err
+	}
+	if !exists {
+		return fmt.Errorf("%w: mata pelajaran %s belum terdaftar, tambahkan dulu di master data", ErrInvalidMasterData, code)
+	}
+	return nil
 }
 
 func validateSchedule(classroomID, subjectID string, dayOfWeek int, startTime, endTime string) error {

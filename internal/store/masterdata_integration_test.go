@@ -2,6 +2,7 @@ package store
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"testing"
@@ -128,5 +129,100 @@ func TestRolloverStudentsPromotesAndGraduatesAtomically(t *testing.T) {
 	}
 	if active, ok := service.ActiveAcademicYear(ctx); !ok || active.ID != year.ID {
 		t.Fatalf("active year = %+v, want target %s", active, year.ID)
+	}
+}
+
+func TestMajorAndSubjectMasterDataStaysConnected(t *testing.T) {
+	dsn := os.Getenv("WESMK_TEST_DATABASE_URL")
+	if dsn == "" {
+		t.Skip("WESMK_TEST_DATABASE_URL not set")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	pool, err := db.Open(ctx, dsn)
+	if err != nil {
+		t.Fatalf("open: %v", err)
+	}
+	t.Cleanup(func() { pool.Close() })
+	if err := db.Migrate(ctx, pool); err != nil {
+		t.Fatalf("migrate: %v", err)
+	}
+
+	service := NewPostgres(pool)
+	suffix := time.Now().UnixNano() % 1_000_000
+	majorCode := fmt.Sprintf("UJI%d", suffix)
+	major, err := service.CreateMajor(ctx, majorCode, "Jurusan Uji")
+	if err != nil {
+		t.Fatalf("create major: %v", err)
+	}
+	t.Cleanup(func() { _, _ = pool.Exec(context.Background(), `DELETE FROM vocational_majors WHERE id = $1::uuid`, major.ID) })
+
+	class, err := service.CreateClassroom(ctx, fmt.Sprintf("X Uji Major %d", suffix), 10, major.Code, "")
+	if err != nil {
+		t.Fatalf("create classroom: %v", err)
+	}
+	t.Cleanup(func() { _, _ = pool.Exec(context.Background(), `DELETE FROM classrooms WHERE id = $1::uuid`, class.ID) })
+
+	if err := service.DeleteMajor(ctx, major.ID); !errors.Is(err, ErrMasterDataInUse) {
+		t.Fatalf("delete major in use = %v, want ErrMasterDataInUse", err)
+	}
+
+	newCode := majorCode + "A"
+	if _, err := service.UpdateMajor(ctx, major.ID, newCode, "Jurusan Uji Baru"); err != nil {
+		t.Fatalf("update major: %v", err)
+	}
+	updatedClass, err := service.ClassroomByID(ctx, class.ID)
+	if err != nil {
+		t.Fatalf("reload classroom: %v", err)
+	}
+	if updatedClass.MajorCode != newCode || updatedClass.MajorName != "Jurusan Uji Baru" {
+		t.Fatalf("classroom after major rename = %+v", updatedClass)
+	}
+
+	subjectCode := fmt.Sprintf("MPL%d", suffix)
+	subject, err := service.CreateSubject(ctx, subjectCode, "Mapel Uji")
+	if err != nil {
+		t.Fatalf("create subject: %v", err)
+	}
+	t.Cleanup(func() { _, _ = pool.Exec(context.Background(), `DELETE FROM subjects WHERE id = $1::uuid`, subject.ID) })
+	if err := service.DeleteSubject(ctx, subject.ID); err != nil {
+		t.Fatalf("delete unused subject: %v", err)
+	}
+	subject, err = service.CreateSubject(ctx, subjectCode, "Mapel Uji")
+	if err != nil {
+		t.Fatalf("recreate subject: %v", err)
+	}
+
+	if err := service.CreateSchedule(ctx, class.ID, subjectCode, "", 1, "07:00", "08:30", "Lab Uji"); err != nil {
+		t.Fatalf("create schedule: %v", err)
+	}
+	if err := service.CreateSchedule(ctx, class.ID, "TIDAK-ADA", "", 1, "09:00", "10:00", ""); !errors.Is(err, ErrInvalidMasterData) {
+		t.Fatalf("schedule with unknown subject = %v, want ErrInvalidMasterData", err)
+	}
+	if err := service.DeleteSubject(ctx, subject.ID); !errors.Is(err, ErrMasterDataInUse) {
+		t.Fatalf("delete subject in use = %v, want ErrMasterDataInUse", err)
+	}
+	renamedSubject := subjectCode + "B"
+	if _, err := service.UpdateSubject(ctx, subject.ID, renamedSubject, "Mapel Uji Baru"); err != nil {
+		t.Fatalf("update subject: %v", err)
+	}
+	schedules, err := service.ListSchedules(ctx)
+	if err != nil {
+		t.Fatalf("list schedules: %v", err)
+	}
+	found := false
+	for _, schedule := range schedules {
+		if schedule.ClassroomID == class.ID {
+			found = true
+			if schedule.SubjectID != renamedSubject {
+				t.Fatalf("schedule subject = %q, want %q", schedule.SubjectID, renamedSubject)
+			}
+			if err := service.DeleteSchedule(ctx, schedule.ID); err != nil {
+				t.Fatalf("delete schedule: %v", err)
+			}
+		}
+	}
+	if !found {
+		t.Fatal("schedule not found after subject rename")
 	}
 }

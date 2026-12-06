@@ -312,12 +312,19 @@ type TeacherImpactView struct {
 }
 
 type MajorView struct {
+	ID               string
 	Code             string
 	Name             string
 	HeadOfMajor      string
 	WorkshopRoom     string
 	StudentCount     int
 	DudiPartnerCount int
+}
+
+type SubjectView struct {
+	ID   string
+	Code string
+	Name string
 }
 
 type DapodikLogView struct {
@@ -563,6 +570,8 @@ type AdminTuPortalPage struct {
 	TeacherProfiles []TeacherProfileView
 	Students        []StudentView
 	Majors          []MajorView
+	MajorMasters    []MajorView
+	Subjects        []SubjectView
 	Teachers        []TeacherImpactView
 	Documents       []StudentDocView
 	Letters         []LetterView
