@@ -966,6 +966,7 @@ func (s *Server) buildStudentPortal(ctx context.Context, doc map[string]any, she
 		WeeklySchedule:         s.schedulesForClass(ctx, dash.Student.ClassroomName),
 		NilaiRows:              nilaiRows,
 		NilaiHash:              recap.ReproHash,
+		JoinCode:               state.ExamJoinCode(dash.Student.ID),
 		Tab:                    tab,
 		Student:                dash.Student,
 		CbtScore:               cbtScore,

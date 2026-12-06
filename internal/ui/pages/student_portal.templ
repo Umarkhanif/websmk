@@ -473,6 +473,9 @@ templ StudentPortal(data ui.StudentPortalPage) {
 					<header class="cbt-kiosk-navbar">
 						<div class="cbt-kiosk-brand">
 							<span class="cbt-badge-kiosk">KIOSK CBT</span>
+							if data.JoinCode != "" {
+								<span class="badge badge-teal mono" title="Kode join ujian">Kode: { data.JoinCode }</span>
+							}
 							<h2 class="cbt-title-kiosk">{ data.ActiveSubjectName }</h2>
 						</div>
 						<div class="cbt-timer-box">

@@ -412,6 +412,7 @@ type StudentPortalPage struct {
 	WeeklySchedule         []ScheduleView
 	NilaiRows              []NilaiRowView
 	NilaiHash              string
+	JoinCode               string
 	ReflectionLevel        string
 	ReflectionComplaint    string
 	ExamQuestions          []ExamQuestionView
