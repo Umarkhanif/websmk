@@ -69,6 +69,54 @@ templ Security(data ui.SecurityPage) {
 			</form>
 		</section>
 
+		if data.Shell.Role == "parent" {
+			<section class="card form-stack">
+				<div class="stat-card-head">
+					<div>
+						<span class="eyebrow">Komunikasi Wali</span>
+						<h2>WhatsApp &amp; Consent</h2>
+					</div>
+					if data.WAOptedOut {
+						<span class="badge badge-danger">Berhenti</span>
+					} else if data.WAVerified {
+						<span class="badge badge-success">Terverifikasi</span>
+					} else {
+						<span class="badge badge-warning">Belum diverifikasi</span>
+					}
+				</div>
+				<p class="muted">Nomor: <span class="mono">{ data.WAPhone }</span>. Pengingat non-darurat hanya dikirim bila nomor terverifikasi dan tidak berhenti. Pesan darurat terkait keselamatan tetap dicatat.</p>
+				if data.WAConsentVersion != "" {
+					<p class="field-hint">Consent tercatat untuk kebijakan versi { data.WAConsentVersion }.</p>
+				}
+				<form method="post" action="/security/whatsapp/consent" class="form-stack">
+					<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
+					<label class="field">
+						<span class="field-label">Nomor WhatsApp Wali</span>
+						<input class="input input-mono" type="tel" name="phone" value={ data.WAPhone } required/>
+					</label>
+					<label class="field">
+						<span class="muted"><input type="checkbox" name="consent" checked?={ !data.WAOptedOut }/> Setuju menerima pesan sekolah dan menyetujui <a href="/privacy">Kebijakan Privasi</a> versi { ui.PolicyVersion }.</span>
+					</label>
+					<button type="submit" class="button button-secondary">Simpan Preferensi</button>
+				</form>
+				if !data.WAOptedOut {
+					<div class="form-row">
+						<form method="post" action="/security/whatsapp/handshake/start">
+							<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
+							<button type="submit" class="button button-primary button-small">Kirim PIN Verifikasi</button>
+						</form>
+					</div>
+					if !data.WAVerified {
+						<form method="post" action="/security/whatsapp/handshake/verify" class="form-row">
+							<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
+							<input class="input input-mono" type="text" name="pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="PIN 6 digit" required/>
+							<button type="submit" class="button button-secondary button-small">Verifikasi</button>
+						</form>
+					}
+				}
+			</section>
+		}
+
 		<section class="card form-stack">
 			<div class="stat-card-head">
 				<div>

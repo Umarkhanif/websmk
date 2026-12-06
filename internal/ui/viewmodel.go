@@ -210,18 +210,22 @@ type MFAPage struct {
 }
 
 type SecurityPage struct {
-	Shell         RoleShell
-	Enabled       bool
-	Required      bool
-	Secret        string
-	OTPAuthURI    string
-	RecoveryCodes []string
-	RecoveryCount int
-	Session       SecuritySession
-	LoginEvents   []SecurityLoginEvent
-	AdminEvents   []SecurityLoginEvent
-	ShowAdmin     bool
-	Error         string
+	Shell            RoleShell
+	Enabled          bool
+	Required         bool
+	Secret           string
+	OTPAuthURI       string
+	RecoveryCodes    []string
+	RecoveryCount    int
+	Session          SecuritySession
+	LoginEvents      []SecurityLoginEvent
+	AdminEvents      []SecurityLoginEvent
+	ShowAdmin        bool
+	Error            string
+	WAPhone          string
+	WAVerified       bool
+	WAOptedOut       bool
+	WAConsentVersion string
 }
 
 type SecuritySession struct {

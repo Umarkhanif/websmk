@@ -44,6 +44,9 @@ func (s *Server) registerUIRoutes() {
 	s.mux.HandleFunc("POST /login/mfa/cancel", s.handleMFACancelForm)
 	s.mux.HandleFunc("GET /security", s.handleSecurityPage)
 	s.mux.HandleFunc("POST /security/password", s.handleSecurityPasswordForm)
+	s.mux.HandleFunc("POST /security/whatsapp/consent", s.handleWAConsentForm)
+	s.mux.HandleFunc("POST /security/whatsapp/handshake/start", s.handleWAHandshakeStartForm)
+	s.mux.HandleFunc("POST /security/whatsapp/handshake/verify", s.handleWAHandshakeVerifyForm)
 	s.mux.HandleFunc("POST /security/totp/start", s.handleTOTPStartForm)
 	s.mux.HandleFunc("POST /security/totp/confirm", s.handleTOTPConfirmForm)
 	s.mux.HandleFunc("POST /security/totp/disable", s.handleTOTPDisableForm)
@@ -715,6 +718,20 @@ func (s *Server) handleSecurityPage(w http.ResponseWriter, r *http.Request) {
 	s.renderSecurityPage(w, r, authVal, user, nil, "", "", r.URL.Query().Get("error"))
 }
 
+func (s *Server) securityWAContact(ctx context.Context, user *model.User) (store.WAContact, bool) {
+	if user == nil || user.Role != "parent" || s.storeDB == nil {
+		return store.WAContact{}, false
+	}
+	contact, ok, err := s.storeDB.WAContact(ctx, user.ID)
+	if err != nil || !ok {
+		return store.WAContact{UserID: user.ID, Phone: user.PhoneWA}, user.PhoneWA != ""
+	}
+	if contact.Phone == "" {
+		contact.Phone = user.PhoneWA
+	}
+	return contact, true
+}
+
 func (s *Server) renderSecurityPage(w http.ResponseWriter, r *http.Request, authVal requestAuth, user *model.User, recoveryCodes []string, notice, kind, errMsg string) {
 	shell := s.buildRoleShell(r.Context(), authVal, "", notice, kind)
 	shell.PageTitle = "Keamanan Akun"
@@ -756,6 +773,12 @@ func (s *Server) renderSecurityPage(w http.ResponseWriter, r *http.Request, auth
 	}
 	if events, err := s.storeDB.LoginEventsForUser(r.Context(), user.ID, 12); err == nil {
 		data.LoginEvents = securityLoginEvents(events)
+	}
+	if contact, ok := s.securityWAContact(r.Context(), user); ok {
+		data.WAPhone = contact.Phone
+		data.WAVerified = contact.Verified
+		data.WAOptedOut = contact.OptedOut
+		data.WAConsentVersion = contact.ConsentVersion
 	}
 	if user.Role == "admin_tu" || user.Role == "developer" {
 		data.ShowAdmin = true
@@ -821,6 +844,84 @@ func (s *Server) handleSecurityPasswordForm(w http.ResponseWriter, r *http.Reque
 	}
 	s.auditAccount(r.Context(), authVal, "account.password_change", user.ID, user.Role, nil)
 	redirectWithFlash(w, r, "/security", "Kata sandi diperbarui. Gunakan kata sandi baru pada login berikutnya.", "success")
+}
+
+func (s *Server) handleWAConsentForm(w http.ResponseWriter, r *http.Request) {
+	authVal, ok := currentAuth(r)
+	if !ok {
+		webRedirect(w, r, "/login")
+		return
+	}
+	if authVal.user.Role != "parent" {
+		redirectWithFlash(w, r, ui.RoleHome(authVal.user.Role), "Consent WhatsApp hanya untuk akun wali.", "danger")
+		return
+	}
+	_ = r.ParseForm()
+	phone := strings.TrimSpace(r.FormValue("phone"))
+	if phone == "" {
+		phone = authVal.user.PhoneWA
+	}
+	optIn := r.FormValue("consent") == "on"
+	if err := s.storeDB.SaveWAConsent(r.Context(), authVal.user.ID, phone, ui.PolicyVersion, optIn); err != nil {
+		redirectWithFlash(w, r, "/security", "Preferensi WhatsApp gagal disimpan: "+err.Error(), "danger")
+		return
+	}
+	s.auditAccount(r.Context(), authVal, "wa.consent", authVal.user.ID, authVal.user.Role, map[string]any{
+		"opt_in": optIn, "version": ui.PolicyVersion,
+	})
+	if optIn {
+		redirectWithFlash(w, r, "/security", "Nomor WhatsApp disetujui. Lakukan verifikasi PIN agar pengingat bisa dikirim.", "success")
+		return
+	}
+	redirectWithFlash(w, r, "/security", "Pesan non-darurat dihentikan. Pesan darurat tetap dicatat sesuai kebutuhan sekolah.", "success")
+}
+
+func (s *Server) handleWAHandshakeStartForm(w http.ResponseWriter, r *http.Request) {
+	authVal, ok := currentAuth(r)
+	if !ok {
+		webRedirect(w, r, "/login")
+		return
+	}
+	contact, found := s.securityWAContact(r.Context(), authVal.user)
+	if !found || contact.Phone == "" || contact.OptedOut {
+		redirectWithFlash(w, r, "/security", "Setujui nomor WhatsApp terlebih dahulu sebelum verifikasi.", "danger")
+		return
+	}
+	buf := make([]byte, 4)
+	if _, err := rand.Read(buf); err != nil {
+		renderInternalError(w, r)
+		return
+	}
+	n := (uint32(buf[0])<<24 | uint32(buf[1])<<16 | uint32(buf[2])<<8 | uint32(buf[3])) % 1000000
+	code := fmt.Sprintf("%06d", n)
+	if err := s.storeDB.SetWAHandshakePIN(r.Context(), authVal.user.ID, code, time.Now().Add(10*time.Minute)); err != nil {
+		redirectWithFlash(w, r, "/security", "PIN verifikasi gagal dibuat.", "danger")
+		return
+	}
+	if err := s.sendWA(r.Context(), contact.Phone, "Kode verifikasi nomor WhatsApp WESMK: "+code+" (berlaku 10 menit)."); err != nil {
+		redirectWithFlash(w, r, "/security", "PIN gagal dikirim: "+err.Error(), "danger")
+		return
+	}
+	if s.cfg.WANotifyURL == "" && s.cfg.Env != "production" {
+		log.Printf("[wa] mode demo: PIN handshake untuk %s: %s", maskPhone(contact.Phone), code)
+	}
+	redirectWithFlash(w, r, "/security", "PIN verifikasi dikirim ke WhatsApp Anda. Masukkan 6 digit untuk mengaktifkan.", "success")
+}
+
+func (s *Server) handleWAHandshakeVerifyForm(w http.ResponseWriter, r *http.Request) {
+	authVal, ok := currentAuth(r)
+	if !ok {
+		webRedirect(w, r, "/login")
+		return
+	}
+	_ = r.ParseForm()
+	verified, err := s.storeDB.VerifyWAHandshake(r.Context(), authVal.user.ID, r.FormValue("pin"))
+	if err != nil || !verified {
+		redirectWithFlash(w, r, "/security", "PIN salah atau kedaluwarsa. Minta PIN baru.", "danger")
+		return
+	}
+	s.auditAccount(r.Context(), authVal, "wa.handshake_verified", authVal.user.ID, authVal.user.Role, nil)
+	redirectWithFlash(w, r, "/security", "Nomor WhatsApp terverifikasi. Pengingat non-darurat dapat dikirim.", "success")
 }
 
 func (s *Server) handleTOTPStartForm(w http.ResponseWriter, r *http.Request) {
@@ -1876,10 +1977,47 @@ func (s *Server) handleTreasurerWaReminderForm(w http.ResponseWriter, r *http.Re
 		return
 	}
 	_ = r.ParseForm()
+	invoiceID := strings.TrimSpace(r.FormValue("invoice_id"))
+	doc, err := s.loadOrSeedState(r.Context())
+	if err != nil {
+		redirectWithFlash(w, r, "/treasurer/dashboard", "Data tagihan gagal dibaca.", "danger")
+		return
+	}
+	var studentID, studentName, period string
+	var finalAmount, paidAmount int
+	found := false
+	for _, item := range asMapSlice(doc["invoices"]) {
+		if strVal(item, "id") == invoiceID {
+			studentID = strVal(item, "studentId")
+			studentName = strVal(item, "studentName")
+			period = strVal(item, "periodMonthYear")
+			finalAmount = intVal(item, "finalAmount")
+			paidAmount = intVal(item, "paidAmount")
+			found = true
+			break
+		}
+	}
+	if !found {
+		redirectWithFlash(w, r, "/treasurer/dashboard", "Tagihan tidak ditemukan.", "danger")
+		return
+	}
+	contact, hasParent, err := s.storeDB.ParentWAContact(r.Context(), studentID)
+	if err != nil || !hasParent || !contact.WAAllowed() {
+		_ = s.storeDB.EnqueueNotification(r.Context(), contact.Phone, "Pengingat SPP untuk "+studentName, "SKIPPED_NO_CONSENT", "wali belum verifikasi atau opt-out")
+		redirectWithFlash(w, r, "/treasurer/dashboard", "Pengingat tidak dikirim: wali belum memverifikasi WhatsApp atau memilih berhenti.", "danger")
+		return
+	}
+	message := fmt.Sprintf("Pengingat pembayaran SPP %s periode %s: tagihan Rp%d, terbayar Rp%d. Mohon selesaikan sesuai ketentuan sekolah.", studentName, period, finalAmount, paidAmount)
+	if err := s.sendWA(r.Context(), contact.Phone, message); err != nil {
+		_ = s.storeDB.EnqueueNotification(r.Context(), contact.Phone, message, "FAILED", err.Error())
+		redirectWithFlash(w, r, "/treasurer/dashboard", "Pengingat gagal dikirim: "+err.Error(), "danger")
+		return
+	}
+	_ = s.storeDB.EnqueueNotification(r.Context(), contact.Phone, message, "SENT", "")
 	if err := s.mutateStateDoc(r.Context(), func(doc map[string]any) error {
-		return state.SendWaBillingReminder(doc, r.FormValue("invoice_id"), time.Now())
+		return state.SendWaBillingReminder(doc, invoiceID, time.Now())
 	}); err != nil {
-		redirectWithFlash(w, r, "/treasurer/dashboard", "Perubahan gagal disimpan: "+err.Error(), "danger")
+		redirectWithFlash(w, r, "/treasurer/dashboard", "Pesan terkirim tetapi timestamp gagal disimpan: "+err.Error(), "warning")
 		return
 	}
 	redirectWithFlash(w, r, "/treasurer/dashboard", "Pengingat pembayaran SPP santun berhasil dikirim ke WhatsApp Orang Tua.", "success")
