@@ -371,7 +371,7 @@ Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum 
 | FR-OPS-07 | Consent WhatsApp (opt-in/opt-out) + handshake nomor; antrean menghormati status | P0 | ✅ |
 | FR-OPS-08 | Manajemen kunci MFA/receipt/case: panjang minimum, rotasi, fail-closed, tanpa fallback produksi | P0 | ✅ |
 | FR-UI-01 | Hygiene UI: tanpa tombol mati, copy konsisten | P1 | ✅ |
-| FR-UI-02 | **Fitur mock disembunyikan/ditandai; tidak ada data seed tampil sebagai nyata** | P0 | ⬜ |
+| FR-UI-02 | **Fitur mock disembunyikan/ditandai; tidak ada data seed tampil sebagai nyata** | P0 | ✅ |
 | FR-UI-03 | **Status di UI berasal dari server; tidak ada default lokal yang menyerupai data nyata** | P0 | ✅ |
 
 ### 8.11 Penilaian dampak guru — FR-TCH
