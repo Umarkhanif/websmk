@@ -967,6 +967,7 @@ func (s *Server) buildStudentPortal(ctx context.Context, doc map[string]any, she
 		NilaiRows:              nilaiRows,
 		NilaiHash:              recap.ReproHash,
 		JoinCode:               state.ExamJoinCode(dash.Student.ID),
+		StudentNames:           studentNames(doc),
 		Tab:                    tab,
 		Student:                dash.Student,
 		CbtScore:               cbtScore,
@@ -1086,6 +1087,17 @@ func (s *Server) buildParentPortal(ctx context.Context, doc map[string]any, shel
 		WeeklySchedule:         sp.WeeklySchedule,
 		Children:               s.parentChildrenView(doc, user.ID),
 	}
+}
+
+// studentNames lists student full names for the peer-report target picker (FR-BLY-01).
+func studentNames(doc map[string]any) []string {
+	out := make([]string, 0)
+	for _, sm := range asMapSlice(doc["students"]) {
+		if n := strVal(sm, "fullName"); n != "" {
+			out = append(out, n)
+		}
+	}
+	return out
 }
 
 // parentChildrenView lists the children linked to a parent account.

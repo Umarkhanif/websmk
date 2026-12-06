@@ -171,7 +171,12 @@ templ StudentPortal(data ui.StudentPortalPage) {
 							<div class="field-head">
 								<label class="field-label" for="target-name">Nama Terlapor</label>
 							</div>
-							<input class="input" id="target-name" type="text" name="target_name" placeholder="Nama siswa/kelompok, atau ketik 'tidak diketahui'" required/>
+							<input class="input" id="target-name" type="text" name="target_name" list="student-suggestions" placeholder="Pilih/​ketik nama, atau 'tidak diketahui'" required/>
+							<datalist id="student-suggestions">
+								for _, n := range data.StudentNames {
+									<option value={ n }></option>
+								}
+							</datalist>
 						</div>
 					</div>
 					<div class="field">

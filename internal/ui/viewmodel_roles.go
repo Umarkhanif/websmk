@@ -415,6 +415,7 @@ type StudentPortalPage struct {
 	NilaiRows              []NilaiRowView
 	NilaiHash              string
 	JoinCode               string
+	StudentNames           []string
 	ReflectionLevel        string
 	ReflectionComplaint    string
 	ExamQuestions          []ExamQuestionView
