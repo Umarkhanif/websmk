@@ -201,3 +201,22 @@ func TestExamDraftRoundTrip(t *testing.T) {
 		t.Fatalf("other subject draft = %+v, want empty", other)
 	}
 }
+
+func TestExamHeartbeatStale(t *testing.T) {
+	doc := map[string]any{
+		"students": []any{map[string]any{"id": "std-1", "fullName": "Budi"}},
+		"proctorStudents": []any{map[string]any{"studentId": "std-1", "status": "IN_PROGRESS"}},
+	}
+	now := time.Date(2026, 12, 6, 8, 0, 0, 0, time.UTC)
+	// No heartbeat yet: stale.
+	if !ExamHeartbeatStale(doc, "std-1", now, 30*time.Second) {
+		t.Fatalf("expected stale without heartbeat")
+	}
+	RecordExamHeartbeat(doc, "std-1", now)
+	if ExamHeartbeatStale(doc, "std-1", now.Add(10*time.Second), 30*time.Second) {
+		t.Fatalf("fresh heartbeat must not be stale")
+	}
+	if !ExamHeartbeatStale(doc, "std-1", now.Add(60*time.Second), 30*time.Second) {
+		t.Fatalf("old heartbeat must be stale")
+	}
+}

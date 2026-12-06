@@ -73,6 +73,7 @@ func (s *Server) registerUIRoutes() {
 	s.mux.HandleFunc("POST /student/quiz", s.handleStudentQuizForm)
 	s.mux.HandleFunc("POST /student/quiz/start", s.handleStudentQuizStartForm)
 	s.mux.HandleFunc("POST /student/exam/draft", s.handleStudentExamDraftForm)
+	s.mux.HandleFunc("POST /student/exam/heartbeat", s.handleStudentExamHeartbeatForm)
 	s.mux.HandleFunc("POST /student/reflection", s.handleStudentReflectionForm)
 	s.mux.HandleFunc("POST /student/peer-report", s.handleStudentPeerReportForm)
 	s.mux.HandleFunc("POST /student/proctor-status", s.handleStudentProctorStatusForm)
@@ -1441,6 +1442,27 @@ func (s *Server) handleStudentExamDraftForm(w http.ResponseWriter, r *http.Reque
 	subjectID := r.FormValue("exam_id")
 	if err := s.mutateStateDoc(r.Context(), func(doc map[string]any) error {
 		return state.SaveExamDraft(doc, studentID, subjectID, answers, time.Now())
+	}); err != nil {
+		w.WriteHeader(http.StatusBadRequest)
+		return
+	}
+	w.WriteHeader(http.StatusOK)
+}
+
+// handleStudentExamHeartbeatForm records a server-side kiosk heartbeat (FR-CBT-05).
+func (s *Server) handleStudentExamHeartbeatForm(w http.ResponseWriter, r *http.Request) {
+	authVal, ok := requireWebRole(w, r, "student")
+	if !ok {
+		return
+	}
+	studentID := authVal.user.StudentProfileID
+	if studentID == "" {
+		w.WriteHeader(http.StatusBadRequest)
+		return
+	}
+	if err := s.mutateStateDoc(r.Context(), func(doc map[string]any) error {
+		state.RecordExamHeartbeat(doc, studentID, time.Now())
+		return nil
 	}); err != nil {
 		w.WriteHeader(http.StatusBadRequest)
 		return

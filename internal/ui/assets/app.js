@@ -300,6 +300,16 @@
     if (examForm) {
       examForm.addEventListener("change", scheduleDraftSave);
       examForm.addEventListener("input", scheduleDraftSave);
+      // FR-CBT-05: server-side heartbeat so a stalled kiosk is detectable without JS.
+      setInterval(function () {
+        try {
+          fetch("/student/exam/heartbeat", {
+            method: "POST",
+            body: new FormData(examForm),
+            headers: { "HX-Request": "true" },
+          });
+        } catch (e) {}
+      }, 20000);
       fetch("/api/learning/exam/draft?subjectId=" + encodeURIComponent(examId), {
         headers: { "HX-Request": "true" },
       })

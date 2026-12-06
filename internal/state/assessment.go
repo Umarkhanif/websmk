@@ -442,6 +442,43 @@ func ExamDraft(doc map[string]any, studentID, subjectID string) []ExamAnswer {
 	return nil
 }
 
+// RecordExamHeartbeat marks the student's kiosk as alive server-side (FR-CBT-05).
+// The detection logic lives on the server, so disabling client JS cannot hide a
+// stalled kiosk: the missing heartbeats are observable here.
+func RecordExamHeartbeat(doc map[string]any, studentID string, now time.Time) {
+	for _, item := range asList(doc["proctorStudents"]) {
+		session := asMap(item)
+		if session != nil && text(session["studentId"]) == studentID {
+			session["lastHeartbeatAt"] = now.UTC().Format(time.RFC3339)
+			return
+		}
+	}
+}
+
+// ExamHeartbeatStale reports whether an in-progress exam kiosk has stopped
+// sending heartbeats beyond the timeout (a server-side, non-JS signal).
+func ExamHeartbeatStale(doc map[string]any, studentID string, now time.Time, timeout time.Duration) bool {
+	for _, item := range asList(doc["proctorStudents"]) {
+		session := asMap(item)
+		if session == nil || text(session["studentId"]) != studentID {
+			continue
+		}
+		if text(session["status"]) == "SUBMITTED" {
+			return false
+		}
+		last := text(session["lastHeartbeatAt"])
+		if last == "" {
+			return true
+		}
+		parsed, err := time.Parse(time.RFC3339, last)
+		if err != nil {
+			return true
+		}
+		return now.Sub(parsed) > timeout
+	}
+	return false
+}
+
 func intValue(value any) int {
 	if parsed, ok := number(value); ok {
 		return int(parsed)
