@@ -316,7 +316,7 @@ Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum 
 | FR-DSC-02 | Auto-trigger gerbang & alpa | P1 | ✅ |
 | FR-DSC-03 | Laporan anonim masuk BK (escrow → antrean disiplin) | P0 | ✅ |
 | FR-DSC-04 | BK memutuskan valid/tidak + alasan | P0 | ✅ |
-| FR-DSC-05 | Konseling + indeks transformasi (**data masih seed**) | P2 | 🔶 |
+| FR-DSC-05 | Konseling + indeks transformasi (dihitung dari data konseling) | P2 | ✅ |
 | FR-DSC-06 | Surat panggilan PDF + QR | P1 | ✅ |
 | FR-DSC-07 | Catatan konseling hanya BK (kepsek lihat sesi, bukan isi catatan) | P0 | ✅ |
 | FR-DSC-08 | Riwayat kasus & arsip surat | P1 | ✅ |
