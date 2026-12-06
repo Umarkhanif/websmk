@@ -4,7 +4,7 @@
 **Tanggal:** 5 Desember 2026
 **Status:** aktif — satu-satunya acuan produk & urutan kerja
 **Target GA:** 19 Juli 2027 (1 sekolah, data nyata, 1 semester)
-**Basis kode:** `main` @ 5 Des 2026 — 21.564 baris Go, 5.951 baris templ, 17 migrasi, 75 tabel, 49 file test
+**Basis kode:** `main` @ 6 Des 2026 — ±22.000 baris Go, ±6.000 baris templ, 25 migrasi, 79 file test (sinkron status §8/§15 dengan kode; lihat catatan §15)
 **Dokumen pendamping:** [`review-2026-12-05.md`](review-2026-12-05.md), [`PETA-PROYEK.md`](PETA-PROYEK.md)
 
 > **Aturan pakai:** dokumen ini menjawab tiga hal — *apa yang dibangun*, *kapan dianggap selesai*,
@@ -98,18 +98,18 @@ multi-sekolah, aplikasi native, BKK lanjutan, QR gerbang.
 WESMK adalah ERP SMK: kehadiran, nilai & ujian, SPP, PKL, kesiswaan, surat-menyurat, dan
 administrasi TU, dengan 9 peran dan scoping data per peran.
 
-| Aspek | Status 5 Des 2026 |
+| Aspek | Status 6 Des 2026 (sinkron dengan kode) |
 |---|---|
-| UI 9 peran | ✅ lengkap, 28 celah operasional (§18.3) |
+| UI 9 peran | ✅ lengkap; sebagian celah operasional M1–M5 tersisa (§18.3) |
 | Auth, sesi, MFA, scoping | ✅ teruji |
-| Nilai & ujian di server | ✅ kunci jawaban tidak ke siswa |
-| Keuangan | 🔶 terima bayar bisa; buat tagihan & bayar dari UI belum |
-| Administrasi | 🔶 tambah siswa bisa; edit/guru/mapel/tarif belum |
-| **Pilar unggulan** | ❌ **18 fitur masih mock** (§18.4): penilaian guru, bullying, radar piket, badge, empati ortu, roadmap biaya, dll. |
+| Nilai & ujian di server | ✅ kunci jawaban tidak ke siswa; deadline server (`handleStartExam`) |
+| Keuangan | 🔶 tarif & pembuatan tagihan periode jalan (`UpsertFeeTariff`, `CreateInvoices`); provider VA & UI bayar ortu belum |
+| Administrasi | 🔶 profil sekolah, profil pendidik, master mapel, edit/nonaktif siswa, ganti/lupa sandi sudah; CRUD akun penuh & onboarding terpandu belum |
+| **Pilar unggulan** | 🔶 Fase 0 ditutup (PKL jujur, peer report by-ID, OTP `crypto/rand`); **engine dampak guru & alur bullying penuh masih M5** (§18.4) |
 | Sumber data | 🔶 blob `app_state` + 5 domain dual-read; beberapa tulis–baca terputus (§11.3) |
-| Integritas data | ❌ ada nilai karangan (M0) |
-| Operasional | ❌ belum ada backup/monitoring/worker |
-| **Layak data nyata** | ❌ **belum — gate G0** |
+| Integritas data | ✅ artefak demo & seed produksi ditutup (Fase 0); sisa default palsu (ID gerbang) di T0.18 |
+| Operasional | 🔶 backup/restore/uptime script + worker notifikasi ada; monitoring/alert & antrean penuh belum |
+| **Layak data nyata** | ❌ **belum — gate G0; M0 hampir tuntas (sisa T0.14/15/18), M1 berjalan** |
 
 ---
 
@@ -227,11 +227,11 @@ Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum 
 | FR-PUB-03 | MFA wajib 4 peran | P0 | ✅ |
 | FR-PUB-04 | Magic link ortu sekali pakai | P0 | ✅ |
 | FR-PUB-05 | `/verify` HMAC, tanpa daftar | P0 | 🔶 |
-| FR-PUB-06 | Approval jurnal DUDI token per-jurnal | P0 | ⬜ |
+| FR-PUB-06 | Approval jurnal DUDI token per-jurnal | P0 | ✅ |
 | FR-PUB-07 | Satu sesi aktif per akun | P1 | ✅ |
 | FR-PUB-08 | `/security`: TOTP, recovery, sesi, riwayat | P1 | ✅ |
 | FR-PUB-09 | 404 beridentitas | P2 | ⬜ |
-| FR-PUB-10 | Kebijakan privasi, syarat layanan, consent wali (halaman `/privacy`) | P0 | ⬜ |
+| FR-PUB-10 | Kebijakan privasi, syarat layanan, consent wali (halaman `/privacy`) | P0 | ✅ |
 
 ### 8.2 Identitas & master data
 | ID | Kebutuhan | Pri | Status |
@@ -240,17 +240,17 @@ Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum 
 | FR-IDN-02 | Satu wali beberapa anak | P2 | ⬜ |
 | FR-IDN-03 | Tahun aktif tunggal, kelas, jadwal | P0 | ✅ |
 | FR-IDN-04 | Rollover + audit | P1 | ✅ |
-| FR-IDN-05 | Profil sekolah + tarif SPP | P0 | ⬜ |
+| FR-IDN-05 | Profil sekolah + tarif SPP | P0 | ✅ |
 | FR-IDN-06 | Impor CSV + laporan gagal | P2 | ⬜ |
 | FR-IDN-07 | Ubah peran akun + audit | P2 | ⬜ |
-| FR-IDN-08 | Edit & nonaktifkan siswa + audit | P0 | ⬜ |
-| FR-IDN-09 | CRUD profil pendidik (NIP, mapel, wali) | P0 | ⬜ |
-| FR-IDN-10 | Master jurusan & mapel | P0 | ⬜ |
-| FR-IDN-11 | Ganti sandi mandiri + lupa sandi | P0 | ⬜ |
+| FR-IDN-08 | Edit & nonaktifkan siswa + audit | P0 | ✅ |
+| FR-IDN-09 | CRUD profil pendidik (NIP, mapel, wali) | P0 | ✅ |
+| FR-IDN-10 | Master jurusan & mapel | P0 | ✅ |
+| FR-IDN-11 | Ganti sandi mandiri + lupa sandi | P0 | ✅ |
 | FR-IDN-12 | Onboarding Admin TU terpandu | P1 | ⬜ |
-| FR-IDN-13 | Profil sekolah untuk kop surat | P1 | ⬜ |
+| FR-IDN-13 | Profil sekolah untuk kop surat | P1 | ✅ |
 | FR-IDN-14 | Admin TU kelola akun: buat, reset sandi, reset MFA, nonaktifkan, cabut sesi + audit + alasan | P0 | 🔶 |
-| FR-IDN-15 | Lupa sandi mandiri via OTP WhatsApp 5 menit, sekali pakai, tanpa enumerasi akun | P0 | ⬜ |
+| FR-IDN-15 | Lupa sandi mandiri via OTP WhatsApp 5 menit, sekali pakai, tanpa enumerasi akun | P0 | ✅ |
 
 ### 8.3 Keuangan
 | ID | Kebutuhan | Pri | Status |
@@ -261,12 +261,12 @@ Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum 
 | FR-FIN-04 | Kas tunai PIN + kwitansi | P0 | ✅ |
 | FR-FIN-05 | Ledger append-only + reversal OTP | P0 | 🔶 |
 | FR-FIN-06 | Dispensasi 7 hari + tiket darurat | P0 | 🔶 |
-| FR-FIN-07 | Gatekeeper SPP di server | P0 | ⬜ |
+| FR-FIN-07 | Gatekeeper SPP di server | P0 | ✅ |
 | FR-FIN-08 | Reminder WA H-3..H+7 | P2 | ⬜ |
 | FR-FIN-09 | Laporan kas/tunggakan | P1 | 🔶 |
 | FR-FIN-10 | Refund/void via entri pembalik | P1 | 🔶 |
-| FR-FIN-11 | Tarif & jenis tagihan | P0 | ⬜ |
-| FR-FIN-12 | Buat tagihan periode | P0 | ⬜ |
+| FR-FIN-11 | Tarif & jenis tagihan | P0 | ✅ |
+| FR-FIN-12 | Buat tagihan periode | P0 | ✅ |
 | FR-FIN-13 | UI bayar siswa/ortu + instruksi VA | P0 | ⬜ |
 | FR-FIN-14 | Arsip kwitansi + PDF ber-QR | P1 | ⬜ |
 | FR-FIN-15 | Ekspor kas & tunggakan | P1 | ✅ |
@@ -287,7 +287,7 @@ Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum 
 | FR-CBT-09 | Variabel dinamis per siswa | P2 | ⬜ |
 | FR-CBT-10 | Token ujian 6 karakter | P2 | ⬜ |
 | FR-CBT-11 | Uji beban 1.000 sesi | P0 | ⬜ |
-| FR-CBT-12 | Timer mulai saat sesi dimulai | P0 | ⬜ |
+| FR-CBT-12 | Timer mulai saat sesi dimulai | P0 | ✅ |
 | FR-CBT-13 | Menu ujian hanya saat ada jadwal | P1 | ⬜ |
 | FR-CBT-14 | Ujian susulan/remedial: jadwal baru, alasan, batas, kebijakan nilai dipakai | P1 | ⬜ |
 
@@ -334,7 +334,7 @@ Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum 
 | ID | Kebutuhan | Pri | Status |
 |---|---|---|---|
 | FR-PKL-01 | Mitra DUDI + geofence di tabel | P1 | 🔶 |
-| FR-PKL-02 | Check-in server-validated | P0 | ⬜ |
+| FR-PKL-02 | Check-in server-validated | P0 | ✅ |
 | FR-PKL-03 | Jurnal + foto nyata + approval | P1 | 🔶 |
 | FR-PKL-04 | BKK lowongan + lamaran | P2 | ✅ |
 | FR-PKL-05 | Tracer study BMW | P2 | ✅ |
@@ -362,9 +362,9 @@ Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum 
 | FR-DEV-02 | Audit viewer | P1 | ⬜ |
 | FR-DEV-03 | Satu halaman status sistem | P2 | 🔶 |
 | FR-DEV-04 | Audit reset ujian: aktor, alasan, waktu; terlihat developer & kepsek | P1 | ⬜ |
-| FR-OPS-01 | Backup harian + restore drill | P0 | ⬜ |
-| FR-OPS-02 | Monitoring + alert | P0 | ⬜ |
-| FR-OPS-03 | Produksi tidak men-seed demo | P0 | ⬜ |
+| FR-OPS-01 | Backup harian + restore drill | P0 | ✅ |
+| FR-OPS-02 | Monitoring + alert | P0 | 🔶 |
+| FR-OPS-03 | Produksi tidak men-seed demo | P0 | ✅ |
 | FR-OPS-04 | Inbox notifikasi in-app | P1 | ⬜ |
 | FR-OPS-05 | Audit viewer admin/kepsek | P1 | ⬜ |
 | FR-OPS-06 | Mutasi lintas fitur lewat fungsi domain dengan ID (bukan string nama); kontrak §11.4 | P0 | ⬜ |
@@ -372,7 +372,7 @@ Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum 
 | FR-OPS-08 | Manajemen kunci MFA/receipt/case: panjang minimum, rotasi, fail-closed, tanpa fallback produksi | P0 | ⬜ |
 | FR-UI-01 | Hygiene UI: tanpa tombol mati, copy konsisten | P1 | ⬜ |
 | FR-UI-02 | **Fitur mock disembunyikan/ditandai; tidak ada data seed tampil sebagai nyata** | P0 | ⬜ |
-| FR-UI-03 | **Status di UI berasal dari server; tidak ada default lokal yang menyerupai data nyata** | P0 | ⬜ |
+| FR-UI-03 | **Status di UI berasal dari server; tidak ada default lokal yang menyerupai data nyata** | P0 | ✅ |
 
 ### 8.11 Penilaian dampak guru — FR-TCH
 
@@ -784,8 +784,8 @@ runbook · rollback diuji.
 
 | MS | Status | Mulai | Target | Gate | Bukti |
 |---|---|---|---|---|---|
-| M0 | ⬜ | 7 Des 2026 | 25 Des 2026 | G0 | — |
-| M1 | ⬜ | 28 Des 2026 | 5 Feb 2027 | G1 | — |
+| M0 | 🔶 hampir tuntas | 7 Des 2026 | 25 Des 2026 | G0 | Fase 0 di kode: seed non-prod, PKL jujur, gatekeeper SPP, OTP `crypto/rand`, token DUDI, tarif+tagihan, backup script. Sisa: T0.14 (nav ujian), T0.15 (404 web), T0.18 (ID gerbang) |
+| M1 | 🔶 berjalan | 28 Des 2026 | 5 Feb 2027 | G1 | Migrasi 018–025: profil sekolah, pendidik, mapel, consent, WA consent, object storage, drop tabel mati, worker notifikasi. Sisa: CRUD akun penuh, onboarding terpandu, cutover tugas/pelanggaran, CI govulncheck |
 | M2 | ⬜ | 8 Feb 2027 | 5 Mar 2027 | G2 | — |
 | M3 | ⬜ | 8 Feb 2027 | 26 Feb 2027 | G3 | — |
 | M4 | ⬜ | 1 Mar 2027 | 26 Mar 2027 | G4 | — |
@@ -793,6 +793,10 @@ runbook · rollback diuji.
 | M6 | ⬜ | 10 Mei 2027 | 19 Jul 2027 | G6 | — |
 
 Status naik hanya jika bukti gate ada di kolom terakhir.
+
+> **Catatan sinkronisasi 6 Des 2026:** penanda §8 dan tracker ini diselaraskan dengan kode nyata.
+> `go vet ./...` bersih. Yang masih ⬜/🔶 benar-benar belum selesai (M2–M6 inti: VA nyata,
+> proctoring CBT, rapor reproducible, radar piket, engine dampak guru, alur bullying penuh, pilot).
 
 ---
 
