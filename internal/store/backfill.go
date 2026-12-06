@@ -557,6 +557,41 @@ func (p *Postgres) syncDomain(ctx context.Context, doc map[string]any, overwrite
 		}
 	}
 
+	// Pelanggaran (T1.5 slice 1): shadow student_violations. Read model is still
+	// the blob; these rows feed the dual-read slice behind WESMK_DOMAIN_VIOLATIONS.
+	for _, item := range asListAny(doc["violations"]) {
+		record := asMapAny(item)
+		appID := textAny(record["id"])
+		studentUUID, ok := studentIDs[textAny(record["studentId"])]
+		if appID == "" || !ok {
+			continue
+		}
+		if _, err := tx.Exec(ctx, `
+			INSERT INTO student_violations (
+				app_id, student_id, article_id, source_type, points_deducted,
+				student_name, article_code, article_title, status, summon_letter_hash
+			) VALUES (
+				$1, $2::uuid, (SELECT id FROM discipline_articles WHERE code = $3),
+				$4, $5, $6, $7, $8, $9, $10
+			)
+			ON CONFLICT (app_id) DO UPDATE SET
+				article_id = EXCLUDED.article_id,
+				source_type = EXCLUDED.source_type,
+				points_deducted = EXCLUDED.points_deducted,
+				student_name = EXCLUDED.student_name,
+				article_code = EXCLUDED.article_code,
+				article_title = EXCLUDED.article_title,
+				status = EXCLUDED.status,
+				summon_letter_hash = EXCLUDED.summon_letter_hash
+		`, appID, studentUUID, textAny(record["articleCode"]),
+			orText(record["sourceType"], "MANUAL"), int64(numberAny(record["pointsDeducted"])),
+			textAny(record["studentName"]), textAny(record["articleCode"]),
+			textAny(record["articleTitle"]), orText(record["status"], "TERCATAT"),
+			textAny(record["summonLetterHash"])); err != nil {
+			return err
+		}
+	}
+
 	return tx.Commit(ctx)
 }
 

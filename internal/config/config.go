@@ -64,6 +64,9 @@ type Config struct {
 	// DomainTasks reads assignments and task submissions from tables. Default off
 	// until the dual-read slice lands; the shadow copy is always written.
 	DomainTasks bool
+	// DomainViolations reads discipline violations from tables. Default off until
+	// the dual-read slice is verified; the shadow copy is always written.
+	DomainViolations bool
 
 	SessionTTL time.Duration
 
@@ -132,6 +135,11 @@ func Load() Config {
 		domainTasks = parseBool(value, domainTasks)
 	}
 
+	domainViolations := false
+	if value, ok := os.LookupEnv("WESMK_DOMAIN_VIOLATIONS"); ok {
+		domainViolations = parseBool(value, domainViolations)
+	}
+
 	receiptSecret := os.Getenv("WESMK_RECEIPT_SECRET")
 	if receiptSecret == "" {
 		receiptSecret = "dev-receipt-secret-bukan-untuk-produksi"
@@ -180,6 +188,7 @@ func Load() Config {
 		DomainExam:           domainExam,
 		DomainPklBkk:         domainPklBkk,
 		DomainTasks:          domainTasks,
+		DomainViolations:     domainViolations,
 		SessionTTL:           8 * time.Hour,
 		DemoNoAuth:           demoNoAuth,
 		DemoRole:             demoRole,

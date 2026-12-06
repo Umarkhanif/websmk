@@ -102,6 +102,29 @@ func (s *Server) hydrateTaskSubmissions(ctx context.Context, doc map[string]any,
 	doc["taskSubmissions"] = list
 }
 
+// hydrateViolations replaces doc["violations"] with the shadow rows when
+// WESMK_DOMAIN_VIOLATIONS is on. Only the discipline portal reads violations and
+// that role is authorized for the full set, so no per-student scoping is needed.
+// Empty or error falls back to the blob.
+func (s *Server) hydrateViolations(ctx context.Context, doc map[string]any) {
+	if !s.cfg.DomainViolations || s.storeDB == nil {
+		return
+	}
+	rows, err := s.storeDB.ListViolations(ctx)
+	if err != nil {
+		log.Printf("[violations] dual-read failed, fallback blob: %v", err)
+		return
+	}
+	if len(rows) == 0 {
+		return
+	}
+	list := make([]any, 0, len(rows))
+	for _, v := range rows {
+		list = append(list, v.BlobRecord())
+	}
+	doc["violations"] = list
+}
+
 // loadOrSeedState reads the global state document from Postgres, seeding it
 // with the embedded default state if the database is empty.
 func (s *Server) loadOrSeedState(ctx context.Context) (map[string]any, error) {
