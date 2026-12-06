@@ -66,6 +66,22 @@ templ HeadmasterPortal(data ui.HeadmasterPortalPage) {
 				@components.InfoBubble("Ringkasan dampak bersifat privat, tanpa peringkat, dan baru tersedia setelah engine dampak guru aktif (M5).")
 			</div>
 			<p class="muted">Peringkat lama tidak ditampilkan lagi karena berasal dari nilai contoh, bukan perhitungan dari data siswa. Skor dampak hanya untuk pembinaan, bukan dasar keputusan kepegawaian otomatis; wali kelas wajib meninjau sebelum dipakai (FR-TCH-07).</p>
+			if len(data.Teachers) > 0 {
+				<div class="table-wrap" tabindex="0" role="region" aria-label="Ringkasan dampak guru">
+					<table class="data-table">
+						<thead><tr><th>Guru</th><th>NIP</th><th>Status Data</th></tr></thead>
+						<tbody>
+							for _, t := range data.Teachers {
+								<tr>
+									<td><strong>{ t.TeacherName }</strong></td>
+									<td class="mono">{ t.NIP }</td>
+									<td><span class="badge badge-neutral">Data belum cukup (engine M5)</span></td>
+								</tr>
+							}
+						</tbody>
+					</table>
+				</div>
+			}
 		</section>
 
 		<div class="grid-2">
