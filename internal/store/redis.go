@@ -242,3 +242,38 @@ func (c *Cache) increment(ctx context.Context, key string, window time.Duration)
 	}
 	return int(count), nil
 }
+
+const notificationQueueKey = "wesmk:notif:queue"
+const notificationDeadKey = "wesmk:notif:dead"
+
+// SignalNotification wakes the worker; the durable job stays in Postgres.
+func (c *Cache) SignalNotification(ctx context.Context, id string) error {
+	return c.client.LPush(ctx, notificationQueueKey, id).Err()
+}
+
+// WaitNotification blocks up to timeout for one job ID. Empty means timeout.
+func (c *Cache) WaitNotification(ctx context.Context, timeout time.Duration) (string, error) {
+	values, err := c.client.BRPop(ctx, timeout, notificationQueueKey).Result()
+	if err != nil {
+		if errors.Is(err, redis.Nil) {
+			return "", nil
+		}
+		return "", err
+	}
+	if len(values) < 2 {
+		return "", nil
+	}
+	return values[1], nil
+}
+
+func (c *Cache) SignalDeadLetter(ctx context.Context, id string) error {
+	return c.client.LPush(ctx, notificationDeadKey, id).Err()
+}
+
+func (c *Cache) NotificationQueueDepth(ctx context.Context) (int64, error) {
+	return c.client.LLen(ctx, notificationQueueKey).Result()
+}
+
+func (c *Cache) NotificationDeadDepth(ctx context.Context) (int64, error) {
+	return c.client.LLen(ctx, notificationDeadKey).Result()
+}

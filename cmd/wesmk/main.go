@@ -18,9 +18,11 @@ import (
 	"wesmk/internal/db"
 	"wesmk/internal/httpapi"
 	"wesmk/internal/model"
+	"wesmk/internal/notify"
 	"wesmk/internal/secure"
 	"wesmk/internal/seed"
 	"wesmk/internal/store"
+	"wesmk/internal/worker"
 )
 
 func main() {
@@ -101,6 +103,14 @@ func main() {
 	if err := authSvc.Init(); err != nil {
 		log.Fatalf("auth init failed: %v", err)
 	}
+
+	waClient := notify.WAClient{URL: cfg.WANotifyURL, Token: cfg.WANotifyToken, Env: cfg.Env}
+	notificationWorker := &worker.NotificationWorker{
+		Store: storeDB,
+		Cache: cache,
+		Send:  waClient.Send,
+	}
+	go notificationWorker.Run(ctx)
 
 	api := httpapi.New(cfg, authSvc, storeDB, cache, ai.New(cfg.GeminiAPIKey, cfg.GeminiModel))
 	server := &http.Server{

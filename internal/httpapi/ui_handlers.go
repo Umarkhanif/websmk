@@ -2008,19 +2008,21 @@ func (s *Server) handleTreasurerWaReminderForm(w http.ResponseWriter, r *http.Re
 		return
 	}
 	message := fmt.Sprintf("Pengingat pembayaran SPP %s periode %s: tagihan Rp%d, terbayar Rp%d. Mohon selesaikan sesuai ketentuan sekolah.", studentName, period, finalAmount, paidAmount)
-	if err := s.sendWA(r.Context(), contact.Phone, message); err != nil {
-		_ = s.storeDB.EnqueueNotification(r.Context(), contact.Phone, message, "FAILED", err.Error())
-		redirectWithFlash(w, r, "/treasurer/dashboard", "Pengingat gagal dikirim: "+err.Error(), "danger")
+	jobID, err := s.storeDB.EnqueueOutgoingNotification(r.Context(), contact.Phone, message)
+	if err != nil {
+		redirectWithFlash(w, r, "/treasurer/dashboard", "Pengingat gagal diantrekan: "+err.Error(), "danger")
 		return
 	}
-	_ = s.storeDB.EnqueueNotification(r.Context(), contact.Phone, message, "SENT", "")
+	if err := s.cache.SignalNotification(r.Context(), jobID); err != nil {
+		log.Printf("[wa] signal queue %s: %v (sweep akan mengambilnya)", jobID, err)
+	}
 	if err := s.mutateStateDoc(r.Context(), func(doc map[string]any) error {
 		return state.SendWaBillingReminder(doc, invoiceID, time.Now())
 	}); err != nil {
 		redirectWithFlash(w, r, "/treasurer/dashboard", "Pesan terkirim tetapi timestamp gagal disimpan: "+err.Error(), "warning")
 		return
 	}
-	redirectWithFlash(w, r, "/treasurer/dashboard", "Pengingat pembayaran SPP santun berhasil dikirim ke WhatsApp Orang Tua.", "success")
+	redirectWithFlash(w, r, "/treasurer/dashboard", "Pengingat pembayaran SPP diantrekan ke WhatsApp Orang Tua; status terlihat di antrean notifikasi.", "success")
 }
 
 func (s *Server) handleTreasurerCashPaymentForm(w http.ResponseWriter, r *http.Request) {
