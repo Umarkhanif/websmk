@@ -354,7 +354,7 @@ Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum 
 | ID | Kebutuhan | Pri | Status |
 |---|---|---|---|
 | FR-EXE-01 | KPI dari tabel | P1 | 🔶 |
-| FR-EXE-02 | E-sign hash + HMAC + PDF | P1 | 🔶 |
+| FR-EXE-02 | E-sign hash + HMAC + PDF | P1 | ✅ |
 | FR-EXE-03 | Approval reversal OTP acak | P0 | ✅ |
 | FR-EXE-04 | Ringkasan dampak guru privat (tanpa peringkat) | P1 | ⬜ |
 | FR-EXE-05 | AI advisor | P2 | 🔶 |
