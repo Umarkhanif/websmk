@@ -345,7 +345,7 @@ Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum 
 |---|---|---|---|
 | FR-TU-01 | Verifikasi berkas + alasan | P0 | ✅ |
 | FR-TU-02 | Surat resmi: nomor, PDF, QR | P1 | ✅ |
-| FR-TU-03 | Ekspor e-Rapor + impor Excel | P2 | 🔶 |
+| FR-TU-03 | Ekspor e-Rapor + impor Excel (xlsx) | P2 | ✅ |
 | FR-TU-04 | Dapodik ekspor/impor + laporan | P2 | 🔶 |
 | FR-TU-05 | Object storage S3/R2 | P2 | ✅ |
 | FR-TU-06 | Arsip surat + unduh PDF | P1 | ✅ |
