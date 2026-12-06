@@ -102,6 +102,8 @@ func (s *Server) registerUIRoutes() {
 	s.mux.HandleFunc("POST /treasurer/cash-payment", s.handleTreasurerCashPaymentForm)
 	s.mux.HandleFunc("POST /treasurer/dispensation", s.handleTreasurerDispensationForm)
 	s.mux.HandleFunc("POST /treasurer/reversal", s.handleTreasurerReversalForm)
+	s.mux.HandleFunc("GET /treasurer/export/cash.csv", s.handleFinanceExportCashCSV)
+	s.mux.HandleFunc("GET /treasurer/export/arrears.csv", s.handleFinanceExportArrearsCSV)
 
 	// Teacher Routes
 	s.mux.HandleFunc("GET /teacher", s.handleTeacherRedirect)
