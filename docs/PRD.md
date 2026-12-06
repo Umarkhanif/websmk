@@ -357,7 +357,7 @@ Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum 
 | FR-EXE-02 | E-sign hash + HMAC + PDF | P1 | ✅ |
 | FR-EXE-03 | Approval reversal OTP acak | P0 | ✅ |
 | FR-EXE-04 | Ringkasan dampak guru privat (tanpa peringkat; tampil "data belum cukup" hingga engine nyata) | P1 | ✅ |
-| FR-EXE-05 | AI advisor | P2 | 🔶 |
+| FR-EXE-05 | AI advisor (form + saran di portal kepsek) | P2 | ✅ |
 | FR-DEV-01 | Bug report + status | P2 | ✅ |
 | FR-DEV-02 | Audit viewer | P1 | ✅ |
 | FR-DEV-03 | Satu halaman status sistem | P2 | ✅ |
