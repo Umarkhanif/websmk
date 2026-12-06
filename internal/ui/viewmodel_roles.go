@@ -580,6 +580,13 @@ type RolloverRowView struct {
 	Graduate          bool
 }
 
+type OnboardingStep struct {
+	Label  string
+	Detail string
+	Done   bool
+	Href   string
+}
+
 type AdminTuPortalPage struct {
 	Shell           RoleShell
 	Tab             string
@@ -609,6 +616,8 @@ type AdminTuPortalPage struct {
 	RolloverRows    []RolloverRowView
 	RolloverYears   []AcademicYearView
 	RolloverReady   bool
+	Onboarding      []OnboardingStep
+	OnboardingDone  bool
 }
 
 type StudentDirectoryView struct {

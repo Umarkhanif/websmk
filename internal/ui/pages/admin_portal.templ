@@ -29,6 +29,39 @@ templ AdminTuPortal(data ui.AdminTuPortalPage) {
 					<a href="/admin/master-data?section=documents" class={ sectionTabClass(data.Section, "documents") }>Dokumen</a>
 				</nav>
 
+				if !data.OnboardingDone {
+					<section class="card form-stack" aria-label="Langkah awal Admin TU">
+						<div class="stat-card-head">
+							<div>
+								<span class="eyebrow">Mulai dari Sini</span>
+								<h3>Onboarding Admin TU</h3>
+							</div>
+							<span class="badge badge-warning">Belum lengkap</span>
+						</div>
+						<p class="muted">Lengkapi berurutan agar portal bisa dipakai. Checklist ini hilang otomatis setelah semua langkah selesai.</p>
+						<div class="table-wrap" tabindex="0" role="region" aria-label="Checklist onboarding">
+							<table class="data-table">
+								<thead><tr><th>Langkah</th><th>Status</th><th>Aksi</th></tr></thead>
+								<tbody>
+									for _, step := range data.Onboarding {
+										<tr>
+											<td><strong>{ step.Label }</strong><div class="muted">{ step.Detail }</div></td>
+											<td>
+												if step.Done {
+													<span class="badge badge-success">Selesai</span>
+												} else {
+													<span class="badge">Belum</span>
+												}
+											</td>
+											<td><a class="button button-secondary button-small" href={ step.Href }>Buka</a></td>
+										</tr>
+									}
+								</tbody>
+							</table>
+						</div>
+					</section>
+				}
+
 				if data.Section == "classes" {
 				<section class="card form-stack">
 					<div class="stat-card-head">

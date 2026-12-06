@@ -1652,6 +1652,29 @@ func (s *Server) buildAdminTuPortal(ctx context.Context, user *model.User, doc m
 		}
 	}
 
+	activeYear := false
+	for _, year := range academicYears {
+		if year.Active {
+			activeYear = true
+			break
+		}
+	}
+	onboarding := []ui.OnboardingStep{
+		{Label: "Profil sekolah & kepala sekolah", Detail: "Dipakai kop surat dan penandatangan", Done: schoolProfile.LetterReady, Href: "/admin/master-data?section=profile"},
+		{Label: "Tahun ajaran aktif", Detail: "Satu periode aktif untuk seluruh portal", Done: activeYear, Href: "/admin/master-data?section=classes"},
+		{Label: "Jurusan", Detail: "Minimal satu program keahlian", Done: len(majorMasters) > 0, Href: "/admin/master-data?section=classes"},
+		{Label: "Mata pelajaran", Detail: "Dipakai saat menyusun jadwal", Done: len(subjects) > 0, Href: "/admin/master-data?section=classes"},
+		{Label: "Kelas", Detail: "Wadah siswa dan jadwal", Done: len(classrooms) > 0, Href: "/admin/master-data?section=classes"},
+		{Label: "Siswa pertama", Detail: "Siswa, akun login, dan akun wali", Done: studentTotal > 0, Href: "/admin/master-data?section=students"},
+	}
+	onboardingDone := true
+	for _, step := range onboarding {
+		if !step.Done {
+			onboardingDone = false
+			break
+		}
+	}
+
 	return ui.AdminTuPortalPage{
 		Shell:           shell,
 		Tab:             tab,
@@ -1681,6 +1704,8 @@ func (s *Server) buildAdminTuPortal(ctx context.Context, user *model.User, doc m
 		RolloverRows:    rolloverRows,
 		RolloverYears:   rolloverYears,
 		RolloverReady:   rolloverReady,
+		Onboarding:      onboarding,
+		OnboardingDone:  onboardingDone,
 	}
 }
 

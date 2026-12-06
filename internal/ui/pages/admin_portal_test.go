@@ -46,3 +46,32 @@ func TestAdminPortalRendersStudentEditAndTeacherProfiles(t *testing.T) {
 		}
 	}
 }
+
+func TestAdminOnboardingChecklistRendersUntilDone(t *testing.T) {
+	buf := new(strings.Builder)
+	data := ui.AdminTuPortalPage{
+		Tab: "master-data", Section: "students",
+		Onboarding: []ui.OnboardingStep{
+			{Label: "Profil sekolah & kepala sekolah", Done: true, Href: "/admin/master-data?section=profile"},
+			{Label: "Jurusan", Detail: "Minimal satu program keahlian", Href: "/admin/master-data?section=classes"},
+		},
+	}
+	if err := AdminTuPortal(data).Render(context.Background(), buf); err != nil {
+		t.Fatalf("render: %v", err)
+	}
+	html := buf.String()
+	for _, want := range []string{"Onboarding Admin TU", "Jurusan", "Belum", "Selesai", "section=profile"} {
+		if !strings.Contains(html, want) {
+			t.Fatalf("onboarding page missing %q", want)
+		}
+	}
+
+	data.OnboardingDone = true
+	buf.Reset()
+	if err := AdminTuPortal(data).Render(context.Background(), buf); err != nil {
+		t.Fatalf("render done: %v", err)
+	}
+	if strings.Contains(buf.String(), "Onboarding Admin TU") {
+		t.Fatal("checklist should disappear once every step is done")
+	}
+}
