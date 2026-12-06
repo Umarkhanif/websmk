@@ -163,6 +163,9 @@ templ DisciplinePortal(data ui.DisciplinePortalPage) {
 							</div>
 							<span><strong>{ pr.ArticleCategory }</strong>: { pr.Description }</span>
 							<span class="muted">{ pr.Location } · { pr.CreatedAt }</span>
+							if pr.TrackingCode != "" {
+								<span class="muted">Kode pelacakan: <span class="mono">{ pr.TrackingCode }</span></span>
+							}
 							if len(pr.Messages) > 0 {
 								<div class="info-strip">
 									<span class="info-strip-label">Utas Anonim</span>

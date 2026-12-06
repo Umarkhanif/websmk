@@ -1526,6 +1526,7 @@ func (s *Server) buildDisciplinePortal(doc map[string]any, shell ui.RoleShell, t
 			CreatedAt:            strVal(pm, "createdAt"),
 			SLABreached:          state.TriageBreached(strVal(pm, "articleCategory"), strVal(pm, "status"), now, createdAt),
 			Messages:             msgs,
+			TrackingCode:         strVal(pm, "trackingCode"),
 		})
 	}
 
