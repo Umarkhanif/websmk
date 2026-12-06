@@ -398,7 +398,7 @@ Menggantikan alur "1 laporan = 12 klaster".
 |---|---|---|---|
 | FR-BLY-01 | Intake dari siswa/ortu/guru; target dipilih dari data siswa atau "tidak diketahui" | P0 | 🔶 |
 | FR-BLY-02 | Bukti opsional (foto/dokumen) lewat unggahan aman | P0 | ⬜ |
-| FR-BLY-03 | Identitas pelapor **dienkripsi**, disimpan terpisah dari berkas kasus; hanya BK terotorisasi | P0 | ⬜ |
+| FR-BLY-03 | Identitas pelapor **dienkripsi** (case cipher), disimpan terpisah (migrasi 028); akses dicatat | P0 | ✅ |
 | FR-BLY-04 | Kode pelacakan untuk pelapor + status: BARU / TRIASE / DIPROSES / SELESAI / TIDAK_BERDASAR (kode+status BARU; UI status penuh menyusul) | P0 | 🔶 |
 | FR-BLY-05 | Triage ≤ 1 hari sekolah; kekerasan fisik/seksual/ancaman ≤ 4 jam | P0 | ⬜ |
 | FR-BLY-06 | Komunikasi anonim dua arah antara pelapor dan BK | P1 | ⬜ |

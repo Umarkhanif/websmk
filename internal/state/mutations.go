@@ -78,10 +78,12 @@ func SubmitReflection(doc map[string]any, studentID, level, complaint string, no
 }
 
 // SubmitPeerReport appends an anonymous peer bullying/facility report into escrow
-// and returns a tracking code the reporter can use to follow status (FR-BLY-04).
-func SubmitPeerReport(doc map[string]any, category, location, targetName, description string, now time.Time) (string, error) {
+// and returns the report id plus a tracking code (FR-BLY-04). reporterHash is a
+// one-way reference stored in the case file; the encrypted identity is kept
+// separately by the caller (FR-BLY-03).
+func SubmitPeerReport(doc map[string]any, category, location, targetName, description, reporterHash string, now time.Time) (reportID, trackingCode string, err error) {
 	if strings.TrimSpace(targetName) == "" || strings.TrimSpace(description) == "" {
-		return "", ErrInvalid
+		return "", "", ErrInvalid
 	}
 	// Resolve the reported name to a real student record when possible; the
 	// report keeps the typed name either way so BK can still follow up.
@@ -94,9 +96,10 @@ func SubmitPeerReport(doc map[string]any, category, location, targetName, descri
 			break
 		}
 	}
-	trackingCode := strings.ToUpper(randomHex(4))
+	reportID = fmt.Sprintf("pr-%04d", now.UnixNano()%10000)
+	trackingCode = strings.ToUpper(randomHex(4))
 	entry := map[string]any{
-		"id":                 fmt.Sprintf("pr-%04d", now.UnixNano()%10000),
+		"id":                 reportID,
 		"targetStudentName":  strings.TrimSpace(targetName),
 		"targetStudentId":    targetID,
 		"targetStudentClass": className,
@@ -105,10 +108,11 @@ func SubmitPeerReport(doc map[string]any, category, location, targetName, descri
 		"description":        strings.TrimSpace(description),
 		"status":             "BARU",
 		"trackingCode":       trackingCode,
+		"reporterRef":        strings.TrimSpace(reporterHash),
 		"createdAt":          now.UTC().Format(time.RFC3339),
 	}
 	doc["peerReports"] = append([]any{entry}, asList(doc["peerReports"])...)
-	return trackingCode, nil
+	return reportID, trackingCode, nil
 }
 
 // DocumentUpload is the validated file metadata supplied by the upload endpoint.

@@ -27,6 +27,7 @@ import (
 	"wesmk/internal/domain/pkl"
 	"wesmk/internal/model"
 	"wesmk/internal/payments"
+	"wesmk/internal/secure"
 	"wesmk/internal/store"
 )
 
@@ -56,6 +57,9 @@ type Server struct {
 	bkkSvc          *bkk.Service
 	mux             *http.ServeMux
 	metrics         *httpMetrics
+	// caseCipher encrypts sensitive case data (e.g. bullying reporter identity)
+	// so it is never stored in the readable case file (FR-BLY-03).
+	caseCipher *secure.Cipher
 }
 
 func New(
@@ -81,6 +85,11 @@ func New(
 		bkkSvc:          bkk.NewService(storeDB),
 		mux:             http.NewServeMux(),
 		metrics:         &httpMetrics{},
+	}
+	// BLY-03: encrypt reporter identity with the dedicated case key. A bad key
+	// leaves caseCipher nil so identity is simply not stored (fail-safe).
+	if cipher, err := secure.NewCipher(cfg.CaseKey); err == nil {
+		server.caseCipher = cipher
 	}
 	server.routes()
 	return server

@@ -1508,19 +1508,32 @@ func (s *Server) handleStudentReflectionForm(w http.ResponseWriter, r *http.Requ
 }
 
 func (s *Server) handleStudentPeerReportForm(w http.ResponseWriter, r *http.Request) {
-	_, ok := requireWebRole(w, r, "student")
+	authVal, ok := requireWebRole(w, r, "student")
 	if !ok {
 		return
 	}
 	_ = r.ParseForm()
-	var trackingCode string
+	// FR-BLY-03: keep only a one-way hash in the case file; encrypt the identity
+	// separately so the readable report never contains who reported.
+	reporterHash := ""
+	identityEnc := ""
+	if s.caseCipher != nil && authVal.user.ID != "" {
+		mac := hmac.New(sha256.New, []byte(s.cfg.CaseKey))
+		mac.Write([]byte(authVal.user.ID))
+		reporterHash = hex.EncodeToString(mac.Sum(nil))
+		identityEnc, _ = s.caseCipher.Encrypt(authVal.user.ID)
+	}
+	var reportID, trackingCode string
 	if err := s.mutateStateDoc(r.Context(), func(doc map[string]any) error {
 		var err error
-		trackingCode, err = state.SubmitPeerReport(doc, r.FormValue("category"), r.FormValue("location"), r.FormValue("target_name"), r.FormValue("description"), time.Now())
+		reportID, trackingCode, err = state.SubmitPeerReport(doc, r.FormValue("category"), r.FormValue("location"), r.FormValue("target_name"), r.FormValue("description"), reporterHash, time.Now())
 		return err
 	}); err != nil {
 		redirectWithFlash(w, r, "/student/classroom", "Perubahan gagal disimpan: "+err.Error(), "danger")
 		return
+	}
+	if identityEnc != "" && reportID != "" && s.storeDB != nil {
+		_ = s.storeDB.PutPeerReportIdentity(r.Context(), reportID, identityEnc)
 	}
 	redirectWithFlash(w, r, "/student/classroom", "Laporan diterima. Simpan kode pelacakan Anda: "+trackingCode, "success")
 }
