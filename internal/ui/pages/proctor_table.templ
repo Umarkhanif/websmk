@@ -1,0 +1,79 @@
+package pages
+
+import (
+	"strconv"
+
+	"wesmk/internal/ui"
+	"wesmk/internal/ui/components"
+)
+
+templ ProctorTable(students []ui.ProctorSessionView, csrf string) {
+	<div class="table-wrap" tabindex="0" role="region" aria-label="Tabel data">
+		<table class="data-table">
+			<thead>
+				<tr>
+					<th style="width:36px; text-align:center;">
+						<input type="checkbox" x-model="selectAll" @change="selectedStudents = selectAll ? ['std-budi-01', 'std-budi-02', 'std-budi-03', 'std-budi-04'] : []" title="Pilih Semua"/>
+					</th>
+					<th>Nama Peserta</th>
+					<th>NISN</th>
+					<th>Progres</th>
+					<th>Status Kiosk</th>
+					<th>Catatan / Token</th>
+					<th>Tindakan Pengawas</th>
+				</tr>
+			</thead>
+			<tbody>
+				for _, p := range students {
+					<tr>
+						<td style="text-align:center;">
+							<input type="checkbox" value={ p.StudentID } x-model="selectedStudents"/>
+						</td>
+						<td><strong>{ p.Name }</strong></td>
+						<td class="mono">{ p.NISN }</td>
+						<td class="mono">{ p.Progress }</td>
+						<td>
+							if p.Status == "LOCKED" {
+								<span class="badge badge-danger">TERKUNCI ({ strconv.Itoa(p.LockCount) }x)</span>
+							} else if p.Status == "SUBMITTED" {
+								<span class="badge badge-success">SELESAI</span>
+							} else {
+								<span class="badge badge-teal">{ p.Status }</span>
+							}
+						</td>
+						<td>
+							<span>{ p.LastViolation }</span>
+							if p.UnlockToken != "" {
+								<br/><span class="mono">Token: { p.UnlockToken }</span>
+							}
+						</td>
+						<td>
+							<div class="leader-actions" style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+								<form method="post" action="/teacher/proctor/unlock" style="display:inline-flex; gap:4px;">
+									<input type="hidden" name="_csrf" value={ csrf }/>
+									<input type="hidden" name="student_id" value={ p.StudentID }/>
+									<input class="input input-mono" style="min-height:36px; width:70px; padding:4px 8px; font-size:0.8rem;" name="unlock_token" placeholder="Token" required/>
+									<button type="submit" class="button button-primary button-small" title="Buka Kunci Layar">Buka</button>
+								</form>
+								<form method="post" action="/teacher/proctor/emergency-ticket" style="display:inline-flex;">
+									<input type="hidden" name="_csrf" value={ csrf }/>
+									<input type="hidden" name="student_id" value={ p.StudentID }/>
+									<button type="submit" class="button button-secondary button-small" title="Beri Tiket Darurat 2 Jam">Tiket 2 Jam</button>
+								</form>
+								<form method="post" action="/teacher/proctor/reset-exam" data-confirm="Reset ujian untuk siswa ini? Sesi CBT akan diaktifkan kembali dan jawaban dikosongkan." style="display:inline-flex;">
+									<input type="hidden" name="_csrf" value={ csrf }/>
+									<input type="hidden" name="student_id" value={ p.StudentID }/>
+									<input type="hidden" name="reason" value="Kendala teknis / izin pengawas"/>
+									<button type="submit" class="button button-danger button-small" title="Reset Ujian Siswa (Hapus submission, izinkan mulai ulang)">
+										@components.Icon("rotate-ccw", "icon-xs")
+										<span>Reset</span>
+									</button>
+								</form>
+							</div>
+						</td>
+					</tr>
+				}
+			</tbody>
+		</table>
+	</div>
+}

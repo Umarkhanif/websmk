@@ -110,6 +110,7 @@ func (s *Server) registerUIRoutes() {
 	// Teacher Routes
 	s.mux.HandleFunc("GET /teacher", s.handleTeacherRedirect)
 	s.mux.HandleFunc("GET /teacher/{tab}", s.handleTeacherPage)
+	s.mux.HandleFunc("GET /teacher/exam-control/proctor", s.handleTeacherProctorFragment)
 	s.mux.HandleFunc("POST /teacher/alert-piket", s.handleTeacherAlertPiketForm)
 	s.mux.HandleFunc("POST /teacher/journal", s.handleTeacherJournalForm)
 	s.mux.HandleFunc("POST /teacher/task/grade", s.handleTeacherTaskGradeForm)
@@ -2188,6 +2189,18 @@ func (s *Server) handleTreasurerReversalForm(w http.ResponseWriter, r *http.Requ
 // Teacher Handlers
 func (s *Server) handleTeacherRedirect(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, "/teacher/dashboard", http.StatusFound)
+}
+
+// handleTeacherProctorFragment renders the live proctor table for polling (FR-CBT-08).
+func (s *Server) handleTeacherProctorFragment(w http.ResponseWriter, r *http.Request) {
+	authVal, ok := requireWebRole(w, r, "teacher")
+	if !ok {
+		return
+	}
+	doc, _ := s.loadStateForRole(r.Context(), "teacher")
+	shell := s.buildRoleShell(r.Context(), authVal, "exam-control", "", "")
+	data := s.buildTeacherPortal(r.Context(), doc, shell, authVal.user, "exam-control", "")
+	renderComponent(w, r, http.StatusOK, pages.ProctorTable(data.ProctorStudents, data.Shell.CSRFToken))
 }
 
 func (s *Server) handleTeacherPage(w http.ResponseWriter, r *http.Request) {
