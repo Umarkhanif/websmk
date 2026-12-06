@@ -125,6 +125,10 @@ func (s *Server) activeAcademicYearLabel(ctx context.Context) string {
 
 func (s *Server) buildRoleShell(ctx context.Context, authVal requestAuth, activeTab, flash, flashKind string) ui.RoleShell {
 	nav := ui.NavFor(authVal.user.Role)
+	// FR-CBT-13: menu ujian siswa hanya tampil bila ada jadwal nyata; tanpa jadwal, sembunyikan.
+	if authVal.user.Role == "student" && !s.studentHasExamSchedule(ctx) {
+		nav = dropStudentExamNav(nav)
+	}
 	academicYear := s.activeAcademicYearLabel(ctx)
 	return ui.RoleShell{
 		Role:         authVal.user.Role,
@@ -141,6 +145,28 @@ func (s *Server) buildRoleShell(ctx context.Context, authVal requestAuth, active
 		Flash:        flash,
 		FlashKind:    flashKind,
 	}
+}
+
+// studentHasExamSchedule reports whether the current student has any exam schedule
+// derived from school data. Used to hide the exam nav when there is nothing scheduled.
+func (s *Server) studentHasExamSchedule(ctx context.Context) bool {
+	doc, err := s.loadOrSeedState(ctx)
+	if err != nil {
+		return false
+	}
+	return len(buildExamSchedules(doc, nil)) > 0
+}
+
+// dropStudentExamNav removes the exam-lobby and exam-kiosk items from a student nav.
+func dropStudentExamNav(nav []ui.NavItem) []ui.NavItem {
+	out := make([]ui.NavItem, 0, len(nav))
+	for _, item := range nav {
+		if item.ID == "exam-lobby" || item.ID == "exam-kiosk" {
+			continue
+		}
+		out = append(out, item)
+	}
+	return out
 }
 
 func asMapSlice(v any) []map[string]any {

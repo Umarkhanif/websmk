@@ -134,3 +134,28 @@ func TestUpdateStudentRecordKeepsIdentityAndEditsProfile(t *testing.T) {
 		t.Fatalf("missing student error = %v, want ErrNotFound", err)
 	}
 }
+
+func TestAddManualViolationLinksRealStudentID(t *testing.T) {
+	doc := map[string]any{
+		"students": []any{map[string]any{"id": "std-1", "fullName": "Budi"}},
+	}
+	if err := AddManualViolation(doc, "Budi", "PASAL-01", "Terlambat", 10, time.Now()); err != nil {
+		t.Fatalf("violation: %v", err)
+	}
+	entry := asMap(asList(doc["violations"])[0])
+	if entry["studentId"] != "std-1" {
+		t.Fatalf("studentId = %v, want the real student UUID", entry["studentId"])
+	}
+}
+
+func TestAddManualViolationRejectsUnknownStudent(t *testing.T) {
+	doc := map[string]any{
+		"students": []any{map[string]any{"id": "std-1", "fullName": "Budi"}},
+	}
+	if err := AddManualViolation(doc, "Hantu", "PASAL-01", "X", 10, time.Now()); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("error = %v, want ErrNotFound rather than a fabricated std- id", err)
+	}
+	if got := len(asList(doc["violations"])); got != 0 {
+		t.Fatalf("wrote %d violations, want none", got)
+	}
+}

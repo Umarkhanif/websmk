@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"wesmk/internal/domain/exam"
+	"wesmk/internal/ui"
 )
 
 func TestExamQuestionViewFromDomain(t *testing.T) {
@@ -75,5 +76,18 @@ func TestBuildExamSchedulesInviteOnlyWhenReady(t *testing.T) {
 func TestBuildExamSchedulesInventsNothingWithoutData(t *testing.T) {
 	if got := buildExamSchedules(map[string]any{}, nil); len(got) != 0 {
 		t.Fatalf("got %d fabricated schedules, want none", len(got))
+	}
+}
+
+func TestDropStudentExamNavRemovesExamItems(t *testing.T) {
+	nav := ui.NavFor("student")
+	filtered := dropStudentExamNav(nav)
+	for _, item := range filtered {
+		if item.ID == "exam-lobby" || item.ID == "exam-kiosk" {
+			t.Fatalf("exam nav item %q should be hidden when there is no schedule", item.ID)
+		}
+	}
+	if len(filtered) != len(nav)-2 {
+		t.Fatalf("got %d nav items, want %d after dropping two exam items", len(filtered), len(nav)-2)
 	}
 }

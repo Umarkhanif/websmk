@@ -107,9 +107,9 @@ administrasi TU, dengan 9 peran dan scoping data per peran.
 | Administrasi | 🔶 profil sekolah, profil pendidik, master mapel, edit/nonaktif siswa, ganti/lupa sandi sudah; CRUD akun penuh & onboarding terpandu belum |
 | **Pilar unggulan** | 🔶 Fase 0 ditutup (PKL jujur, peer report by-ID, OTP `crypto/rand`); **engine dampak guru & alur bullying penuh masih M5** (§18.4) |
 | Sumber data | 🔶 blob `app_state` + 5 domain dual-read; beberapa tulis–baca terputus (§11.3) |
-| Integritas data | ✅ artefak demo & seed produksi ditutup (Fase 0); sisa default palsu (ID gerbang) di T0.18 |
+| Integritas data | ✅ artefak demo, seed produksi, & ID pelanggaran palsu ditutup (M0/Fase 0) |
 | Operasional | 🔶 backup/restore/uptime script + worker notifikasi ada; monitoring/alert & antrean penuh belum |
-| **Layak data nyata** | ❌ **belum — gate G0; M0 hampir tuntas (sisa T0.14/15/18), M1 berjalan** |
+| **Layak data nyata** | 🟡 M0 tuntas (gate G0 lewat); M1 berjalan menuju data nyata |
 
 ---
 
@@ -230,7 +230,7 @@ Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum 
 | FR-PUB-06 | Approval jurnal DUDI token per-jurnal | P0 | ✅ |
 | FR-PUB-07 | Satu sesi aktif per akun | P1 | ✅ |
 | FR-PUB-08 | `/security`: TOTP, recovery, sesi, riwayat | P1 | ✅ |
-| FR-PUB-09 | 404 beridentitas | P2 | ⬜ |
+| FR-PUB-09 | 404 beridentitas | P2 | ✅ |
 | FR-PUB-10 | Kebijakan privasi, syarat layanan, consent wali (halaman `/privacy`) | P0 | ✅ |
 
 ### 8.2 Identitas & master data
@@ -288,7 +288,7 @@ Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum 
 | FR-CBT-10 | Token ujian 6 karakter | P2 | ⬜ |
 | FR-CBT-11 | Uji beban 1.000 sesi | P0 | ⬜ |
 | FR-CBT-12 | Timer mulai saat sesi dimulai | P0 | ✅ |
-| FR-CBT-13 | Menu ujian hanya saat ada jadwal | P1 | ⬜ |
+| FR-CBT-13 | Menu ujian hanya saat ada jadwal | P1 | ✅ |
 | FR-CBT-14 | Ujian susulan/remedial: jadwal baru, alasan, batas, kebijakan nilai dipakai | P1 | ⬜ |
 
 ### 8.5 Akademik
@@ -313,7 +313,7 @@ Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum 
 | ID | Kebutuhan | Pri | Status |
 |---|---|---|---|
 | FR-DSC-01 | Pasal + pelanggaran + poin | P0 | ✅ |
-| FR-DSC-02 | Auto-trigger gerbang & alpa | P1 | 🔶 |
+| FR-DSC-02 | Auto-trigger gerbang & alpa | P1 | ✅ |
 | FR-DSC-03 | Laporan anonim masuk BK | P0 | 🔶 |
 | FR-DSC-04 | BK memutuskan valid/tidak + alasan | P0 | ⬜ |
 | FR-DSC-05 | Konseling + indeks transformasi (**data masih seed**) | P2 | 🔶 |
@@ -784,7 +784,7 @@ runbook · rollback diuji.
 
 | MS | Status | Mulai | Target | Gate | Bukti |
 |---|---|---|---|---|---|
-| M0 | 🔶 hampir tuntas | 7 Des 2026 | 25 Des 2026 | G0 | Fase 0 di kode: seed non-prod, PKL jujur, gatekeeper SPP, OTP `crypto/rand`, token DUDI, tarif+tagihan, backup script. Sisa: T0.14 (nav ujian), T0.15 (404 web), T0.18 (ID gerbang) |
+| M0 | ✅ selesai | 7 Des 2026 | 25 Des 2026 | G0 | Fase 0 + T0.14/15/18 tuntas: seed non-prod, PKL jujur, gatekeeper SPP, OTP `crypto/rand`, token DUDI, tarif+tagihan, backup script, nav ujian per jadwal, 404 web, pelanggaran by UUID nyata. `go vet`+`go test` hijau |
 | M1 | 🔶 berjalan | 28 Des 2026 | 5 Feb 2027 | G1 | Migrasi 018–025: profil sekolah, pendidik, mapel, consent, WA consent, object storage, drop tabel mati, worker notifikasi. Sisa: CRUD akun penuh, onboarding terpandu, cutover tugas/pelanggaran, CI govulncheck |
 | M2 | ⬜ | 8 Feb 2027 | 5 Mar 2027 | G2 | — |
 | M3 | ⬜ | 8 Feb 2027 | 26 Feb 2027 | G3 | — |
@@ -795,8 +795,10 @@ runbook · rollback diuji.
 Status naik hanya jika bukti gate ada di kolom terakhir.
 
 > **Catatan sinkronisasi 6 Des 2026:** penanda §8 dan tracker ini diselaraskan dengan kode nyata.
-> `go vet ./...` bersih. Yang masih ⬜/🔶 benar-benar belum selesai (M2–M6 inti: VA nyata,
-> proctoring CBT, rapor reproducible, radar piket, engine dampak guru, alur bullying penuh, pilot).
+> **M0 tuntas** (T0.14 nav ujian per jadwal, T0.15 404 web, T0.18 pelanggaran by UUID nyata — plus
+> Fase 0). `go vet ./...` + `go test ./...` hijau. Yang masih ⬜/🔶 benar-benar belum selesai
+> (M1 sisa + M2–M6 inti: VA nyata, proctoring CBT, rapor reproducible, radar piket, engine dampak
+> guru, alur bullying penuh, pilot).
 
 ---
 

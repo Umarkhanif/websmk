@@ -961,16 +961,29 @@ func BulkApprovePklJournals(doc map[string]any) {
 
 // AddManualViolation records a discipline violation.
 func AddManualViolation(doc map[string]any, studentName, articleCode, articleTitle string, points int, now time.Time) error {
-	if strings.TrimSpace(studentName) == "" || strings.TrimSpace(articleTitle) == "" {
+	studentName = strings.TrimSpace(studentName)
+	if studentName == "" || strings.TrimSpace(articleTitle) == "" {
 		return ErrInvalid
+	}
+	// Resolve the real student UUID from school data. Never fabricate "std-"+NISN:
+	// a violation that points at a non-existent student cannot be scoped or audited.
+	studentID := ""
+	for _, item := range asList(doc["students"]) {
+		if s := asMap(item); s != nil && strings.EqualFold(text(s["fullName"]), studentName) {
+			studentID = recordID(s["id"])
+			break
+		}
+	}
+	if studentID == "" {
+		return ErrNotFound
 	}
 	if points <= 0 {
 		points = 10
 	}
 	entry := map[string]any{
 		"id":             fmt.Sprintf("v-%04d", now.UnixNano()%10000),
-		"studentId":      fmt.Sprintf("std-%03d", now.UnixNano()%1000),
-		"studentName":    strings.TrimSpace(studentName),
+		"studentId":      studentID,
+		"studentName":    studentName,
 		"articleCode":    strings.TrimSpace(articleCode),
 		"articleTitle":   strings.TrimSpace(articleTitle),
 		"sourceType":     "MANUAL",
