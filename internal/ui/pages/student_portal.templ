@@ -12,6 +12,29 @@ import (
 templ StudentPortal(data ui.StudentPortalPage) {
 	<div class="page-stack">
 		if data.Tab == "classroom" {
+			<section class="card form-stack">
+				<div class="stat-card-head">
+					<div>
+						<span class="eyebrow">Bekal Ilmu</span>
+						<h3>Materi Pendukung Belajar</h3>
+					</div>
+					@components.InfoBubble("Materi umum untuk persiapan, bukan soal ujian. Soal ujian tidak pernah ditampilkan di sini.")
+				</div>
+				<div class="dashboard-grid">
+					<div class="info-strip">
+						<span class="info-strip-label">Sebelum Belajar</span>
+						<p class="muted">Baca tujuan pembelajaran, pahami konsep dasar, dan siapkan catatan. Jangan menghafal tanpa memahami.</p>
+					</div>
+					<div class="info-strip">
+						<span class="info-strip-label">Saat Latihan</span>
+						<p class="muted">Kerjakan contoh soal dari buku teks, coba tanpa melihat jawaban, lalu koreksi. Fokus pada langkah, bukan sekadar hasil.</p>
+					</div>
+					<div class="info-strip">
+						<span class="info-strip-label">Menjelang Ujian</span>
+						<p class="muted">Tidur cukup, datang tepat waktu, dan baca soal dengan teliti. Jika ada kendala, hubungi guru atau BK.</p>
+					</div>
+				</div>
+			</section>
 			if len(data.NilaiRows) > 0 {
 				<section class="card form-stack">
 					<div class="stat-card-head">
