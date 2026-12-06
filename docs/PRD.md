@@ -405,7 +405,7 @@ Menggantikan alur "1 laporan = 12 klaster".
 | FR-BLY-07 | Anti-retaliasi: pelapor tidak boleh disanksi karena melapor; setiap akses identitas dicatat | P0 | ✅ |
 | FR-BLY-08 | Keputusan BK + alasan + tindak lanjut (konseling / ortu / sanksi) (keputusan+alasan; tindak lanjut belum) | P0 | 🔶 |
 | FR-BLY-09 | Tidak ada poin/sanksi otomatis dari laporan; poin hanya setelah keputusan | P0 | ✅ |
-| FR-BLY-10 | Laporan palsu ditangani sebagai kasus terpisah, bukan pembalasan otomatis | P1 | ⬜ |
+| FR-BLY-10 | Laporan palsu ditangani sebagai kasus terpisah, bukan pembalasan otomatis | P1 | ✅ |
 | FR-BLY-11 | Laporan tidak bisa dihapus; hanya status berubah + audit | P0 | ✅ |
 | FR-BLY-12 | Eskalasi ke kepsek untuk kasus berat + rekap SLA (fondasi `PeerReportSLA`) | P0 | 🔶 |
 
