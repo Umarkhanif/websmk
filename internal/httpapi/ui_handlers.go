@@ -152,6 +152,7 @@ func (s *Server) registerUIRoutes() {
 	s.mux.HandleFunc("GET /admin", s.handleAdminRedirect)
 	s.mux.HandleFunc("GET /admin/erapor/export.csv", s.handleAdminExportCSV)
 	s.mux.HandleFunc("GET /admin/attendance/export.csv", s.handleAdminAttendanceExportCSV)
+	s.mux.HandleFunc("GET /admin/rapor/{studentID}", s.handleRaporPage)
 	s.mux.HandleFunc("GET /admin/{tab}", s.handleAdminPage)
 	s.mux.HandleFunc("POST /admin/document/verify", s.handleAdminVerifyDocForm)
 	s.mux.HandleFunc("POST /admin/student/add", s.handleAdminAddStudentForm)
@@ -3968,6 +3969,36 @@ func (s *Server) handleAuditPage(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	renderComponent(w, r, http.StatusOK, layout.Base(shell, pages.Audit(ui.AuditPage{Shell: shell, Entries: entries})))
+}
+
+// handleRaporPage renders a versioned, reproducible holistic report (FR-AKD-07).
+func (s *Server) handleRaporPage(w http.ResponseWriter, r *http.Request) {
+	authVal, ok := requireWebRole(w, r, "admin_tu", "headmaster", "teacher")
+	if !ok {
+		return
+	}
+	studentID := strings.TrimSpace(r.PathValue("studentID"))
+	doc, err := s.loadStateForRole(r.Context(), authVal.user.Role)
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	snap := state.GenerateRapor(doc, studentID, state.RaporConfig{}, time.Now())
+	name := ""
+	if st := findStudentMap(doc, studentID); st != nil {
+		name = strVal(st, "fullName")
+	}
+	rows := make([]ui.NilaiRowView, 0, len(snap.Nilai))
+	for _, c := range snap.Nilai {
+		rows = append(rows, ui.NilaiRowView{Kind: c.Kind, Score: c.Score, Date: c.SubmittedAt})
+	}
+	shell := s.buildRoleShell(r.Context(), authVal, "", r.URL.Query().Get("flash"), r.URL.Query().Get("kind"))
+	page := ui.RaporPage{
+		Shell: shell, StudentName: name, Version: snap.Version,
+		GeneratedAt: snap.GeneratedAt, ReproHash: snap.ReproHash,
+		Holistic: snap.Holistic, Rows: rows,
+	}
+	renderComponent(w, r, http.StatusOK, layout.Base(shell, pages.Rapor(page)))
 }
 
 // handleInboxPage shows the in-app notification inbox for the current user's

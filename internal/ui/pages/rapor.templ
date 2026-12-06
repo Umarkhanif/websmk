@@ -1,0 +1,43 @@
+package pages
+
+import (
+	"strconv"
+
+	"wesmk/internal/ui"
+)
+
+templ Rapor(data ui.RaporPage) {
+	<div class="page-stack">
+		<section class="card form-stack">
+			<div class="stat-card-head">
+				<div>
+					<span class="eyebrow">Rapor Holistik 360°</span>
+					<h2>{ data.StudentName }</h2>
+				</div>
+				<span class="badge badge-teal mono" title="Hash reproduksi">{ data.ReproHash }</span>
+			</div>
+			<p class="muted">Versi { data.Version } · { data.GeneratedAt } · Nilai holistik { strconv.FormatFloat(data.Holistic, 'f', 1, 64) }.</p>
+			if len(data.Rows) == 0 {
+				<div class="info-strip">
+					<p class="muted">Belum ada nilai ujian/kuis untuk siswa ini.</p>
+				</div>
+			} else {
+				<div class="table-wrap" tabindex="0" role="region" aria-label="Nilai rapor">
+					<table class="data-table">
+						<thead><tr><th>Jenis</th><th>Nilai</th><th>Waktu</th></tr></thead>
+						<tbody>
+							for _, r := range data.Rows {
+								<tr>
+									<td><span class="badge badge-neutral">{ r.Kind }</span></td>
+									<td class="mono">{ strconv.Itoa(r.Score) }</td>
+									<td class="mono">{ r.Date }</td>
+								</tr>
+							}
+						</tbody>
+					</table>
+				</div>
+			}
+			<p class="muted">Hash reproduksi memastikan rapor yang sama dapat dibuat ulang dari data yang sama.</p>
+		</section>
+	</div>
+}

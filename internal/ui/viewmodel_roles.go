@@ -539,6 +539,17 @@ type NilaiRowView struct {
 	Date    string
 }
 
+// RaporPage backs the /admin/rapor/{studentID} page (FR-AKD-07).
+type RaporPage struct {
+	Shell       RoleShell
+	StudentName string
+	Version     string
+	GeneratedAt string
+	ReproHash   string
+	Holistic    float64
+	Rows        []NilaiRowView
+}
+
 // AuditEntryView is one row in the admin/headmaster audit viewer (FR-OPS-05).
 type AuditEntryView struct {
 	ActorID   string
