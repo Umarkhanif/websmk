@@ -2662,12 +2662,27 @@ func (s *Server) handlePiketGateLogForm(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	_ = r.ParseForm()
-	if _, err := s.storeDB.CreateGateLog(r.Context(), r.FormValue("nisn"), r.FormValue("log_type"),
-		r.FormValue("reason"), "", authVal.user.ID); err != nil {
+	nisn := strings.TrimSpace(r.FormValue("nisn"))
+	logType := strings.TrimSpace(r.FormValue("log_type"))
+	// FR-PKT-03: a leave permit gets a real HMAC-based pass code (not a fake/empty
+	// one) so the gate pass can be verified later.
+	passCode := ""
+	if logType == "IZIN_KELUAR_SEMENTARA" && nisn != "" {
+		passCode = gatePassCode(s.cfg.ReceiptSecret, nisn, logType, time.Now().Format("2006-01-02"))
+	}
+	if _, err := s.storeDB.CreateGateLog(r.Context(), nisn, logType,
+		r.FormValue("reason"), passCode, authVal.user.ID); err != nil {
 		redirectWithFlash(w, r, "/piket/dashboard", "Log gerbang gagal disimpan: "+err.Error(), "danger")
 		return
 	}
 	redirectWithFlash(w, r, "/piket/dashboard", "Log gerbang tersimpan.", "success")
+}
+
+// gatePassCode derives a short, verifiable pass code from the gate log fields.
+func gatePassCode(secret, nisn, logType, date string) string {
+	mac := hmac.New(sha256.New, []byte(secret))
+	mac.Write([]byte(nisn + "|" + logType + "|" + date))
+	return strings.ToUpper(hex.EncodeToString(mac.Sum(nil))[:8])
 }
 
 func (s *Server) teacherOwnsTask(ctx context.Context, user *model.User, doc map[string]any, taskID string) bool {
