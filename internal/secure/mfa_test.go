@@ -42,3 +42,27 @@ func TestCipherRejectsWrongKeyAndLeavesLegacyPlaintext(t *testing.T) {
 		t.Fatalf("legacy decrypt = %q, %v", legacy, err)
 	}
 }
+
+func TestCipherRotationWindowDecryptsOldKeyAndEncryptsNewKey(t *testing.T) {
+	oldCipher, _ := NewCipher("kunci-lama-yang-panjang-dan-acak-123456")
+	oldValue, _ := oldCipher.Encrypt("SECRET-LAMA")
+	rotated, err := NewCipherWithPrevious("kunci-baru-yang-panjang-dan-acak-654321", "kunci-lama-yang-panjang-dan-acak-123456")
+	if err != nil {
+		t.Fatalf("rotation cipher: %v", err)
+	}
+	if plain, err := rotated.Decrypt(oldValue); err != nil || plain != "SECRET-LAMA" {
+		t.Fatalf("previous key decrypt = %q, %v", plain, err)
+	}
+	newValue, err := rotated.Encrypt("SECRET-BARU")
+	if err != nil {
+		t.Fatalf("encrypt: %v", err)
+	}
+	oldOnly, _ := NewCipher("kunci-lama-yang-panjang-dan-acak-123456")
+	if _, err := oldOnly.Decrypt(newValue); err == nil {
+		t.Fatal("new writes must use the current key, not the previous one")
+	}
+	withoutPrevious, _ := NewCipher("kunci-baru-yang-panjang-dan-acak-654321")
+	if _, err := withoutPrevious.Decrypt(oldValue); err == nil {
+		t.Fatal("old ciphertext must fail once the rotation window closes")
+	}
+}

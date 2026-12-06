@@ -32,8 +32,14 @@ func TestProductionRequiresExplicitDatastores(t *testing.T) {
 	}
 
 	t.Setenv("WESMK_MFA_KEY", "kunci-enkripsi-mfa-produksi-32-karakter")
+	t.Setenv("WESMK_CASE_KEY", "")
+	if err := Load().Validate(); err == nil {
+		t.Fatal("production without WESMK_CASE_KEY must fail validation")
+	}
+
+	t.Setenv("WESMK_CASE_KEY", "kunci-enkripsi-kasus-produksi-32-karakter")
 	if err := Load().Validate(); err != nil {
-		t.Fatalf("production with explicit datastores, receipt secret, MFA key, and PIN: %v", err)
+		t.Fatalf("production with explicit datastores, receipt secret, MFA key, case key, and PIN: %v", err)
 	}
 }
 

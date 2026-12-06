@@ -25,12 +25,35 @@ var ErrNoKey = errors.New("MFA encryption key is empty")
 
 // Cipher encrypts and decrypts short secrets. It is safe for concurrent use.
 type Cipher struct {
-	aead cipher.AEAD
+	aead     cipher.AEAD
+	previous cipher.AEAD
 }
 
 // NewCipher derives a 256-bit key from the configured passphrase. Operators
 // should supply at least 32 random characters; the hash removes length limits.
 func NewCipher(secret string) (*Cipher, error) {
+	return NewCipherWithPrevious(secret, "")
+}
+
+// NewCipherWithPrevious keeps decrypting with the old key during a rotation
+// window while every new write uses the current key.
+func NewCipherWithPrevious(secret, previousSecret string) (*Cipher, error) {
+	aead, err := newAEAD(secret)
+	if err != nil {
+		return nil, err
+	}
+	cipherValue := &Cipher{aead: aead}
+	if strings.TrimSpace(previousSecret) != "" {
+		previous, err := newAEAD(previousSecret)
+		if err != nil {
+			return nil, err
+		}
+		cipherValue.previous = previous
+	}
+	return cipherValue, nil
+}
+
+func newAEAD(secret string) (cipher.AEAD, error) {
 	secret = strings.TrimSpace(secret)
 	if secret == "" {
 		return nil, ErrNoKey
@@ -44,7 +67,7 @@ func NewCipher(secret string) (*Cipher, error) {
 	if err != nil {
 		return nil, fmt.Errorf("init mfa gcm: %w", err)
 	}
-	return &Cipher{aead: aead}, nil
+	return aead, nil
 }
 
 // Encrypt returns a versioned base64 payload. The nonce is stored in front of
@@ -80,10 +103,15 @@ func (c *Cipher) Decrypt(value string) (string, error) {
 		return "", errors.New("mfa secret payload is too short")
 	}
 	plaintext, err := c.aead.Open(nil, raw[:nonceSize], raw[nonceSize:], []byte(mfaAAD))
-	if err != nil {
-		return "", errors.New("mfa secret cannot be decrypted with the configured key")
+	if err == nil {
+		return string(plaintext), nil
 	}
-	return string(plaintext), nil
+	if c.previous != nil {
+		if plaintext, previousErr := c.previous.Open(nil, raw[:nonceSize], raw[nonceSize:], []byte(mfaAAD)); previousErr == nil {
+			return string(plaintext), nil
+		}
+	}
+	return "", errors.New("mfa secret cannot be decrypted with the configured key")
 }
 
 // IsEncrypted reports whether a stored value already uses the current format.

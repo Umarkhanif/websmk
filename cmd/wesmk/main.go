@@ -53,7 +53,7 @@ func main() {
 	}
 	defer cache.Close()
 
-	mfaCipher, err := secure.NewCipher(cfg.MFAKey)
+	mfaCipher, err := secure.NewCipherWithPrevious(cfg.MFAKey, cfg.MFAKeyPrevious)
 	if err != nil {
 		log.Fatalf("MFA encryption key invalid: %v", err)
 	}
@@ -76,13 +76,13 @@ func main() {
 			log.Fatalf("demo user hash failed: %v", err)
 		}
 		if err := storeDB.UpsertUser(ctx, &model.User{
-			ID:         "usr-demo",
-			Username:   "demo",
-			FullName:   "Pengguna Demo",
-			Role:       cfg.DemoRole,
+			ID:           "usr-demo",
+			Username:     "demo",
+			FullName:     "Pengguna Demo",
+			Role:         cfg.DemoRole,
 			PasswordHash: hash,
-			IsActive:   true,
-			Attributes: map[string]any{},
+			IsActive:     true,
+			Attributes:   map[string]any{},
 		}); err != nil {
 			log.Fatalf("demo user seed failed: %v", err)
 		}

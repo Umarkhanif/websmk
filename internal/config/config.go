@@ -21,6 +21,11 @@ type Config struct {
 	// MFAKey encrypts TOTP secrets at rest. Production must set a dedicated
 	// value; development falls back to ReceiptSecret so local data stays readable.
 	MFAKey string
+	// MFAKeyPrevious enables a two-key rotation window: existing secrets are
+	// decrypted with it until the startup re-encrypt pass rewrites them.
+	MFAKeyPrevious string
+	// CaseKey encrypts bullying report identities; it must never be public.
+	CaseKey string
 	// PaymentWebhookSecret authenticates gateway callbacks. Empty disables the
 	// webhook instead of accepting unsigned settlements.
 	PaymentWebhookSecret string
@@ -111,7 +116,7 @@ func Load() Config {
 		receiptSecret = "dev-receipt-secret-bukan-untuk-produksi"
 	}
 	mfaKey := os.Getenv("WESMK_MFA_KEY")
-	if mfaKey == "" {
+	if mfaKey == "" && env != "production" {
 		mfaKey = receiptSecret
 	}
 
@@ -134,6 +139,8 @@ func Load() Config {
 		GeminiModel:          envOrDefault("GEMINI_MODEL", "gemini-2.5-flash"),
 		ReceiptSecret:        receiptSecret,
 		MFAKey:               mfaKey,
+		MFAKeyPrevious:       os.Getenv("WESMK_MFA_KEY_PREVIOUS"),
+		CaseKey:              os.Getenv("WESMK_CASE_KEY"),
 		PaymentWebhookSecret: os.Getenv("WESMK_PAYMENT_WEBHOOK_SECRET"),
 		TreasurerPin:         envOrDefault("WESMK_TREASURER_PIN", "123456"),
 		WANotifyURL:          os.Getenv("WESMK_WA_WEBHOOK_URL"),
@@ -170,6 +177,9 @@ func (c Config) Validate() error {
 	// Losing or sharing this key makes every stored TOTP secret unreadable.
 	if len(strings.TrimSpace(os.Getenv("WESMK_MFA_KEY"))) < 32 {
 		return errors.New("WESMK_MFA_KEY (minimal 32 karakter) wajib diisi saat WESMK_ENV=production")
+	}
+	if len(strings.TrimSpace(os.Getenv("WESMK_CASE_KEY"))) < 32 {
+		return errors.New("WESMK_CASE_KEY (minimal 32 karakter) wajib diisi saat WESMK_ENV=production")
 	}
 	// The fallback PIN is public knowledge, so production has to set its own.
 	pin := strings.TrimSpace(os.Getenv("WESMK_TREASURER_PIN"))
