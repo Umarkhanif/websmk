@@ -298,7 +298,7 @@ Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum 
 | FR-AKD-02 | Izin/sakit ortu | P0 | ✅ |
 | FR-AKD-03 | Jurnal per slot | P0 | ✅ |
 | FR-AKD-04 | Daily quiz: pool, attempt unik | P1 | 🔶 |
-| FR-AKD-05 | Rekap nilai reproducible | P1 | ⬜ |
+| FR-AKD-05 | Rekap nilai reproducible (fondasi `ComputeNilaiRapor` + hash reproduksi) | P1 | 🔶 |
 | FR-AKD-06 | Kuesioner sikap + MAD | P2 | ⬜ |
 | FR-AKD-07 | Rapor 360 konfigurabel + versi | P1 | ⬜ |
 | FR-AKD-08 | Lencana "Si Paling" (**statis — disembunyikan, tidak dirender**) | P2 | ✅ |
