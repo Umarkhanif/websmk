@@ -685,6 +685,11 @@ func (s *Server) buildStudentPortal(ctx context.Context, doc map[string]any, she
 					placeholder := "{{" + k + "}}"
 					qText = strings.ReplaceAll(qText, placeholder, fmt.Sprintf("%v", v))
 				}
+			} else if strings.Contains(qText, "{{") {
+				// FR-CBT-09: no explicit vars -> derive stable per-student numbers.
+				for k, v := range state.StudentVars(dash.Student.ID) {
+					qText = strings.ReplaceAll(qText, "{{"+k+"}}", strconv.Itoa(v))
+				}
 			}
 		}
 		tag := strVal(qm, "kdCode")
