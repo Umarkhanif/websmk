@@ -297,7 +297,7 @@ Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum 
 | FR-AKD-01 | Presensi per kelas/tanggal | P0 | ✅ |
 | FR-AKD-02 | Izin/sakit ortu | P0 | ✅ |
 | FR-AKD-03 | Jurnal per slot | P0 | ✅ |
-| FR-AKD-04 | Daily quiz: pool, attempt unik | P1 | 🔶 |
+| FR-AKD-04 | Daily quiz: pool (bank soal), attempt unik di server | P1 | ✅ |
 | FR-AKD-05 | Rekap nilai reproducible (kartu portal siswa + hash reproduksi) | P1 | ✅ |
 | FR-AKD-06 | Kuesioner sikap + MAD (fondasi `AttitudeMAD`; UI menyusul) | P2 | 🔶 |
 | FR-AKD-07 | Rapor 360 konfigurabel + versi (halaman /admin/rapor, hash reproduksi) | P1 | ✅ |
