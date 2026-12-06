@@ -76,6 +76,32 @@ func (s *Server) hydrateAssignments(ctx context.Context, doc map[string]any) {
 	doc["assignments"] = list
 }
 
+// hydrateTaskSubmissions replaces doc["taskSubmissions"] with the shadow rows for
+// one student (studentAppID == user.StudentProfileID) when WESMK_DOMAIN_TASKS is
+// on. Scoping to a single student prevents leaking other students' submissions.
+// Empty or error falls back to the blob, which the builders already filter by id.
+func (s *Server) hydrateTaskSubmissions(ctx context.Context, doc map[string]any, studentAppID string) {
+	if !s.cfg.DomainTasks || s.storeDB == nil || studentAppID == "" {
+		return
+	}
+	rows, err := s.storeDB.ListTaskSubmissions(ctx)
+	if err != nil {
+		log.Printf("[tasks] dual-read submissions failed, fallback blob: %v", err)
+		return
+	}
+	list := make([]any, 0, len(rows))
+	for _, sub := range rows {
+		if sub.StudentID != studentAppID {
+			continue
+		}
+		list = append(list, sub.BlobRecord())
+	}
+	if len(list) == 0 {
+		return
+	}
+	doc["taskSubmissions"] = list
+}
+
 // loadOrSeedState reads the global state document from Postgres, seeding it
 // with the embedded default state if the database is empty.
 func (s *Server) loadOrSeedState(ctx context.Context) (map[string]any, error) {
@@ -322,6 +348,7 @@ func findStudentMap(doc map[string]any, studentID string) map[string]any {
 
 func (s *Server) buildStudentDashboard(ctx context.Context, doc map[string]any, shell ui.RoleShell, user *model.User) ui.StudentDashboard {
 	studentID := user.StudentProfileID
+	s.hydrateTaskSubmissions(ctx, doc, studentID)
 	stdMap := findStudentMap(doc, studentID)
 	student := parseStudentView(stdMap)
 	if profile := s.domainStudentProfile(ctx, user, studentID); profile != nil {
