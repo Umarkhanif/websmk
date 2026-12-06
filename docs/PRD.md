@@ -335,7 +335,7 @@ Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum 
 |---|---|---|---|
 | FR-PKL-01 | Mitra DUDI + geofence di tabel | P1 | 🔶 |
 | FR-PKL-02 | Check-in server-validated | P0 | ✅ |
-| FR-PKL-03 | Jurnal + foto nyata + approval | P1 | 🔶 |
+| FR-PKL-03 | Jurnal + foto (ID bukti) + approval DUDI | P1 | ✅ |
 | FR-PKL-04 | BKK lowongan + lamaran | P2 | ✅ |
 | FR-PKL-05 | Tracer study BMW | P2 | ✅ |
 | FR-PKL-06 | Konsultasi karier ortu–BK | P2 | ✅ |

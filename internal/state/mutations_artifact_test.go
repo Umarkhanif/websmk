@@ -37,7 +37,7 @@ func TestAddPklJournalRequiresStudentsOwnPlacement(t *testing.T) {
 		},
 	}
 
-	if err := AddPklJournal(doc, "std-1", "Splicing fiber", "", time.Now()); !errors.Is(err, ErrUnavailable) {
+	if err := AddPklJournal(doc, "std-1", "Splicing fiber", "", "", time.Now()); !errors.Is(err, ErrUnavailable) {
 		t.Fatalf("error = %v, want ErrUnavailable without a student placement", err)
 	}
 	if got := len(asList(doc["pklJournals"])); got != 0 {
@@ -51,7 +51,7 @@ func TestAddPklJournalDoesNotInventPhoto(t *testing.T) {
 		"pklPlacements": []any{map[string]any{"id": "pkl-1", "studentId": "std-1", "companyName": "PT A"}},
 	}
 
-	if err := AddPklJournal(doc, "std-1", "Splicing fiber", "Instalasi", time.Now()); err != nil {
+	if err := AddPklJournal(doc, "std-1", "Splicing fiber", "Instalasi", "", time.Now()); err != nil {
 		t.Fatalf("journal: %v", err)
 	}
 	entry := asMap(asList(doc["pklJournals"])[0])

@@ -1891,7 +1891,7 @@ func (s *Server) handleStudentPklJournalForm(w http.ResponseWriter, r *http.Requ
 		return
 	}
 	if err := s.mutateStateDoc(r.Context(), func(doc map[string]any) error {
-		return state.AddPklJournal(doc, studentID, r.FormValue("activity_title"), r.FormValue("competency"), time.Now())
+		return state.AddPklJournal(doc, studentID, r.FormValue("activity_title"), r.FormValue("competency"), r.FormValue("photo_blob_id"), time.Now())
 	}); err != nil {
 		redirectWithFlash(w, r, "/student/academic", "Perubahan gagal disimpan: "+err.Error(), "danger")
 		return

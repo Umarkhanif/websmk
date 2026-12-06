@@ -328,7 +328,7 @@ func AddPklCheckin(doc map[string]any, studentID string, lat, lng float64, now t
 }
 
 // AddPklJournal appends a daily PKL activity journal awaiting DUDI and teacher approval.
-func AddPklJournal(doc map[string]any, studentID, activityTitle, competency string, now time.Time) error {
+func AddPklJournal(doc map[string]any, studentID, activityTitle, competency, photoBlobID string, now time.Time) error {
 	student := findStudent(doc, studentID)
 	if student == nil || strings.TrimSpace(activityTitle) == "" {
 		return ErrInvalid
@@ -353,6 +353,7 @@ func AddPklJournal(doc map[string]any, studentID, activityTitle, competency stri
 		"date":               now.Format("2006-01-02"),
 		"activityTitle":      strings.TrimSpace(activityTitle),
 		"competencyLearned":  strings.TrimSpace(competency),
+		"photoBlobId":        strings.TrimSpace(photoBlobID),
 		"workPhotoUrl":       "",
 		"supervisorApproved": false,
 		"teacherApproved":    false,
