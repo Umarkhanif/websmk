@@ -31,6 +31,9 @@ type StudentOnboarding struct {
 	ParentPhone         string
 	StudentPasswordHash string
 	ParentPasswordHash  string
+	// ConsentVersion is the privacy policy version the parent accepted while
+	// the student was admitted.
+	ConsentVersion string
 }
 
 // CreateStudentWithAccounts creates the student account, parent account and
@@ -66,10 +69,10 @@ func (p *Postgres) CreateStudentWithAccounts(ctx context.Context, input StudentO
 
 	var parentProfileID string
 	if err := tx.QueryRow(ctx, `
-		INSERT INTO parent_profiles (user_id, phone_wa)
-		VALUES ($1, $2)
+		INSERT INTO parent_profiles (user_id, phone_wa, consent_version, consent_at)
+		VALUES ($1, $2, $3, CASE WHEN $3 = '' THEN NULL ELSE now() END)
 		RETURNING id::text
-	`, input.ParentUserID, phone).Scan(&parentProfileID); err != nil {
+	`, input.ParentUserID, phone, input.ConsentVersion).Scan(&parentProfileID); err != nil {
 		return fmt.Errorf("create parent profile: %w", err)
 	}
 

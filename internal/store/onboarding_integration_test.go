@@ -36,6 +36,7 @@ func TestCreateStudentWithAccounts(t *testing.T) {
 		ParentUserID: fmt.Sprintf("itest-usr-prt-%d", suffix), FullName: "Siswa Onboarding Uji",
 		NISN: nisn, ClassroomName: "X TKJ 1", MajorCode: "TKJ", ParentName: "Wali Onboarding Uji",
 		ParentPhone: phone, StudentPasswordHash: "student-hash", ParentPasswordHash: "parent-hash",
+		ConsentVersion: "2026-12-06",
 	}
 	t.Cleanup(func() {
 		_ = service.DeleteStudentOnboarding(context.Background(), input.StudentUserID, input.ParentUserID)
@@ -55,6 +56,17 @@ func TestCreateStudentWithAccounts(t *testing.T) {
 	profile, err := service.StudentProfile(ctx, input.StudentID)
 	if err != nil || profile.FullName != input.FullName || profile.ParentPhone != phone {
 		t.Fatalf("student profile = %+v, %v", profile, err)
+	}
+	var consentVersion string
+	var consentAt *time.Time
+	if err := pool.QueryRow(ctx, `
+		SELECT pp.consent_version, pp.consent_at FROM parent_profiles pp
+		JOIN users u ON u.id = pp.user_id WHERE u.identifier = $1
+	`, phone).Scan(&consentVersion, &consentAt); err != nil {
+		t.Fatalf("read consent: %v", err)
+	}
+	if consentVersion != input.ConsentVersion || consentAt == nil {
+		t.Fatalf("consent = %q / %v, want version and timestamp", consentVersion, consentAt)
 	}
 
 	duplicateNISN := input

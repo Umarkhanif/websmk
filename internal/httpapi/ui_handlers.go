@@ -181,6 +181,8 @@ func (s *Server) registerUIRoutes() {
 	s.mux.HandleFunc("POST /developer/bugs/update-status", s.handleDeveloperBugStatusForm)
 
 	// Contact & Bug Report Routes
+	s.mux.HandleFunc("GET /privacy", s.handlePrivacyPage)
+	s.mux.HandleFunc("GET /terms", s.handleTermsPage)
 	s.mux.HandleFunc("GET /contact", s.handleContactPage)
 	s.mux.HandleFunc("POST /contact/report-bug", s.handleContactReportBugForm)
 
@@ -2555,6 +2557,10 @@ func (s *Server) handleAdminAddStudentForm(w http.ResponseWriter, r *http.Reques
 		redirectWithFlash(w, r, "/admin/master-data", "Nomor WhatsApp wali tidak valid. Gunakan format 08xxxxxxxxxx.", "danger")
 		return
 	}
+	if r.FormValue("parent_consent") != "on" {
+		redirectWithFlash(w, r, "/admin/master-data", "Persetujuan wali atas Kebijakan Privasi versi "+ui.PolicyVersion+" wajib dicatat sebelum akun wali dibuat.", "danger")
+		return
+	}
 
 	studentPasswordHash, err := auth.HashPassword(initialPassword)
 	if err != nil {
@@ -2586,6 +2592,7 @@ func (s *Server) handleAdminAddStudentForm(w http.ResponseWriter, r *http.Reques
 		FullName: fullName, NISN: nisn, ClassroomID: classroomID, ClassroomName: classroom, MajorCode: majorCode,
 		ParentName: parentName, ParentPhone: parentPhone,
 		StudentPasswordHash: studentPasswordHash, ParentPasswordHash: parentPasswordHash,
+		ConsentVersion: ui.PolicyVersion,
 	}); err != nil {
 		redirectWithFlash(w, r, "/admin/master-data", "Siswa gagal ditambahkan: "+err.Error(), "danger")
 		return
@@ -2605,7 +2612,9 @@ func (s *Server) handleAdminAddStudentForm(w http.ResponseWriter, r *http.Reques
 	}
 
 	s.auditAccount(r.Context(), authVal, "account.create", studentUserID, "student", map[string]any{"student_id": studentID, "nisn": nisn})
-	s.auditAccount(r.Context(), authVal, "account.create", parentUserID, "parent", map[string]any{"student_id": studentID})
+	s.auditAccount(r.Context(), authVal, "account.create", parentUserID, "parent", map[string]any{
+		"student_id": studentID, "consent_version": ui.PolicyVersion,
+	})
 	redirectWithFlash(w, r, "/admin/master-data", "Siswa, akun login, dan akun wali berhasil dibuat. Siswa masuk dengan NISN + kata sandi awal; wali masuk lewat tautan WhatsApp.", "success")
 }
 
@@ -3479,6 +3488,14 @@ func (s *Server) handleDeveloperBugStatusForm(w http.ResponseWriter, r *http.Req
 }
 
 // Contact & Bug Report Handlers
+func (s *Server) handlePrivacyPage(w http.ResponseWriter, r *http.Request) {
+	renderComponent(w, r, http.StatusOK, pages.Privacy())
+}
+
+func (s *Server) handleTermsPage(w http.ResponseWriter, r *http.Request) {
+	renderComponent(w, r, http.StatusOK, pages.Terms())
+}
+
 func (s *Server) handleContactPage(w http.ResponseWriter, r *http.Request) {
 	authVal, loggedIn := currentAuth(r)
 	reporterName := ""

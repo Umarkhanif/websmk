@@ -277,7 +277,7 @@ func Contact(data ui.ContactPage) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "</div><div><h4>Tindak lanjut laporan</h4><p class=\"muted\" style=\"margin-top:4px;\">Setiap laporan dicatat dan diteruskan ke tim teknis sekolah. Kendala yang menghentikan ujian atau mengancam data siswa ditangani lebih dahulu.</p></div></section></div>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "</div><div><h4>Tindak lanjut laporan</h4><p class=\"muted\" style=\"margin-top:4px;\">Setiap laporan dicatat dan diteruskan ke tim teknis sekolah. Kendala yang menghentikan ujian atau mengancam data siswa ditangani lebih dahulu.</p><p class=\"muted\" style=\"margin-top:8px;\">Baca <a href=\"/privacy\">Kebijakan Privasi</a> dan <a href=\"/terms\">Syarat Layanan</a>.</p></div></section></div>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

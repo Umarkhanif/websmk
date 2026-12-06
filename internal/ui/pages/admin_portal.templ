@@ -587,6 +587,14 @@ templ AdminTuPortal(data ui.AdminTuPortalPage) {
 								<input class="input" type="password" name="student_password" minlength="8" autocomplete="new-password" required/>
 							</div>
 						</div>
+						<label class="field">
+							<span class="field-label">Persetujuan Wali</span>
+							<span class="muted">
+								<input type="checkbox" name="parent_consent" value="on" required/> Wali telah membaca dan menyetujui
+								<a href="/privacy" target="_blank" rel="noopener">Kebijakan Privasi</a> dan
+								<a href="/terms" target="_blank" rel="noopener">Syarat Layanan</a> versi { ui.PolicyVersion }.
+							</span>
+						</label>
 						if len(data.Classrooms) == 0 {
 							<button type="button" class="button button-primary" disabled>Simpan Siswa &amp; Buat Akun</button>
 						} else {
