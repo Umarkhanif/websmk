@@ -289,7 +289,7 @@ Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum 
 | FR-CBT-11 | Uji beban 1.000 sesi (load test env-gated; 1000 sesi < 100ms) | P0 | ✅ |
 | FR-CBT-12 | Timer mulai saat sesi dimulai | P0 | ✅ |
 | FR-CBT-13 | Menu ujian hanya saat ada jadwal | P1 | ✅ |
-| FR-CBT-14 | Ujian susulan/remedial: jadwal baru, alasan, batas, kebijakan nilai dipakai (fondasi `ScheduleResitExam`; UI menyusul) | P1 | 🔶 |
+| FR-CBT-14 | Ujian susulan/remedial: jadwal baru, alasan, batas, kebijakan nilai dipakai (form guru) | P1 | ✅ |
 
 ### 8.5 Akademik
 | ID | Kebutuhan | Pri | Status |

@@ -112,6 +112,7 @@ func (s *Server) registerUIRoutes() {
 	s.mux.HandleFunc("GET /teacher", s.handleTeacherRedirect)
 	s.mux.HandleFunc("GET /teacher/{tab}", s.handleTeacherPage)
 	s.mux.HandleFunc("GET /teacher/exam-control/proctor", s.handleTeacherProctorFragment)
+	s.mux.HandleFunc("POST /teacher/resit-schedule", s.handleTeacherResitForm)
 	s.mux.HandleFunc("POST /teacher/alert-piket", s.handleTeacherAlertPiketForm)
 	s.mux.HandleFunc("POST /teacher/journal", s.handleTeacherJournalForm)
 	s.mux.HandleFunc("POST /teacher/task/grade", s.handleTeacherTaskGradeForm)
@@ -2223,6 +2224,25 @@ func (s *Server) handleTeacherProctorFragment(w http.ResponseWriter, r *http.Req
 	shell := s.buildRoleShell(r.Context(), authVal, "exam-control", "", "")
 	data := s.buildTeacherPortal(r.Context(), doc, shell, authVal.user, "exam-control", "")
 	renderComponent(w, r, http.StatusOK, pages.ProctorTable(data.ProctorStudents, data.Shell.CSRFToken))
+}
+
+// handleTeacherResitForm schedules a remedial/supplementary exam (FR-CBT-14).
+func (s *Server) handleTeacherResitForm(w http.ResponseWriter, r *http.Request) {
+	_, ok := requireWebRole(w, r, "teacher")
+	if !ok {
+		return
+	}
+	_ = r.ParseForm()
+	maxAttempts, _ := strconv.Atoi(r.FormValue("max_attempts"))
+	if err := s.mutateStateDoc(r.Context(), func(doc map[string]any) error {
+		_, err := state.ScheduleResitExam(doc, r.FormValue("student_id"), r.FormValue("subject_id"),
+			r.FormValue("reason"), r.FormValue("grading_policy"), maxAttempts, time.Now())
+		return err
+	}); err != nil {
+		redirectWithFlash(w, r, "/teacher/exam-control", "Jadwal susulan gagal: "+err.Error(), "danger")
+		return
+	}
+	redirectWithFlash(w, r, "/teacher/exam-control", "Jadwal ujian susulan/remedial tersimpan.", "success")
 }
 
 func (s *Server) handleTeacherPage(w http.ResponseWriter, r *http.Request) {

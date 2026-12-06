@@ -421,6 +421,28 @@ templ TeacherPortal(data ui.TeacherPortalPage) {
 				<div hx-get="/teacher/exam-control/proctor" hx-trigger="load, every 5s" hx-swap="innerHTML" data-proctor-poll>
 					@ProctorTable(data.ProctorStudents, data.Shell.CSRFToken)
 				</div>
+
+				<section class="card form-stack">
+					<div class="stat-card-head">
+						<div>
+							<span class="eyebrow">Ujian Susulan / Remedial</span>
+							<h3>Jadwalkan Ujian Ulang</h3>
+						</div>
+					</div>
+					<form method="post" action="/teacher/resit-schedule" class="form-stack">
+						<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
+						<div class="form-row">
+							<div class="field"><label class="field-label">ID Siswa</label><input class="input" name="student_id" required/></div>
+							<div class="field"><label class="field-label">Mata Pelajaran</label><input class="input" name="subject_id" required/></div>
+						</div>
+						<div class="field"><label class="field-label">Alasan</label><input class="input" name="reason" placeholder="mis. tidak hadir karena sakit" required/></div>
+						<div class="form-row">
+							<div class="field"><label class="field-label">Kebijakan Nilai</label><input class="input" name="grading_policy" placeholder="mis. nilai maksimal 80" required/></div>
+							<div class="field"><label class="field-label">Batas Percobaan</label><input class="input" type="number" name="max_attempts" value="1" min="1"/></div>
+						</div>
+						<button type="submit" class="button button-primary">Jadwalkan Susulan</button>
+					</form>
+				</section>
 			</section>
 
 			<!-- Audit Trail Table for Exam Resets -->
