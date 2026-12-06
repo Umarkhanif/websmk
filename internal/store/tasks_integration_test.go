@@ -86,6 +86,42 @@ func TestTaskCutoverShadow(t *testing.T) {
 		t.Fatalf("submission not shadowed: %q / %q / %d", fileName, blobID, fileSize)
 	}
 
+	// Dual-read: assignments come back blob-shaped for any role.
+	assignments, err := p.ListAssignments(ctx)
+	if err != nil {
+		t.Fatalf("list assignments: %v", err)
+	}
+	found := false
+	for _, a := range assignments {
+		if a.AppID == "asg-itest-1" {
+			found = true
+			if rec := a.BlobRecord(); rec["className"] != "X TKJ 1" || rec["dueDate"] != "2026-12-30" {
+				t.Fatalf("assignment blob record wrong: %+v", rec)
+			}
+		}
+	}
+	if !found {
+		t.Fatalf("ListAssignments missing the shadowed assignment")
+	}
+
+	// Submissions read back with the student app_id (not the table UUID).
+	subs, err := p.ListTaskSubmissions(ctx)
+	if err != nil {
+		t.Fatalf("list submissions: %v", err)
+	}
+	matched := false
+	for _, sub := range subs {
+		if sub.AppID == "tsk-itest-1" {
+			matched = true
+			if sub.StudentID != studentAppID {
+				t.Fatalf("submission student_id = %q, want app_id %q", sub.StudentID, studentAppID)
+			}
+		}
+	}
+	if !matched {
+		t.Fatalf("ListTaskSubmissions missing the shadowed submission")
+	}
+
 	// Idempotent: a second sync must not create a duplicate row.
 	if err := p.SyncDomainFromState(ctx, doc); err != nil {
 		t.Fatalf("sync 2: %v", err)

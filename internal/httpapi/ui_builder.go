@@ -47,9 +47,33 @@ func (s *Server) loadStateForRole(ctx context.Context, role string) (map[string]
 		return nil, err
 	}
 	if state.IsStaffRole(role) && role != "headmaster" {
-		return state.StaffView(doc, role), nil
+		doc = state.StaffView(doc, role)
 	}
+	s.hydrateAssignments(ctx, doc)
 	return doc, nil
+}
+
+// hydrateAssignments replaces doc["assignments"] with the shadow table rows when
+// WESMK_DOMAIN_TASKS is on and the table is non-empty. Assignments carry no
+// student PII, so this is safe for every role. Task submissions stay on the blob
+// until scope-aware hydration lands. Any error falls back to the blob.
+func (s *Server) hydrateAssignments(ctx context.Context, doc map[string]any) {
+	if !s.cfg.DomainTasks || s.storeDB == nil {
+		return
+	}
+	rows, err := s.storeDB.ListAssignments(ctx)
+	if err != nil {
+		log.Printf("[tasks] dual-read assignments failed, fallback blob: %v", err)
+		return
+	}
+	if len(rows) == 0 {
+		return
+	}
+	list := make([]any, 0, len(rows))
+	for _, a := range rows {
+		list = append(list, a.BlobRecord())
+	}
+	doc["assignments"] = list
 }
 
 // loadOrSeedState reads the global state document from Postgres, seeding it
