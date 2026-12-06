@@ -150,3 +150,22 @@ func TestGenerateMonthlyInvoicesRejectsBadPeriod(t *testing.T) {
 		t.Fatalf("error = %v, want ErrInvalid", err)
 	}
 }
+
+func TestDueRemindersWindow(t *testing.T) {
+	now := time.Date(2026, 12, 6, 8, 0, 0, 0, time.UTC)
+	doc := map[string]any{
+		"students": []any{map[string]any{"id": "std-1", "fullName": "Budi", "parentPhone": "0812"}},
+		"invoices": []any{
+			map[string]any{"id": "inv-a", "studentId": "std-1", "studentName": "Budi", "status": "UNPAID", "dueDate": "2026-12-07"},
+			map[string]any{"id": "inv-b", "studentId": "std-1", "studentName": "Budi", "status": "UNPAID", "dueDate": "2026-12-20"},
+			map[string]any{"id": "inv-c", "studentId": "std-1", "studentName": "Budi", "status": "PAID", "dueDate": "2026-12-07"},
+		},
+	}
+	got := DueReminders(doc, now)
+	if len(got) != 1 || got[0].InvoiceID != "inv-a" {
+		t.Fatalf("got %+v, want only inv-a in the H-3..H+7 window", got)
+	}
+	if got[0].Phone != "0812" {
+		t.Fatalf("phone = %q, want parent phone", got[0].Phone)
+	}
+}

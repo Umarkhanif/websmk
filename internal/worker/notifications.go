@@ -2,10 +2,12 @@ package worker
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"log"
 	"time"
 
+	"wesmk/internal/state"
 	"wesmk/internal/store"
 )
 
@@ -22,11 +24,16 @@ type NotificationWorker struct {
 // Run sweeps due jobs, then blocks for a signal or the sweep interval.
 func (w *NotificationWorker) Run(ctx context.Context) {
 	log.Printf("[worker] notification worker started")
+	lastReminder := time.Time{}
 	for {
 		if ctx.Err() != nil {
 			return
 		}
 		w.ProcessDue(ctx)
+		if time.Since(lastReminder) >= 24*time.Hour {
+			lastReminder = time.Now()
+			w.EnqueueDueReminders(ctx)
+		}
 		id, err := w.Cache.WaitNotification(ctx, 5*time.Second)
 		if err != nil {
 			if errors.Is(err, context.Canceled) || ctx.Err() != nil {
@@ -82,4 +89,68 @@ func (w *NotificationWorker) ProcessOne(ctx context.Context, id string) bool {
 		log.Printf("[worker] dead-letter %s after %d attempts: %v", id, job.Attempts+1, sendErr)
 	}
 	return false
+}
+
+// EnqueueDueReminders enqueues SPP reminders in the H-3..H+7 window once per
+// day, respecting WhatsApp consent (FR-FIN-08). Each reminded invoice is marked
+// so a rerun the same day does not resend.
+func (w *NotificationWorker) EnqueueDueReminders(ctx context.Context) {
+	raw, err := w.Store.GetState(ctx)
+	if err != nil || len(raw) == 0 {
+		return
+	}
+	var doc map[string]any
+	if err := json.Unmarshal(raw, &doc); err != nil {
+		return
+	}
+	reminders := state.DueReminders(doc, time.Now())
+	if len(reminders) == 0 {
+		return
+	}
+	wib := time.FixedZone("WIB", 7*3600)
+	today := time.Now().In(wib).Format("2006-01-02")
+	changed := false
+	queued := 0
+	for _, r := range reminders {
+		contact, ok, cErr := w.Store.ParentWAContact(ctx, r.StudentID)
+		if cErr != nil || !ok || !contact.WAAllowed() {
+			continue
+		}
+		jobID, qErr := w.Store.EnqueueOutgoingNotification(ctx, contact.Phone, r.Message)
+		if qErr != nil {
+			log.Printf("[reminder] enqueue %s: %v", r.InvoiceID, qErr)
+			continue
+		}
+		markInvoiceReminded(doc, r.InvoiceID, today)
+		changed = true
+		queued++
+		if sErr := w.Cache.SignalNotification(ctx, jobID); sErr != nil {
+			log.Printf("[reminder] signal %s: %v", jobID, sErr)
+		}
+	}
+	if changed {
+		if pErr := w.Store.PutState(ctx, mustJSON(doc)); pErr != nil {
+			log.Printf("[reminder] persist: %v", pErr)
+		}
+	}
+	log.Printf("[reminder] queued %d SPP reminders", queued)
+}
+
+func markInvoiceReminded(doc map[string]any, invoiceID, today string) {
+	list, _ := doc["invoices"].([]any)
+	for _, item := range list {
+		inv, _ := item.(map[string]any)
+		if inv == nil {
+			continue
+		}
+		id, _ := inv["id"].(string)
+		if id == invoiceID {
+			inv["lastReminderAt"] = today
+		}
+	}
+}
+
+func mustJSON(v any) []byte {
+	b, _ := json.Marshal(v)
+	return b
 }

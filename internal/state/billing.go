@@ -248,3 +248,55 @@ func orDash(value string) string {
 	}
 	return value
 }
+
+// DueReminder is one automated SPP reminder to enqueue (FR-FIN-08).
+type DueReminder struct {
+	InvoiceID   string
+	StudentID   string
+	StudentName string
+	Phone       string
+	Message     string
+}
+
+// DueReminders returns the reminders due in the H-3..H+7 window for UNPAID
+// invoices not yet reminded today. The caller checks WhatsApp consent and
+// enqueues; this function only reads the document and never sends.
+func DueReminders(doc map[string]any, now time.Time) []DueReminder {
+	wib := time.FixedZone("WIB", 7*3600)
+	today := now.In(wib).Format("2006-01-02")
+	lower := now.In(wib).AddDate(0, 0, -7).Format("2006-01-02")
+	upper := now.In(wib).AddDate(0, 0, 3).Format("2006-01-02")
+
+	out := make([]DueReminder, 0)
+	for _, item := range asList(doc["invoices"]) {
+		inv := asMap(item)
+		if inv == nil || text(inv["status"]) != "UNPAID" {
+			continue
+		}
+		due := text(inv["dueDate"])
+		if due == "" || due < lower || due > upper {
+			continue
+		}
+		if text(inv["lastReminderAt"]) == today {
+			continue
+		}
+		studentID := text(inv["studentId"])
+		student := findStudent(doc, studentID)
+		phone := ""
+		name := text(inv["studentName"])
+		if student != nil {
+			phone = text(student["parentPhone"])
+			if name == "" {
+				name = text(student["fullName"])
+			}
+		}
+		out = append(out, DueReminder{
+			InvoiceID:   recordID(inv["id"]),
+			StudentID:   studentID,
+			StudentName: name,
+			Phone:       phone,
+			Message:     "Pengingat SPP " + name + " jatuh tempo " + due + ". Mohon selesaikan pembayaran. Terima kasih.",
+		})
+	}
+	return out
+}
