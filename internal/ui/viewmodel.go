@@ -267,6 +267,7 @@ func NavFor(role string) []NavItem {
 			{ID: "roadmap", Label: "Biaya SPP", ShortLabel: "Biaya SPP", Icon: "trending", Href: "/parent/roadmap"},
 			{ID: "future-plan", Label: "Konsultasi Karir", ShortLabel: "Karir", Icon: "compass", Href: "/parent/future-plan"},
 			{ID: "services", Label: "Izin & Layanan", ShortLabel: "Layanan", Icon: "wallet", Href: "/parent/services"},
+			{ID: "inbox", Label: "Kotak Masuk", ShortLabel: "Inbox", Icon: "mail", Href: "/inbox"},
 		}
 	case "treasurer":
 		return []NavItem{

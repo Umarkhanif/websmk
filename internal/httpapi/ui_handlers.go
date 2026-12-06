@@ -200,6 +200,7 @@ func (s *Server) registerUIRoutes() {
 	// Root entrypoint
 	s.mux.HandleFunc("/", s.handleRootUI)
 	s.mux.HandleFunc("GET /audit", s.handleAuditPage)
+	s.mux.HandleFunc("GET /inbox", s.handleInboxPage)
 }
 
 func renderInternalError(w http.ResponseWriter, _ *http.Request) {
@@ -3801,6 +3802,28 @@ func (s *Server) handleAuditPage(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	renderComponent(w, r, http.StatusOK, layout.Base(shell, pages.Audit(ui.AuditPage{Shell: shell, Entries: entries})))
+}
+
+// handleInboxPage shows the in-app notification inbox for the current user's
+// linked phone (FR-OPS-04). Staff without a linked phone see an empty inbox.
+func (s *Server) handleInboxPage(w http.ResponseWriter, r *http.Request) {
+	authVal, ok := currentAuth(r)
+	if !ok {
+		http.Redirect(w, r, "/login", http.StatusSeeOther)
+		return
+	}
+	shell := s.buildRoleShell(r.Context(), authVal, "inbox", r.URL.Query().Get("flash"), r.URL.Query().Get("kind"))
+	entries := make([]ui.InboxEntryView, 0)
+	if s.storeDB != nil && authVal.user.StudentProfileID != "" {
+		if contact, found, err := s.storeDB.ParentWAContact(r.Context(), authVal.user.StudentProfileID); err == nil && found {
+			if rows, err := s.storeDB.ListNotificationsByPhone(r.Context(), contact.Phone, 50); err == nil {
+				for _, e := range rows {
+					entries = append(entries, ui.InboxEntryView{Message: e.Message, Status: e.Status, CreatedAt: e.CreatedAt})
+				}
+			}
+		}
+	}
+	renderComponent(w, r, http.StatusOK, layout.Base(shell, pages.Inbox(ui.InboxPage{Shell: shell, Entries: entries})))
 }
 
 func (s *Server) handleDeveloperBugStatusForm(w http.ResponseWriter, r *http.Request) {

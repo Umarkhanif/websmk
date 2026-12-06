@@ -117,3 +117,38 @@ func (p *Postgres) NotificationStatus(ctx context.Context, id string) (string, i
 	`, id).Scan(&status, &attempts, &errMessage)
 	return status, attempts, errMessage, err
 }
+
+// NotificationEntry is one inbox row for a phone (FR-OPS-04).
+type NotificationEntry struct {
+	Message   string
+	Status    string
+	CreatedAt string
+}
+
+// ListNotificationsByPhone returns recent notifications sent to a phone.
+func (p *Postgres) ListNotificationsByPhone(ctx context.Context, phone string, limit int) ([]NotificationEntry, error) {
+	if limit <= 0 || limit > 200 {
+		limit = 50
+	}
+	rows, err := p.pool.Query(ctx, `
+		SELECT COALESCE(payload->>'message', ''), status,
+		       to_char(created_at AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI')
+		FROM notification_queues
+		WHERE payload->>'phone' = $1
+		ORDER BY created_at DESC
+		LIMIT $2
+	`, phone, limit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := make([]NotificationEntry, 0)
+	for rows.Next() {
+		var e NotificationEntry
+		if err := rows.Scan(&e.Message, &e.Status, &e.CreatedAt); err != nil {
+			return nil, err
+		}
+		out = append(out, e)
+	}
+	return out, rows.Err()
+}

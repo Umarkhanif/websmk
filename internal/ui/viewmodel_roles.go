@@ -528,6 +528,19 @@ type AuditPage struct {
 	Entries []AuditEntryView
 }
 
+// InboxEntryView is one notification in the in-app inbox (FR-OPS-04).
+type InboxEntryView struct {
+	Message   string
+	Status    string
+	CreatedAt string
+}
+
+// InboxPage backs the /inbox page.
+type InboxPage struct {
+	Shell   RoleShell
+	Entries []InboxEntryView
+}
+
 type TeacherPortalPage struct {
 	Shell            RoleShell
 	Tab              string

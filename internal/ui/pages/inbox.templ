@@ -1,0 +1,42 @@
+package pages
+
+import (
+	"strconv"
+
+	"wesmk/internal/ui"
+)
+
+templ Inbox(data ui.InboxPage) {
+	<div class="page-stack">
+		<section class="card form-stack">
+			<div class="stat-card-head">
+				<div>
+					<span class="eyebrow">Kotak Masuk</span>
+					<h2>Notifikasi WhatsApp</h2>
+				</div>
+				<span class="badge badge-teal">{ strconv.Itoa(len(data.Entries)) } pesan</span>
+			</div>
+			<p class="muted">Notifikasi terkirim ke nomor WhatsApp yang terhubung dengan akun wali.</p>
+			if len(data.Entries) == 0 {
+				<div class="info-strip">
+					<p class="muted">Belum ada notifikasi. Nomor WhatsApp wali belum terhubung atau belum ada pesan terkirim.</p>
+				</div>
+			} else {
+				<div class="table-wrap" tabindex="0" role="region" aria-label="Daftar notifikasi">
+					<table class="data-table">
+						<thead><tr><th>Waktu</th><th>Pesan</th><th>Status</th></tr></thead>
+						<tbody>
+							for _, e := range data.Entries {
+								<tr>
+									<td class="mono">{ e.CreatedAt }</td>
+									<td>{ e.Message }</td>
+									<td><span class="badge badge-neutral">{ e.Status }</span></td>
+								</tr>
+							}
+						</tbody>
+					</table>
+				</div>
+			}
+		</section>
+	</div>
+}

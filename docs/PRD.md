@@ -365,7 +365,7 @@ Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum 
 | FR-OPS-01 | Backup harian + restore drill | P0 | ✅ |
 | FR-OPS-02 | Monitoring + alert | P0 | 🔶 |
 | FR-OPS-03 | Produksi tidak men-seed demo | P0 | ✅ |
-| FR-OPS-04 | Inbox notifikasi in-app | P1 | ⬜ |
+| FR-OPS-04 | Inbox notifikasi in-app | P1 | ✅ |
 | FR-OPS-05 | Audit viewer admin/kepsek | P1 | ✅ |
 | FR-OPS-06 | Mutasi lintas fitur lewat fungsi domain dengan ID (bukan string nama); kontrak §11.4 | P0 | ⬜ |
 | FR-OPS-07 | Consent WhatsApp (opt-in/opt-out) + handshake nomor; antrean menghormati status | P0 | ✅ |
