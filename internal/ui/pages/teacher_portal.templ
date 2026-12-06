@@ -472,6 +472,23 @@ templ TeacherPortal(data ui.TeacherPortalPage) {
 						<button type="submit" class="button button-primary">Jadwalkan Susulan</button>
 					</form>
 				</section>
+
+				<section class="card form-stack">
+					<div class="stat-card-head">
+						<div>
+							<span class="eyebrow">Draf AI Esai</span>
+							<h3>Bantu Penilaian Esai (Draf)</h3>
+						</div>
+					</div>
+					<p class="muted">Draf AI bukan nilai final. Guru wajib meninjau dan menyahkan sendiri.</p>
+					<form method="post" action="/teacher/essay-draft" class="form-stack">
+						<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
+						<div class="field"><label class="field-label">ID Siswa</label><input class="input" name="student_id" required/></div>
+						<div class="field"><label class="field-label">Soal</label><input class="input" name="question" required/></div>
+						<div class="field"><label class="field-label">Jawaban Siswa</label><textarea class="input" name="answer" rows="4" required></textarea></div>
+						<button type="submit" class="button button-primary">Buat Draf AI</button>
+					</form>
+				</section>
 			</section>
 
 			<!-- Audit Trail Table for Exam Resets -->

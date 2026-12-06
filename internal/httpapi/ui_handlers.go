@@ -115,6 +115,7 @@ func (s *Server) registerUIRoutes() {
 	s.mux.HandleFunc("POST /teacher/resit-schedule", s.handleTeacherResitForm)
 	s.mux.HandleFunc("POST /teacher/impact-note", s.handleTeacherImpactNoteForm)
 	s.mux.HandleFunc("POST /teacher/attitude-survey", s.handleTeacherAttitudeSurveyForm)
+	s.mux.HandleFunc("POST /teacher/essay-draft", s.handleTeacherEssayDraftForm)
 	s.mux.HandleFunc("POST /headmaster/impact-note/review", s.handleHeadmasterImpactReviewForm)
 	s.mux.HandleFunc("POST /teacher/alert-piket", s.handleTeacherAlertPiketForm)
 	s.mux.HandleFunc("POST /teacher/journal", s.handleTeacherJournalForm)
@@ -2306,6 +2307,40 @@ func (s *Server) handleTeacherAttitudeSurveyForm(w http.ResponseWriter, r *http.
 		return
 	}
 	redirectWithFlash(w, r, "/teacher/classroom", fmt.Sprintf("Kuesioner tersimpan. MAD=%.2f (mean=%.2f).", stats.MAD, stats.Mean), "success")
+}
+
+// handleTeacherEssayDraftForm generates an AI draft for an essay (FR-CBT-06).
+// The draft is never final; the teacher reviews and finalizes the grade.
+func (s *Server) handleTeacherEssayDraftForm(w http.ResponseWriter, r *http.Request) {
+	_, ok := requireWebRole(w, r, "teacher")
+	if !ok {
+		return
+	}
+	_ = r.ParseForm()
+	studentID := strings.TrimSpace(r.FormValue("student_id"))
+	question := strings.TrimSpace(r.FormValue("question"))
+	answer := strings.TrimSpace(r.FormValue("answer"))
+	if studentID == "" || question == "" || answer == "" {
+		redirectWithFlash(w, r, "/teacher/exam-control", "ID siswa, soal, dan jawaban wajib diisi.", "danger")
+		return
+	}
+	if s.aiClient == nil || !s.aiClient.Enabled() {
+		redirectWithFlash(w, r, "/teacher/exam-control", "AI belum dikonfigurasi (WESMK_AI_API_KEY).", "danger")
+		return
+	}
+	prompt := "Nilai jawaban esai berikut secara objektif dengan rubrik. Soal: " + question + "\nJawaban: " + answer
+	draft, err := s.aiClient.Analyze(r.Context(), "essay", prompt)
+	if err != nil || strings.TrimSpace(draft) == "" {
+		redirectWithFlash(w, r, "/teacher/exam-control", "Draf AI gagal dibuat.", "danger")
+		return
+	}
+	if err := s.mutateStateDoc(r.Context(), func(doc map[string]any) error {
+		return state.SaveEssayDraft(doc, studentID, question, answer, draft, time.Now())
+	}); err != nil {
+		redirectWithFlash(w, r, "/teacher/exam-control", "Gagal menyimpan draf: "+err.Error(), "danger")
+		return
+	}
+	redirectWithFlash(w, r, "/teacher/exam-control", "Draf AI tersimpan (bukan nilai final). Silakan tinjau dan sahkan.", "success")
 }
 
 // handleHeadmasterImpactReviewForm marks a teacher note as reviewed (FR-TCH-05).
