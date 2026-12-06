@@ -328,7 +328,7 @@ Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum 
 | FR-PKT-02 | Penugasan inval + poin | P1 | ✅ |
 | FR-PKT-03 | Log gerbang tervalidasi NISN (**hash QR masih palsu**) | P1 | 🔶 |
 | FR-PKT-04 | Alert otomatis 15 menit | P2 | ⬜ |
-| FR-PKT-05 | Riwayat keterlambatan & izin keluar | P1 | ⬜ |
+| FR-PKT-05 | Riwayat keterlambatan & izin keluar | P1 | ✅ |
 
 ### 8.8 PKL, BKK, karier
 | ID | Kebutuhan | Pri | Status |
