@@ -255,7 +255,7 @@ Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum 
 ### 8.3 Keuangan
 | ID | Kebutuhan | Pri | Status |
 |---|---|---|---|
-| FR-FIN-01 | Tagihan bulanan otomatis + diskon | P1 | 🔶 |
+| FR-FIN-01 | Tagihan bulanan otomatis + diskon | P1 | ✅ |
 | FR-FIN-02 | VA: intent + callback HMAC + idempoten | P0 | ✅ |
 | FR-FIN-03 | Rekonsiliasi harian + alert | P1 | ⬜ |
 | FR-FIN-04 | Kas tunai PIN + kwitansi | P0 | ✅ |
