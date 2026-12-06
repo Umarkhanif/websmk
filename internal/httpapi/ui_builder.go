@@ -950,9 +950,17 @@ func (s *Server) buildStudentPortal(ctx context.Context, doc map[string]any, she
 		pklJournals[i].ApprovalToken = pklApprovalToken(s.cfg.ReceiptSecret, pklJournals[i].ID)
 	}
 
+	recap := state.ComputeNilaiRapor(doc, dash.Student.ID)
+	nilaiRows := make([]ui.NilaiRowView, 0, len(recap.Components))
+	for _, c := range recap.Components {
+		nilaiRows = append(nilaiRows, ui.NilaiRowView{Kind: c.Kind, Score: c.Score, Date: c.SubmittedAt})
+	}
+
 	return ui.StudentPortalPage{
 		Shell:                  shell,
 		WeeklySchedule:         s.schedulesForClass(ctx, dash.Student.ClassroomName),
+		NilaiRows:              nilaiRows,
+		NilaiHash:              recap.ReproHash,
 		Tab:                    tab,
 		Student:                dash.Student,
 		CbtScore:               cbtScore,

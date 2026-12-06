@@ -12,6 +12,31 @@ import (
 templ StudentPortal(data ui.StudentPortalPage) {
 	<div class="page-stack">
 		if data.Tab == "classroom" {
+			if len(data.NilaiRows) > 0 {
+				<section class="card form-stack">
+					<div class="stat-card-head">
+						<div>
+							<span class="eyebrow">Rekap Nilai Reproducible</span>
+							<h3>Riwayat Ujian &amp; Kuis</h3>
+						</div>
+						<span class="badge badge-teal mono" title="Hash reproduksi">{ data.NilaiHash }</span>
+					</div>
+					<div class="table-wrap" tabindex="0" role="region" aria-label="Rekap nilai">
+						<table class="data-table">
+							<thead><tr><th>Jenis</th><th>Nilai</th><th>Waktu</th></tr></thead>
+							<tbody>
+								for _, n := range data.NilaiRows {
+									<tr>
+										<td><span class="badge badge-neutral">{ n.Kind }</span></td>
+										<td class="mono">{ strconv.Itoa(n.Score) }</td>
+										<td class="mono">{ n.Date }</td>
+									</tr>
+								}
+							</tbody>
+						</table>
+					</div>
+				</section>
+			}
 			if len(data.WeeklySchedule) > 0 {
 				<section class="card form-stack">
 					<div class="stat-card-head">

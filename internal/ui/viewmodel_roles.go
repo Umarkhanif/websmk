@@ -392,6 +392,8 @@ type StudentPortalPage struct {
 	Quiz                   QuizView
 	QuizQuestions          []QuizQuestionView
 	WeeklySchedule         []ScheduleView
+	NilaiRows              []NilaiRowView
+	NilaiHash              string
 	ReflectionLevel        string
 	ReflectionComplaint    string
 	ExamQuestions          []ExamQuestionView
@@ -511,6 +513,13 @@ type FeeTariffView struct {
 type ClassOptionView struct {
 	ID   string
 	Name string
+}
+
+// NilaiRowView is one reproducible score component shown to a student.
+type NilaiRowView struct {
+	Kind    string
+	Score   int
+	Date    string
 }
 
 // AuditEntryView is one row in the admin/headmaster audit viewer (FR-OPS-05).
