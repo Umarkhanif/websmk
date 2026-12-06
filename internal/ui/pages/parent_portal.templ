@@ -9,6 +9,20 @@ import (
 
 templ ParentPortal(data ui.ParentPortalPage) {
 	<div class="page-stack">
+		if len(data.Children) > 1 {
+			<section class="card form-stack">
+				<span class="eyebrow">Pilih Anak</span>
+				<div class="leader-actions">
+					for _, c := range data.Children {
+						if c.ID == data.Student.ID {
+							<span class="badge badge-teal">{ c.Name }</span>
+						} else {
+							<a class="button button-secondary button-small" href={ "/parent/dashboard?child=" + c.ID }>{ c.Name }</a>
+						}
+					}
+				</div>
+			</section>
+		}
 		<section class="identity-card">
 			<div class="identity-main">
 				<span class="avatar avatar-lg">{ ui.Initials(data.Student.FullName) }</span>

@@ -1971,7 +1971,19 @@ func (s *Server) handleParentPage(w http.ResponseWriter, r *http.Request) {
 	}
 	doc, _ := s.loadOrSeedState(r.Context())
 	shell := s.buildRoleShell(r.Context(), authVal, tab, r.URL.Query().Get("flash"), r.URL.Query().Get("kind"))
-	data := s.buildParentPortal(r.Context(), doc, shell, authVal.user, tab)
+	user := authVal.user
+	// FR-IDN-02: a parent may follow several children; switch the active child.
+	if childID := strings.TrimSpace(r.URL.Query().Get("child")); childID != "" {
+		for _, c := range state.ChildrenOfParent(doc, authVal.user.ID) {
+			if c == childID {
+				u := *authVal.user
+				u.StudentProfileID = childID
+				user = &u
+				break
+			}
+		}
+	}
+	data := s.buildParentPortal(r.Context(), doc, shell, user, tab)
 	renderComponent(w, r, http.StatusOK, layout.Base(shell, pages.ParentPortal(data)))
 }
 

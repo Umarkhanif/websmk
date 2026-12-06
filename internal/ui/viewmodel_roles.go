@@ -469,6 +469,13 @@ type ParentPortalPage struct {
 	Leaves                 []ParentLeaveView
 	Roadmap                RoadmapView
 	WeeklySchedule         []ScheduleView
+	Children               []ChildOptionView
+}
+
+// ChildOptionView is one child linked to a parent account.
+type ChildOptionView struct {
+	ID   string
+	Name string
 }
 
 // RoadmapView is the data-driven cost plan (FR-FIN-17). Available is false when

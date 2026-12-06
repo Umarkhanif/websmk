@@ -1084,7 +1084,24 @@ func (s *Server) buildParentPortal(ctx context.Context, doc map[string]any, shel
 		Leaves:                 leaves,
 		Roadmap:                computeRoadmap(doc, sp.Student, invs, sp.TotalExpense),
 		WeeklySchedule:         sp.WeeklySchedule,
+		Children:               s.parentChildrenView(doc, user.ID),
 	}
+}
+
+// parentChildrenView lists the children linked to a parent account.
+func (s *Server) parentChildrenView(doc map[string]any, parentUserID string) []ui.ChildOptionView {
+	ids := state.ChildrenOfParent(doc, parentUserID)
+	out := make([]ui.ChildOptionView, 0, len(ids))
+	for _, id := range ids {
+		name := id
+		if st := findStudentMap(doc, id); st != nil {
+			if n := strVal(st, "fullName"); n != "" {
+				name = n
+			}
+		}
+		out = append(out, ui.ChildOptionView{ID: id, Name: name})
+	}
+	return out
 }
 
 // computeRoadmap builds the data-driven cost plan (FR-FIN-17). It uses the
