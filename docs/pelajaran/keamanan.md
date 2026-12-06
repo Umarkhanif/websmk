@@ -87,3 +87,9 @@ Masalah: `POST /student/pkl/checkin` mengirim 0,0 lalu server mengganti dengan k
 Penyebab: jalur tulis memakai nilai contoh agar demo selalu "berhasil".
 Perbaikan: endpoint membaca `lat`/`lng` asli dari browser, menolak koordinat kosong/di luar rentang, memakai penempatan milik siswa (ambigu = `ErrUnavailable`), menghitung jarak di server, tidak mengklaim EXIF/selfie; `pklAttendanceLogs` dihapus dari `MergeOwned`.
 Verifikasi: test koordinat kosong, dalam/luar radius, penempatan siswa, ambigu, dan merge klien ditolak; `go vet ./...` dan `go test ./...` hijau.
+
+## 2026-12-06 — dua intent bayar berbagi ID
+Masalah: dua intent yang dibuat pada nanodetik yang sama memakai `pi-<UnixNano>` yang identik, sehingga callback kedua menemukan intent pertama dan bisa dianggap "sudah dibayar".
+Penyebab: ID intent hanya dari jam, tanpa entropi.
+Perbaikan: tambah sufiks acak pada ID intent; callback kini juga mencocokkan `provider_ref`, nominal, dan status tagihan.
+Verifikasi: `TestPaymentCallbackRejectsDuplicateProviderRef`; `go vet ./...` dan `go test ./...` hijau.

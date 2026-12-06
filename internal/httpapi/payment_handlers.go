@@ -122,20 +122,22 @@ func (s *Server) handlePaymentCallback(w http.ResponseWriter, r *http.Request) {
 	var payload struct {
 		IntentID    string `json:"intentId"`
 		ProviderRef string `json:"providerRef"`
+		Amount      int64  `json:"amount"`
 	}
 	if err := json.Unmarshal(body, &payload); err != nil {
 		writeError(w, http.StatusBadRequest, "Body callback tidak valid.")
 		return
 	}
 	intentID := strings.TrimSpace(payload.IntentID)
-	if intentID == "" || len(intentID) > 64 || len(payload.ProviderRef) > 128 {
+	providerRef := strings.TrimSpace(payload.ProviderRef)
+	if intentID == "" || len(intentID) > 64 || providerRef == "" || len(providerRef) > 128 || payload.Amount <= 0 {
 		writeError(w, http.StatusBadRequest, "Data callback tidak valid.")
 		return
 	}
 
 	now := time.Now()
 	s.updateState(w, r, func(doc map[string]any) (any, error) {
-		return state.SettlePaymentIntent(doc, intentID, strings.TrimSpace(payload.ProviderRef), s.cfg.ReceiptSecret, now)
+		return state.SettlePaymentIntent(doc, intentID, providerRef, payload.Amount, s.cfg.ReceiptSecret, now)
 	})
 }
 

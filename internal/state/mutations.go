@@ -698,6 +698,22 @@ func ExecuteReversal(doc map[string]any, ledgerID int64, reason, otpInput, actor
 	}
 	doc["ledger"] = append([]any{entry}, asList(doc["ledger"])...)
 
+	// A reversal must move the invoice back out of PAID; otherwise reports and
+	// the exam gate still treat the refunded invoice as settled.
+	if invoice := findInvoiceByID(doc, invoiceID); invoice != nil {
+		final := invoiceAmount(invoice)
+		paid, _ := number(invoice["paidAmount"])
+		paid += float64(revDelta)
+		if paid < 0 {
+			paid = 0
+		}
+		if paid > final {
+			paid = final
+		}
+		invoice["paidAmount"] = paid
+		invoice["status"] = invoiceStatus(paid, final)
+	}
+
 	for _, item := range asList(doc["reversalRequests"]) {
 		req := asMap(item)
 		if req != nil {

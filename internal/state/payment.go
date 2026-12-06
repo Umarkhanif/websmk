@@ -40,6 +40,7 @@ func CreatePaymentIntent(doc map[string]any, studentID, invoiceID string, now ti
 // CreatePaymentIntentWithVA is CreatePaymentIntent for a VA already issued by
 // the provider, so the stored number is the one a parent actually pays.
 func CreatePaymentIntentWithVA(doc map[string]any, studentID, invoiceID string, va VAIssue, now time.Time) (PaymentResult, error) {
+	ExpireStalePaymentIntents(doc, now)
 	invoice, _, err := payableInvoice(doc, studentID, invoiceID)
 	if err != nil {
 		return PaymentResult{}, err
@@ -72,13 +73,23 @@ func PayableAmount(doc map[string]any, studentID, invoiceID string) (int64, erro
 	return dueAmount(invoice), nil
 }
 
-// SettlePaymentIntent is the production path after a gateway callback.
-func SettlePaymentIntent(doc map[string]any, intentID, providerRef, receiptSecret string, now time.Time) (PaymentResult, error) {
+// SettlePaymentIntent is the production path after a gateway callback. It is
+// idempotent per provider reference: replaying the same callback returns the
+// original receipt, while a different reference for a paid intent is refused so
+// the gateway reconciles instead of double-crediting the invoice.
+func SettlePaymentIntent(doc map[string]any, intentID, providerRef string, amount int64, receiptSecret string, now time.Time) (PaymentResult, error) {
 	intent := findIntent(doc, intentID)
 	if intent == nil {
 		return PaymentResult{}, fmt.Errorf("%w: payment intent", ErrNotFound)
 	}
+	providerRef = strings.TrimSpace(providerRef)
+	if providerRef == "" || amount <= 0 {
+		return PaymentResult{}, fmt.Errorf("%w: referensi atau nominal callback", ErrInvalid)
+	}
 	if text(intent["status"]) == "PAID" {
+		if ref := text(intent["providerRef"]); ref != "" && ref != providerRef {
+			return PaymentResult{}, fmt.Errorf("%w: intent sudah dibayar dengan referensi lain", ErrConflict)
+		}
 		result := intentResult(intent)
 		result.AlreadyPaid = true
 		return result, nil
@@ -90,28 +101,43 @@ func SettlePaymentIntent(doc map[string]any, intentID, providerRef, receiptSecre
 		intent["status"] = "EXPIRED"
 		return PaymentResult{}, fmt.Errorf("%w: virtual account kedaluwarsa", ErrConflict)
 	}
-	return settleIntent(doc, intent, providerRef, receiptSecret, now)
+	// One gateway reference may settle exactly one intent.
+	if other := intentByProviderRef(doc, providerRef); other != nil && text(other["id"]) != intentID {
+		return PaymentResult{}, fmt.Errorf("%w: referensi pembayaran sudah dipakai", ErrConflict)
+	}
+	quoted, _ := number(intent["amount"])
+	if int64(math.Round(quoted)) != amount {
+		return PaymentResult{}, fmt.Errorf("%w: nominal callback tidak sama dengan intent", ErrInvalid)
+	}
+	invoice := findInvoiceByID(doc, text(intent["invoiceId"]))
+	if invoice == nil {
+		return PaymentResult{}, fmt.Errorf("%w: tagihan", ErrNotFound)
+	}
+	if dueAmount(invoice) != amount {
+		return PaymentResult{}, fmt.Errorf("%w: nominal tagihan sudah berubah", ErrConflict)
+	}
+	return settleIntent(doc, intent, providerRef, amount, receiptSecret, now)
 }
 
-func settleIntent(doc map[string]any, intent map[string]any, providerRef, receiptSecret string, now time.Time) (PaymentResult, error) {
+func settleIntent(doc map[string]any, intent map[string]any, providerRef string, amount int64, receiptSecret string, now time.Time) (PaymentResult, error) {
 	invoiceID := text(intent["invoiceId"])
-	studentID := text(intent["studentId"])
-	invoice, student, err := payableInvoice(doc, studentID, invoiceID)
-	if err != nil {
-		return PaymentResult{}, err
-	}
-
-	amount := dueAmount(invoice)
-	if amount <= 0 {
-		return PaymentResult{}, fmt.Errorf("%w: tagihan sudah lunas", ErrConflict)
+	invoice := findInvoiceByID(doc, invoiceID)
+	if invoice == nil {
+		return PaymentResult{}, fmt.Errorf("%w: tagihan", ErrNotFound)
 	}
 
 	receiptNumber := "KWT-VA-" + now.UTC().Format("20060102") + "-" + randomHex(2)
 	createdAt := now.UTC().Format(time.RFC3339)
 	signature := ReceiptSignature(receiptSecret, invoiceID, receiptNumber, amount, createdAt)
 
-	invoice["paidAmount"] = float64(invoiceAmount(invoice))
-	invoice["status"] = "PAID"
+	final := invoiceAmount(invoice)
+	paid, _ := number(invoice["paidAmount"])
+	paid += float64(amount)
+	if paid > final {
+		paid = final
+	}
+	invoice["paidAmount"] = paid
+	invoice["status"] = invoiceStatus(paid, final)
 
 	entry := map[string]any{
 		"id":                   nextLedgerID(doc),
@@ -119,7 +145,7 @@ func settleIntent(doc map[string]any, intent map[string]any, providerRef, receip
 		"receiptNumber":        receiptNumber,
 		"txType":               "PAYMENT_VA",
 		"amountDelta":          float64(amount),
-		"studentName":          text(student["fullName"]),
+		"studentName":          text(invoice["studentName"]),
 		"actorUserId":          "payment-gateway",
 		"actorName":            "Payment Gateway (VA)",
 		"treasurerPinVerified": false,
@@ -132,11 +158,54 @@ func settleIntent(doc map[string]any, intent map[string]any, providerRef, receip
 	intent["amount"] = float64(amount)
 	intent["paidAt"] = createdAt
 	intent["receiptNumber"] = receiptNumber
-	if providerRef != "" {
-		intent["providerRef"] = providerRef
-	}
+	intent["providerRef"] = providerRef
 
 	return intentResult(intent), nil
+}
+
+// ExpireStalePaymentIntents flips past-due PENDING intents to EXPIRED so reports
+// do not show a payable VA that the gateway already rejects.
+func ExpireStalePaymentIntents(doc map[string]any, now time.Time) int {
+	expired := 0
+	for _, item := range asList(doc["paymentIntents"]) {
+		intent := asMap(item)
+		if intent != nil && text(intent["status"]) == "PENDING" && intentExpired(intent, now) {
+			intent["status"] = "EXPIRED"
+			expired++
+		}
+	}
+	return expired
+}
+
+func intentByProviderRef(doc map[string]any, providerRef string) map[string]any {
+	for _, item := range asList(doc["paymentIntents"]) {
+		intent := asMap(item)
+		if intent != nil && text(intent["providerRef"]) == providerRef {
+			return intent
+		}
+	}
+	return nil
+}
+
+func findInvoiceByID(doc map[string]any, invoiceID string) map[string]any {
+	for _, item := range asList(doc["invoices"]) {
+		invoice := asMap(item)
+		if invoice != nil && recordID(invoice["id"]) == invoiceID {
+			return invoice
+		}
+	}
+	return nil
+}
+
+func invoiceStatus(paid, final float64) string {
+	switch {
+	case final > 0 && paid >= final:
+		return "PAID"
+	case paid > 0:
+		return "PARTIAL"
+	default:
+		return "UNPAID"
+	}
 }
 
 func payableInvoice(doc map[string]any, studentID, invoiceID string) (map[string]any, map[string]any, error) {
@@ -177,8 +246,10 @@ func newIntent(invoiceID, studentID string, amount int64, va VAIssue, now time.T
 	if expiresAt.IsZero() {
 		expiresAt = now.Add(24 * time.Hour)
 	}
+	// A random suffix keeps two intents created in the same nanosecond (tests,
+	// frozen clocks, fast retries) from sharing an id.
 	return map[string]any{
-		"id":        fmt.Sprintf("pi-%d", now.UnixNano()),
+		"id":        fmt.Sprintf("pi-%d-%s", now.UnixNano(), strings.ToLower(randomHex(3))),
 		"invoiceId": invoiceID,
 		"studentId": studentID,
 		"amount":    float64(amount),
