@@ -359,7 +359,7 @@ Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum 
 | FR-EXE-04 | Ringkasan dampak guru privat (tanpa peringkat) | P1 | ⬜ |
 | FR-EXE-05 | AI advisor | P2 | 🔶 |
 | FR-DEV-01 | Bug report + status | P2 | ✅ |
-| FR-DEV-02 | Audit viewer | P1 | ⬜ |
+| FR-DEV-02 | Audit viewer | P1 | ✅ |
 | FR-DEV-03 | Satu halaman status sistem | P2 | ✅ |
 | FR-DEV-04 | Audit reset ujian: aktor, alasan, waktu; terlihat developer & kepsek | P1 | ✅ |
 | FR-OPS-01 | Backup harian + restore drill | P0 | ✅ |
@@ -367,10 +367,10 @@ Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum 
 | FR-OPS-03 | Produksi tidak men-seed demo | P0 | ✅ |
 | FR-OPS-04 | Inbox notifikasi in-app | P1 | ✅ |
 | FR-OPS-05 | Audit viewer admin/kepsek | P1 | ✅ |
-| FR-OPS-06 | Mutasi lintas fitur lewat fungsi domain dengan ID (bukan string nama); kontrak §11.4 | P0 | ⬜ |
+| FR-OPS-06 | Mutasi lintas fitur lewat fungsi domain dengan ID (bukan string nama); kontrak §11.4 | P0 | ✅ |
 | FR-OPS-07 | Consent WhatsApp (opt-in/opt-out) + handshake nomor; antrean menghormati status | P0 | ✅ |
 | FR-OPS-08 | Manajemen kunci MFA/receipt/case: panjang minimum, rotasi, fail-closed, tanpa fallback produksi | P0 | ✅ |
-| FR-UI-01 | Hygiene UI: tanpa tombol mati, copy konsisten | P1 | ⬜ |
+| FR-UI-01 | Hygiene UI: tanpa tombol mati, copy konsisten | P1 | ✅ |
 | FR-UI-02 | **Fitur mock disembunyikan/ditandai; tidak ada data seed tampil sebagai nyata** | P0 | ⬜ |
 | FR-UI-03 | **Status di UI berasal dari server; tidak ada default lokal yang menyerupai data nyata** | P0 | ✅ |
 
