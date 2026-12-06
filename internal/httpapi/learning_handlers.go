@@ -93,6 +93,51 @@ type examSubmitPayload struct {
 	Answers []state.ExamAnswer `json:"answers"`
 }
 
+type examDraftPayload struct {
+	SubjectID string             `json:"subjectId"`
+	Answers   []state.ExamAnswer `json:"answers"`
+}
+
+// handleSaveExamDraft persists in-progress answers for rehydration (FR-CBT-03).
+func (s *Server) handleSaveExamDraft(w http.ResponseWriter, r *http.Request) {
+	studentID, ok := studentScopedID(w, r, "student")
+	if !ok {
+		return
+	}
+	var payload examDraftPayload
+	if !decodeJSON(w, r, &payload) {
+		return
+	}
+	if len(payload.Answers) > 200 {
+		writeError(w, http.StatusBadRequest, "Draf kuis tidak valid.")
+		return
+	}
+	if !s.allowDomainWrite(w, r, "exam") {
+		return
+	}
+	if err := s.mutateStateDoc(r.Context(), func(doc map[string]any) error {
+		return state.SaveExamDraft(doc, studentID, payload.SubjectID, payload.Answers, time.Now())
+	}); err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]string{"status": "saved"})
+}
+
+// handleGetExamDraft returns the server-saved draft answers (FR-CBT-03).
+func (s *Server) handleGetExamDraft(w http.ResponseWriter, r *http.Request) {
+	studentID, ok := studentScopedID(w, r, "student")
+	if !ok {
+		return
+	}
+	subjectID := r.URL.Query().Get("subjectId")
+	draft := []state.ExamAnswer{}
+	if doc, err := s.loadStateForRole(r.Context(), "student"); err == nil {
+		draft = state.ExamDraft(doc, studentID, subjectID)
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"answers": draft})
+}
+
 // handleSubmitExam archives the raw CBT answers and grades multiple choice on
 // the server. Essay answers wait for the teacher's rubric review.
 func (s *Server) handleSubmitExam(w http.ResponseWriter, r *http.Request) {

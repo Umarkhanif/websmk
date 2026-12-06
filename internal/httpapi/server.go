@@ -158,6 +158,8 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("POST /api/learning/quiz/start", s.handleStartQuiz)
 	s.mux.HandleFunc("POST /api/learning/exam/submit", s.handleSubmitExam)
 	s.mux.HandleFunc("POST /api/learning/exam/start", s.handleStartExam)
+	s.mux.HandleFunc("POST /api/learning/exam/draft", s.handleSaveExamDraft)
+	s.mux.HandleFunc("GET /api/learning/exam/draft", s.handleGetExamDraft)
 
 	s.mux.HandleFunc("POST /api/payments/intent", s.handleCreatePaymentIntent)
 	s.mux.HandleFunc("POST /api/payments/callback", s.handlePaymentCallback)

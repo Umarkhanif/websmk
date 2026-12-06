@@ -384,6 +384,64 @@ func markProctorSubmitted(doc map[string]any, student map[string]any, progress s
 	})
 }
 
+// SaveExamDraft persists in-progress exam answers server-side so a refresh or
+// reconnect can rehydrate them (FR-CBT-03). It never scores; SubmitExam still
+// archives the final answers.
+func SaveExamDraft(doc map[string]any, studentID, subjectID string, answers []ExamAnswer, now time.Time) error {
+	student := findStudent(doc, studentID)
+	if student == nil {
+		return fmt.Errorf("%w: profil siswa", ErrNotFound)
+	}
+	draft := make([]any, 0, len(answers))
+	for _, a := range answers {
+		draft = append(draft, map[string]any{"questionNumber": a.QuestionNumber, "answer": a.Answer})
+	}
+	for _, item := range asList(doc["proctorStudents"]) {
+		session := asMap(item)
+		if session != nil && text(session["studentId"]) == studentID {
+			session["draftAnswers"] = draft
+			session["draftSubjectId"] = subjectID
+			session["draftSavedAt"] = now.UTC().Format(time.RFC3339)
+			return nil
+		}
+	}
+	doc["proctorStudents"] = append(asList(doc["proctorStudents"]), map[string]any{
+		"id":             fmt.Sprintf("ps-%d", now.UnixNano()),
+		"studentId":      studentID,
+		"name":           text(student["fullName"]),
+		"nisn":           text(student["nisn"]),
+		"status":         "IN_PROGRESS",
+		"progress":       "",
+		"draftAnswers":   draft,
+		"draftSubjectId": subjectID,
+		"draftSavedAt":   now.UTC().Format(time.RFC3339),
+	})
+	return nil
+}
+
+// ExamDraft returns the server-saved draft answers for a student, or nil.
+func ExamDraft(doc map[string]any, studentID, subjectID string) []ExamAnswer {
+	for _, item := range asList(doc["proctorStudents"]) {
+		session := asMap(item)
+		if session == nil || text(session["studentId"]) != studentID {
+			continue
+		}
+		if subjectID != "" && text(session["draftSubjectId"]) != "" && text(session["draftSubjectId"]) != subjectID {
+			continue
+		}
+		out := make([]ExamAnswer, 0)
+		for _, raw := range asList(session["draftAnswers"]) {
+			m := asMap(raw)
+			if m == nil {
+				continue
+			}
+			out = append(out, ExamAnswer{QuestionNumber: intValue(m["questionNumber"]), Answer: text(m["answer"])})
+		}
+		return out
+	}
+	return nil
+}
+
 func intValue(value any) int {
 	if parsed, ok := number(value); ok {
 		return int(parsed)

@@ -278,7 +278,7 @@ Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum 
 |---|---|---|---|
 | FR-CBT-01 | Bank soal + rubrik; kunci di server | P0 | ✅ |
 | FR-CBT-02 | Deadline server, submit idempoten | P0 | ✅ |
-| FR-CBT-03 | Autosave + hydrate | P1 | ⬜ |
+| FR-CBT-03 | Autosave + hydrate (server draft+hydrate siap; UI autosave JS menyusul) | P1 | 🔶 |
 | FR-CBT-04 | WARN→LOCK, unlock guru + audit | P0 | 🔶 |
 | FR-CBT-05 | Deteksi tidak bergantung JS | P0 | ⬜ |
 | FR-CBT-06 | Esai: antrean guru, AI draf, manusia final | P0 | 🔶 |

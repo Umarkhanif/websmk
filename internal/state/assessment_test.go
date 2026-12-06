@@ -183,3 +183,21 @@ func TestQuizServerTimerEnforced(t *testing.T) {
 		t.Fatalf("past budget error = %v, want ErrUnavailable", err)
 	}
 }
+
+func TestExamDraftRoundTrip(t *testing.T) {
+	doc := map[string]any{
+		"students": []any{map[string]any{"id": "std-1", "fullName": "Budi", "nisn": "1"}},
+	}
+	now := time.Date(2026, 12, 6, 8, 0, 0, 0, time.UTC)
+	answers := []ExamAnswer{{QuestionNumber: 1, Answer: "A"}, {QuestionNumber: 2, Answer: "C"}}
+	if err := SaveExamDraft(doc, "std-1", "exam-1", answers, now); err != nil {
+		t.Fatalf("save draft: %v", err)
+	}
+	got := ExamDraft(doc, "std-1", "exam-1")
+	if len(got) != 2 || got[0].Answer != "A" || got[1].QuestionNumber != 2 {
+		t.Fatalf("draft = %+v, want the saved answers", got)
+	}
+	if other := ExamDraft(doc, "std-1", "exam-other"); len(other) != 0 {
+		t.Fatalf("other subject draft = %+v, want empty", other)
+	}
+}
