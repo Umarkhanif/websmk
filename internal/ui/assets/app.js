@@ -283,6 +283,45 @@
     } catch (e) {}
     var strikeCount = Math.max(serverWarnCount, savedStrikes);
 
+    // FR-CBT-03: autosave in-progress answers to the server and rehydrate on load.
+    var draftSaveTimer = null;
+    function scheduleDraftSave() {
+      if (draftSaveTimer) clearTimeout(draftSaveTimer);
+      draftSaveTimer = setTimeout(function () {
+        try {
+          fetch("/student/exam/draft", {
+            method: "POST",
+            body: new FormData(examForm),
+            headers: { "HX-Request": "true" },
+          });
+        } catch (e) {}
+      }, 800);
+    }
+    if (examForm) {
+      examForm.addEventListener("change", scheduleDraftSave);
+      examForm.addEventListener("input", scheduleDraftSave);
+      fetch("/api/learning/exam/draft?subjectId=" + encodeURIComponent(examId), {
+        headers: { "HX-Request": "true" },
+      })
+        .then(function (r) {
+          return r.json();
+        })
+        .then(function (data) {
+          if (!data || !data.answers) return;
+          data.answers.forEach(function (a) {
+            var nodes = examForm.querySelectorAll('[name="exam_q_' + a.questionNumber + '"]');
+            Array.prototype.forEach.call(nodes, function (el) {
+              if (el.type === "radio") {
+                if (el.value === a.answer) el.checked = true;
+              } else {
+                el.value = a.answer;
+              }
+            });
+          });
+        })
+        .catch(function () {});
+    }
+
     function unlockKioskView() {
       everFullscreen = true;
       examStarted = true;

@@ -72,6 +72,7 @@ func (s *Server) registerUIRoutes() {
 	s.mux.HandleFunc("POST /student/leader-validation", s.handleStudentLeaderValidation)
 	s.mux.HandleFunc("POST /student/quiz", s.handleStudentQuizForm)
 	s.mux.HandleFunc("POST /student/quiz/start", s.handleStudentQuizStartForm)
+	s.mux.HandleFunc("POST /student/exam/draft", s.handleStudentExamDraftForm)
 	s.mux.HandleFunc("POST /student/reflection", s.handleStudentReflectionForm)
 	s.mux.HandleFunc("POST /student/peer-report", s.handleStudentPeerReportForm)
 	s.mux.HandleFunc("POST /student/proctor-status", s.handleStudentProctorStatusForm)
@@ -1403,6 +1404,38 @@ func (s *Server) handleStudentQuizStartForm(w http.ResponseWriter, r *http.Reque
 	}
 	if err := s.mutateStateDoc(r.Context(), func(doc map[string]any) error {
 		return state.StartQuiz(doc, studentID, time.Now())
+	}); err != nil {
+		w.WriteHeader(http.StatusBadRequest)
+		return
+	}
+	w.WriteHeader(http.StatusOK)
+}
+
+// handleStudentExamDraftForm autosaves in-progress CBT answers (FR-CBT-03).
+func (s *Server) handleStudentExamDraftForm(w http.ResponseWriter, r *http.Request) {
+	authVal, ok := requireWebRole(w, r, "student")
+	if !ok {
+		return
+	}
+	_ = r.ParseForm()
+	studentID := authVal.user.StudentProfileID
+	if studentID == "" {
+		w.WriteHeader(http.StatusBadRequest)
+		return
+	}
+	var answers []state.ExamAnswer
+	for k, vals := range r.PostForm {
+		if strings.HasPrefix(k, "exam_q_") && len(vals) > 0 {
+			num, err := strconv.Atoi(strings.TrimPrefix(k, "exam_q_"))
+			if err != nil {
+				continue
+			}
+			answers = append(answers, state.ExamAnswer{QuestionNumber: num, Answer: vals[0]})
+		}
+	}
+	subjectID := r.FormValue("exam_id")
+	if err := s.mutateStateDoc(r.Context(), func(doc map[string]any) error {
+		return state.SaveExamDraft(doc, studentID, subjectID, answers, time.Now())
 	}); err != nil {
 		w.WriteHeader(http.StatusBadRequest)
 		return
