@@ -72,6 +72,20 @@ func CalculateTeacherImpactScore(growth, invConfusion, leaderVal, badgeNorm, bon
 	return math.Round(base*10) / 10
 }
 
+// TeacherImpactFromSamples computes a private teacher impact score only when the
+// minimum sample threshold is met (FR-TCH-04). Below the threshold it returns
+// enough=false and a zero score so the UI shows "data belum cukup" instead of a
+// misleading number. There is no ranking (FR-TCH-02): the score is per teacher.
+func TeacherImpactFromSamples(growth, invConfusion, leaderVal, badgeNorm, bonus float64, sampleCount, minSample int) (score float64, enough bool) {
+	if minSample <= 0 {
+		minSample = 5
+	}
+	if sampleCount < minSample {
+		return 0, false
+	}
+	return CalculateTeacherImpactScore(growth, invConfusion, leaderVal, badgeNorm, bonus), true
+}
+
 // CalculateHaversineMeters returns the distance in meters between two GPS points.
 func CalculateHaversineMeters(lat1, lon1, lat2, lon2 float64) int {
 	const R = 6371000.0

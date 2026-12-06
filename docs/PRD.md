@@ -382,9 +382,9 @@ ditelusuri. Menggantikan `teacherImpacts` seed dan tabel ranking.
 | ID | Kebutuhan | Pri | Status |
 |---|---|---|---|
 | FR-TCH-01 | Komponen dihitung dari tabel nyata: pertumbuhan nilai ujian/kuis, penurunan "bingung" di radar, validasi kehadiran ≥2 pengurus, kelengkapan jurnal, kontribusi inval | P1 | ⬜ |
-| FR-TCH-02 | Tidak ada peringkat. Tampilan = ringkasan privat per guru + agregat sekolah tanpa nama | P1 | ⬜ |
+| FR-TCH-02 | Tidak ada peringkat. Tampilan = ringkasan privat per guru + agregat sekolah tanpa nama (fondasi) | P1 | 🔶 |
 | FR-TCH-03 | Setiap komponen bisa di-drill-down (kelas, periode, jumlah sampel) | P1 | ⬜ |
-| FR-TCH-04 | Ambang data minimum; jika kurang → "data belum cukup", bukan skor | P1 | ⬜ |
+| FR-TCH-04 | Ambang data minimum; jika kurang → "data belum cukup", bukan skor (fondasi `TeacherImpactFromSamples`) | P1 | 🔶 |
 | FR-TCH-05 | Hak jawab: guru melihat skor & bukti dirinya, bisa menulis catatan; kepsek wajib meninjau sebelum dipakai | P1 | ⬜ |
 | FR-TCH-06 | Akses hanya guru sendiri + kepsek; admin TU & piket tidak menerima skor | P1 | ⬜ |
 | FR-TCH-07 | Tidak dipakai untuk keputusan kepegawaian otomatis; hanya pembinaan, kecuali proses formal sekolah dengan dokumentasi | P1 | ⬜ |
