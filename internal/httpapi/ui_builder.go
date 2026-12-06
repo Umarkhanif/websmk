@@ -2158,6 +2158,21 @@ func (s *Server) buildHeadmasterPortal(ctx context.Context, doc map[string]any, 
 	}
 
 	recap, _ := state.PeerReportSLA(doc, time.Now())
+	// FR-EXE-01: teacher KPI from the table (fallback to blob count).
+	teacherCount := len(teachers)
+	if s.storeDB != nil {
+		if users, err := s.storeDB.ListUsers(context.Background()); err == nil {
+			n := 0
+			for _, u := range users {
+				if u.Role == "teacher" && u.IsActive {
+					n++
+				}
+			}
+			if n > 0 {
+				teacherCount = n
+			}
+		}
+	}
 	return ui.HeadmasterPortalPage{
 		Shell:               shell,
 		Teachers:            teachers,
@@ -2171,6 +2186,7 @@ func (s *Server) buildHeadmasterPortal(ctx context.Context, doc map[string]any, 
 		LastSignatureHash:   lastHash,
 		LastSignatureAt:     lastAt,
 		SLA:                 ui.SLARecapView{Total: recap.Total, Breached: recap.Breached, Urgent: recap.Urgent},
+		TeacherCount:        teacherCount,
 	}
 }
 

@@ -353,7 +353,7 @@ Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum 
 ### 8.10 Eksekutif, developer, ops
 | ID | Kebutuhan | Pri | Status |
 |---|---|---|---|
-| FR-EXE-01 | KPI dari tabel | P1 | 🔶 |
+| FR-EXE-01 | KPI dari tabel (jumlah guru dari ListUsers, fallback blob) | P1 | ✅ |
 | FR-EXE-02 | E-sign hash + HMAC + PDF | P1 | ✅ |
 | FR-EXE-03 | Approval reversal OTP acak | P0 | ✅ |
 | FR-EXE-04 | Ringkasan dampak guru privat (tanpa peringkat; tampil "data belum cukup" hingga engine nyata) | P1 | ✅ |

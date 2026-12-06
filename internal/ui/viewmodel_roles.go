@@ -771,6 +771,7 @@ type HeadmasterPortalPage struct {
 	LastSignatureHash   string
 	LastSignatureAt     string
 	SLA                 SLARecapView
+	TeacherCount        int
 }
 
 // SLARecapView is the peer-report triage SLA summary for the headmaster.
