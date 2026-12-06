@@ -1555,7 +1555,7 @@ func (s *Server) handleStudentPeerReportForm(w http.ResponseWriter, r *http.Requ
 	var reportID, trackingCode string
 	if err := s.mutateStateDoc(r.Context(), func(doc map[string]any) error {
 		var err error
-		reportID, trackingCode, err = state.SubmitPeerReport(doc, r.FormValue("category"), r.FormValue("location"), r.FormValue("target_name"), r.FormValue("description"), reporterHash, time.Now())
+		reportID, trackingCode, err = state.SubmitPeerReport(doc, r.FormValue("category"), r.FormValue("location"), r.FormValue("target_name"), r.FormValue("description"), reporterHash, r.FormValue("evidence_blob_id"), time.Now())
 		return err
 	}); err != nil {
 		redirectWithFlash(w, r, "/student/classroom", "Perubahan gagal disimpan: "+err.Error(), "danger")

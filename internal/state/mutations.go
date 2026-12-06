@@ -81,7 +81,7 @@ func SubmitReflection(doc map[string]any, studentID, level, complaint string, no
 // and returns the report id plus a tracking code (FR-BLY-04). reporterHash is a
 // one-way reference stored in the case file; the encrypted identity is kept
 // separately by the caller (FR-BLY-03).
-func SubmitPeerReport(doc map[string]any, category, location, targetName, description, reporterHash string, now time.Time) (reportID, trackingCode string, err error) {
+func SubmitPeerReport(doc map[string]any, category, location, targetName, description, reporterHash, evidenceBlobID string, now time.Time) (reportID, trackingCode string, err error) {
 	if strings.TrimSpace(targetName) == "" || strings.TrimSpace(description) == "" {
 		return "", "", ErrInvalid
 	}
@@ -109,6 +109,7 @@ func SubmitPeerReport(doc map[string]any, category, location, targetName, descri
 		"status":             "BARU",
 		"trackingCode":       trackingCode,
 		"reporterRef":        strings.TrimSpace(reporterHash),
+		"evidenceBlobId":     strings.TrimSpace(evidenceBlobID),
 		"createdAt":          now.UTC().Format(time.RFC3339),
 	}
 	doc["peerReports"] = append([]any{entry}, asList(doc["peerReports"])...)
