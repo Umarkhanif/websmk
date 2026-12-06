@@ -77,10 +77,11 @@ func SubmitReflection(doc map[string]any, studentID, level, complaint string, no
 	return nil
 }
 
-// SubmitPeerReport appends an anonymous peer bullying/facility report into escrow.
-func SubmitPeerReport(doc map[string]any, category, location, targetName, description string, now time.Time) error {
+// SubmitPeerReport appends an anonymous peer bullying/facility report into escrow
+// and returns a tracking code the reporter can use to follow status (FR-BLY-04).
+func SubmitPeerReport(doc map[string]any, category, location, targetName, description string, now time.Time) (string, error) {
 	if strings.TrimSpace(targetName) == "" || strings.TrimSpace(description) == "" {
-		return ErrInvalid
+		return "", ErrInvalid
 	}
 	// Resolve the reported name to a real student record when possible; the
 	// report keeps the typed name either way so BK can still follow up.
@@ -93,6 +94,7 @@ func SubmitPeerReport(doc map[string]any, category, location, targetName, descri
 			break
 		}
 	}
+	trackingCode := strings.ToUpper(randomHex(4))
 	entry := map[string]any{
 		"id":                 fmt.Sprintf("pr-%04d", now.UnixNano()%10000),
 		"targetStudentName":  strings.TrimSpace(targetName),
@@ -101,11 +103,12 @@ func SubmitPeerReport(doc map[string]any, category, location, targetName, descri
 		"articleCategory":    strings.TrimSpace(category),
 		"location":           strings.TrimSpace(location),
 		"description":        strings.TrimSpace(description),
-		"status":             "PENDING_ESCROW",
+		"status":             "BARU",
+		"trackingCode":       trackingCode,
 		"createdAt":          now.UTC().Format(time.RFC3339),
 	}
 	doc["peerReports"] = append([]any{entry}, asList(doc["peerReports"])...)
-	return nil
+	return trackingCode, nil
 }
 
 // DocumentUpload is the validated file metadata supplied by the upload endpoint.

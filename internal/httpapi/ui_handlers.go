@@ -1513,13 +1513,16 @@ func (s *Server) handleStudentPeerReportForm(w http.ResponseWriter, r *http.Requ
 		return
 	}
 	_ = r.ParseForm()
+	var trackingCode string
 	if err := s.mutateStateDoc(r.Context(), func(doc map[string]any) error {
-		return state.SubmitPeerReport(doc, r.FormValue("category"), r.FormValue("location"), r.FormValue("target_name"), r.FormValue("description"), time.Now())
+		var err error
+		trackingCode, err = state.SubmitPeerReport(doc, r.FormValue("category"), r.FormValue("location"), r.FormValue("target_name"), r.FormValue("description"), time.Now())
+		return err
 	}); err != nil {
 		redirectWithFlash(w, r, "/student/classroom", "Perubahan gagal disimpan: "+err.Error(), "danger")
 		return
 	}
-	redirectWithFlash(w, r, "/student/classroom", "Laporan diterima dan masuk antrean Kesiswaan & BK.", "success")
+	redirectWithFlash(w, r, "/student/classroom", "Laporan diterima. Simpan kode pelacakan Anda: "+trackingCode, "success")
 }
 
 func (s *Server) handleStudentProctorStatusForm(w http.ResponseWriter, r *http.Request) {

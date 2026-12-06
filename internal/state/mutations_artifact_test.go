@@ -107,12 +107,19 @@ func TestSubmitPeerReportLinksRealStudentID(t *testing.T) {
 			map[string]any{"id": "std-1", "fullName": "Budi", "classroomName": "X TKJ 1"},
 		},
 	}
-	if err := SubmitPeerReport(doc, "BULLYING", "Kantin", "Budi", "Diejek berulang", time.Now()); err != nil {
+	code, err := SubmitPeerReport(doc, "BULLYING", "Kantin", "Budi", "Diejek berulang", time.Now())
+	if err != nil {
 		t.Fatalf("report: %v", err)
+	}
+	if len(code) != 8 {
+		t.Fatalf("tracking code = %q, want 8 chars", code)
 	}
 	entry := asMap(asList(doc["peerReports"])[0])
 	if entry["targetStudentId"] != "std-1" || entry["targetStudentClass"] != "X TKJ 1" {
 		t.Fatalf("target not linked to the real student: %+v", entry)
+	}
+	if entry["trackingCode"] != code || entry["status"] != "BARU" {
+		t.Fatalf("tracking/status not set: %+v", entry)
 	}
 }
 
