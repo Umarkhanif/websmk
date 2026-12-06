@@ -174,6 +174,7 @@ func (s *Server) registerUIRoutes() {
 	s.mux.HandleFunc("POST /admin/account/mfa-reset", s.handleAdminResetMFAForm)
 	s.mux.HandleFunc("POST /admin/account/status", s.handleAdminAccountStatusForm)
 	s.mux.HandleFunc("POST /admin/account/revoke", s.handleAdminRevokeSessionsForm)
+	s.mux.HandleFunc("POST /admin/account/role", s.handleAdminRoleForm)
 
 	// Headmaster Routes
 	s.mux.HandleFunc("GET /headmaster", s.handleHeadmasterRedirect)
@@ -3533,6 +3534,47 @@ func (s *Server) handleAdminRevokeSessionsForm(w http.ResponseWriter, r *http.Re
 	}
 	s.auditAccount(r.Context(), authVal, "account.revoke_sessions", userID, "", map[string]any{"reason": reason})
 	redirectWithFlash(w, r, "/admin/master-data", "Semua sesi aktif akun tersebut telah dicabut.", "success")
+}
+
+// handleAdminRoleForm changes an account's role (FR-IDN-07). The new role must be
+// a staff role; student/parent accounts are created through onboarding. The change
+// requires a written reason, revokes active sessions, and is audited.
+func (s *Server) handleAdminRoleForm(w http.ResponseWriter, r *http.Request) {
+	authVal, ok := requireWebRole(w, r, "admin_tu")
+	if !ok {
+		return
+	}
+	_ = r.ParseForm()
+	userID := strings.TrimSpace(r.FormValue("user_id"))
+	newRole := strings.TrimSpace(r.FormValue("role"))
+	switch newRole {
+	case "teacher", "admin_tu", "treasurer", "headmaster", "discipline", "piket", "developer":
+	default:
+		redirectWithFlash(w, r, "/admin/master-data?section=accounts", "Peran tujuan tidak valid.", "danger")
+		return
+	}
+	if userID == "" {
+		http.NotFound(w, r)
+		return
+	}
+	if userID == authVal.user.ID {
+		redirectWithFlash(w, r, "/admin/master-data?section=accounts", "Anda tidak dapat mengubah peran akun sendiri.", "danger")
+		return
+	}
+	reason, ok := requireAdminReason(w, r)
+	if !ok {
+		return
+	}
+	found, err := s.storeDB.SetUserRole(r.Context(), userID, newRole)
+	if err != nil || !found {
+		redirectWithFlash(w, r, "/admin/master-data?section=accounts", "Peran gagal diubah.", "danger")
+		return
+	}
+	if s.cache != nil {
+		_ = s.cache.RevokeUserSessions(r.Context(), userID)
+	}
+	s.auditAccount(r.Context(), authVal, "account.role_change", userID, newRole, map[string]any{"reason": reason})
+	redirectWithFlash(w, r, "/admin/master-data?section=accounts", "Peran akun diubah dan sesi aktifnya dicabut.", "success")
 }
 
 // requireAdminReason enforces a written reason on sensitive account actions so

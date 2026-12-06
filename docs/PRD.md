@@ -242,7 +242,7 @@ Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum 
 | FR-IDN-04 | Rollover + audit | P1 | ✅ |
 | FR-IDN-05 | Profil sekolah + tarif SPP | P0 | ✅ |
 | FR-IDN-06 | Impor CSV + laporan gagal | P2 | ⬜ |
-| FR-IDN-07 | Ubah peran akun + audit | P2 | ⬜ |
+| FR-IDN-07 | Ubah peran akun + audit | P2 | ✅ |
 | FR-IDN-08 | Edit & nonaktifkan siswa + audit | P0 | ✅ |
 | FR-IDN-09 | CRUD profil pendidik (NIP, mapel, wali) | P0 | ✅ |
 | FR-IDN-10 | Master jurusan & mapel | P0 | ✅ |

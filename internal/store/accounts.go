@@ -57,6 +57,14 @@ func (p *Postgres) SetUserActive(ctx context.Context, id string, active bool) (b
 	return tag.RowsAffected() > 0, nil
 }
 
+func (p *Postgres) SetUserRole(ctx context.Context, id, role string) (bool, error) {
+	tag, err := p.pool.Exec(ctx, `UPDATE users SET role = $2, updated_at = now() WHERE id = $1`, id, role)
+	if err != nil {
+		return false, err
+	}
+	return tag.RowsAffected() > 0, nil
+}
+
 func (p *Postgres) SetUserPasswordHash(ctx context.Context, id, hash string) (bool, error) {
 	tag, err := p.pool.Exec(ctx,
 		`UPDATE users SET password_hash = $2, updated_at = now() WHERE id = $1`, id, hash)

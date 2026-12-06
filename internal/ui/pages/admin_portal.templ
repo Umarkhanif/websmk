@@ -870,6 +870,23 @@ templ AdminTuPortal(data ui.AdminTuPortalPage) {
 												<input class="input" type="text" name="reason" placeholder="Alasan (wajib)" minlength="5" required/>
 												<button type="submit" class="button button-secondary button-small">Cabut Sesi</button>
 											</form>
+											if !a.IsSelf {
+												<form method="post" action="/admin/account/role" data-confirm="Ubah peran akun ini? Sesi aktifnya akan dicabut.">
+													<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
+													<input type="hidden" name="user_id" value={ a.ID }/>
+													<select class="input" name="role" aria-label="Peran baru">
+														<option value="teacher">Guru</option>
+														<option value="admin_tu">Admin TU</option>
+														<option value="treasurer">Bendahara</option>
+														<option value="headmaster">Kepala Sekolah</option>
+														<option value="discipline">Guru BK</option>
+														<option value="piket">Guru Piket</option>
+														<option value="developer">Developer</option>
+													</select>
+													<input class="input" type="text" name="reason" placeholder="Alasan (wajib)" minlength="5" required/>
+													<button type="submit" class="button button-secondary button-small">Ubah Peran</button>
+												</form>
+											}
 											if a.TOTPEnabled && !a.IsSelf {
 												<form method="post" action="/admin/account/mfa-reset" data-confirm="Reset MFA akun ini? Semua sesinya dicabut dan pengguna harus mendaftarkan perangkat baru.">
 													<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
