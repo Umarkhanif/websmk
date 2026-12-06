@@ -116,6 +116,7 @@ func (s *Server) registerUIRoutes() {
 	s.mux.HandleFunc("POST /teacher/impact-note", s.handleTeacherImpactNoteForm)
 	s.mux.HandleFunc("POST /teacher/attitude-survey", s.handleTeacherAttitudeSurveyForm)
 	s.mux.HandleFunc("POST /teacher/essay-draft", s.handleTeacherEssayDraftForm)
+	s.mux.HandleFunc("POST /teacher/journal/approve", s.handleTeacherJournalApproveForm)
 	s.mux.HandleFunc("POST /headmaster/impact-note/review", s.handleHeadmasterImpactReviewForm)
 	s.mux.HandleFunc("POST /teacher/alert-piket", s.handleTeacherAlertPiketForm)
 	s.mux.HandleFunc("POST /teacher/journal", s.handleTeacherJournalForm)
@@ -2341,6 +2342,38 @@ func (s *Server) handleTeacherEssayDraftForm(w http.ResponseWriter, r *http.Requ
 		return
 	}
 	redirectWithFlash(w, r, "/teacher/exam-control", "Draf AI tersimpan (bukan nilai final). Silakan tinjau dan sahkan.", "success")
+}
+
+// handleTeacherJournalApproveForm records a pengurus approval of a class journal
+// and reports whether the two-pengurus threshold is met (FR-AKD-13).
+func (s *Server) handleTeacherJournalApproveForm(w http.ResponseWriter, r *http.Request) {
+	authVal, ok := requireWebRole(w, r, "teacher", "piket", "discipline")
+	if !ok {
+		return
+	}
+	_ = r.ParseForm()
+	classroomID := strings.TrimSpace(r.FormValue("classroom_id"))
+	dateStr := strings.TrimSpace(r.FormValue("date"))
+	if classroomID == "" || dateStr == "" {
+		redirectWithFlash(w, r, "/teacher/classroom", "Kelas dan tanggal wajib diisi.", "danger")
+		return
+	}
+	date, err := time.Parse("2006-01-02", dateStr)
+	if err != nil {
+		redirectWithFlash(w, r, "/teacher/classroom", "Format tanggal tidak valid.", "danger")
+		return
+	}
+	if err := s.storeDB.AddJournalApproval(r.Context(), classroomID, date, authVal.user.ID); err != nil {
+		redirectWithFlash(w, r, "/teacher/classroom", "Gagal menyimpan persetujuan: "+err.Error(), "danger")
+		return
+	}
+	count, _ := s.storeDB.JournalApprovalCount(r.Context(), classroomID, date)
+	s.auditAccount(r.Context(), authVal, "journal.approve", classroomID, "", map[string]any{"date": dateStr, "approvals": count})
+	if count >= 2 {
+		redirectWithFlash(w, r, "/teacher/classroom", "Jurnal tervalidasi oleh 2 pengurus.", "success")
+	} else {
+		redirectWithFlash(w, r, "/teacher/classroom", "Persetujuan tersimpan (1 pengurus). Butuh 1 pengurus lagi.", "success")
+	}
 }
 
 // handleHeadmasterImpactReviewForm marks a teacher note as reviewed (FR-TCH-05).

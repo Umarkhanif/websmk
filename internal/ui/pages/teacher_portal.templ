@@ -96,6 +96,20 @@ templ TeacherPortal(data ui.TeacherPortalPage) {
 			<section class="card form-stack">
 				<div class="stat-card-head">
 					<div>
+						<span class="eyebrow">Validasi Jurnal</span>
+						<h3>Persetujuan ≥2 Pengurus</h3>
+					</div>
+				</div>
+				<form method="post" action="/teacher/journal/approve" class="form-row">
+					<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
+					<div class="field"><label class="field-label">ID Kelas</label><input class="input" name="classroom_id" required/></div>
+					<div class="field"><label class="field-label">Tanggal</label><input class="input" type="date" name="date" required/></div>
+					<div class="field" style="display:flex; align-items:flex-end;"><button type="submit" class="button button-primary">Setujui</button></div>
+				</form>
+			</section>
+			<section class="card form-stack">
+				<div class="stat-card-head">
+					<div>
 						<span class="eyebrow">Kelas Aktif</span>
 						<h2>Ruang Mengajar &amp; Agenda</h2>
 					</div>

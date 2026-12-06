@@ -306,7 +306,7 @@ Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum 
 | FR-AKD-10 | Rewind (kartu riwayat ujian & kuis di portal siswa) | P2 | ✅ |
 | FR-AKD-11 | Rekap presensi + ekspor | P1 | ✅ |
 | FR-AKD-12 | Jadwal mingguan siswa/ortu | P1 | ✅ |
-| FR-AKD-13 | Validasi kehadiran guru ≥2 pengurus | P1 | 🔶 |
+| FR-AKD-13 | Validasi kehadiran guru ≥2 pengurus (persetujuan jurnal) | P1 | ✅ |
 | FR-AKD-14 | **Timer per soal kuis divalidasi server**, bukan JS | P1 | ✅ |
 
 ### 8.6 Kesiswaan & BK
