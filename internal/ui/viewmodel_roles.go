@@ -342,6 +342,8 @@ type TeacherImpactView struct {
 	SubstituteBonusPoints float64
 	FinalImpactScore      float64
 	Notes                 []TeacherNoteView
+	ImpactScore           float64
+	ImpactEnough          bool
 }
 
 // TeacherNoteView is one right-of-reply note with its review state.

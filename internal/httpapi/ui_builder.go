@@ -2111,6 +2111,23 @@ func (s *Server) buildHeadmasterPortal(ctx context.Context, doc map[string]any, 
 	}
 	otp := strVal(doc, "activeHeadmasterOtp")
 	teachers := parseTeachers(doc)
+	// FR-TCH-01/02/04: compute the private impact from real data with a minimum
+	// sample threshold; no ranking (order is alphabetical below).
+	sampleCount := len(asMapSlice(doc["examSubmissions"])) + len(asMapSlice(doc["quizAttempts"]))
+	for i := range teachers {
+		res := state.ComputeTeacherImpact(state.TeacherImpactInput{
+			ExamGrowthAvg:      teachers[i].CalibratedScoreGrowth,
+			ExamSamples:        sampleCount,
+			ConfusionDropAvg:   teachers[i].LowConfusionRate,
+			ConfusionSamples:   sampleCount,
+			LeaderValidation:   teachers[i].LeaderValidationRate,
+			LeaderSamples:      sampleCount,
+			JournalCompletePct: 0,
+			SubstituteBonus:    teachers[i].SubstituteBonusPoints,
+		})
+		teachers[i].ImpactScore = res.Score
+		teachers[i].ImpactEnough = res.Enough
+	}
 	// FR-TCH-02: no ranking. Order alphabetically, never by impact score.
 	sort.Slice(teachers, func(i, j int) bool {
 		return teachers[i].TeacherName < teachers[j].TeacherName

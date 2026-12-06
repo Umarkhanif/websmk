@@ -90,7 +90,11 @@ templ HeadmasterPortal(data ui.HeadmasterPortalPage) {
 									<td><strong>{ t.TeacherName }</strong></td>
 									<td class="mono">{ t.NIP }</td>
 									<td>
-										<span class="badge badge-neutral">Data belum cukup (engine M5)</span>
+										if t.ImpactEnough {
+											<span class="badge badge-teal mono">Dampak { strconv.FormatFloat(t.ImpactScore, 'f', 1, 64) }</span>
+										} else {
+											<span class="badge badge-neutral">Data belum cukup</span>
+										}
 										for _, n := range t.Notes {
 											<div class="info-strip">
 												<span>{ n.Note }</span>
