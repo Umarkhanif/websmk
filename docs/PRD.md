@@ -237,7 +237,7 @@ Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum 
 | ID | Kebutuhan | Pri | Status |
 |---|---|---|---|
 | FR-IDN-01 | Onboarding siswa + akun + wali satu transaksi | P0 | ✅ |
-| FR-IDN-02 | Satu wali beberapa anak | P2 | ⬜ |
+| FR-IDN-02 | Satu wali beberapa anak (fondasi `LinkChildToParent`; agregasi portal menyusul) | P2 | 🔶 |
 | FR-IDN-03 | Tahun aktif tunggal, kelas, jadwal | P0 | ✅ |
 | FR-IDN-04 | Rollover + audit | P1 | ✅ |
 | FR-IDN-05 | Profil sekolah + tarif SPP | P0 | ✅ |
