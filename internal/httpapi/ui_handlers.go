@@ -2535,19 +2535,24 @@ func (s *Server) handleDisciplineSummonForm(w http.ResponseWriter, r *http.Reque
 }
 
 func (s *Server) handleDisciplineResolvePeerForm(w http.ResponseWriter, r *http.Request) {
-	_, ok := requireWebRole(w, r, "discipline")
+	authVal, ok := requireWebRole(w, r, "discipline")
 	if !ok {
 		return
 	}
 	_ = r.ParseForm()
+	reason := strings.TrimSpace(r.FormValue("reason"))
+	if len(reason) < 5 {
+		redirectWithFlash(w, r, "/discipline/violations", "Alasan keputusan wajib diisi (min. 5 karakter).", "danger")
+		return
+	}
 	if err := s.mutateStateDoc(r.Context(), func(doc map[string]any) error {
-		state.ResolvePeerReport(doc, r.FormValue("report_id"), r.FormValue("status"))
+		state.ResolvePeerReport(doc, r.FormValue("report_id"), r.FormValue("status"), reason, authVal.user.FullName, time.Now())
 		return nil
 	}); err != nil {
 		redirectWithFlash(w, r, "/discipline/violations", "Perubahan gagal disimpan: "+err.Error(), "danger")
 		return
 	}
-	redirectWithFlash(w, r, "/discipline/violations", "Status laporan Escrow Perundungan berhasil diperbarui.", "success")
+	redirectWithFlash(w, r, "/discipline/violations", "Keputusan laporan Escrow Perundungan tersimpan beserta alasan.", "success")
 }
 
 func (s *Server) handleDisciplineScheduleConsultForm(w http.ResponseWriter, r *http.Request) {

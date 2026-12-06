@@ -1012,10 +1012,20 @@ func IssueSummonLetter(doc map[string]any, violationID string, head Letterhead, 
 }
 
 // ResolvePeerReport updates the status of an escrow peer bullying report.
-func ResolvePeerReport(doc map[string]any, reportID, status string) {
+// ResolvePeerReport records the BK decision on a peer report: valid or not, with
+// a written reason, the deciding officer, and the time (FR-DSC-04). Points are
+// never changed here; they only follow a separate disciplinary decision.
+func ResolvePeerReport(doc map[string]any, reportID, status, reason, decidedBy string, now time.Time) {
+	status = strings.TrimSpace(status)
+	if status == "" {
+		return
+	}
 	for _, item := range asList(doc["peerReports"]) {
 		if pr := asMap(item); pr != nil && text(pr["id"]) == reportID {
 			pr["status"] = status
+			pr["decisionReason"] = strings.TrimSpace(reason)
+			pr["decidedBy"] = strings.TrimSpace(decidedBy)
+			pr["decidedAt"] = now.UTC().Format(time.RFC3339)
 		}
 	}
 }

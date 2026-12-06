@@ -135,6 +135,7 @@ templ DisciplinePortal(data ui.DisciplinePortalPage) {
 							<form method="post" action="/discipline/peer-report/resolve" class="leader-actions">
 								<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
 								<input type="hidden" name="report_id" value={ pr.ID }/>
+								<input class="input" type="text" name="reason" placeholder="Alasan keputusan (wajib)" minlength="5" required/>
 								<button type="submit" name="status" value="INVESTIGATING_BK" class="button button-secondary button-small">Investigasi BK</button>
 								<button type="submit" name="status" value="RESOLVED" class="button button-primary button-small">Tandai Selesai</button>
 							</form>
