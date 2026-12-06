@@ -93,3 +93,9 @@ Masalah: dua intent yang dibuat pada nanodetik yang sama memakai `pi-<UnixNano>`
 Penyebab: ID intent hanya dari jam, tanpa entropi.
 Perbaikan: tambah sufiks acak pada ID intent; callback kini juga mencocokkan `provider_ref`, nominal, dan status tagihan.
 Verifikasi: `TestPaymentCallbackRejectsDuplicateProviderRef`; `go vet ./...` dan `go test ./...` hijau.
+
+## 2026-12-06 — kas menerima kelebihan bayar
+Masalah: `RecordCashPayment` menerima nominal melebihi sisa tagihan; tagihan di-clamp ke `finalAmount` tetapi ledger mencatat nominal penuh, sehingga `SUM(ledger) != paidAmount`.
+Penyebab: hanya validasi `amount > 0`, tanpa batas sisa tagihan.
+Perbaikan: tolak nominal di atas sisa dan tagihan yang sudah lunas; rekonsiliasi harian membandingkan ledger vs `paidAmount` dan memberi alert lewat log, audit, serta metrik.
+Verifikasi: `TestCashPaymentRejectsOverpay`, `TestReconcileLedgerFindsAllDifferences`; `go vet ./...` dan `go test ./...` hijau.

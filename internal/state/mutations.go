@@ -615,6 +615,13 @@ func RecordCashPayment(doc map[string]any, invoiceID string, amount int64, pinIn
 	}
 	finalAmt, _ := number(targetInv["finalAmount"])
 	paidAmt, _ := number(targetInv["paidAmount"])
+	remaining := int64(math.Round(finalAmt - paidAmt))
+	if remaining <= 0 {
+		return fmt.Errorf("%w: tagihan sudah lunas", ErrConflict)
+	}
+	if amount > remaining {
+		return fmt.Errorf("%w: nominal melebihi sisa tagihan", ErrInvalid)
+	}
 	nextPaid := math.Min(finalAmt, paidAmt+float64(amount))
 	nextStatus := "PARTIAL"
 	if nextPaid >= finalAmt {

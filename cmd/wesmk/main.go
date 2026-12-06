@@ -140,6 +140,7 @@ func main() {
 
 	api := httpapi.New(cfg, authSvc, storeDB, cache, ai.New(cfg.GeminiAPIKey, cfg.GeminiModel), vaProvider)
 	go api.RunBillingScheduler(ctx)
+	go api.RunReconciliationScheduler(ctx)
 	server := &http.Server{
 		Addr:              ":" + cfg.Port,
 		Handler:           api.Handler(),
