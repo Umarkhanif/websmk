@@ -226,7 +226,7 @@ Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum 
 | FR-PUB-02 | Login kredensial + rate limit | P0 | ✅ |
 | FR-PUB-03 | MFA wajib 4 peran | P0 | ✅ |
 | FR-PUB-04 | Magic link ortu sekali pakai | P0 | ✅ |
-| FR-PUB-05 | `/verify` HMAC, tanpa daftar | P0 | 🔶 |
+| FR-PUB-05 | `/verify` HMAC, tanpa daftar | P0 | ✅ |
 | FR-PUB-06 | Approval jurnal DUDI token per-jurnal | P0 | ✅ |
 | FR-PUB-07 | Satu sesi aktif per akun | P1 | ✅ |
 | FR-PUB-08 | `/security`: TOTP, recovery, sesi, riwayat | P1 | ✅ |
