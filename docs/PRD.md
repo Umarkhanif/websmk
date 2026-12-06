@@ -317,7 +317,7 @@ Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum 
 | FR-DSC-03 | Laporan anonim masuk BK | P0 | 🔶 |
 | FR-DSC-04 | BK memutuskan valid/tidak + alasan | P0 | ⬜ |
 | FR-DSC-05 | Konseling + indeks transformasi (**data masih seed**) | P2 | 🔶 |
-| FR-DSC-06 | Surat panggilan PDF + QR | P1 | 🔶 |
+| FR-DSC-06 | Surat panggilan PDF + QR | P1 | ✅ |
 | FR-DSC-07 | Catatan konseling hanya BK | P0 | 🔶 |
 | FR-DSC-08 | Riwayat kasus & arsip surat | P1 | ⬜ |
 
