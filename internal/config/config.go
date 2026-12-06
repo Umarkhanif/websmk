@@ -36,6 +36,14 @@ type Config struct {
 	WANotifyURL   string
 	WANotifyToken string
 
+	// S3-compatible object storage for document uploads (AWS S3, R2, MinIO).
+	// Empty means documents stay in Postgres BYTEA.
+	S3Endpoint  string
+	S3Bucket    string
+	S3Region    string
+	S3AccessKey string
+	S3SecretKey string
+
 	SecureCookie bool
 	TrustProxy   bool
 	// DomainStudentProfile reads student profile fields from the normalized
@@ -145,6 +153,11 @@ func Load() Config {
 		TreasurerPin:         envOrDefault("WESMK_TREASURER_PIN", "123456"),
 		WANotifyURL:          os.Getenv("WESMK_WA_WEBHOOK_URL"),
 		WANotifyToken:        os.Getenv("WESMK_WA_WEBHOOK_TOKEN"),
+		S3Endpoint:           os.Getenv("WESMK_S3_ENDPOINT"),
+		S3Bucket:             os.Getenv("WESMK_S3_BUCKET"),
+		S3Region:             envOrDefault("WESMK_S3_REGION", "auto"),
+		S3AccessKey:          os.Getenv("WESMK_S3_ACCESS_KEY"),
+		S3SecretKey:          os.Getenv("WESMK_S3_SECRET_KEY"),
 		SecureCookie:         secureCookie,
 		TrustProxy:           trustProxy,
 		DomainStudentProfile: domainStudentProfile,
@@ -177,6 +190,13 @@ func (c Config) Validate() error {
 	// Losing or sharing this key makes every stored TOTP secret unreadable.
 	if len(strings.TrimSpace(os.Getenv("WESMK_MFA_KEY"))) < 32 {
 		return errors.New("WESMK_MFA_KEY (minimal 32 karakter) wajib diisi saat WESMK_ENV=production")
+	}
+	if strings.TrimSpace(os.Getenv("WESMK_S3_ENDPOINT")) != "" {
+		for _, key := range []string{"WESMK_S3_BUCKET", "WESMK_S3_ACCESS_KEY", "WESMK_S3_SECRET_KEY"} {
+			if strings.TrimSpace(os.Getenv(key)) == "" {
+				return errors.New(key + " wajib diisi bila WESMK_S3_ENDPOINT diaktifkan")
+			}
+		}
 	}
 	if len(strings.TrimSpace(os.Getenv("WESMK_CASE_KEY"))) < 32 {
 		return errors.New("WESMK_CASE_KEY (minimal 32 karakter) wajib diisi saat WESMK_ENV=production")

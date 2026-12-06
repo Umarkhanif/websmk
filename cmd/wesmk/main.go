@@ -14,6 +14,7 @@ import (
 
 	"wesmk/internal/ai"
 	"wesmk/internal/auth"
+	"wesmk/internal/blob"
 	"wesmk/internal/config"
 	"wesmk/internal/db"
 	"wesmk/internal/httpapi"
@@ -59,7 +60,25 @@ func main() {
 	if err != nil {
 		log.Fatalf("MFA encryption key invalid: %v", err)
 	}
-	storeDB := store.NewPostgres(pool, store.WithMFACipher(mfaCipher))
+	storeOptions := []store.Option{store.WithMFACipher(mfaCipher)}
+	if cfg.S3Endpoint != "" {
+		storeOptions = append(storeOptions, store.WithBlobStore(&blob.S3{
+			Endpoint: cfg.S3Endpoint, Bucket: cfg.S3Bucket, Region: cfg.S3Region,
+			AccessKey: cfg.S3AccessKey, SecretKey: cfg.S3SecretKey,
+		}))
+	}
+	storeDB := store.NewPostgres(pool, storeOptions...)
+	if cfg.S3Endpoint != "" {
+		migrateCtx, migrateCancel := context.WithTimeout(ctx, 2*time.Minute)
+		moved, err := storeDB.MigrateDocumentBlobs(migrateCtx, 25)
+		migrateCancel()
+		if err != nil {
+			log.Fatalf("migrasi blob ke object storage gagal: %v", err)
+		}
+		if moved > 0 {
+			log.Printf("[storage] %d blob dokumen dipindahkan ke object storage", moved)
+		}
+	}
 	if reencrypted, err := storeDB.EncryptLegacyTOTPSecrets(ctx); err != nil {
 		log.Fatalf("encrypt legacy MFA secrets failed: %v", err)
 	} else if reencrypted > 0 {

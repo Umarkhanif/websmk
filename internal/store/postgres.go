@@ -2,6 +2,8 @@ package store
 
 import (
 	"context"
+	"crypto/rand"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -16,9 +18,17 @@ import (
 // ErrNoState is returned when the school state has not been initialized yet.
 var ErrNoState = errors.New("app_state is empty")
 
+// BlobStore is the object-storage side of document uploads.
+type BlobStore interface {
+	Put(ctx context.Context, key, contentType string, data []byte) error
+	Get(ctx context.Context, key string) ([]byte, error)
+	Delete(ctx context.Context, key string) error
+}
+
 type Postgres struct {
 	pool      *pgxpool.Pool
 	mfaCipher *secure.Cipher
+	blobStore BlobStore
 }
 
 type Option func(*Postgres)
@@ -26,6 +36,12 @@ type Option func(*Postgres)
 // WithMFACipher enables encryption for TOTP secrets written by this store.
 func WithMFACipher(cipher *secure.Cipher) Option {
 	return func(p *Postgres) { p.mfaCipher = cipher }
+}
+
+// WithBlobStore moves new document uploads out of Postgres. Existing rows stay
+// readable from BYTEA until MigrateDocumentBlobs moves them.
+func WithBlobStore(store BlobStore) Option {
+	return func(p *Postgres) { p.blobStore = store }
 }
 
 func NewPostgres(pool *pgxpool.Pool, options ...Option) *Postgres {
@@ -264,28 +280,123 @@ var ErrBlobNotFound = errors.New("document blob not found")
 
 // PutDocumentBlob stores validated file bytes and returns its generated UUID.
 func (p *Postgres) PutDocumentBlob(ctx context.Context, mimeType string, data []byte) (string, error) {
+	if p.blobStore == nil {
+		var id string
+		err := p.pool.QueryRow(ctx,
+			`INSERT INTO document_blobs (mime_type, size_bytes, data) VALUES ($1, $2, $3) RETURNING id::text`,
+			mimeType, len(data), data).Scan(&id)
+		return id, err
+	}
+	key, err := newBlobKey()
+	if err != nil {
+		return "", err
+	}
+	if err := p.blobStore.Put(ctx, key, mimeType, data); err != nil {
+		return "", err
+	}
 	var id string
-	err := p.pool.QueryRow(ctx,
-		`INSERT INTO document_blobs (mime_type, size_bytes, data) VALUES ($1, $2, $3) RETURNING id::text`,
-		mimeType, len(data), data).Scan(&id)
-	return id, err
+	if err := p.pool.QueryRow(ctx,
+		`INSERT INTO document_blobs (mime_type, size_bytes, data, storage_key, backend)
+		 VALUES ($1, $2, ''::bytea, $3, 's3') RETURNING id::text`,
+		mimeType, len(data), key).Scan(&id); err != nil {
+		_ = p.blobStore.Delete(ctx, key)
+		return "", err
+	}
+	return id, nil
+}
+
+func newBlobKey() (string, error) {
+	buf := make([]byte, 16)
+	if _, err := rand.Read(buf); err != nil {
+		return "", fmt.Errorf("buat kunci objek: %w", err)
+	}
+	return "documents/" + hex.EncodeToString(buf), nil
 }
 
 // DeleteDocumentBlob removes an orphaned upload when the document record could
 // not be created.
 func (p *Postgres) DeleteDocumentBlob(ctx context.Context, id string) error {
+	var key string
+	_ = p.pool.QueryRow(ctx, `SELECT storage_key FROM document_blobs WHERE id = $1::uuid`, id).Scan(&key)
 	_, err := p.pool.Exec(ctx, `DELETE FROM document_blobs WHERE id = $1::uuid`, id)
+	if err == nil && key != "" && p.blobStore != nil {
+		if deleteErr := p.blobStore.Delete(ctx, key); deleteErr != nil {
+			return deleteErr
+		}
+	}
 	return err
 }
 
 // DocumentBlob loads a stored file for an authorized reader.
 func (p *Postgres) DocumentBlob(ctx context.Context, id string) (string, []byte, error) {
-	var mimeType string
+	var mimeType, key string
 	var data []byte
 	err := p.pool.QueryRow(ctx,
-		`SELECT mime_type, data FROM document_blobs WHERE id = $1::uuid`, id).Scan(&mimeType, &data)
+		`SELECT mime_type, COALESCE(storage_key, ''), data FROM document_blobs WHERE id = $1::uuid`, id).Scan(&mimeType, &key, &data)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return "", nil, ErrBlobNotFound
 	}
+	if err != nil {
+		return "", nil, err
+	}
+	if key != "" {
+		if p.blobStore == nil {
+			return "", nil, errors.New("object storage tidak dikonfigurasi untuk blob ini")
+		}
+		data, err = p.blobStore.Get(ctx, key)
+	}
 	return mimeType, data, err
+}
+
+// MigrateDocumentBlobs copies legacy BYTEA rows into object storage. The row is
+// updated only after the upload succeeds, and the old data is kept as a safety
+// copy so a failed rollout can still read every document.
+func (p *Postgres) MigrateDocumentBlobs(ctx context.Context, batch int) (int, error) {
+	if p.blobStore == nil {
+		return 0, nil
+	}
+	if batch <= 0 {
+		batch = 25
+	}
+	migrated := 0
+	for {
+		rows, err := p.pool.Query(ctx, `
+			SELECT id::text, mime_type, data FROM document_blobs
+			WHERE backend = 'db' AND storage_key = ''
+			ORDER BY created_at LIMIT $1`, batch)
+		if err != nil {
+			return migrated, err
+		}
+		type legacy struct {
+			id, mime string
+			data     []byte
+		}
+		var items []legacy
+		for rows.Next() {
+			var item legacy
+			if err := rows.Scan(&item.id, &item.mime, &item.data); err != nil {
+				rows.Close()
+				return migrated, err
+			}
+			items = append(items, item)
+		}
+		rows.Close()
+		if err := rows.Err(); err != nil {
+			return migrated, err
+		}
+		if len(items) == 0 {
+			return migrated, nil
+		}
+		for _, item := range items {
+			key := "documents/" + item.id
+			if err := p.blobStore.Put(ctx, key, item.mime, item.data); err != nil {
+				return migrated, err
+			}
+			if _, err := p.pool.Exec(ctx, `
+				UPDATE document_blobs SET storage_key = $2, backend = 's3' WHERE id = $1::uuid`, item.id, key); err != nil {
+				return migrated, err
+			}
+			migrated++
+		}
+	}
 }

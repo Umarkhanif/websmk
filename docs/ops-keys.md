@@ -36,6 +36,24 @@ Jendela dua kunci hanya untuk membaca data lama, bukan menulis dengan kunci
 lama. Setelah `WESMK_MFA_KEY_PREVIOUS` dihapus, ciphertext lama gagal dibuka
 (fail-closed) — pastikan re-enkripsi sudah selesai.
 
+## Object storage dokumen
+
+Dokumen TU dapat disimpan di S3-compatible (AWS S3, Cloudflare R2, MinIO):
+
+```bash
+WESMK_S3_ENDPOINT=https://<account>.r2.cloudflarestorage.com
+WESMK_S3_BUCKET=wesmk-docs
+WESMK_S3_REGION=auto          # "auto" untuk R2, region AWS untuk S3
+WESMK_S3_ACCESS_KEY=...
+WESMK_S3_SECRET_KEY=...
+```
+
+Bila endpoint diisi, kredensial lain wajib lengkap. Upload baru langsung ke
+object storage; saat startup blob lama di tabel `document_blobs` disalin ke
+bucket (`documents/<id>`), lalu baris ditandai `backend='s3'`. Salinan BYTEA lama
+tetap disimpan sebagai cadangan — jangan hapus kolom `data` sebelum rollout stabil
+dan backup diverifikasi.
+
 ## Pemeriksaan sebelum deploy
 
 ```bash
