@@ -267,8 +267,8 @@ Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum 
 | FR-FIN-10 | Refund/void via entri pembalik | P1 | 🔶 |
 | FR-FIN-11 | Tarif & jenis tagihan | P0 | ✅ |
 | FR-FIN-12 | Buat tagihan periode | P0 | ✅ |
-| FR-FIN-13 | UI bayar siswa/ortu + instruksi VA | P0 | ⬜ |
-| FR-FIN-14 | Arsip kwitansi + PDF ber-QR | P1 | ⬜ |
+| FR-FIN-13 | UI bayar siswa/ortu + instruksi VA | P0 | ✅ |
+| FR-FIN-14 | Arsip kwitansi + PDF ber-QR | P1 | ✅ |
 | FR-FIN-15 | Ekspor kas & tunggakan | P1 | ✅ |
 | FR-FIN-16 | Beasiswa & potongan: jenis, persen, periode; mengubah tagihan belum dibayar + audit | P1 | ✅ |
 | FR-FIN-17 | Roadmap biaya 3 tahun + pengeluaran alat praktik dari data, bukan teks statis | P1 | 🔶 |
