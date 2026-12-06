@@ -77,6 +77,8 @@ func (s *Server) registerUIRoutes() {
 	s.mux.HandleFunc("POST /student/exam", s.handleStudentExamForm)
 	s.mux.HandleFunc("POST /student/document/upload", s.handleStudentDocUploadForm)
 	s.mux.HandleFunc("GET /document/{blobID}", s.handleDocumentFile)
+	s.mux.HandleFunc("GET /receipts/{id}/pdf", s.handleReceiptPDF)
+	s.mux.HandleFunc("GET /letters/{id}/pdf", s.handleLetterPDF)
 	s.mux.HandleFunc("POST /student/task/submit", s.handleStudentTaskSubmitForm)
 	s.mux.HandleFunc("POST /student/pkl/checkin", s.handleStudentPklCheckinForm)
 	s.mux.HandleFunc("POST /student/pkl/journal", s.handleStudentPklJournalForm)
@@ -1240,7 +1242,20 @@ func (s *Server) handlePublicVerifyPage(w http.ResponseWriter, r *http.Request) 
 				page.NotFound = true
 			}
 		} else {
-			page.VerifiedLetter, page.VerifiedReceipt = findVerifiedDocument(doc, q)
+			letter, receipt, byHash := findVerifiedDocument(doc, q)
+			if byHash {
+				// A QR scan only answers valid/invalid; scrub every personal field so
+				// a shared scan never reveals names or recipients.
+				if letter != nil {
+					letter.StudentName = "Diverifikasi via QR"
+					letter.Recipient = "-"
+				}
+				if receipt != nil {
+					receipt.StudentName = "Diverifikasi via QR"
+					receipt.ActorName = "-"
+				}
+			}
+			page.VerifiedLetter, page.VerifiedReceipt = letter, receipt
 			page.NotFound = page.VerifiedLetter == nil && page.VerifiedReceipt == nil
 		}
 	}
@@ -1259,21 +1274,27 @@ func findJournalByID(doc map[string]any, journalID string) map[string]any {
 
 // findVerifiedDocument resolves a single letter or receipt by its exact code, so
 // the public page never needs the full ledger.
-func findVerifiedDocument(doc map[string]any, code string) (*ui.LetterView, *ui.LedgerEntryView) {
+func findVerifiedDocument(doc map[string]any, code string) (*ui.LetterView, *ui.LedgerEntryView, bool) {
 	query := strings.ToLower(code)
 	for _, item := range asMapSlice(doc["officialLetters"]) {
 		view := parseLetter(item)
-		if strings.ToLower(view.HmacHash) == query || strings.ToLower(view.LetterNumber) == query {
-			return &view, nil
+		if strings.ToLower(view.HmacHash) == query {
+			return &view, nil, true
+		}
+		if strings.ToLower(view.LetterNumber) == query {
+			return &view, nil, false
 		}
 	}
 	for _, item := range asMapSlice(doc["ledger"]) {
 		view := parseLedgerEntry(item)
-		if strings.ToLower(view.ReceiptNumber) == query || strings.ToLower(view.SignatureHmac) == query {
-			return nil, &view
+		if strings.ToLower(view.SignatureHmac) == query {
+			return nil, &view, true
+		}
+		if strings.ToLower(view.ReceiptNumber) == query {
+			return nil, &view, false
 		}
 	}
-	return nil, nil
+	return nil, nil, false
 }
 
 func (s *Server) handlePublicDudiApprove(w http.ResponseWriter, r *http.Request) {

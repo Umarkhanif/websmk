@@ -325,6 +325,7 @@ templ TreasurerPortal(data ui.TreasurerPortalPage) {
 								<th>Mutasi (Rp)</th>
 								<th>Otorisator</th>
 								<th>Hash HMAC</th>
+								<th>PDF</th>
 							</tr>
 						</thead>
 						<tbody>
@@ -337,6 +338,7 @@ templ TreasurerPortal(data ui.TreasurerPortalPage) {
 									<td class="mono"><strong>{ ui.FormatRupiah(item.AmountDelta) }</strong></td>
 									<td>{ item.ActorName }</td>
 									<td class="mono">{ item.SignatureHmac }</td>
+									<td><a class="text-link" href={ "/receipts/" + strconv.FormatInt(item.ID, 10) + "/pdf" }>Unduh</a></td>
 								</tr>
 							}
 						</tbody>

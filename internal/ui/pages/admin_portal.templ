@@ -1016,6 +1016,7 @@ templ AdminTuPortal(data ui.AdminTuPortalPage) {
 								<th>Nama Siswa</th>
 								<th>Tujuan</th>
 								<th>Hash HMAC-SHA256</th>
+								<th>PDF</th>
 							</tr>
 						</thead>
 						<tbody>
@@ -1026,6 +1027,7 @@ templ AdminTuPortal(data ui.AdminTuPortalPage) {
 									<td><strong>{ l.StudentName }</strong></td>
 									<td>{ l.Recipient }</td>
 									<td class="mono"><a href={ "/verify?q=" + l.HmacHash }>{ l.HmacHash }</a></td>
+									<td><a class="text-link" href={ "/letters/" + l.ID + "/pdf" }>Unduh</a></td>
 								</tr>
 							}
 						</tbody>
