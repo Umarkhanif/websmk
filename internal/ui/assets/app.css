@@ -1083,29 +1083,31 @@ a:hover {
 }
 
 .info-bubble-trigger {
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: #F2F3F4;
-  border: 1px solid #D6DBDF;
+  width: auto;
+  height: auto;
+  padding: 0;
+  border: none;
+  background: none;
   color: #6C757C;
   font-family: var(--font-mono);
-  font-size: 0.68rem;
-  font-weight: 800;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: color 0.15s ease;
   user-select: none;
+  cursor: help;
 }
 
 .info-bubble summary:hover .info-bubble-trigger,
 .info-bubble[open] .info-bubble-trigger {
-  background: #C60C46;
-  border-color: #C60C46;
-  color: #FFFFFF;
-  transform: scale(1.1);
-  box-shadow: 0 2px 6px rgba(198, 12, 70, 0.25);
+  background: none;
+  border: none;
+  color: #C60C46;
+  transform: none;
+  box-shadow: none;
 }
 
 .info-bubble-content {
@@ -1309,6 +1311,66 @@ textarea.input {
   grid-template-columns: minmax(0, 1.08fr) minmax(430px, 0.92fr);
   width: 100%;
   min-height: 100svh;
+}
+
+.login-shell-simple {
+  grid-template-columns: minmax(0, 460px);
+  justify-content: center;
+  align-items: center;
+  padding: clamp(20px, 5vw, 64px);
+  background:
+    radial-gradient(1100px 560px at 12% 0%, rgba(198, 12, 70, 0.10), transparent 60%),
+    radial-gradient(900px 520px at 100% 100%, rgba(250, 162, 27, 0.14), transparent 55%),
+    #F8F9FA;
+}
+
+.login-shell-simple .login-panel {
+  min-height: 0;
+  width: 100%;
+  background: #FFFFFF;
+  border: 1px solid rgba(24, 24, 24, 0.06);
+  border-radius: 18px;
+  box-shadow: 0 24px 60px rgba(24, 24, 24, 0.12);
+  padding: clamp(28px, 4vw, 44px);
+}
+
+.login-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.login-brand img {
+  display: block;
+  width: 46px;
+  height: 42px;
+  object-fit: contain;
+}
+
+.login-brand span {
+  font-family: var(--font-sans);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 0.9rem;
+  color: #181818;
+}
+
+@media (max-width: 600px) {
+  .login-shell-simple {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0;
+  }
+
+  .login-shell-simple .login-panel {
+    display: block;
+    min-height: 100svh;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 28px 20px calc(28px + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 .login-visual {
@@ -1562,19 +1624,12 @@ textarea.input {
 }
 
 .login-body .info-bubble-trigger {
-  width: 17px;
-  height: 17px;
-  border-color: var(--login-line);
-  background: transparent;
   color: var(--login-muted);
 }
 
 .login-body .info-bubble summary:hover .info-bubble-trigger,
 .login-body .info-bubble[open] .info-bubble-trigger {
-  border-color: var(--login-ink);
-  background: var(--login-ink);
-  color: #FFFFFF;
-  box-shadow: none;
+  color: var(--login-ink);
 }
 
 .login-body .button-primary {
@@ -6993,7 +7048,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 }
 
 .login-visual {
-  border-bottom-left-radius: 140px;
+  border-bottom-left-radius: 0;
   background-image:
     linear-gradient(180deg, rgba(198, 12, 70, 0.22) 0%, rgba(24, 24, 24, 0.18) 34%, rgba(24, 24, 24, 0.5) 66%, rgba(24, 24, 24, 0.9) 100%),
     linear-gradient(90deg, rgba(24, 24, 24, 0.45) 0%, rgba(24, 24, 24, 0.02) 70%),

@@ -23,41 +23,17 @@ templ Login(page ui.LoginPage) {
 			<link rel="preload" href="/ui-assets/fonts/poppins-400-latin.woff2" as="font" type="font/woff2" crossorigin/>
 			<link rel="preload" href="/ui-assets/fonts/poppins-700-latin.woff2" as="font" type="font/woff2" crossorigin/>
 			<link rel="preload" href="/ui-assets/fonts/pt-serif-400-latin.woff2" as="font" type="font/woff2" crossorigin/>
-			<link rel="stylesheet" href="/ui-assets/app.css?v=20261128b"/>
+			<link rel="stylesheet" href="/ui-assets/app.css?v=20261205e"/>
 			<script src="/ui-assets/app.js?v=20261128p" defer></script>
 		</head>
 		<body class="login-body">
-			<main class="login-shell">
-				<section class="login-visual" aria-label="Identitas sekolah">
-					<div class="login-visual-inner">
-						<div class="login-school-lockup">
-							<strong>{ ui.SchoolName() }</strong>
-							<span>Portal layanan sekolah</span>
-						</div>
-
-						<div class="login-visual-copy">
-							<p class="login-kicker">Tahun ajaran { page.AcademicYear }</p>
-							<h1>Satu pintu untuk belajar, berkarya, dan tumbuh.</h1>
-							<p class="login-lead">
-								Akademik, keuangan, PKL, dan komunikasi sekolah dalam satu tempat yang tenang dan jelas.
-							</p>
-						</div>
-
-						<div class="login-visual-foot">
-							<div class="login-major-list" aria-label="Kompetensi keahlian">
-								<span>TKJ</span>
-								<span>RPL</span>
-								<span>TKR</span>
-								<span>AKL</span>
-							</div>
-							<span class="login-visual-meta">Portal WESMK</span>
-						</div>
-					</div>
-
-				</section>
-
+			<main class="login-shell login-shell-simple">
 				<section class="login-panel" aria-label="Form masuk">
 					<div class="login-panel-inner">
+						<div class="login-brand">
+							<img src="/ui-assets/images/logo-emblem.png" alt="" width="46" height="42"/>
+							<span>{ ui.SchoolName() }</span>
+						</div>
 						<a class="login-back" href="/">
 							@components.Icon("arrow-right", "icon")
 							<span>Beranda</span>
@@ -101,7 +77,7 @@ templ Login(page ui.LoginPage) {
 								<div class="field">
 									<div class="field-head">
 										<label class="field-label" for="parent-phone">Nomor WhatsApp Orang Tua / Wali</label>
-										@components.InfoBubble("Tautan masuk sekali pakai dikirim melalui WhatsApp resmi dan berlaku selama 5 menit.")
+										@components.InfoBubble("Tautan masuk sekali pakai dikirim melalui WhatsApp resmi dan berlaku sementara.")
 									</div>
 									<input id="parent-phone" class="input input-mono" type="tel" name="phone" value={ page.ParentWA } placeholder="081234567800" autocomplete="tel" required/>
 								</div>
@@ -116,7 +92,7 @@ templ Login(page ui.LoginPage) {
 								<div class="field">
 									<div class="field-head">
 										<label class="field-label" for="identifier">NISN Siswa atau NIP Staf</label>
-										@components.InfoBubble("Gunakan NISN 10-digit untuk siswa atau NIP/NUPTK untuk guru dan staf sekolah.")
+										@components.InfoBubble("Gunakan NISN untuk siswa atau NIP/NUPTK untuk guru dan staf sekolah.")
 									</div>
 									<input id="identifier" class="input input-mono" type="text" name="identifier" value={ page.Identifier } placeholder="Masukkan NISN atau NIP" autocomplete="username" required/>
 								</div>
@@ -134,11 +110,9 @@ templ Login(page ui.LoginPage) {
 							</form>
 						}
 
-						if page.Tab != "parent" {
-							<p class="login-help">
-								Lupa kata sandi? <a href="/contact">Hubungi Admin TU</a>.
-							</p>
-						}
+						<p class="login-help">
+							Lupa kata sandi? <a href="/forgot-password">Pulihkan via WhatsApp</a> atau <a href="/contact">hubungi Admin TU</a>.
+						</p>
 
 
 						<div class="login-panel-footer">

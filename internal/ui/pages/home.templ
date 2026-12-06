@@ -5,7 +5,6 @@ import (
 	"strings"
 
 	"wesmk/internal/ui"
-	"wesmk/internal/ui/components"
 )
 
 // Home: public shell bergaya sfschool.org. Login, peran, dan rute aplikasi
@@ -39,7 +38,7 @@ templ Home(page ui.HomePage) {
 			<link rel="preload" href="/ui-assets/fonts/poppins-700-latin.woff2" as="font" type="font/woff2" crossorigin/>
 			<link rel="preload" href="/ui-assets/fonts/pt-serif-400-latin.woff2" as="font" type="font/woff2" crossorigin/>
 			<link rel="preload" href="/ui-assets/images/fiction-hero.jpg" as="image"/>
-			<link rel="stylesheet" href="/ui-assets/app.css?v=20261128b"/>
+			<link rel="stylesheet" href="/ui-assets/app.css?v=20261205e"/>
 			<link rel="stylesheet" href="/ui-assets/landing.css?v=20261204i"/>
 			<script src="/ui-assets/app.js?v=20261128p" defer></script>
 		</head>
@@ -56,13 +55,13 @@ templ Home(page ui.HomePage) {
 							<details class="sf-drop">
 								<summary>Tentang</summary>
 								<div class="sf-drop-panel">
-									<a href="#tentang">Tentang sekolah</a><a href="#magic">Nilai &amp; pembelajaran</a><a href="#keamanan">Keamanan</a><a href="/contact">Kontak</a>
+									<a href="#tentang">Tentang sekolah</a><a href="#magic">Nilai &amp; pembelajaran</a><a href="/contact">Kontak</a>
 								</div>
 							</details>
 							<details class="sf-drop">
 								<summary>Akademik</summary>
 								<div class="sf-drop-panel">
-									<a href="#program">Program keahlian</a><a href="#layanan">Layanan portal</a><a href="#mitra">Mitra industri</a>
+									<a href="#program">Program keahlian</a><a href="#siswa">Kampus &amp; praktik</a><a href="#mitra">Mitra industri</a>
 								</div>
 							</details>
 							<details class="sf-drop">
@@ -71,25 +70,17 @@ templ Home(page ui.HomePage) {
 									<a href="#siswa">Kampus &amp; praktik</a><a href="#mitra">PKL &amp; bursa kerja</a>
 								</div>
 							</details>
-							<details class="sf-drop">
-								<summary>Pendaftaran</summary>
-								<div class="sf-drop-panel">
-									<a href="#pendaftaran">Cara dapat akun</a><a href="#masuk">Pintu masuk peran</a><a href="#faq">FAQ</a>
-								</div>
-							</details>
 							<a class="sf-nav-caret" href="#berita">Berita</a>
 						</nav>
 						<div class="sf-header-actions">
 							<span class="sf-search" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.6"/><path d="m15.6 15.6 4.4 4.4"/></svg></span>
-							<a class="sf-btn sf-btn-primary sf-btn-round" href="/login">Masuk ke portal</a>
+							<a class="sf-btn sf-btn-primary sf-btn-round" href="/login">Masuk</a>
 							<details class="sf-menu">
 								<summary class="sf-menu-btn" aria-label="Buka menu"><span class="sf-menu-bars" aria-hidden="true"></span></summary>
 								<nav class="sf-menu-panel" aria-label="Navigasi selengkapnya">
-									<a href="#tentang">Tentang</a><a href="#magic">Nilai &amp; pembelajaran</a><a href="#program">Program keahlian</a>
-									<a href="#siswa">Kehidupan siswa</a><a href="#mitra">Mitra industri</a><a href="#layanan">Layanan portal</a>
-									<a href="#masuk">Pintu masuk peran</a><a href="#pendaftaran">Cara dapat akun</a><a href="#keamanan">Keamanan</a>
-									<a href="#berita">Berita</a><a href="#faq">Pertanyaan</a><a href="/verify">Verifikasi dokumen</a>
-									<a href="/contact">Bantuan &amp; laporan</a><a class="sf-btn sf-btn-primary" href="/login">Masuk ke portal</a>
+									<a href="#tentang">Tentang sekolah</a><a href="#magic">Nilai &amp; pembelajaran</a><a href="#program">Program keahlian</a>
+									<a href="#siswa">Kampus &amp; praktik</a><a href="#mitra">Mitra industri</a><a href="#berita">Berita</a>
+									<a href="/verify">Verifikasi dokumen</a><a href="/contact">Bantuan &amp; laporan</a><a class="sf-btn sf-btn-primary" href="/login">Masuk</a>
 								</nav>
 							</details>
 						</div>
@@ -104,7 +95,7 @@ templ Home(page ui.HomePage) {
 					<img src="/ui-assets/images/fiction-campus.jpg" alt="Suasana kampus sekolah" width="1100" height="730" loading="lazy" decoding="async"/>
 					<div class="sf-popup-body">
 						<h2 id="sf-popup-title">Kenali { ui.SchoolName() } lebih dekat</h2>
-						<p>Lihat program keahlian, ruang praktik, dan cara mendapatkan akun portal sekolah.</p>
+						<p>Kenali suasana sekolah, program keahlian, dan ruang praktik kami.</p>
 						<a class="sf-btn sf-btn-primary sf-btn-round" href="#program">Lihat program keahlian</a>
 					</div>
 				</div>
@@ -205,7 +196,7 @@ templ Home(page ui.HomePage) {
 											if major.Students > 0 {
 												<p class="sf-muted">{ strconv.Itoa(major.Students) } siswa</p>
 											}
-											<a class="sf-btn sf-btn-white sf-btn-sm" href="#layanan">Lihat layanan</a>
+											<a class="sf-btn sf-btn-white sf-btn-sm" href="#siswa">Lihat kampus</a>
 										</div>
 									</article>
 								}
@@ -251,23 +242,9 @@ templ Home(page ui.HomePage) {
 						</div>
 					</div>
 				</section>
-				<section class="sf-section" id="layanan">
+				<section class="sf-section sf-section-alt" id="mitra">
 					<div class="sf-wrap">
-						<div class="sf-head-center"><h2>Satu portal untuk keperluan sekolah sehari-hari</h2><p>Fitur yang dipakai sekolah setiap hari, dari presensi sampai penyaluran kerja. Akun dibuat oleh sekolah.</p></div>
-						<ul class="sf-services">
-							<li><strong>Presensi &amp; jurnal</strong><p>Kehadiran harian dan jurnal mengajar guru tercatat rapi.</p></li>
-							<li><strong>Kuis, tugas, dan nilai</strong><p>Tugas, kuis, dan penilaian siswa dalam satu alur.</p></li>
-							<li><strong>Ujian CBT</strong><p>Ujian berbasis komputer dengan sesi dan pemantauan.</p></li>
-							<li><strong>Keuangan &amp; SPP</strong><p>Tagihan, pembayaran, dan kwitansi yang bisa diverifikasi.</p></li>
-							<li><strong>PKL &amp; bursa kerja</strong><p>Penempatan PKL, jurnal harian, dan penyaluran kerja (BKK).</p></li>
-							<li><strong>Administrasi akademik</strong><p>Data kelas, jadwal, dan wali kelas yang selalu terbaru.</p></li>
-						</ul>
-					</div>
-				</section>
-				if len(page.Partners) > 0 {
-					<section class="sf-section sf-section-alt" id="mitra">
-						<div class="sf-wrap">
-							<div class="sf-head-center"><h2>Tempat siswa belajar bekerja</h2><p>Perusahaan yang sudah menerima siswa PKL. Nama pembimbing dan nomor kontak tetap di dalam portal.</p></div>
+						<div class="sf-head-center"><h2>Tempat siswa belajar bekerja</h2><p>Perusahaan yang sudah menerima siswa PKL. Nama pembimbing dan nomor kontak tetap di dalam portal.</p></div>
 							<ul class="sf-partners">
 								for _, partner := range page.Partners {
 									<li>
@@ -283,46 +260,12 @@ templ Home(page ui.HomePage) {
 							}
 						</div>
 					</section>
-				}
-				<section class="sf-section" id="keamanan">
-					<div class="sf-wrap">
-						<div class="sf-head-center"><h2>Akun aman, data tetap terbatas</h2><p>Portal menyimpan data pribadi siswa, jadi aksesnya dijaga berlapis dan setiap dokumen bisa dilacak.</p></div>
-						<ul class="sf-trust">
-							<li><span class="sf-trust-icon">@components.Icon("lock", "icon")</span><span><strong>Verifikasi dua langkah</strong><span>Akun staf butuh lapisan kedua saat masuk.</span></span></li>
-							<li><span class="sf-trust-icon">@components.Icon("eye", "icon")</span><span><strong>Akses per peran</strong><span>Siswa, guru, dan orang tua hanya menerima datanya sendiri.</span></span></li>
-							<li><span class="sf-trust-icon">@components.Icon("file-check", "icon")</span><span><strong>Tanda tangan elektronik</strong><span>Surat dan kwitansi resmi ditandatangani secara elektronik.</span></span></li>
-							<li><span class="sf-trust-icon">@components.Icon("shield-alert", "icon")</span><span><strong>Verifikasi publik</strong><span>Nomor dokumen bisa dicek siapa saja lewat halaman verifikasi.</span></span></li>
-						</ul>
-					</div>
-				</section>
-				<section class="sf-section sf-section-alt" id="masuk">
-					<div class="sf-wrap sf-grid-2">
-						<div class="sf-prose"><h2>Masuk sesuai peran Anda</h2><p>Setiap peran punya ruang kerjanya sendiri. Tidak ada data orang lain yang ikut terkirim ke layar Anda.</p><p><a href="/verify">Verifikasi dokumen</a> · <a href="/contact">Bantuan &amp; laporan</a></p></div>
-						<div class="sf-gates">
-							<a class="sf-gate" href="/login?tab=staff"><strong>Siswa, guru &amp; staf</strong><span>Masuk dengan NISN atau NIP</span><span class="sf-muted">Presensi · jadwal · tugas · CBT · nilai</span></a>
-							<a class="sf-gate" href="/login?tab=parent"><strong>Orang tua &amp; wali</strong><span>Masuk dengan nomor WhatsApp terdaftar</span><span class="sf-muted">Perkembangan anak · SPP · izin · komunikasi</span></a>
-						</div>
-					</div>
-				</section>
-				<section class="sf-section" id="pendaftaran">
-					<div class="sf-wrap">
-						<div class="sf-head-center"><h2>Tidak ada pendaftaran mandiri</h2><p>Akun dibuat oleh sekolah supaya hanya orang yang benar-benar terdaftar yang bisa masuk.</p></div>
-						<ol class="sf-steps">
-							<li><span>01</span><h3>Sekolah mendaftarkan Anda</h3><p>Admin TU membuat akun dari data induk.</p></li>
-							<li><span>02</span><h3>Terima identitas masuk</h3><p>NISN/NIP untuk siswa dan guru, WhatsApp terdaftar untuk orang tua.</p></li>
-							<li><span>03</span><h3>Masuk dan amankan akun</h3><p>Ganti kata sandi awal, aktifkan verifikasi dua langkah untuk staf.</p></li>
-						</ol>
-					</div>
-				</section>
-				<section class="sf-section sf-section-alt" id="faq">
+				<section class="sf-section" id="masuk">
 					<div class="sf-wrap sf-narrow">
-						<div class="sf-head-center"><h2>Pertanyaan yang sering diajukan</h2></div>
-						<div class="sf-faq">
-							<details><summary>Bagaimana cara mendapatkan akun?</summary><p>Akun dibuat oleh sekolah. Hubungi Admin TU atau wali kelas untuk didaftarkan.</p></details>
-							<details><summary>Saya lupa kata sandi.</summary><p>Buka halaman <a href="/contact">Bantuan &amp; laporan</a> dan sebutkan peran serta identitas Anda.</p></details>
-							<details><summary>NISN atau NIP saya tidak dikenali.</summary><p>Pastikan nomor yang dipakai sama dengan data induk sekolah. Laporkan lewat halaman bantuan.</p></details>
-							<details><summary>Orang tua tidak punya WhatsApp?</summary><p>Minta sekolah mengganti nomor wali yang terdaftar.</p></details>
-							<details><summary>Bagaimana memastikan dokumen itu asli?</summary><p>Buka <a href="/verify">Verifikasi dokumen</a> dan masukkan nomor dokumen yang tertera.</p></details>
+						<div class="sf-head-center">
+							<h2>Siap masuk ke portal sekolah?</h2>
+							<p>Siswa, guru, orang tua, dan staf masuk memakai akun yang diberikan sekolah.</p>
+							<a class="sf-btn sf-btn-primary sf-btn-round" href="/login">Masuk</a>
 						</div>
 					</div>
 				</section>
@@ -341,8 +284,8 @@ templ Home(page ui.HomePage) {
 					</div>
 					<div class="sf-footer-cols">
 						<div><h4>Tentang</h4><a href="#tentang">Tentang sekolah</a><a href="#magic">Nilai &amp; pembelajaran</a><a href="#program">Program keahlian</a><a href="/contact">Kontak</a></div>
-						<div><h4>Terlibat</h4><a href="#pendaftaran">Cara dapat akun</a><a href="#masuk">Pintu masuk peran</a><a href="/verify">Verifikasi dokumen</a><a href="/contact">Bantuan</a></div>
-						<div><h4>Bantuan</h4><a href="/contact">Hubungi sekolah</a><a href="#berita">Berita</a><a href="#faq">Pertanyaan</a><a href="/login">Masuk portal</a></div>
+						<div><h4>Sekolah</h4><a href="#siswa">Kampus &amp; praktik</a><a href="#mitra">Mitra industri</a><a href="#berita">Berita</a><a href="/verify">Verifikasi dokumen</a></div>
+						<div><h4>Akses</h4><a href="/login">Masuk</a><a href="#masuk">Pintu masuk</a><a href="/contact">Hubungi sekolah</a></div>
 					</div>
 				</div>
 				<div class="sf-wrap sf-footer-note"><h4>Kebijakan sekolah</h4><p>{ ui.SchoolName() } menerima siswa tanpa memandang suku, agama, jenis kelamin, atau keadaan apapun dalam seluruh program dan kegiatan sekolah.</p></div>
