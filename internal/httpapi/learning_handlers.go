@@ -45,6 +45,24 @@ type quizSubmitPayload struct {
 	Answers []state.QuizAnswer `json:"answers"`
 }
 
+// handleStartQuiz records the server-side quiz start time (FR-AKD-14).
+func (s *Server) handleStartQuiz(w http.ResponseWriter, r *http.Request) {
+	studentID, ok := studentScopedID(w, r, "student")
+	if !ok {
+		return
+	}
+	if !s.allowDomainWrite(w, r, "quiz") {
+		return
+	}
+	if err := s.mutateStateDoc(r.Context(), func(doc map[string]any) error {
+		return state.StartQuiz(doc, studentID, time.Now())
+	}); err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]string{"status": "started"})
+}
+
 // handleSubmitQuiz scores the daily quiz from the server copy of the answer key
 // and records one immutable attempt per student.
 func (s *Server) handleSubmitQuiz(w http.ResponseWriter, r *http.Request) {

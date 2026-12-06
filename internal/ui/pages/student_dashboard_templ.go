@@ -1158,7 +1158,7 @@ func QuizModal(data ui.StudentDashboard) templ.Component {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 104, "<form class=\"quiz-form\" hx-post=\"/student/quiz\" hx-target=\"#quiz-modal-body\" hx-swap=\"innerHTML\" hx-disabled-elt=\"find button[type='submit']\"><input type=\"hidden\" name=\"_csrf\" value=\"")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 104, "<form class=\"quiz-form\" hx-post=\"/student/quiz\" hx-target=\"#quiz-modal-body\" hx-swap=\"innerHTML\" hx-disabled-elt=\"find button[type='submit']\" hx-on::before-request=\"fetch('/student/quiz/start',{method:'POST',body:new FormData(event.target),headers:{'HX-Request':'true'}})\"><input type=\"hidden\" name=\"_csrf\" value=\"")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

@@ -31,6 +31,47 @@ type QuizResult struct {
 	AlreadySubmitted bool   `json:"alreadySubmitted,omitempty"`
 }
 
+// StartQuiz records the server-side start time for a student's daily quiz and
+// the total time budget (sum of per-question timeLimitSec). The deadline is
+// enforced by SubmitQuiz, not by client-side JS (FR-AKD-14). Repeated calls keep
+// the first start so a refresh cannot extend the timer.
+func StartQuiz(doc map[string]any, studentID string, now time.Time) error {
+	student := findStudent(doc, studentID)
+	if student == nil {
+		return fmt.Errorf("%w: profil siswa", ErrNotFound)
+	}
+	quiz := asMap(doc["dailyQuiz"])
+	questions := asList(quiz["questions"])
+	if quiz == nil || len(questions) == 0 {
+		return fmt.Errorf("%w: kuis harian", ErrUnavailable)
+	}
+	quizID := text(quiz["id"])
+	budget := 0
+	for _, item := range questions {
+		q := asMap(item)
+		if q == nil {
+			continue
+		}
+		if sec, ok := number(q["timeLimitSec"]); ok && sec > 0 {
+			budget += int(sec)
+		}
+	}
+	for _, item := range asList(doc["quizSessions"]) {
+		s := asMap(item)
+		if s != nil && text(s["studentId"]) == studentID && text(s["quizId"]) == quizID {
+			return nil
+		}
+	}
+	doc["quizSessions"] = append(asList(doc["quizSessions"]), map[string]any{
+		"id":             fmt.Sprintf("qs-%d", now.UnixNano()),
+		"studentId":      studentID,
+		"quizId":         quizID,
+		"startedAt":      now.UTC().Format(time.RFC3339),
+		"totalBudgetSec": budget,
+	})
+	return nil
+}
+
 // SubmitQuiz scores answers against the server-held quiz and records one
 // attempt per student per quiz. Replays return the first score.
 func SubmitQuiz(doc map[string]any, studentID string, answers []QuizAnswer, now time.Time) (QuizResult, error) {
@@ -53,6 +94,27 @@ func SubmitQuiz(doc map[string]any, studentID string, answers []QuizAnswer, now 
 		if record != nil && text(record["studentId"]) == studentID && text(record["quizId"]) == quizID {
 			return quizResultFrom(record, true), nil
 		}
+	}
+
+	// Server-side per-question timer (FR-AKD-14): reject a submission that
+	// arrives after the recorded start plus the total question time budget.
+	for _, item := range asList(doc["quizSessions"]) {
+		s := asMap(item)
+		if s == nil || text(s["studentId"]) != studentID || text(s["quizId"]) != quizID {
+			continue
+		}
+		budget, _ := number(s["totalBudgetSec"])
+		if budget <= 0 {
+			break
+		}
+		startedAt, perr := time.Parse(time.RFC3339, text(s["startedAt"]))
+		if perr == nil {
+			grace := 5 * time.Second
+			if now.Sub(startedAt) > time.Duration(budget)*time.Second+grace {
+				return QuizResult{}, fmt.Errorf("%w: waktu kuis habis", ErrUnavailable)
+			}
+		}
+		break
 	}
 
 	answerByQuestion := map[string]string{}

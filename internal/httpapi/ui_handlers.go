@@ -71,6 +71,7 @@ func (s *Server) registerUIRoutes() {
 	s.mux.HandleFunc("GET /student/{tab}", s.handleStudentPage)
 	s.mux.HandleFunc("POST /student/leader-validation", s.handleStudentLeaderValidation)
 	s.mux.HandleFunc("POST /student/quiz", s.handleStudentQuizForm)
+	s.mux.HandleFunc("POST /student/quiz/start", s.handleStudentQuizStartForm)
 	s.mux.HandleFunc("POST /student/reflection", s.handleStudentReflectionForm)
 	s.mux.HandleFunc("POST /student/peer-report", s.handleStudentPeerReportForm)
 	s.mux.HandleFunc("POST /student/proctor-status", s.handleStudentProctorStatusForm)
@@ -1386,6 +1387,27 @@ func (s *Server) handleStudentLeaderValidation(w http.ResponseWriter, r *http.Re
 		return
 	}
 	redirectWithFlash(w, r, "/student/dashboard", "Validasi kehadiran mengajar guru berhasil disimpan.", "success")
+}
+
+// handleStudentQuizStartForm records the server-side quiz start time so the
+// per-question timer is enforced by the server, not JS (FR-AKD-14).
+func (s *Server) handleStudentQuizStartForm(w http.ResponseWriter, r *http.Request) {
+	authVal, ok := requireWebRole(w, r, "student")
+	if !ok {
+		return
+	}
+	studentID := authVal.user.StudentProfileID
+	if studentID == "" {
+		w.WriteHeader(http.StatusBadRequest)
+		return
+	}
+	if err := s.mutateStateDoc(r.Context(), func(doc map[string]any) error {
+		return state.StartQuiz(doc, studentID, time.Now())
+	}); err != nil {
+		w.WriteHeader(http.StatusBadRequest)
+		return
+	}
+	w.WriteHeader(http.StatusOK)
 }
 
 func (s *Server) handleStudentQuizForm(w http.ResponseWriter, r *http.Request) {

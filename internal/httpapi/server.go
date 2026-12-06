@@ -155,6 +155,7 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("POST /api/auth/magic/{token}", s.handleMagicLinkConsume)
 
 	s.mux.HandleFunc("POST /api/learning/quiz/submit", s.handleSubmitQuiz)
+	s.mux.HandleFunc("POST /api/learning/quiz/start", s.handleStartQuiz)
 	s.mux.HandleFunc("POST /api/learning/exam/submit", s.handleSubmitExam)
 	s.mux.HandleFunc("POST /api/learning/exam/start", s.handleStartExam)
 

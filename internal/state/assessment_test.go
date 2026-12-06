@@ -146,3 +146,40 @@ func TestSubmitExamBlockedWhenProctorLocked(t *testing.T) {
 		t.Fatalf("locked student error = %v, want ErrForbidden", err)
 	}
 }
+
+func TestQuizServerTimerEnforced(t *testing.T) {
+	doc := map[string]any{
+		"students": []any{map[string]any{"id": "std-1", "fullName": "Budi"}},
+		"dailyQuiz": map[string]any{
+			"id": "quiz-1",
+			"questions": []any{
+				map[string]any{"id": "q1", "correctKey": "A", "timeLimitSec": 10},
+			},
+		},
+	}
+	start := time.Date(2026, 12, 6, 8, 0, 0, 0, time.UTC)
+	if err := StartQuiz(doc, "std-1", start); err != nil {
+		t.Fatalf("start: %v", err)
+	}
+	answers := []QuizAnswer{{QuestionID: "q1", OptionKey: "A"}}
+
+	// Within budget (10s + 5s grace): accepted.
+	if _, err := SubmitQuiz(doc, "std-1", answers, start.Add(12*time.Second)); err != nil {
+		t.Fatalf("within budget should pass: %v", err)
+	}
+
+	// A second student past the budget is rejected.
+	doc2 := map[string]any{
+		"students": []any{map[string]any{"id": "std-2", "fullName": "Siti"}},
+		"dailyQuiz": map[string]any{
+			"id": "quiz-1",
+			"questions": []any{map[string]any{"id": "q1", "correctKey": "A", "timeLimitSec": 10}},
+		},
+	}
+	if err := StartQuiz(doc2, "std-2", start); err != nil {
+		t.Fatalf("start2: %v", err)
+	}
+	if _, err := SubmitQuiz(doc2, "std-2", answers, start.Add(30*time.Second)); !errors.Is(err, ErrUnavailable) {
+		t.Fatalf("past budget error = %v, want ErrUnavailable", err)
+	}
+}
