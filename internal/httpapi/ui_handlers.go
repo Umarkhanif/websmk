@@ -151,6 +151,7 @@ func (s *Server) registerUIRoutes() {
 	s.mux.HandleFunc("POST /admin/master/schedule", s.handleAdminCreateScheduleForm)
 	s.mux.HandleFunc("POST /admin/master/schedule/update", s.handleAdminUpdateScheduleForm)
 	s.mux.HandleFunc("POST /admin/master/schedule/delete", s.handleAdminDeleteScheduleForm)
+	s.mux.HandleFunc("POST /admin/school-profile", s.handleAdminSchoolProfileForm)
 	s.mux.HandleFunc("POST /admin/master/major", s.handleAdminCreateMajorForm)
 	s.mux.HandleFunc("POST /admin/master/major/update", s.handleAdminUpdateMajorForm)
 	s.mux.HandleFunc("POST /admin/master/major/delete", s.handleAdminDeleteMajorForm)
@@ -2324,10 +2325,16 @@ func (s *Server) handleDisciplineSummonForm(w http.ResponseWriter, r *http.Reque
 		return
 	}
 	_ = r.ParseForm()
+	profile, err := s.storeDB.SchoolProfile(r.Context())
+	if err != nil || !profile.LetterReady() {
+		redirectWithFlash(w, r, "/discipline/violations", "Surat panggilan belum bisa diterbitkan: minta Admin TU melengkapi Profil Sekolah.", "danger")
+		return
+	}
+	head := letterheadFromStore(profile)
 	var hash string
 	if err := s.mutateStateDoc(r.Context(), func(doc map[string]any) error {
 		var err error
-		hash, err = state.IssueSummonLetter(doc, r.FormValue("violation_id"), s.cfg.ReceiptSecret, time.Now())
+		hash, err = state.IssueSummonLetter(doc, r.FormValue("violation_id"), head, s.cfg.ReceiptSecret, time.Now())
 		return err
 	}); err != nil {
 		redirectWithFlash(w, r, "/discipline/violations", "Perubahan gagal disimpan: "+err.Error(), "danger")
@@ -2817,6 +2824,43 @@ func (s *Server) handleAdminRolloverForm(w http.ResponseWriter, r *http.Request)
 		result.MovedStudents, result.GraduatedStudents, result.TargetYear.Label, result.TargetYear.Semester), "success")
 }
 
+func (s *Server) handleAdminSchoolProfileForm(w http.ResponseWriter, r *http.Request) {
+	authVal, ok := requireWebRole(w, r, "admin_tu")
+	if !ok {
+		return
+	}
+	_ = r.ParseForm()
+	profile, err := s.storeDB.UpdateSchoolProfile(r.Context(), store.SchoolProfile{
+		Name:           r.FormValue("name"),
+		NPSN:           r.FormValue("npsn"),
+		LetterCode:     r.FormValue("letter_code"),
+		Address:        r.FormValue("address"),
+		City:           r.FormValue("city"),
+		Phone:          r.FormValue("phone"),
+		Email:          r.FormValue("email"),
+		Website:        r.FormValue("website"),
+		HeadmasterName: r.FormValue("headmaster_name"),
+		HeadmasterNIP:  r.FormValue("headmaster_nip"),
+	})
+	if err != nil {
+		redirectWithFlash(w, r, "/admin/master-data?section=profile", "Profil sekolah gagal disimpan: "+err.Error(), "danger")
+		return
+	}
+	s.auditMasterData(r.Context(), authVal, "masterdata.school_profile.update", "school-profile", map[string]any{"name": profile.Name})
+	redirectWithFlash(w, r, "/admin/master-data?section=profile", "Profil sekolah diperbarui. Kop surat dan penandatangan memakai data ini.", "success")
+}
+
+// letterheadFromStore adapts the saved profile into the snapshot stored on
+// each issued letter.
+func letterheadFromStore(profile store.SchoolProfile) state.Letterhead {
+	return state.Letterhead{
+		SchoolName: profile.Name, NPSN: profile.NPSN, LetterCode: profile.LetterCode,
+		Address: profile.Address, City: profile.City, Phone: profile.Phone,
+		Email: profile.Email, Website: profile.Website,
+		HeadmasterName: profile.HeadmasterName, HeadmasterNIP: profile.HeadmasterNIP,
+	}
+}
+
 func (s *Server) handleAdminCreateMajorForm(w http.ResponseWriter, r *http.Request) {
 	authVal, ok := requireWebRole(w, r, "admin_tu")
 	if !ok {
@@ -3093,9 +3137,15 @@ func (s *Server) handleAdminCreateLetterForm(w http.ResponseWriter, r *http.Requ
 		return
 	}
 	_ = r.ParseForm()
+	profile, err := s.storeDB.SchoolProfile(r.Context())
+	if err != nil || !profile.LetterReady() {
+		redirectWithFlash(w, r, "/admin/dapodik-erapor", "Lengkapi Profil Sekolah (nama sekolah dan kepala sekolah) sebelum menerbitkan surat.", "danger")
+		return
+	}
+	head := letterheadFromStore(profile)
 	var hash string
 	if err := s.mutateStateDoc(r.Context(), func(doc map[string]any) error {
-		ltr := state.CreateOfficialLetter(doc, r.FormValue("letter_type"), r.FormValue("student_name"), r.FormValue("recipient"), s.cfg.ReceiptSecret, time.Now())
+		ltr := state.CreateOfficialLetter(doc, r.FormValue("letter_type"), r.FormValue("student_name"), r.FormValue("recipient"), head, s.cfg.ReceiptSecret, time.Now())
 		hash = strVal(ltr, "hmacHash")
 		return nil
 	}); err != nil {

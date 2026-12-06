@@ -960,12 +960,12 @@ func AddManualViolation(doc map[string]any, studentName, articleCode, articleTit
 }
 
 // IssueSummonLetter issues an HMAC-signed parent summon letter for a violation.
-func IssueSummonLetter(doc map[string]any, violationID, secret string, now time.Time) (string, error) {
+func IssueSummonLetter(doc map[string]any, violationID string, head Letterhead, secret string, now time.Time) (string, error) {
 	for _, item := range asList(doc["violations"]) {
 		v := asMap(item)
 		if v != nil && text(v["id"]) == violationID {
 			studentName := text(v["studentName"])
-			letter := CreateOfficialLetter(doc, "SURAT_PANGGILAN_ORTU", studentName, "Orang Tua / Wali dari "+studentName, secret, now)
+			letter := CreateOfficialLetter(doc, "SURAT_PANGGILAN_ORTU", studentName, "Orang Tua / Wali dari "+studentName, head, secret, now)
 			hash := text(letter["hmacHash"])
 			v["status"] = "SURAT_PANGGILAN_1"
 			v["summonLetterHash"] = hash
@@ -1148,25 +1148,63 @@ func indonesianMonth(month time.Month) string {
 	return names[int(month)-1]
 }
 
+// Letterhead is a snapshot of the school profile used on official letters, so
+// an old letter keeps the identity it was issued with.
+type Letterhead struct {
+	SchoolName     string
+	NPSN           string
+	LetterCode     string
+	Address        string
+	City           string
+	Phone          string
+	Email          string
+	Website        string
+	HeadmasterName string
+	HeadmasterNIP  string
+}
+
+func romanMonth(month time.Month) string {
+	months := [...]string{"I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"}
+	if month < time.January || month > time.December {
+		return "I"
+	}
+	return months[int(month)-1]
+}
+
 // CreateOfficialLetter issues an HMAC-SHA256 signed official school letter.
-func CreateOfficialLetter(doc map[string]any, letterType, studentName, recipient, secret string, now time.Time) map[string]any {
-	letterNumber := fmt.Sprintf("421.5/%d/SMK-TI/X/2026", 100+(now.UnixNano()%899))
+func CreateOfficialLetter(doc map[string]any, letterType, studentName, recipient string, head Letterhead, secret string, now time.Time) map[string]any {
+	code := strings.TrimSpace(head.LetterCode)
+	if code == "" {
+		code = strings.TrimSpace(head.NPSN)
+	}
+	if code == "" {
+		code = "SMK"
+	}
+	letterNumber := fmt.Sprintf("421.5/%d/%s/%s/%d", 100+(now.UnixNano()%899), code, romanMonth(now.Month()), now.Year())
 	issueDate := now.Format("2006-01-02")
 	mac := hmac.New(sha256.New, []byte(secret))
 	fmt.Fprintf(mac, "%s|%s|%s|%s", letterNumber, letterType, studentName, issueDate)
 	hash := hex.EncodeToString(mac.Sum(nil))[:32]
 
 	letter := map[string]any{
-		"id":           fmt.Sprintf("ltr-%04d", now.UnixNano()%10000),
-		"letterNumber": letterNumber,
-		"letterType":   letterType,
-		"studentName":  strings.TrimSpace(studentName),
-		"recipient":    strings.TrimSpace(recipient),
-		"issueDate":    issueDate,
-		"signerName":   "Dr. H. Sulaiman Effendi, M.Pd.",
-		"signerRole":   "Kepala Sekolah",
-		"hmacHash":     hash,
-		"isVerified":   true,
+		"id":            fmt.Sprintf("ltr-%04d", now.UnixNano()%10000),
+		"letterNumber":  letterNumber,
+		"letterType":    letterType,
+		"studentName":   strings.TrimSpace(studentName),
+		"recipient":     strings.TrimSpace(recipient),
+		"issueDate":     issueDate,
+		"schoolName":    strings.TrimSpace(head.SchoolName),
+		"schoolNPSN":    strings.TrimSpace(head.NPSN),
+		"schoolAddress": strings.TrimSpace(head.Address),
+		"schoolCity":    strings.TrimSpace(head.City),
+		"schoolPhone":   strings.TrimSpace(head.Phone),
+		"schoolEmail":   strings.TrimSpace(head.Email),
+		"schoolWebsite": strings.TrimSpace(head.Website),
+		"signerName":    strings.TrimSpace(head.HeadmasterName),
+		"signerNIP":     strings.TrimSpace(head.HeadmasterNIP),
+		"signerRole":    "Kepala Sekolah",
+		"hmacHash":      hash,
+		"isVerified":    true,
 	}
 	doc["officialLetters"] = append([]any{letter}, asList(doc["officialLetters"])...)
 	return letter

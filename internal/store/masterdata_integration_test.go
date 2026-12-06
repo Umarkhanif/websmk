@@ -155,7 +155,9 @@ func TestMajorAndSubjectMasterDataStaysConnected(t *testing.T) {
 	if err != nil {
 		t.Fatalf("create major: %v", err)
 	}
-	t.Cleanup(func() { _, _ = pool.Exec(context.Background(), `DELETE FROM vocational_majors WHERE id = $1::uuid`, major.ID) })
+	t.Cleanup(func() {
+		_, _ = pool.Exec(context.Background(), `DELETE FROM vocational_majors WHERE id = $1::uuid`, major.ID)
+	})
 
 	class, err := service.CreateClassroom(ctx, fmt.Sprintf("X Uji Major %d", suffix), 10, major.Code, "")
 	if err != nil {
@@ -225,4 +227,45 @@ func TestMajorAndSubjectMasterDataStaysConnected(t *testing.T) {
 	if !found {
 		t.Fatal("schedule not found after subject rename")
 	}
+}
+
+func TestSchoolProfileRoundTrip(t *testing.T) {
+	dsn := os.Getenv("WESMK_TEST_DATABASE_URL")
+	if dsn == "" {
+		t.Skip("WESMK_TEST_DATABASE_URL not set")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	pool, err := db.Open(ctx, dsn)
+	if err != nil {
+		t.Fatalf("open: %v", err)
+	}
+	t.Cleanup(func() { pool.Close() })
+	if err := db.Migrate(ctx, pool); err != nil {
+		t.Fatalf("migrate: %v", err)
+	}
+	service := NewPostgres(pool)
+
+	if _, err := service.UpdateSchoolProfile(ctx, SchoolProfile{Name: "SMK Uji"}); !errors.Is(err, ErrInvalidMasterData) {
+		t.Fatalf("profile without headmaster = %v, want ErrInvalidMasterData", err)
+	}
+	saved, err := service.UpdateSchoolProfile(ctx, SchoolProfile{
+		Name: "SMK Uji Profil", NPSN: "12345678", LetterCode: "smk-up",
+		Address: "Jl. Pendidikan 1", City: "Bandung", Phone: "022123456",
+		Email: "info@smk-uji.sch.id", Website: "smk-uji.sch.id",
+		HeadmasterName: "Dra. Ani Uji", HeadmasterNIP: "197001012000032001",
+	})
+	if err != nil {
+		t.Fatalf("save profile: %v", err)
+	}
+	if saved.LetterCode != "SMK-UP" || !saved.LetterReady() {
+		t.Fatalf("saved profile = %+v", saved)
+	}
+	loaded, err := service.SchoolProfile(ctx)
+	if err != nil || loaded.HeadmasterName != "Dra. Ani Uji" || loaded.NPSN != "12345678" {
+		t.Fatalf("loaded profile = %+v, %v", loaded, err)
+	}
+	t.Cleanup(func() {
+		_, _ = pool.Exec(context.Background(), `UPDATE school_profiles SET name = '', headmaster_name = '' WHERE id = 1`)
+	})
 }

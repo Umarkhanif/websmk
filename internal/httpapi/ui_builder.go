@@ -1428,7 +1428,7 @@ func (s *Server) buildPiketPortal(ctx context.Context, shell ui.RoleShell) ui.Pi
 }
 
 func (s *Server) buildAdminTuPortal(ctx context.Context, user *model.User, doc map[string]any, shell ui.RoleShell, tab, section, query string, page int) ui.AdminTuPortalPage {
-	if section != "classes" && section != "accounts" && section != "documents" {
+	if section != "classes" && section != "accounts" && section != "documents" && section != "profile" {
 		section = "students"
 	}
 	if page < 1 {
@@ -1515,6 +1515,19 @@ func (s *Server) buildAdminTuPortal(ctx context.Context, user *model.User, doc m
 		if rows, err := s.storeDB.ListSchedules(ctx); err == nil {
 			for _, schedule := range rows {
 				schedules = append(schedules, scheduleViewFromStore(schedule))
+			}
+		}
+	}
+
+	schoolProfile := ui.SchoolProfileView{}
+	if s.storeDB != nil {
+		if profile, err := s.storeDB.SchoolProfile(ctx); err == nil {
+			schoolProfile = ui.SchoolProfileView{
+				Name: profile.Name, NPSN: profile.NPSN, LetterCode: profile.LetterCode,
+				Address: profile.Address, City: profile.City, Phone: profile.Phone,
+				Email: profile.Email, Website: profile.Website,
+				HeadmasterName: profile.HeadmasterName, HeadmasterNIP: profile.HeadmasterNIP,
+				LetterReady: profile.LetterReady(),
 			}
 		}
 	}
@@ -1651,6 +1664,7 @@ func (s *Server) buildAdminTuPortal(ctx context.Context, user *model.User, doc m
 		TeacherProfiles: teacherProfiles,
 		Students:        students,
 		Majors:          majors,
+		SchoolProfile:   schoolProfile,
 		MajorMasters:    majorMasters,
 		Subjects:        subjects,
 		Teachers:        parseTeachers(doc),
@@ -1946,15 +1960,23 @@ func parseLedgerEntry(lm map[string]any) ui.LedgerEntryView {
 
 func parseLetter(lm map[string]any) ui.LetterView {
 	return ui.LetterView{
-		ID:           strVal(lm, "id"),
-		LetterNumber: strVal(lm, "letterNumber"),
-		LetterType:   strVal(lm, "letterType"),
-		StudentName:  strVal(lm, "studentName"),
-		Recipient:    strVal(lm, "recipient"),
-		IssueDate:    strVal(lm, "issueDate"),
-		SignerName:   strVal(lm, "signerName"),
-		SignerRole:   strVal(lm, "signerRole"),
-		HmacHash:     strVal(lm, "hmacHash"),
+		ID:            strVal(lm, "id"),
+		LetterNumber:  strVal(lm, "letterNumber"),
+		LetterType:    strVal(lm, "letterType"),
+		StudentName:   strVal(lm, "studentName"),
+		Recipient:     strVal(lm, "recipient"),
+		IssueDate:     strVal(lm, "issueDate"),
+		SchoolName:    strVal(lm, "schoolName"),
+		SchoolNPSN:    strVal(lm, "schoolNPSN"),
+		SchoolAddress: strVal(lm, "schoolAddress"),
+		SchoolCity:    strVal(lm, "schoolCity"),
+		SchoolPhone:   strVal(lm, "schoolPhone"),
+		SchoolEmail:   strVal(lm, "schoolEmail"),
+		SchoolWebsite: strVal(lm, "schoolWebsite"),
+		SignerName:    strVal(lm, "signerName"),
+		SignerNIP:     strVal(lm, "signerNIP"),
+		SignerRole:    strVal(lm, "signerRole"),
+		HmacHash:      strVal(lm, "hmacHash"),
 	}
 }
 

@@ -24,6 +24,7 @@ templ AdminTuPortal(data ui.AdminTuPortalPage) {
 				<nav class="section-tabs" aria-label="Bagian master data">
 					<a href="/admin/master-data?section=students" class={ sectionTabClass(data.Section, "students") }>Siswa</a>
 					<a href="/admin/master-data?section=classes" class={ sectionTabClass(data.Section, "classes") }>Kelas &amp; Jadwal</a>
+					<a href="/admin/master-data?section=profile" class={ sectionTabClass(data.Section, "profile") }>Profil Sekolah</a>
 					<a href="/admin/master-data?section=accounts" class={ sectionTabClass(data.Section, "accounts") }>Akun &amp; Keamanan</a>
 					<a href="/admin/master-data?section=documents" class={ sectionTabClass(data.Section, "documents") }>Dokumen</a>
 				</nav>
@@ -428,6 +429,60 @@ templ AdminTuPortal(data ui.AdminTuPortalPage) {
 						</div>
 						<button type="submit" class="button button-secondary">Tambah Jadwal</button>
 					</form>
+				</section>
+				}
+
+				if data.Section == "profile" {
+				<section class="card form-stack">
+					<div class="stat-card-head">
+						<div>
+							<span class="eyebrow">Identitas Sekolah</span>
+							<h3>Profil Sekolah &amp; Kop Surat</h3>
+						</div>
+						if data.SchoolProfile.LetterReady {
+							<span class="badge badge-success">Siap menerbitkan surat</span>
+						} else {
+							<span class="badge badge-warning">Belum lengkap</span>
+						}
+					</div>
+					<p class="muted">Data ini dipakai pada kop surat, nomor surat, dan nama penandatangan. Surat resmi tidak dapat diterbitkan sebelum nama sekolah dan nama kepala sekolah diisi.</p>
+					<form method="post" action="/admin/school-profile" class="form-stack">
+						<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
+						<div class="form-row">
+							<div class="field"><label class="field-label">Nama Sekolah</label><input class="input" name="name" value={ data.SchoolProfile.Name } required/></div>
+							<div class="field"><label class="field-label">NPSN</label><input class="input input-mono" name="npsn" value={ data.SchoolProfile.NPSN }/></div>
+						</div>
+						<div class="form-row">
+							<div class="field"><label class="field-label">Kode Surat</label><input class="input input-mono" name="letter_code" value={ data.SchoolProfile.LetterCode } placeholder="SMK-TI"/></div>
+							<div class="field"><label class="field-label">Kota / Kabupaten</label><input class="input" name="city" value={ data.SchoolProfile.City }/></div>
+						</div>
+						<div class="field"><label class="field-label">Alamat</label><input class="input" name="address" value={ data.SchoolProfile.Address }/></div>
+						<div class="form-row">
+							<div class="field"><label class="field-label">Telepon</label><input class="input input-mono" name="phone" value={ data.SchoolProfile.Phone }/></div>
+							<div class="field"><label class="field-label">Email</label><input class="input" type="email" name="email" value={ data.SchoolProfile.Email }/></div>
+							<div class="field"><label class="field-label">Situs Web</label><input class="input" name="website" value={ data.SchoolProfile.Website }/></div>
+						</div>
+						<div class="form-row">
+							<div class="field"><label class="field-label">Nama Kepala Sekolah</label><input class="input" name="headmaster_name" value={ data.SchoolProfile.HeadmasterName } required/></div>
+							<div class="field"><label class="field-label">NIP Kepala Sekolah</label><input class="input input-mono" name="headmaster_nip" value={ data.SchoolProfile.HeadmasterNIP }/></div>
+						</div>
+						<button type="submit" class="button button-primary">Simpan Profil Sekolah</button>
+					</form>
+				</section>
+
+				<section class="card form-stack">
+					<div class="stat-card-head">
+						<div>
+							<span class="eyebrow">Pratinjau</span>
+							<h3>Kop Surat</h3>
+						</div>
+					</div>
+					<div class="info-strip" style="display:block;">
+						<strong>{ data.SchoolProfile.Name }</strong>
+						<div class="muted">{ data.SchoolProfile.Address } { data.SchoolProfile.City }</div>
+						<div class="mono">{ data.SchoolProfile.Phone } · { data.SchoolProfile.Email } · { data.SchoolProfile.Website }</div>
+						<div class="muted">NPSN { data.SchoolProfile.NPSN }</div>
+					</div>
 				</section>
 				}
 
@@ -868,6 +923,12 @@ templ AdminTuPortal(data ui.AdminTuPortalPage) {
 					</div>
 					@components.InfoBubble("Penerbitan surat keterangan resmi dengan tanda tangan elektronik ber-QR HMAC-SHA256.")
 				</div>
+				if !data.SchoolProfile.LetterReady {
+					<div class="alert alert-warning" role="alert">
+						@components.Icon("alert", "icon")
+						<span>Lengkapi <a href="/admin/master-data?section=profile">Profil Sekolah</a> sebelum menerbitkan surat. Nomor surat dan penandatangan diambil dari profil, bukan data contoh.</span>
+					</div>
+				}
 				<form method="post" action="/admin/letter/create" class="form-row">
 					<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
 					<div class="field">
@@ -884,13 +945,13 @@ templ AdminTuPortal(data ui.AdminTuPortalPage) {
 						<div class="field-head">
 							<label class="field-label">Nama Siswa</label>
 						</div>
-						<input class="input" type="text" name="student_name" value="Muhammad Budi Santoso" required/>
+						<input class="input" type="text" name="student_name" placeholder="Nama lengkap siswa" required/>
 					</div>
 					<div class="field">
 						<div class="field-head">
 							<label class="field-label">Tujuan / Instansi</label>
 						</div>
-						<input class="input" type="text" name="recipient" value="HRD PT Telkom Akses Regional Jawa Barat" required/>
+						<input class="input" type="text" name="recipient" placeholder="Instansi / orang tua tujuan" required/>
 					</div>
 					<div class="field">
 						<div class="field-head">

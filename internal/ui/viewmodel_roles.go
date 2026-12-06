@@ -1,15 +1,37 @@
 package ui
 
 type LetterView struct {
-	ID           string
-	LetterNumber string
-	LetterType   string
-	StudentName  string
-	Recipient    string
-	IssueDate    string
-	SignerName   string
-	SignerRole   string
-	HmacHash     string
+	ID            string
+	LetterNumber  string
+	LetterType    string
+	StudentName   string
+	Recipient     string
+	IssueDate     string
+	SchoolName    string
+	SchoolNPSN    string
+	SchoolAddress string
+	SchoolCity    string
+	SchoolPhone   string
+	SchoolEmail   string
+	SchoolWebsite string
+	SignerName    string
+	SignerNIP     string
+	SignerRole    string
+	HmacHash      string
+}
+
+type SchoolProfileView struct {
+	Name           string
+	NPSN           string
+	LetterCode     string
+	Address        string
+	City           string
+	Phone          string
+	Email          string
+	Website        string
+	HeadmasterName string
+	HeadmasterNIP  string
+	LetterReady    bool
 }
 
 type LedgerEntryView struct {
@@ -570,6 +592,7 @@ type AdminTuPortalPage struct {
 	TeacherProfiles []TeacherProfileView
 	Students        []StudentView
 	Majors          []MajorView
+	SchoolProfile   SchoolProfileView
 	MajorMasters    []MajorView
 	Subjects        []SubjectView
 	Teachers        []TeacherImpactView
