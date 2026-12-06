@@ -163,6 +163,20 @@ templ DisciplinePortal(data ui.DisciplinePortalPage) {
 							</div>
 							<span><strong>{ pr.ArticleCategory }</strong>: { pr.Description }</span>
 							<span class="muted">{ pr.Location } · { pr.CreatedAt }</span>
+							if len(pr.Messages) > 0 {
+								<div class="info-strip">
+									<span class="info-strip-label">Utas Anonim</span>
+									for _, m := range pr.Messages {
+										<p><span class="badge badge-neutral">{ m.SenderRole }</span> { m.Message } <span class="mono muted">{ m.CreatedAt }</span></p>
+									}
+								</div>
+							}
+							<form method="post" action="/discipline/peer-message" class="leader-actions">
+								<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
+								<input type="hidden" name="report_id" value={ pr.ID }/>
+								<input class="input" type="text" name="message" placeholder="Balas anonim ke pelapor" required/>
+								<button type="submit" class="button button-secondary button-small">Kirim</button>
+							</form>
 							<form method="post" action="/discipline/peer-report/resolve" class="leader-actions">
 								<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
 								<input type="hidden" name="report_id" value={ pr.ID }/>

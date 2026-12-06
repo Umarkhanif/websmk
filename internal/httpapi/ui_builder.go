@@ -1504,6 +1504,15 @@ func (s *Server) buildDisciplinePortal(doc map[string]any, shell ui.RoleShell, t
 	now := time.Now()
 	for _, pm := range asMapSlice(doc["peerReports"]) {
 		createdAt, _ := time.Parse(time.RFC3339, strVal(pm, "createdAt"))
+		reportID := strVal(pm, "id")
+		msgs := make([]ui.PeerMessageView, 0)
+		if s.storeDB != nil && reportID != "" {
+			if rows, err := s.storeDB.ListPeerReportMessages(context.Background(), reportID, shell.FullName, shell.Role); err == nil {
+				for _, m := range rows {
+					msgs = append(msgs, ui.PeerMessageView{SenderRole: m.SenderRole, Message: m.Message, CreatedAt: m.CreatedAt})
+				}
+			}
+		}
 		prs = append(prs, ui.PeerReportView{
 			ID:                   strVal(pm, "id"),
 			TargetStudentName:    strVal(pm, "targetStudentName"),
@@ -1516,6 +1525,7 @@ func (s *Server) buildDisciplinePortal(doc map[string]any, shell ui.RoleShell, t
 			Status:               strVal(pm, "status"),
 			CreatedAt:            strVal(pm, "createdAt"),
 			SLABreached:          state.TriageBreached(strVal(pm, "articleCategory"), strVal(pm, "status"), now, createdAt),
+			Messages:             msgs,
 		})
 	}
 

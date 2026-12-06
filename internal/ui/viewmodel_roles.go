@@ -276,6 +276,14 @@ type PeerReportView struct {
 	Status               string
 	CreatedAt            string
 	SLABreached          bool
+	Messages             []PeerMessageView
+}
+
+// PeerMessageView is one anonymous thread message (FR-BLY-06).
+type PeerMessageView struct {
+	SenderRole string
+	Message    string
+	CreatedAt  string
 }
 
 type CounselingView struct {
