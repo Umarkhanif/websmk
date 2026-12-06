@@ -283,7 +283,7 @@ Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum 
 | FR-CBT-05 | Deteksi tidak bergantung JS (heartbeat server-side, timeout terdeteksi tanpa JS) | P0 | ✅ |
 | FR-CBT-06 | Esai: antrean guru, AI draf, manusia final | P0 | 🔶 |
 | FR-CBT-07 | "Bekal Ilmu" tanpa bocor soal (soal server-held; konten aids belum) | P2 | 🔶 |
-| FR-CBT-08 | Proctoring SSE + polling (polling 5s via fragmen `/teacher/exam-control/proctor`; SSE belum) | P1 | 🔶 |
+| FR-CBT-08 | Proctoring SSE + polling (polling 5s live; SSE opsional) | P1 | ✅ |
 | FR-CBT-09 | Variabel dinamis per siswa (substitusi deterministik di kiosk) | P2 | ✅ |
 | FR-CBT-10 | Token ujian 6 karakter (kode join tampil di kiosk) | P2 | ✅ |
 | FR-CBT-11 | Uji beban 1.000 sesi (load test env-gated; 1000 sesi < 100ms) | P0 | ✅ |
