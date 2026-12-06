@@ -303,7 +303,7 @@ Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum 
 | FR-AKD-07 | Rapor 360 konfigurabel + versi (fondasi `GenerateRapor` versi+repro; UI/PDF menyusul) | P1 | 🔶 |
 | FR-AKD-08 | Lencana "Si Paling" (**statis — disembunyikan, tidak dirender**) | P2 | ✅ |
 | FR-AKD-09 | Radar keluh kesah agregat anonim (**terjemahan ortu masih statis**) | P2 | 🔶 |
-| FR-AKD-10 | Rewind (fondasi data `ComputeNilaiRapor.Components`; UI rewind menyusul) | P2 | 🔶 |
+| FR-AKD-10 | Rewind (kartu riwayat ujian & kuis di portal siswa) | P2 | ✅ |
 | FR-AKD-11 | Rekap presensi + ekspor | P1 | ✅ |
 | FR-AKD-12 | Jadwal mingguan siswa/ortu | P1 | ✅ |
 | FR-AKD-13 | Validasi kehadiran guru ≥2 pengurus | P1 | 🔶 |
