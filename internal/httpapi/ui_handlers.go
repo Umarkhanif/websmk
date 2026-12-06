@@ -196,6 +196,7 @@ func (s *Server) registerUIRoutes() {
 
 	// Root entrypoint
 	s.mux.HandleFunc("/", s.handleRootUI)
+	s.mux.HandleFunc("GET /audit", s.handleAuditPage)
 }
 
 func renderInternalError(w http.ResponseWriter, _ *http.Request) {
@@ -3701,6 +3702,29 @@ func (s *Server) handleDeveloperPage(w http.ResponseWriter, r *http.Request) {
 	shell := s.buildRoleShell(r.Context(), authVal, tab, r.URL.Query().Get("flash"), r.URL.Query().Get("kind"))
 	data := s.buildDeveloperDashboard(r.Context(), doc, shell, tab)
 	renderComponent(w, r, http.StatusOK, layout.Base(shell, pages.DeveloperPortal(data)))
+}
+
+// handleAuditPage renders the append-only state audit log for admin_tu and
+// headmaster (FR-OPS-05).
+func (s *Server) handleAuditPage(w http.ResponseWriter, r *http.Request) {
+	authVal, ok := currentAuth(r)
+	if !ok || (authVal.user.Role != "admin_tu" && authVal.user.Role != "headmaster") {
+		http.Redirect(w, r, "/login", http.StatusSeeOther)
+		return
+	}
+	shell := s.buildRoleShell(r.Context(), authVal, "", r.URL.Query().Get("flash"), r.URL.Query().Get("kind"))
+	entries := make([]ui.AuditEntryView, 0)
+	if s.storeDB != nil {
+		if rows, err := s.storeDB.ListStateAudit(r.Context(), 200); err == nil {
+			for _, e := range rows {
+				entries = append(entries, ui.AuditEntryView{
+					ActorID: e.ActorID, Role: e.Role, Action: e.Action,
+					Detail: e.Detail, CreatedAt: e.CreatedAt,
+				})
+			}
+		}
+	}
+	renderComponent(w, r, http.StatusOK, layout.Base(shell, pages.Audit(ui.AuditPage{Shell: shell, Entries: entries})))
 }
 
 func (s *Server) handleDeveloperBugStatusForm(w http.ResponseWriter, r *http.Request) {

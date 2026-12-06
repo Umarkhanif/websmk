@@ -491,6 +491,21 @@ type ClassOptionView struct {
 	Name string
 }
 
+// AuditEntryView is one row in the admin/headmaster audit viewer (FR-OPS-05).
+type AuditEntryView struct {
+	ActorID   string
+	Role      string
+	Action    string
+	Detail    string
+	CreatedAt string
+}
+
+// AuditPage backs the /audit page.
+type AuditPage struct {
+	Shell   RoleShell
+	Entries []AuditEntryView
+}
+
 type TeacherPortalPage struct {
 	Shell            RoleShell
 	Tab              string

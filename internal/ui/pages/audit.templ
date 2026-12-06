@@ -1,0 +1,46 @@
+package pages
+
+import (
+	"strconv"
+
+	"wesmk/internal/ui"
+)
+
+templ Audit(data ui.AuditPage) {
+	<div class="page-stack">
+		<section class="card form-stack">
+			<div class="stat-card-head">
+				<div>
+					<span class="eyebrow">Jejak Audit</span>
+					<h2>Audit Mutasi Akun &amp; Keamanan</h2>
+				</div>
+				<span class="badge badge-teal">{ strconv.Itoa(len(data.Entries)) } entri</span>
+			</div>
+			<p class="muted">Log append-only (tidak dapat diubah/dihapus). Menampilkan 200 aktivitas terbaru.</p>
+			<div class="table-wrap" tabindex="0" role="region" aria-label="Tabel audit">
+				<table class="data-table">
+					<thead>
+						<tr>
+							<th>Waktu</th>
+							<th>Aktor</th>
+							<th>Peran</th>
+							<th>Aksi</th>
+							<th>Detail</th>
+						</tr>
+					</thead>
+					<tbody>
+						for _, e := range data.Entries {
+							<tr>
+								<td class="mono">{ e.CreatedAt }</td>
+								<td class="mono">{ e.ActorID }</td>
+								<td><span class="badge badge-neutral">{ e.Role }</span></td>
+								<td class="mono">{ e.Action }</td>
+								<td class="mono">{ e.Detail }</td>
+							</tr>
+						}
+					</tbody>
+				</table>
+			</div>
+		</section>
+	</div>
+}

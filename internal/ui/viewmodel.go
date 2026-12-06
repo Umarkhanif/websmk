@@ -297,10 +297,12 @@ func NavFor(role string) []NavItem {
 			{ID: "master-data", Label: "Data Pokok", ShortLabel: "Data Pokok", Icon: "sliders", Href: "/admin/master-data"},
 			{ID: "dapodik-erapor", Label: "Surat & e-Rapor", ShortLabel: "e-Rapor", Badge: "Resmi", Icon: "file-text", Href: "/admin/dapodik-erapor"},
 			{ID: "pkl-bkk", Label: "PKL & BKK", ShortLabel: "PKL & BKK", Icon: "briefcase", Href: "/admin/pkl-bkk"},
+			{ID: "audit", Label: "Audit", ShortLabel: "Audit", Icon: "shield-alert", Href: "/audit"},
 		}
 	case "headmaster":
 		return []NavItem{
 			{ID: "executive", Label: "Pusat Kendali", ShortLabel: "Pusat Kendali", Badge: "Utama", Icon: "graduation", Href: "/headmaster/executive"},
+			{ID: "audit", Label: "Audit", ShortLabel: "Audit", Icon: "shield-alert", Href: "/audit"},
 		}
 	case "developer":
 		return []NavItem{
