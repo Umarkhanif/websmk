@@ -76,6 +76,60 @@ func CalculateTeacherImpactScore(growth, invConfusion, leaderVal, badgeNorm, bon
 // minimum sample threshold is met (FR-TCH-04). Below the threshold it returns
 // enough=false and a zero score so the UI shows "data belum cukup" instead of a
 // misleading number. There is no ranking (FR-TCH-02): the score is per teacher.
+// TeacherImpactInput holds the real component measurements for one teacher,
+// gathered from tables (exam growth, radar confusion, leader validation, journal
+// completeness, invalid contributions) plus the substitute bonus (FR-TCH-01).
+type TeacherImpactInput struct {
+	ExamGrowthAvg      float64
+	ExamSamples        int
+	ConfusionDropAvg   float64
+	ConfusionSamples   int
+	LeaderValidation   float64
+	LeaderSamples      int
+	JournalCompletePct float64
+	InvalidContrib     int
+	SubstituteBonus    float64
+}
+
+// TeacherImpactResult is the private, no-ranking impact summary for one teacher.
+type TeacherImpactResult struct {
+	Enough      bool
+	Score       float64
+	SampleCount int
+	MinSample   int
+	Components  map[string]float64
+}
+
+// ComputeTeacherImpact derives the impact components from real measurements and
+// applies the minimum-sample threshold (FR-TCH-01/04). It never ranks teachers
+// (FR-TCH-02); callers show one teacher at a time.
+func ComputeTeacherImpact(in TeacherImpactInput) TeacherImpactResult {
+	samples := in.ExamSamples
+	if in.ConfusionSamples > samples {
+		samples = in.ConfusionSamples
+	}
+	if in.LeaderSamples > samples {
+		samples = in.LeaderSamples
+	}
+	res := TeacherImpactResult{
+		MinSample:   5,
+		SampleCount: samples,
+		Components: map[string]float64{
+			"examGrowth":       in.ExamGrowthAvg,
+			"confusionDrop":    in.ConfusionDropAvg,
+			"leaderValidation": in.LeaderValidation,
+			"journalComplete":  in.JournalCompletePct,
+			"invalidContrib":   float64(in.InvalidContrib),
+		},
+	}
+	score, enough := TeacherImpactFromSamples(
+		in.ExamGrowthAvg, in.ConfusionDropAvg, in.LeaderValidation,
+		in.JournalCompletePct, in.SubstituteBonus, samples, res.MinSample,
+	)
+	res.Score, res.Enough = score, enough
+	return res
+}
+
 func TeacherImpactFromSamples(growth, invConfusion, leaderVal, badgeNorm, bonus float64, sampleCount, minSample int) (score float64, enough bool) {
 	if minSample <= 0 {
 		minSample = 5
