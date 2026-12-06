@@ -952,6 +952,7 @@ func (s *Server) buildStudentPortal(ctx context.Context, doc map[string]any, she
 
 	return ui.StudentPortalPage{
 		Shell:                  shell,
+		WeeklySchedule:         s.schedulesForClass(ctx, dash.Student.ClassroomName),
 		Tab:                    tab,
 		Student:                dash.Student,
 		CbtScore:               cbtScore,
@@ -1068,6 +1069,7 @@ func (s *Server) buildParentPortal(ctx context.Context, doc map[string]any, shel
 		Consultations:          consults,
 		Leaves:                 leaves,
 		Roadmap:                computeRoadmap(doc, sp.Student, invs, sp.TotalExpense),
+		WeeklySchedule:         sp.WeeklySchedule,
 	}
 }
 
@@ -1985,6 +1987,25 @@ func schoolDayOfWeek() int {
 		return 7
 	}
 	return day
+}
+
+// schedulesForClass returns the weekly timetable for one class (FR-AKD-12).
+func (s *Server) schedulesForClass(ctx context.Context, className string) []ui.ScheduleView {
+	if s.storeDB == nil || strings.TrimSpace(className) == "" {
+		return nil
+	}
+	rows, err := s.storeDB.ListSchedules(ctx)
+	if err != nil {
+		return nil
+	}
+	out := make([]ui.ScheduleView, 0)
+	for _, schedule := range rows {
+		if !strings.EqualFold(schedule.ClassName, strings.TrimSpace(className)) {
+			continue
+		}
+		out = append(out, scheduleViewFromStore(schedule))
+	}
+	return out
 }
 
 // schedulesForToday reads the Postgres schedule master. A teacher filter of ""

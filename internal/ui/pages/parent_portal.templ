@@ -23,6 +23,33 @@ templ ParentPortal(data ui.ParentPortalPage) {
 		if data.Tab == "dashboard" {
 			@components.RoleBrief(data.Shell.Role)
 
+			if len(data.WeeklySchedule) > 0 {
+				<section class="card form-stack">
+					<div class="stat-card-head">
+						<div>
+							<span class="eyebrow">Jadwal Mingguan</span>
+							<h3>{ data.Student.ClassroomName }</h3>
+						</div>
+					</div>
+					<div class="table-wrap" tabindex="0" role="region" aria-label="Jadwal mingguan">
+						<table class="data-table">
+							<thead><tr><th>Hari</th><th>Jam</th><th>Mapel</th><th>Guru</th><th>Ruangan</th></tr></thead>
+							<tbody>
+								for _, s := range data.WeeklySchedule {
+									<tr>
+										<td><strong>{ s.DayName }</strong></td>
+										<td class="mono">{ s.StartTime }–{ s.EndTime }</td>
+										<td>{ s.SubjectID }</td>
+										<td>{ s.TeacherName }</td>
+										<td>{ s.RoomName }</td>
+									</tr>
+								}
+							</tbody>
+						</table>
+					</div>
+				</section>
+			}
+
 			<div class="dashboard-grid">
 				<article class="card stat-card">
 					<div class="stat-card-head">

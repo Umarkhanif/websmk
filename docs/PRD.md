@@ -305,7 +305,7 @@ Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum 
 | FR-AKD-09 | Radar keluh kesah agregat anonim (**terjemahan ortu masih statis**) | P2 | 🔶 |
 | FR-AKD-10 | Rewind | P2 | ⬜ |
 | FR-AKD-11 | Rekap presensi + ekspor | P1 | ✅ |
-| FR-AKD-12 | Jadwal mingguan siswa/ortu | P1 | ⬜ |
+| FR-AKD-12 | Jadwal mingguan siswa/ortu | P1 | ✅ |
 | FR-AKD-13 | Validasi kehadiran guru ≥2 pengurus | P1 | 🔶 |
 | FR-AKD-14 | **Timer per soal kuis divalidasi server**, bukan JS | P1 | ✅ |
 

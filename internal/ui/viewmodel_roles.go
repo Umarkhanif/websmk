@@ -391,6 +391,7 @@ type StudentPortalPage struct {
 	AiSmartNotes           string
 	Quiz                   QuizView
 	QuizQuestions          []QuizQuestionView
+	WeeklySchedule         []ScheduleView
 	ReflectionLevel        string
 	ReflectionComplaint    string
 	ExamQuestions          []ExamQuestionView
@@ -446,6 +447,7 @@ type ParentPortalPage struct {
 	Consultations          []ConsultationView
 	Leaves                 []ParentLeaveView
 	Roadmap                RoadmapView
+	WeeklySchedule         []ScheduleView
 }
 
 // RoadmapView is the data-driven cost plan (FR-FIN-17). Available is false when
