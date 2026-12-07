@@ -158,6 +158,7 @@ func (s *Server) registerUIRoutes() {
 	s.mux.HandleFunc("POST /admin/dapodik/import", s.handleAdminImportDapodikForm)
 	s.mux.HandleFunc("GET /admin/attendance/export.csv", s.handleAdminAttendanceExportCSV)
 	s.mux.HandleFunc("GET /admin/rapor/{studentID}", s.handleRaporPage)
+	s.mux.HandleFunc("POST /admin/rapor/weights", s.handleAdminRaporWeightsForm)
 	s.mux.HandleFunc("GET /admin/{tab}", s.handleAdminPage)
 	s.mux.HandleFunc("POST /admin/document/verify", s.handleAdminVerifyDocForm)
 	s.mux.HandleFunc("POST /admin/student/add", s.handleAdminAddStudentForm)
@@ -4201,6 +4202,42 @@ func (s *Server) handleRaporPage(w http.ResponseWriter, r *http.Request) {
 		Holistic: snap.Holistic, Rows: rows,
 	}
 	renderComponent(w, r, http.StatusOK, layout.Base(shell, pages.Rapor(page)))
+}
+
+// handleAdminRaporWeightsForm stores the 360° weighting for the active academic
+// year (FR-AKD-07/BR-04). Published reports are not rewritten: GenerateRapor
+// resolves the weights of the year the report belongs to.
+func (s *Server) handleAdminRaporWeightsForm(w http.ResponseWriter, r *http.Request) {
+	authVal, ok := requireWebRole(w, r, "admin_tu")
+	if !ok {
+		return
+	}
+	_ = r.ParseForm()
+	parse := func(key string) (int, bool) {
+		value, err := strconv.Atoi(strings.TrimSpace(r.FormValue(key)))
+		return value, err == nil
+	}
+	cbt, okCBT := parse("cbt")
+	quiz, okQuiz := parse("quiz")
+	attitude, okAttitude := parse("attitude")
+	attendance, okAttendance := parse("attendance")
+	if !okCBT || !okQuiz || !okAttitude || !okAttendance {
+		redirectWithFlash(w, r, "/admin/dapodik-erapor", "Bobot rapor harus berupa angka 0-100.", "danger")
+		return
+	}
+	weights := state.RaporWeights{CBT: cbt, Quiz: quiz, Attitude: attitude, Attendance: attendance}
+	err := s.mutateStateDoc(r.Context(), func(doc map[string]any) error {
+		year := strings.TrimSpace(strVal(doc, "academicYear"))
+		return state.SetRaporWeights(doc, year, weights, authVal.user.ID, time.Now())
+	})
+	if err != nil {
+		redirectWithFlash(w, r, "/admin/dapodik-erapor", err.Error(), "danger")
+		return
+	}
+	s.auditAccount(r.Context(), authVal, "rapor.weights", "", "", map[string]any{
+		"cbt": cbt, "quiz": quiz, "attitude": attitude, "attendance": attendance,
+	})
+	redirectWithFlash(w, r, "/admin/dapodik-erapor", "Bobot rapor 360° tahun aktif disimpan.", "success")
 }
 
 // handleInboxPage shows the in-app notification inbox for the current user's

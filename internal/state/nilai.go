@@ -3,6 +3,7 @@ package state
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"fmt"
 	"sort"
 	"strconv"
 	"strings"
@@ -74,7 +75,63 @@ type RaporSnapshot struct {
 	GeneratedAt string
 	ReproHash   string
 	Holistic    float64
+	Weights     RaporWeights
 	Nilai       []NilaiComponent
+}
+
+// RaporWeightsForYear returns the weights stored for an academic year, falling
+// back to the default when the year has no valid row. One row is kept per year
+// so changing next year's policy never rewrites an already published report.
+func RaporWeightsForYear(doc map[string]any, academicYear string) RaporWeights {
+	academicYear = strings.TrimSpace(academicYear)
+	for _, item := range asList(doc["raporWeights"]) {
+		row := asMap(item)
+		if row == nil || strings.TrimSpace(text(row["academicYear"])) != academicYear {
+			continue
+		}
+		cbt, _ := number(row["cbt"])
+		quiz, _ := number(row["quiz"])
+		attitude, _ := number(row["attitude"])
+		attendance, _ := number(row["attendance"])
+		weights := RaporWeights{CBT: int(cbt), Quiz: int(quiz), Attitude: int(attitude), Attendance: int(attendance)}
+		if weights.Valid() {
+			return weights
+		}
+	}
+	return DefaultRaporWeights
+}
+
+// SetRaporWeights stores the weighting for one academic year. The total must be
+// exactly 100 and no component may be negative (BR-04). Existing reports keep
+// their own stored weights because GenerateRapor resolves weights by year.
+func SetRaporWeights(doc map[string]any, academicYear string, weights RaporWeights, actorID string, now time.Time) error {
+	academicYear = strings.TrimSpace(academicYear)
+	if academicYear == "" {
+		return fmt.Errorf("%w: tahun ajaran aktif belum diatur", ErrInvalid)
+	}
+	if !weights.Valid() {
+		return fmt.Errorf("%w: total bobot harus 100 dan tidak boleh negatif", ErrInvalid)
+	}
+	entry := map[string]any{
+		"academicYear": academicYear,
+		"cbt":          weights.CBT,
+		"quiz":         weights.Quiz,
+		"attitude":     weights.Attitude,
+		"attendance":   weights.Attendance,
+		"updatedAt":    now.UTC().Format(time.RFC3339),
+		"updatedBy":    actorID,
+	}
+	rows := asList(doc["raporWeights"])
+	for i, item := range rows {
+		row := asMap(item)
+		if row != nil && strings.TrimSpace(text(row["academicYear"])) == academicYear {
+			rows[i] = entry
+			doc["raporWeights"] = rows
+			return nil
+		}
+	}
+	doc["raporWeights"] = append(rows, entry)
+	return nil
 }
 
 // GenerateRapor builds a versioned rapor snapshot from the reproducible recap
@@ -83,23 +140,34 @@ type RaporSnapshot struct {
 func GenerateRapor(doc map[string]any, studentID string, cfg RaporConfig, now time.Time) RaporSnapshot {
 	recap := ComputeNilaiRapor(doc, studentID)
 	student := findStudent(doc, studentID)
+	if strings.TrimSpace(cfg.AcademicYear) == "" {
+		cfg.AcademicYear = text(doc["academicYear"])
+	}
+	weights := RaporWeightsForYear(doc, cfg.AcademicYear)
 	holistic := 0.0
 	if student != nil {
 		cbt, _ := number(student["cbtScore"])
 		quiz, _ := number(student["dailyQuizAvg"])
 		attitude, _ := number(student["attitudeScore"])
 		conduct, _ := number(student["attendanceConductScore"])
-		holistic = CalculateHolisticScore(cbt, quiz, attitude, conduct)
+		holistic = CalculateHolisticScoreWeighted(cbt, quiz, attitude, conduct, weights)
 	}
 	snap := RaporSnapshot{
 		StudentID:   studentID,
 		Version:     now.UTC().Format("20060102T150405"),
 		GeneratedAt: now.UTC().Format(time.RFC3339),
 		Holistic:    holistic,
+		Weights:     weights,
 		Nilai:       recap.Components,
 	}
-	snap.ReproHash = nilaiDigest(recap.Components) + "|" + strconv.Itoa(int(holistic))
+	snap.ReproHash = nilaiDigest(recap.Components) + "|" + weights.digest() + "|" + strconv.Itoa(int(holistic))
 	return snap
+}
+
+// digest serialises the weights into the reproduction hash so two reports with
+// the same scores but different weight policies are visibly different.
+func (w RaporWeights) digest() string {
+	return fmt.Sprintf("%d/%d/%d/%d", w.CBT, w.Quiz, w.Attitude, w.Attendance)
 }
 
 func nilaiDigest(components []NilaiComponent) string {

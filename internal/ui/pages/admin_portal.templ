@@ -978,6 +978,20 @@ templ AdminTuPortal(data ui.AdminTuPortalPage) {
 						<div class="field"><label class="field-label">Impor Roster Dapodik (kolom: nisn, name, class, major, parent_phone, parent_name, consent)</label><input class="input" type="file" name="xlsx" accept=".xlsx" required/></div>
 						<button type="submit" class="button button-primary button-small">Impor Dapodik</button>
 					</form>
+					<form method="post" action="/admin/rapor/weights" class="form-stack">
+						<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
+						<div>
+							<span class="eyebrow">Rapor 360°</span>
+							<h3>Bobot Komponen · Tahun { data.AcademicYear }</h3>
+						</div>
+						<div class="form-row">
+							<label class="field"><span class="field-label">CBT (%)</span><input class="input input-mono" type="number" name="cbt" min="0" max="100" value={ strconv.Itoa(data.RaporWeights.CBT) } required/></label>
+							<label class="field"><span class="field-label">Kuis Harian (%)</span><input class="input input-mono" type="number" name="quiz" min="0" max="100" value={ strconv.Itoa(data.RaporWeights.Quiz) } required/></label>
+							<label class="field"><span class="field-label">Sikap (MAD) (%)</span><input class="input input-mono" type="number" name="attitude" min="0" max="100" value={ strconv.Itoa(data.RaporWeights.Attitude) } required/></label>
+							<label class="field"><span class="field-label">Presensi (%)</span><input class="input input-mono" type="number" name="attendance" min="0" max="100" value={ strconv.Itoa(data.RaporWeights.Attendance) } required/></label>
+						</div>
+						<button type="submit" class="button button-primary button-small">Simpan Bobot</button>
+					</form>
 				</div>
 
 				<div class="table-wrap" tabindex="0" role="region" aria-label="Tabel data">

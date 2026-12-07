@@ -551,6 +551,14 @@ type NilaiRowView struct {
 	Date    string
 }
 
+// RaporWeightsView is the editable 360° weighting on the admin e-Rapor tab.
+type RaporWeightsView struct {
+	CBT        int
+	Quiz       int
+	Attitude   int
+	Attendance int
+}
+
 // RaporPage backs the /admin/rapor/{studentID} page (FR-AKD-07).
 type RaporPage struct {
 	Shell       RoleShell
@@ -721,6 +729,8 @@ type AdminTuPortalPage struct {
 	Documents       []StudentDocView
 	Letters         []LetterView
 	DapodikLogs     []DapodikLogView
+	AcademicYear    string
+	RaporWeights    RaporWeightsView
 	PklPlacements   []PklPlacementView
 	BkkJobs         []BkkJobView
 	BkkApps         []BkkAppView

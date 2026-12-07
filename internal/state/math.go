@@ -5,10 +5,40 @@ import (
 	"sort"
 )
 
-// CalculateHolisticScore computes the locked 360° Holistic Report score:
-// 35% CBT + 25% Daily Quiz + 25% Attitude (MAD filtered) + 15% Attendance.
+// RaporWeights is the 360° report weighting for one academic year, in percent.
+// The weights must add up to 100 so a report can always be reproduced.
+type RaporWeights struct {
+	CBT        int `json:"cbt"`
+	Quiz       int `json:"quiz"`
+	Attitude   int `json:"attitude"`
+	Attendance int `json:"attendance"`
+}
+
+// DefaultRaporWeights is the locked default from BR-04.
+var DefaultRaporWeights = RaporWeights{CBT: 35, Quiz: 25, Attitude: 25, Attendance: 15}
+
+// Valid reports whether every weight is non-negative and the total is 100.
+func (w RaporWeights) Valid() bool {
+	if w.CBT < 0 || w.Quiz < 0 || w.Attitude < 0 || w.Attendance < 0 {
+		return false
+	}
+	return w.CBT+w.Quiz+w.Attitude+w.Attendance == 100
+}
+
+// CalculateHolisticScore computes the 360° Holistic Report score with the
+// default weights (35/25/25/15).
 func CalculateHolisticScore(cbt, quiz, attitude, attendance float64) float64 {
-	raw := 0.35*cbt + 0.25*quiz + 0.25*attitude + 0.15*attendance
+	return CalculateHolisticScoreWeighted(cbt, quiz, attitude, attendance, DefaultRaporWeights)
+}
+
+// CalculateHolisticScoreWeighted applies the weights configured for the
+// academic year. Invalid weights fall back to DefaultRaporWeights so a bad row
+// can never silently produce a wrong report.
+func CalculateHolisticScoreWeighted(cbt, quiz, attitude, attendance float64, w RaporWeights) float64 {
+	if !w.Valid() {
+		w = DefaultRaporWeights
+	}
+	raw := (float64(w.CBT)*cbt + float64(w.Quiz)*quiz + float64(w.Attitude)*attitude + float64(w.Attendance)*attendance) / 100
 	return math.Round(raw*10) / 10
 }
 

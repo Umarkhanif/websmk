@@ -1976,6 +1976,8 @@ func (s *Server) buildAdminTuPortal(ctx context.Context, user *model.User, doc m
 		}
 	}
 
+	raporWeights := state.RaporWeightsForYear(doc, strVal(doc, "academicYear"))
+
 	return ui.AdminTuPortalPage{
 		Shell:           shell,
 		Tab:             tab,
@@ -1995,6 +1997,11 @@ func (s *Server) buildAdminTuPortal(ctx context.Context, user *model.User, doc m
 		Documents:       docs,
 		Letters:         letters,
 		DapodikLogs:     dapodik,
+		AcademicYear:    strVal(doc, "academicYear"),
+		RaporWeights: ui.RaporWeightsView{
+			CBT: raporWeights.CBT, Quiz: raporWeights.Quiz,
+			Attitude: raporWeights.Attitude, Attendance: raporWeights.Attendance,
+		},
 		PklPlacements:   placements,
 		BkkJobs:         jobs,
 		BkkApps:         apps,
