@@ -4,7 +4,7 @@
 **Tanggal:** 5 Desember 2026
 **Status:** aktif — satu-satunya acuan produk & urutan kerja
 **Target GA:** 19 Juli 2027 (1 sekolah, data nyata, 1 semester)
-**Basis kode:** `main` @ 6 Des 2026 — ±22.000 baris Go, ±6.000 baris templ, 25 migrasi, 79 file test (sinkron status §8/§15 dengan kode; lihat catatan §15)
+**Basis kode:** `main` @ 7 Des 2026 — ±24.300 baris Go (tanpa `*_templ.go` & test), ±7.300 baris templ, 31 migrasi, 96 file test (status §8/§15 diverifikasi ulang; lihat catatan §15)
 **Dokumen pendamping:** [`review-2026-12-05.md`](review-2026-12-05.md), [`PETA-PROYEK.md`](PETA-PROYEK.md)
 
 > **Aturan pakai:** dokumen ini menjawab tiga hal — *apa yang dibangun*, *kapan dianggap selesai*,
@@ -98,17 +98,17 @@ multi-sekolah, aplikasi native, BKK lanjutan, QR gerbang.
 WESMK adalah ERP SMK: kehadiran, nilai & ujian, SPP, PKL, kesiswaan, surat-menyurat, dan
 administrasi TU, dengan 9 peran dan scoping data per peran.
 
-| Aspek | Status 6 Des 2026 (sinkron dengan kode) |
+| Aspek | Status 7 Des 2026 (diverifikasi ulang terhadap kode) |
 |---|---|
 | UI 9 peran | ✅ lengkap; sebagian celah operasional M1–M5 tersisa (§18.3) |
 | Auth, sesi, MFA, scoping | ✅ teruji |
 | Nilai & ujian di server | ✅ kunci jawaban tidak ke siswa; deadline server (`handleStartExam`) |
-| Keuangan | 🔶 tarif & pembuatan tagihan periode jalan (`UpsertFeeTariff`, `CreateInvoices`); provider VA & UI bayar ortu belum |
+| Keuangan | 🔶 tagihan periode + kas tunai + kwitansi PDF/QR + rekonsiliasi jalan; UI bayar + intent ada tetapi provider VA masih sandbox `fake`, provider nyata belum |
 | Administrasi | ✅ profil sekolah, pendidik, mapel, edit/nonaktif siswa, ganti/lupa sandi, onboarding terpandu, lifecycle akun (audit+alasan) jalan |
-| **Pilar unggulan** | 🔶 Fase 0 ditutup (PKL jujur, peer report by-ID, OTP `crypto/rand`); **engine dampak guru & alur bullying penuh masih M5** (§18.4) |
+| **Pilar unggulan** | 🔶 Fase 0 ditutup (PKL jujur, peer report by-ID, OTP `crypto/rand`); engine dampak guru & alur bullying sudah ada di kode, **gate E2E/multi-peran M5 belum** (§15) |
 | Sumber data | 🔶 blob `app_state` + 5 domain dual-read; **cutover tugas & pelanggaran** belum (§11.5) |
 | Integritas data | ✅ artefak demo, seed produksi, & ID pelanggaran palsu ditutup (M0/Fase 0) |
-| Operasional | ✅ backup/restore/uptime script, worker retry+dead-letter, observability (request ID+metrics), consent WA; **alert/paging & antrean penuh** belum |
+| Operasional | 🔶 backup/restore/uptime **script** ada, worker retry+dead-letter, observability (request ID+metrics), consent WA; **cron/penjadwalan, alert/paging & antrean penuh** belum |
 | **Layak data nyata** | 🟡 M0 tuntas (gate G0 lewat); M1 berjalan menuju data nyata |
 
 ---
@@ -219,6 +219,9 @@ Diadopsi: gatekeeper server, ledger append-only, timer server, proctoring, worke
 Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum data nyata,
 **P1** wajib GA, **P2** v1.1.
 
+✅ berarti ada implementasi di kode + unit/integrasi hijau. ✅ **bukan** bukti lulus gate
+milestone (§12.2); status gate tetap ditentukan §15.
+
 ### 8.1 Publik & auth
 | ID | Kebutuhan | Pri | Status |
 |---|---|---|---|
@@ -256,7 +259,7 @@ Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum 
 | ID | Kebutuhan | Pri | Status |
 |---|---|---|---|
 | FR-FIN-01 | Tagihan bulanan otomatis + diskon | P1 | ✅ |
-| FR-FIN-02 | VA: intent + callback HMAC + idempoten | P0 | ✅ |
+| FR-FIN-02 | VA: intent + callback HMAC + idempoten | P0 | 🔶 intent/callback/idempoten jalan; provider masih `payments.Fake` (tidak memindahkan uang) |
 | FR-FIN-03 | Rekonsiliasi harian + alert | P1 | ✅ |
 | FR-FIN-04 | Kas tunai PIN + kwitansi | P0 | ✅ |
 | FR-FIN-05 | Ledger append-only + reversal OTP | P0 | ✅ |
@@ -267,7 +270,7 @@ Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum 
 | FR-FIN-10 | Refund/void via entri pembalik | P1 | ✅ |
 | FR-FIN-11 | Tarif & jenis tagihan | P0 | ✅ |
 | FR-FIN-12 | Buat tagihan periode | P0 | ✅ |
-| FR-FIN-13 | UI bayar siswa/ortu + instruksi VA | P0 | ✅ |
+| FR-FIN-13 | UI bayar siswa/ortu + instruksi VA | P0 | 🔶 UI + intent jalan; VA nyata belum (lihat FR-FIN-02) |
 | FR-FIN-14 | Arsip kwitansi + PDF ber-QR | P1 | ✅ |
 | FR-FIN-15 | Ekspor kas & tunggakan | P1 | ✅ |
 | FR-FIN-16 | Beasiswa & potongan: jenis, persen, periode; mengubah tagihan belum dibayar + audit | P1 | ✅ |
@@ -283,10 +286,10 @@ Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum 
 | FR-CBT-05 | Deteksi tidak bergantung JS (heartbeat server-side, timeout terdeteksi tanpa JS) | P0 | ✅ |
 | FR-CBT-06 | Esai: antrean guru, AI draf (opsional), manusia final | P0 | ✅ |
 | FR-CBT-07 | "Bekal Ilmu" tanpa bocor soal (materi pendukung di portal siswa) | P2 | ✅ |
-| FR-CBT-08 | Proctoring SSE + polling (polling 5s live; SSE opsional) | P1 | ✅ |
+| FR-CBT-08 | Proctoring polling 5 detik (SSE belum) | P1 | 🔶 polling jalan; SSE belum ada di kode |
 | FR-CBT-09 | Variabel dinamis per siswa (substitusi deterministik di kiosk) | P2 | ✅ |
 | FR-CBT-10 | Token ujian 6 karakter (kode join tampil di kiosk) | P2 | ✅ |
-| FR-CBT-11 | Uji beban 1.000 sesi (load test env-gated; 1000 sesi < 100ms) | P0 | ✅ |
+| FR-CBT-11 | Uji beban 1.000 sesi | P0 | 🔶 load test hanya request tanpa auth (401/403 dihitung lulus), ambang 30 dtk, env-gated; belum membuktikan exam start |
 | FR-CBT-12 | Timer mulai saat sesi dimulai | P0 | ✅ |
 | FR-CBT-13 | Menu ujian hanya saat ada jadwal | P1 | ✅ |
 | FR-CBT-14 | Ujian susulan/remedial: jadwal baru, alasan, batas, kebijakan nilai dipakai (form guru) | P1 | ✅ |
@@ -300,7 +303,7 @@ Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum 
 | FR-AKD-04 | Daily quiz: pool (bank soal), attempt unik di server | P1 | ✅ |
 | FR-AKD-05 | Rekap nilai reproducible (kartu portal siswa + hash reproduksi) | P1 | ✅ |
 | FR-AKD-06 | Kuesioner sikap + MAD (form guru + hitung MAD) | P2 | ✅ |
-| FR-AKD-07 | Rapor 360 konfigurabel + versi (halaman /admin/rapor, hash reproduksi) | P1 | ✅ |
+| FR-AKD-07 | Rapor 360 + versi (halaman /admin/rapor, hash reproduksi) | P1 | 🔶 versi + hash reproducible jalan; bobot 35/25/25/15 masih hardcode (`state/math.go`) |
 | FR-AKD-08 | Lencana "Si Paling" (**statis — disembunyikan, tidak dirender**) | P2 | ✅ |
 | FR-AKD-09 | Radar keluh anak anonim di portal ortu (dari refleksi nyata) | P2 | ✅ |
 | FR-AKD-10 | Rewind (kartu riwayat ujian & kuis di portal siswa) | P2 | ✅ |
@@ -337,7 +340,7 @@ Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum 
 | FR-PKL-02 | Check-in server-validated | P0 | ✅ |
 | FR-PKL-03 | Jurnal + foto (ID bukti) + approval DUDI | P1 | ✅ |
 | FR-PKL-04 | BKK lowongan + lamaran | P2 | ✅ |
-| FR-PKL-05 | Tracer study BMW | P2 | ✅ |
+| FR-PKL-05 | Tracer study BMW | P2 | 🔶 pilihan BMW + konsultasi karier ada; survei tracer study (`tracer_studies`) belum dipakai |
 | FR-PKL-06 | Konsultasi karier ortu–BK | P2 | ✅ |
 
 ### 8.9 Admin TU, surat, Dapodik
@@ -354,7 +357,7 @@ Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum 
 | ID | Kebutuhan | Pri | Status |
 |---|---|---|---|
 | FR-EXE-01 | KPI dari tabel (jumlah guru dari ListUsers, fallback blob) | P1 | ✅ |
-| FR-EXE-02 | E-sign hash + HMAC + PDF | P1 | ✅ |
+| FR-EXE-02 | E-sign hash + HMAC + PDF | P1 | 🔶 hash + HMAC + audit tersimpan (`executive_signatures`); PDF laporan bertanda tangan belum |
 | FR-EXE-03 | Approval reversal OTP acak | P0 | ✅ |
 | FR-EXE-04 | Ringkasan dampak guru privat (tanpa peringkat; tampil "data belum cukup" hingga engine nyata) | P1 | ✅ |
 | FR-EXE-05 | AI advisor (form + saran di portal kepsek) | P2 | ✅ |
@@ -362,8 +365,8 @@ Legenda: ✅ jalan & teruji · 🔶 sebagian · ⬜ belum. **P0** wajib sebelum 
 | FR-DEV-02 | Audit viewer | P1 | ✅ |
 | FR-DEV-03 | Satu halaman status sistem | P2 | ✅ |
 | FR-DEV-04 | Audit reset ujian: aktor, alasan, waktu; terlihat developer & kepsek | P1 | ✅ |
-| FR-OPS-01 | Backup harian + restore drill | P0 | ✅ |
-| FR-OPS-02 | Monitoring + alert (/api/health, metrics, uptime-check.sh) | P0 | ✅ |
+| FR-OPS-01 | Backup harian + restore drill | P0 | 🔶 `scripts/backup.sh` + `restore-drill.sh` ada; cron/penjadwalan & drill belum dijalankan |
+| FR-OPS-02 | Monitoring + alert (/api/health, metrics, uptime-check.sh) | P0 | 🔶 health + metrics + script ada; penjadwalan alert/uptime belum |
 | FR-OPS-03 | Produksi tidak men-seed demo | P0 | ✅ |
 | FR-OPS-04 | Inbox notifikasi in-app | P1 | ✅ |
 | FR-OPS-05 | Audit viewer admin/kepsek | P1 | ✅ |
@@ -472,15 +475,15 @@ ikut berubah, dan lewat fungsi apa.** Tanpa ini, fitur bisa "ada" tetapi tidak t
 | # | Rantai: pemicu → data → konsumen | Nyambung? |
 |---|---|---|
 | A | Guru toggle presensi → `attendances` (+ `violations` bila alpa) → beranda siswa, beranda ortu, rekap guru, meja BK | 🔶 violation memakai nama kelas hardcode |
-| B | Bendahara terbit dispensasi → `dispensations` → beranda siswa (buka ujian), loket, kepsek | 🔶 UI terbuka, **server tetap mulai ujian** |
-| C | Ortu/siswa bayar → `paymentIntents` → callback HMAC → `invoices` + `ledger` → kwitansi, loket, gerbang ujian | 🔶 buat tagihan & UI bayar belum ada |
+| B | Bendahara terbit dispensasi → `dispensations` → beranda siswa (buka ujian), loket, kepsek | ✅ `state.ExamEligible` dipakai handler & badge |
+| C | Ortu/siswa bayar → `paymentIntents` → callback HMAC → `invoices` + `ledger` → kwitansi, loket, gerbang ujian | 🔶 tagihan + UI bayar + intent ada; provider VA nyata belum |
 | D | Kasir tunai + PIN → `ledger` (append) → `invoices.status` → kwitansi, laporan kas | ✅ |
-| E | Guru tulis soal → `examQuestions` + kunci → siswa mulai (deadline server) → submit → skor MC server, esai antre → rapor | 🔶 esai & rapor belum |
-| F | Siswa jawab kuis → `dailyQuiz` → `dailyQuizAvg` → skor holistik, dampak guru | 🔶 timer hanya klien; dampak guru seed |
+| E | Guru tulis soal → `examQuestions` + kunci → siswa mulai (deadline server) → submit → skor MC server, esai antre → rapor | 🔶 antrean esai + rapor reproducible ada; bobot rapor belum konfigurabel |
+| F | Siswa jawab kuis → `dailyQuiz` → `dailyQuizAvg` → skor holistik, dampak guru | ✅ timer kuis di server; engine dampak guru dari data |
 | G | Siswa kirim refleksi → `studentReflection` → ortu lihat level, guru lihat agregat → empati & dampak guru | ❌ tidak ada agregasi; terjemahan statis |
-| H | Ketua kelas alert kosong → `piketClassrooms` → radar piket → assign inval → `teacherImpacts` +5 | ❌ ditulis, **tidak dibaca**; radar hardcode |
-| I | Siswa lapor bullying → `peerReports` → triage BK → `counselingSessions` → indeks transformasi → kepsek | ❌ tanpa target ID, alasan, SLA, dan tautan kasus |
-| J | Siswa check-in PKL → `pklAttendanceLogs` → wali kelas & DUDI → nilai PKL → rapor | ❌ koordinat dari klien |
+| H | Ketua kelas alert kosong → `piketClassrooms` → radar piket → assign inval → `teacherImpacts` +5 | 🔶 radar dihitung dari jadwal + jurnal; poin inval → dampak belum tuntas |
+| I | Siswa lapor bullying → `peerReports` → triage BK → `counselingSessions` → indeks transformasi → kepsek | 🔶 target by ID bila nama cocok; triage SLA, enkripsi, utas, eskalasi ada |
+| J | Siswa check-in PKL → `pklAttendanceLogs` → wali kelas & DUDI → nilai PKL → rapor | ✅ koordinat browser + Haversine server; luar radius ditolak |
 | K | Admin verifikasi berkas → `studentDocuments` → beranda siswa, arsip surat | ✅ |
 | L | Login → sesi Redis → `attachAuth` → scope per peran → semua builder | ✅ |
 
@@ -489,17 +492,17 @@ ikut berubah, dan lewat fungsi apa.** Tanpa ini, fitur bisa "ada" tetapi tidak t
 | Aksi (layar) | Data berubah | UI lain yang wajib berubah | Status |
 |---|---|---|---|
 | Guru tandai alpa | `attendances.status`, `violations` | beranda siswa, beranda ortu, rekap guru, meja BK, poin | 🔶 nama kelas hardcode `(XII TKJ 1)` |
-| Bendahara beri dispensasi | `dispensations` | beranda siswa (tombol ujian), loket, kepsek | 🔶 `handleStartExam` tidak memeriksa `isCleared` |
-| VA callback lunas | `paymentIntents`, `invoices`, `ledger` | beranda siswa, loket, kwitansi, gerbang ujian | 🔶 gateway ujian belum ada |
+| Bendahara beri dispensasi | `dispensations` | beranda siswa (tombol ujian), loket, kepsek | ✅ `handleStartExam` memanggil `ExamEligible` |
+| VA callback lunas | `paymentIntents`, `invoices`, `ledger` | beranda siswa, loket, kwitansi, gerbang ujian | 🔶 ledger + kwitansi jalan; provider VA nyata belum |
 | Kasir tunai | `ledger`, `invoices` | kwitansi, buku kas, gerbang ujian | ✅ |
-| Siswa submit ujian | `examAttempts`, skor | pengawas, antrean esai guru, rapor | 🔶 rapor belum reproducible |
+| Siswa submit ujian | `examAttempts`, skor | pengawas, antrean esai guru, rapor | 🔶 rapor reproducible ada; bobot belum konfigurabel |
 | Guru nilai esai | skor esai | rapor, KPI, ringkasan guru | 🔶 |
-| Ketua kelas laporkan jam kosong | `piketClassrooms` | radar piket, daftar inval | ❌ UI membaca jadwal + status hardcode |
+| Ketua kelas laporkan jam kosong | `piketClassrooms` | radar piket, daftar inval | 🔶 radar dari jadwal + jurnal; status turunan server |
 | Piket assign inval | `piketClassrooms`, `teacherImpacts` | radar, ringkasan guru | 🔶 tulisan tidak terlihat di radar |
-| Siswa lapor bullying | `peerReports` | meja BK, konseling, kepsek | ❌ tanpa target/alasan/SLA |
+| Siswa lapor bullying | `peerReports` | meja BK, konseling, kepsek | 🔶 target by ID bila cocok, triage/SLA, enkripsi, utas |
 | BK update konseling | `counselingSessions` | indeks transformasi, kepsek | 🔶 baseline `8`/`1` hardcode |
 | Admin verifikasi dokumen | `studentDocuments.status` | beranda siswa, arsip surat | ✅ |
-| Siswa check-in PKL | `pklAttendanceLogs` | wali kelas, DUDI, nilai PKL | ❌ koordinat & EXIF dari klien |
+| Siswa check-in PKL | `pklAttendanceLogs` | wali kelas, DUDI, nilai PKL | ✅ koordinat browser, Haversine + radius di server |
 
 ### 11.4 Kontrak antar-fitur
 
@@ -786,20 +789,19 @@ runbook · rollback diuji.
 |---|---|---|---|---|---|
 | M0 | ✅ selesai | 7 Des 2026 | 25 Des 2026 | G0 | Fase 0 + T0.14/15/18 tuntas: seed non-prod, PKL jujur, gatekeeper SPP, OTP `crypto/rand`, token DUDI, tarif+tagihan, backup script, nav ujian per jadwal, 404 web, pelanggaran by UUID nyata. `go vet`+`go test` hijau |
 | M1 | 🔶 hampir tuntas | 28 Des 2026 | 5 Feb 2027 | G1 | Tuntas di kode: worker retry+dead-letter, object storage S3+migrasi blob, observability (X-Request-ID+metrics), profil sekolah/pendidik/mapel, edit/nonaktif siswa, ganti/lupa sandi, onboarding terpandu, lifecycle akun (audit+alasan), consent WA+handshake, rotasi kunci, drop tabel mati, CI govulncheck+templ diff. **T1.4 slice 1**: shadow tugas (migrasi 026 `assignments`+`assignment_submissions`, syncDomain, flag `WESMK_DOMAIN_TASKS` default OFF) — teruji idempoten. **slice 2**: dual-read `assignments` (non-PII) di `loadStateForRole`, `ListAssignments`/`ListTaskSubmissions` (student app_id via join). **slice 3**: hydrate `taskSubmissions` scope-aware per siswa (`user.StudentProfileID`) di `buildStudentDashboard` (ortu ikut). **T1.5**: cutover pelanggaran — migrasi 027 shadow `student_violations`, `ListViolations` (student app_id), hydrate di `handleDisciplinePage` (flag `WESMK_DOMAIN_VIOLATIONS` default OFF), teruji idempoten. **T1.6**: rollback drill (`TestCutoverFlagsOffKeepBlob`) + runbook `docs/runbook-cutover.md` — flag OFF = blob utuh. Sisa: **flag ON + E2E (T1.4/T1.5 tutup)** |
-| M2 | ⬜ | 8 Feb 2027 | 5 Mar 2027 | G2 | — |
-| M3 | ⬜ | 8 Feb 2027 | 26 Feb 2027 | G3 | — |
-| M4 | ⬜ | 1 Mar 2027 | 26 Mar 2027 | G4 | — |
-| M5 | ⬜ | 29 Mar 2027 | 7 Mei 2027 | G5 | — |
+| M2 | 🔶 sebagian | 8 Feb 2027 | 5 Mar 2027 | G2 | Tagihan periode, kas tunai, kwitansi PDF+QR, ekspor kas/tunggakan, rekonsiliasi harian jalan. **Gate G2 belum**: provider VA nyata belum ada, jadi SPP online belum bisa dipakai. |
+| M3 | 🔶 sebagian | 8 Feb 2027 | 26 Feb 2027 | G3 | Bank soal, deadline server, timer kuis, lock/unlock + audit, esai antre, polling proctoring jalan. **Gate G3 belum**: SSE belum ada, beban 1.000 sesi belum terbukti (load test tidak terautentikasi). |
+| M4 | 🔶 sebagian | 1 Mar 2027 | 26 Mar 2027 | G4 | Timer kuis server, rapor reproducible + hash, rekap presensi + ekspor CSV, radar piket dari jadwal+jurnal jalan. **Gate G4 belum**: bobot rapor belum konfigurabel. |
+| M5 | 🔶 sebagian | 29 Mar 2027 | 7 Mei 2027 | G5 | Engine dampak guru, bullying (enkripsi identitas, triage SLA, utas anonim, eskalasi), inbox, audit viewer, audit reset ujian jalan. **Gate G5 belum**: E2E 9 peran + IDOR gate belum dijalankan. |
 | M6 | ⬜ | 10 Mei 2027 | 19 Jul 2027 | G6 | — |
 
 Status naik hanya jika bukti gate ada di kolom terakhir.
 
-> **Catatan sinkronisasi 6 Des 2026:** penanda §8 dan tracker ini diselaraskan dengan kode nyata.
-> **M0 tuntas** (Fase 0 + T0.14/15/18). **M1 hampir tuntas** — semua FR M1 sudah di kode (worker,
-> storage, observability, admin/master data, akun, consent WA, rotasi kunci, CI); sisa hanya
-> **cutover tugas (T1.4) & pelanggaran (T1.5)** + rollback drill (T1.6). `go vet`+`go test` hijau.
-> Yang masih ⬜/🔶 inti = M2–M6 (VA nyata, proctoring CBT, rapor reproducible, radar piket, engine
-> dampak guru, alur bullying penuh, pilot).
+> **Catatan audit 7 Des 2026:** status §8 diturunkan ke yang bisa dibuktikan kode — FR-FIN-02/13
+> (provider VA masih `fake`), FR-CBT-08 (SSE belum ada), FR-CBT-11 (load test tidak terautentikasi),
+> FR-AKD-07 (bobot rapor hardcode), FR-OPS-01 (backup belum terjadwal). M2–M5 dipindah dari ⬜ ke 🔶
+> karena mekanisme intinya sudah ada, tetapi **gate tetap belum lulus**; M6 (pilot) masih ⬜.
+> `go vet`, `go test ./...`, dan `templ generate -check` hijau pada 7 Des 2026.
 
 ---
 
@@ -871,6 +873,9 @@ Status naik hanya jika bukti gate ada di kolom terakhir.
 | `docs/pelajaran/` | catatan bug nyata |
 
 ### 18.3 Gap register — 28 celah
+
+Register ini mencatat **keputusan ruang lingkup** (v1.0/v1.1/hapus), bukan status implementasi.
+Status implementasi ada di §8; status gate ada di §15.
 
 | # | Celah | FR | MS | Keputusan |
 |---|---|---|---|---|
@@ -1344,7 +1349,7 @@ pemilik data.
 | Mock register | 18, semua punya keputusan |
 | Task | 91 |
 | Route produk tanpa FR | 0 (route infrastruktur dikecualikan) |
-| Tabel tanpa pemilik | 11 ditemukan; **0 setelah T1.19** |
+| Tabel tanpa pemilik | 12 ditemukan; **0 setelah T1.19 + keputusan `tracer_studies`** |
 
 ### 20.3 Unknown yang harus dijawab (bukan tugas developer)
 
@@ -1369,8 +1374,8 @@ di §11.5 atau dinyatakan arsip.
 
 ### 20.5 Tabel mati (ditemukan 5 Des 2026)
 
-Sebelas tabel tidak punya satu pun referensi di kode Go di luar migrasi. Klaim "0 tabel tanpa
-pemilik" di v3.1 salah; ini koreksinya.
+Dua belas tabel tidak punya satu pun referensi di kode Go di luar migrasi. Klaim "0 tabel tanpa
+pemilik" di v3.1 salah; ini koreksinya (audit ulang 7 Des 2026 menemukan `tracer_studies`).
 
 | Tabel | Ref | Keputusan |
 |---|---|---|
@@ -1385,6 +1390,7 @@ pemilik" di v3.1 salah; ini koreksinya.
 | `parent_investment_records` | 0 | dipakai T2.11 |
 | `student_expenses` | 0 | dipakai T2.11 |
 | `notification_queues` | 0 | dipakai T5.3 |
+| `tracer_studies` | 0 | belum dipakai; FR-PKL-05 ditunda ke v1.1 atau drop |
 
 Drop dilakukan lewat migrasi baru (bukan edit migrasi lama), setelah memastikan tabel kosong di
 staging. Total setelah T1.19: 69 tabel, semuanya punya konsumen.
