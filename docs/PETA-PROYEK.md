@@ -39,8 +39,8 @@ Falsafah produk (dari blueprint asli, tetap dipakai):
   saldo, dan kwitansi.
 - Satu layar satu tujuan. Tanpa grafik dekoratif atau metrik palsu.
 
-**Skala kode saat ini:** ±21.000 baris Go + ±5.500 baris templ, 17 migrasi SQL,
-49 file test Go.
+**Skala kode saat ini:** ±24.300 baris Go (tanpa `*_templ.go` & test) + ±7.300 baris templ,
+31 migrasi SQL, 96 file test Go.
 
 | Lapisan | Teknologi | Catatan |
 |---|---|---|
@@ -206,23 +206,27 @@ Siapa boleh baca apa (sudah berlaku di `internal/state/scope.go`):
 | Upload dokumen & tugas (validasi magic bytes; dokumen 500 KB, tugas 10 MB; disimpan di `document_blobs`) | migrasi `005` |
 | Master data: tahun ajaran, kelas, jadwal, rollover | `internal/store/masterdata.go`, migrasi `016`–`017` |
 | Onboarding siswa + akun siswa + akun wali (satu transaksi) | `internal/store/onboarding.go` |
-| E-sign kepala sekolah (hash + HMAC) | `executive_signatures`, migrasi `013` |
+| E-sign kepala sekolah (hash + HMAC; PDF belum) | `executive_signatures`, migrasi `013` |
+| Timer ujian & status proctor di server | `state.StartExam`/`ExamDeadline`; `UpdateProctorStatus` hanya menerima WARN/LOCKED |
+| Rekonsiliasi ledger harian + metrik | `RunReconciliation`, `/api/metrics` |
+| PDF kwitansi/surat + QR | `internal/pdfgen`, `/receipts/{id}/pdf`, `/letters/{id}/pdf` |
+| Object storage S3/R2 (SigV4) | `internal/blob/s3.go`, migrasi `025` |
+| Identitas pelapor bullying terenkripsi | `WESMK_CASE_KEY`, migrasi `028` |
+| Rapor 360 reproducible + bobot per tahun | `state.GenerateRapor`, `/admin/rapor/{id}`, form bobot di tab e-Rapor |
 | Container distroless non-root, health check DB+Redis, migrasi idempoten | `Dockerfile`, `/api/health` |
 
 ### Belum ada / masih lemah
 
 | Prioritas | Hal | Kenapa penting |
 |---|---|---|
-| Tinggi | Gateway VA nyata + rekonsiliasi harian | Endpoint siap, tapi belum ada provider. Tanpa ini SPP online belum nyata. |
-| Tinggi | Timer ujian & status proctor di server | Sekarang masih dikirim/dikendalikan dari browser → bisa dicurangi. |
-| Tinggi | OTP reversal kepala sekolah: TTL + sekali pakai | Sekarang disimpan di state dan terbaca staf (sudah di-redact, tapi tetap lemah). |
-| Tinggi | Backup/restore + monitoring + alert | Belum ada sama sekali. Ini wajib sebelum data nyata. |
-| Sedang | Worker/queue (reminder WA, rekonsiliasi, ekspor) | Belum ada `Asynq`/worker. Pengingat masih dicatat sebagai timestamp. |
-| Sedang | Object storage (R2/S3) | Dokumen masih blob di Postgres; tumbuh terus. |
-| Sedang | SSE proctoring | Pengawas belum lihat status real-time. |
-| Sedang | Tugas, pelanggaran, surat, OTP → tabel | Masih blob. |
+| Tinggi | Provider VA nyata | Baru ada sandbox `payments.Fake` yang tidak memindahkan uang; rekonsiliasi harian sudah jalan. Tanpa provider, SPP online belum bisa dipakai. |
+| Tinggi | Penjadwalan backup & alert | `scripts/backup.sh`, `restore-drill.sh`, `uptime-check.sh` ada; cron/on-call belum dipasang. |
+| Sedang | SSE proctoring | Polling 5 detik sudah jalan; SSE belum ada. |
+| Sedang | Load test CBT terautentikasi | Test sudah memakai login + exam start; butuh 1.000 akun uji dan server hidup, belum dijalankan di CI. |
+| Sedang | Cutover tugas & pelanggaran | Shadow + dual-read sudah; flag `WESMK_DOMAIN_TASKS`/`_VIOLATIONS` masih OFF, jadi baca dari blob. |
 | Sedang | E2E browser di CI | Masih manual. |
-| Rendah | Impor CSV, PDF rapor/kwitansi, PWA offline, Dapodik otomatis | Bisa menyusul. |
+| Rendah | Tracer study alumni | Tabel `tracer_studies` belum dipakai; pilihan BMW + konsultasi karier sudah ada. |
+| Rendah | Impor CSV lanjutan, PWA offline, Dapodik otomatis | Bisa menyusul. |
 
 Dokumen `docs/production-readiness.md` memuat tabel blocker yang lebih rinci per file.
 Kalau ada konflik dengan dokumen ini, **dokumen ini yang lebih baru untuk status produk**;
@@ -365,14 +369,14 @@ otorisasi server + audit + idempoten + error jelas + ada test + tanpa data demo.
 | Fase | Isi | Status |
 |---|---|---|
 | **A** | Tutup P0: demo payment, PIN DUDI, OTP, `/verify` bocor, CSP, error ditelan | ✅ selesai 23 Nov |
-| **B** | Platform & data: paket domain, authz, lifecycle akun, MFA, master data, worker, storage, backfill | 🔶 sebagian (B.1–B.3 jalan; worker/storage/backfill penuh belum) |
-| **C** | Keuangan & gatekeeper: tabel jadi sumber utama, gateway VA nyata, rekonsiliasi, PDF | 🔶 gatekeeper SPP dicek server (`state.ExamEligible`); tarif/tagihan jalan di `app_state`; VA/PDF belum |
-| **D** | CBT & proctoring: timer di Redis, lock server, SSE, antrean esai, uji 1.000 sesi | ⬜ belum |
-| **E** | Akademik & kelas: presensi, jurnal, rapor 360 reproducible, badge "Si Paling" | 🔶 presensi & jurnal sudah; rapor belum |
+| **B** | Platform & data: paket domain, authz, lifecycle akun, MFA, master data, worker, storage, backfill | 🔶 worker, storage, observability, master data jalan; cutover tugas/pelanggaran masih flag OFF |
+| **C** | Keuangan & gatekeeper: tabel jadi sumber utama, gateway VA nyata, rekonsiliasi, PDF | 🔶 gatekeeper server, tarif/tagihan, kas, PDF+QR, rekonsiliasi jalan; **provider VA nyata belum** |
+| **D** | CBT & proctoring: timer di Redis, lock server, SSE, antrean esai, uji 1.000 sesi | 🔶 deadline/timer server, lock+unlock, esai antre, polling jalan; SSE & bukti 1.000 sesi belum |
+| **E** | Akademik & kelas: presensi, jurnal, rapor 360 reproducible, badge "Si Paling" | 🔶 presensi, jurnal, rapor reproducible + bobot per tahun jalan; badge disembunyikan |
 | **F** | PKL/BKK/karier: geofence, PIN DUDI aman, tracer study | 🔶 data & portal jalan; geofence check-in nyata (tanpa foto/EXIF); token jurnal HMAC; tracer study belum |
 | **G** | Peran lain & admin: pelanggaran, peer report, surat PDF, KPI kepsek, audit viewer | 🔶 tersebar, belum tuntas |
-| **H** | Integrasi: WA nyata, VA, object storage, notifikasi, job terjadwal | ⬜ belum |
-| **I** | Kualitas: E2E CI, load test, backup drill, monitoring, a11y | ⬜ belum |
+| **H** | Integrasi: WA nyata, VA, object storage, notifikasi, job terjadwal | 🔶 object storage, inbox, worker retry+dead-letter jalan; WA/VA nyata & job terjadwal belum |
+| **I** | Kualitas: E2E CI, load test, backup drill, monitoring, a11y | 🔶 health+metrics+script ada; E2E CI, load test, drill, a11y belum |
 
 **Kalau waktu terbatas, urutan yang jangan ditawar untuk pilot satu sekolah:**
 A ✅ → B (tuntas) → C → D → E dasar → G.3 (akun & master data).

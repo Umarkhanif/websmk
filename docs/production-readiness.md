@@ -1,22 +1,24 @@
 # WESMK — Audit Kesiapan Produksi
 
-Terakhir diperbarui: 25 November 2026
+Terakhir diperbarui: 7 Desember 2026
 
 > Peta proyek, status per peran, dan arah kerja ada di [`PETA-PROYEK.md`](PETA-PROYEK.md).
 > Dokumen ini fokus pada blocker teknis dan checklist deploy.
 
 ## Putusan
 
-UI dan alur 8 peran sudah lengkap untuk **demo/pilot dengan data contoh**. Backend Go kini aman
-untuk di-deploy sebagai aplikasi web: auth, sesi, scoping baca siswa/ortu, container non-root,
+UI dan alur 9 peran sudah lengkap untuk **demo/pilot dengan data contoh**. Backend Go aman
+di-deploy sebagai aplikasi web: auth, sesi, scoping baca siswa/ortu, container non-root,
 health check, dan migrasi versioned.
 
-Nilai kuis/CBT dan pembayaran SPP kini **dihitung dan dicatat di server** (kunci jawaban tidak lagi
-dikirim ke browser, kwitansi ditandatangani HMAC). Yang belum: presensi, status proctor, OTP, tanda
-tangan surat, unggahan dokumen, dan seluruh data sekolah masih satu dokumen JSON. Karena itu sistem
-**belum layak menyimpan data siswa, nilai, atau keuangan sekolah yang nyata**.
+Nilai kuis/CBT, gatekeeper SPP, timer/deadline ujian, status proctor, presensi, dan OTP reversal
+sudah server-authoritative (kunci jawaban tidak dikirim ke browser; kwitansi/surat ditandatangani
+HMAC; PDF+QR tersedia). Rekonsiliasi ledger, object storage S3/R2, dan enkripsi identitas pelapor
+juga sudah ada. Yang belum: **provider VA nyata**, SSE proctoring, bukti beban 1.000 sesi, PDF
+laporan e-sign, penjadwalan backup/alert, dan cutover tugas/pelanggaran (flag masih OFF). Karena
+itu sistem **belum layak menyimpan data siswa, nilai, atau keuangan sekolah yang nyata**.
 
-## Yang diperbaiki pada audit ini
+## Yang diperbaiki pada audit 25 November 2026
 
 | Area | Perubahan |
 |---|---|
@@ -39,25 +41,28 @@ tangan surat, unggahan dokumen, dan seluruh data sekolah masih satu dokumen JSON
 
 | Prioritas | Masalah | Bukti | Arah perbaikan |
 |---|---|---|---|
-| Kritis | Status proctor (warn/lock/unlock) dan OTP reversal belum sepenuhnya server-authoritative: status masih dikirim browser, OTP disimpan di `app_state` tanpa TTL dan ditampilkan di UI | `internal/httpapi/ui_handlers.go` `handleStudentProctorStatusForm`; `internal/state/mutations.go` `ExecuteReversal`, `GenerateReversalOTP` | Server memegang timer/status ujian; OTP per-request, ber-TTL, tidak ditampilkan |
+| Selesai | Timer/deadline ujian dan status proctor di server; klien hanya boleh melapor WARN/LOCKED, unlock lewat guru | `learning_handlers.go` `handleStartExam`; `state/mutations.go` `UpdateProctorStatus` | — |
+| Selesai | OTP reversal: `crypto/rand`, TTL 5 menit, sekali pakai, tidak masuk ledger/URL | `state/mutations.go` `GenerateReversalOTP`, `ExecuteReversal` | Kode masih plaintext di `app_state` (di-redact dari tampilan staf); hash + audit akses menyusul |
 | Sebagian | Profil siswa, tagihan, ledger, presensi, bank soal, sesi ujian, PKL, dan BKK sudah dibaca dari tabel domain (fallback blob) | `internal/domain/{identity,finance,attendance,exam,pkl,bkk}`, migrasi `007`–`011` | Bekukan key blob per agregat, lalu hapus fallback setelah masa dual-read |
 | Selesai | Scoping baca staf per peran: allowlist field di `state.StaffView`; kunci jawaban/OTP/PIN dihapus untuk peran yang tidak perlu; tulis dokumen global hanya `admin_tu`/`headmaster` | `internal/state/scope.go` `staffKeys`, `state_handlers.go` | Scoping tulis per peran staf masih belum selengkap baca (sebagian aksi form masih menulis key blob di luar domainnya) |
 | Selesai | Snapshot klien tidak bisa lagi menjadi data awal sekolah: `PUT /api/state` mengembalikan 409 saat `app_state` kosong | `internal/httpapi/state_handlers.go` `errStateNotInitialized` | — |
-| Selesai | Unggah dokumen: multipart, batas 500 KB, validasi MIME/magic bytes di server, blob di `document_blobs`, metadata server-owned | `internal/httpapi/ui_handlers.go` `handleStudentDocUploadForm`, migrasi `005_document_blobs.sql` | Object storage R2 belum dipakai — blob masih di Postgres |
+| Selesai | Unggah dokumen: multipart, batas 500 KB, validasi MIME/magic bytes di server, blob di `document_blobs`, metadata server-owned | `internal/httpapi/ui_handlers.go` `handleStudentDocUploadForm`, migrasi `005_document_blobs.sql` | Object storage S3/R2 tersedia (`internal/blob/s3.go`, migrasi `025`); blob lama belum seluruhnya dimigrasikan |
 | Selesai | Magic link ortu: webhook WA via `WESMK_WA_WEBHOOK_URL` (production fail-closed 503 bila kosong); GET hanya halaman konfirmasi, token dikonsumsi lewat POST | `internal/httpapi/notify.go`, `ui_handlers.go`, `auth_handlers.go` | — |
 | Selesai | Verifikasi publik kwitansi/surat already HMAC server-side (`/verify/{hash}` mencocokkan `signatureHmac`/`hmacHash` yang dibuat server) | `internal/httpapi/ui_handlers.go` `handlePublicVerifyPage` | — |
 | Kritis | OTP kepala sekolah tersimpan di state dan terbaca semua staf | `activeHeadmasterOtp` | OTP per permintaan reversal, di-hash, TTL pendek, rate limit, hanya kepala sekolah |
-| Tinggi | Backup/restore dan uptime alert belum terjadwal di server | `scripts/backup.sh`, `scripts/restore-drill.sh`, `scripts/uptime-check.sh`, `docs/ops-backup.md` | Pasang cron + arsip WAL di host; 5xx metrics dan disk alert menyusul T1.3 |
+| Tinggi | Backup/restore dan uptime alert belum terjadwal di server | `scripts/backup.sh`, `scripts/restore-drill.sh`, `scripts/uptime-check.sh`, `docs/ops-backup.md` | Pasang cron + arsip WAL di host; 5xx metrics sudah ada, alert/paging belum |
 | Selesai | Lifecycle akun, MFA wajib untuk Admin TU/Bendahara/Kepala Sekolah/Developer, recovery code sekali pakai, secret TOTP terenkripsi AES-256-GCM, sesi aktif, dan audit login append-only | `internal/auth/{totp,recovery,policy}.go`, `internal/secure/mfa.go`, `internal/store/{security,totp,redis}.go`, migrasi `012`, `014`, `015` | Rotasi `WESMK_MFA_KEY` harus disertai reset MFA semua akun; halaman sesi saat ini menampilkan satu sesi karena desain single-device |
 | Selesai | Halaman sesi aktif dan audit login tersedia di `/security`; Admin TU/Developer juga melihat audit login seluruh akun | `internal/httpapi/ui_handlers.go`, `internal/store/security.go`, `internal/ui/pages/security.templ` | Ekspor audit ke SIEM/retensi eksternal belum ada |
 | Selesai | Onboarding siswa dari Admin TU membuat profil `students`, akun login siswa, akun wali, dan relasi `users.student_profile_id` secara transaksional; form mengisi nama/WA wali dan kata sandi awal | `internal/store/onboarding.go`, `internal/httpapi/ui_handlers.go`, `internal/state/mutations.go` | Satu akun wali masih terhubung ke satu anak; keluarga dengan saudara kandung butuh tabel relasi multi-anak |
 | Selesai | Master data tahun ajaran (satu aktif), kelas per jurusan/wali kelas, dan jadwal per kelas tersimpan di Postgres; kelas/jadwal bisa diubah dan dihapus dengan proteksi relasi | `internal/store/masterdata.go`, `internal/store/portal_ops.go`, migrasi `016`–`017` | Tarif SPP/PKL/UKK + pembuatan tagihan sudah ada (`internal/state/billing.go`, masih di `app_state`); profil sekolah belum ada |
 | Selesai | Rollover tahun ajaran eksplisit: setiap kelas dipetakan ke kelas tujuan sejurusan, tingkat 12 diluluskan, siswa aktif dipindahkan beserta sinkronisasi nama/jurusan, lalu tahun tujuan diaktifkan dalam satu transaksi dan audit | `internal/store/masterdata.go` `RolloverStudents`, `internal/httpapi/ui_handlers.go`, `internal/ui/pages/admin_portal.templ` | Belum ada rollover otomatis dari kalender atau pembatalan rollover |
 | Selesai | Presensi per kelas/tanggal, izin orang tua per tanggal, jurnal mengajar per slot jadwal, log gerbang tervalidasi NISN, dan penugasan inval tersimpan di tabel domain | `internal/db/migrations/017_portal_operations.sql`, `internal/store/portal_ops.go` | Timer/status proctor dan rekap presensi lintas semester belum |
-| Selesai | Tugas guru difilter berdasarkan guru dan kelas yang diampu; penilaian ditolak bila tugas bukan milik kelas tersebut | `internal/httpapi/ui_builder.go`, `internal/httpapi/ui_handlers.go` | Tugas masih disimpan di `app_state`, belum menjadi tabel domain |
+| Selesai | Tugas guru difilter berdasarkan guru dan kelas yang diampu; penilaian ditolak bila tugas bukan milik kelas tersebut | `internal/httpapi/ui_builder.go`, `internal/httpapi/ui_handlers.go` | Tugas sudah punya tabel shadow (`assignments`, migrasi `026`); baca masih dari `app_state` karena flag OFF |
 | Selesai | Halaman Admin TU dipecah per bagian (Siswa, Kelas & Jadwal, Akun, Dokumen), dengan direktori siswa, pencarian, pagination, form ubah/hapus kelas dan jadwal, serta panel kenaikan kelas/kelulusan | `internal/ui/pages/admin_portal.templ`, `internal/store/portal_ops.go`, `internal/store/masterdata.go` | Impor CSV belum |
 | Sebagian | E-sign laporan kepala sekolah kini menyimpan hash + HMAC dan audit, tetapi belum menghasilkan PDF bertanda tangan | `internal/store/executive.go`, migrasi `013` | Buat PDF + QR verifikasi dari hash tersimpan |
-| Tinggi | Adapter gateway VA nyata, rekonsiliasi harian, dan tombol tarik status belum ada | Endpoint intent/callback sudah siap, tetapi belum ada kredensial gateway | Sambungkan provider VA, jadwalkan rekonsiliasi, dan uji callback sandbox |
+| Tinggi | Adapter gateway VA nyata belum ada; rekonsiliasi harian sudah jalan | Hanya `payments.Fake` yang terdaftar (`internal/payments`); produksi menolak provider fake saat boot | Implementasikan adapter provider nyata, lalu uji callback sandbox |
+| Sedang | Load test CBT belum dijalankan pada 1.000 sesi | `internal/httpapi/load_test.go` sudah login + hit exam start, tetapi butuh 1.000 akun uji dan server hidup | Jalankan di staging sebelum gate G3 |
+| Sedang | E-sign belum menghasilkan PDF bertanda tangan | `internal/store/executive.go`, migrasi `013` | Buat PDF + QR verifikasi dari hash tersimpan |
 
 ## Catatan penting (bukan blocker demo)
 
@@ -73,7 +78,7 @@ tangan surat, unggahan dokumen, dan seluruh data sekolah masih satu dokumen JSON
 - Font kini di-self-host (`internal/ui/assets/fonts`, di-embed ke binary); tidak ada permintaan ke Google Fonts dan CSP `font-src` sudah `'self'`. Avatar Unsplash masih eksternal.
 - Unit test + integration Postgres sudah berjalan di CI; E2E browser masih manual dan belum menjadi gate CI.
 - Matriks blueprint lama (`docs/arsip/requirements-traceability.md`) menandai banyak alur "READY"; itu berarti alur UI demo berjalan, bukan verifikasi produksi.
-- Tugas siswa sudah memakai unggahan berkas nyata (PDF/JPG/PNG, maks 10 MB), pembuatan tugas per kelas dengan tenggat, penolakan pengumpulan ganda/lintas kelas/lewat tenggat, dan penilaian guru. Belum ada object storage, versioning tugas, atau notifikasi tenggat.
+- Tugas siswa sudah memakai unggahan berkas nyata (PDF/JPG/PNG, maks 10 MB), pembuatan tugas per kelas dengan tenggat, penolakan pengumpulan ganda/lintas kelas/lewat tenggat, dan penilaian guru. Object storage S3/R2 sudah tersedia; versioning tugas dan notifikasi tenggat belum.
 
 ## Checklist deploy (pilot/demo terkontrol)
 
@@ -83,7 +88,8 @@ tangan surat, unggahan dokumen, dan seluruh data sekolah masih satu dokumen JSON
    `WESMK_ENV=production`, `APP_URL=https://...`,
    `DATABASE_URL=...`, `REDIS_URL=...`, `GEMINI_API_KEY=...`, `WESMK_USERS='[...]'`,
    `WESMK_RECEIPT_SECRET=...` (wajib, >= 16 karakter), `WESMK_MFA_KEY=...` (wajib, >= 32 karakter acak),
-   `WESMK_PAYMENT_WEBHOOK_SECRET=...`,
+   `WESMK_PAYMENT_WEBHOOK_SECRET=...`, `WESMK_CASE_KEY=...` (minimal 32 karakter),
+   `WESMK_PAYMENT_PROVIDER=...` (wajib, bukan `fake`),
    `WESMK_TREASURER_PIN=...` (bukan `123456`), `WESMK_WA_WEBHOOK_URL=...`
    (wajib bila menerima pembayaran VA; kosong = callback 503).
 4. `WESMK_SECURE_COOKIE` biarkan default (`true` di production).

@@ -289,7 +289,7 @@ milestone (§12.2); status gate tetap ditentukan §15.
 | FR-CBT-08 | Proctoring polling 5 detik (SSE belum) | P1 | 🔶 polling jalan; SSE belum ada di kode |
 | FR-CBT-09 | Variabel dinamis per siswa (substitusi deterministik di kiosk) | P2 | ✅ |
 | FR-CBT-10 | Token ujian 6 karakter (kode join tampil di kiosk) | P2 | ✅ |
-| FR-CBT-11 | Uji beban 1.000 sesi | P0 | 🔶 load test hanya request tanpa auth (401/403 dihitung lulus), ambang 30 dtk, env-gated; belum membuktikan exam start |
+| FR-CBT-11 | Uji beban 1.000 sesi | P0 | 🔶 test sudah login per akun + mengukur exam start (p95); belum dijalankan pada 1.000 sesi karena butuh staging |
 | FR-CBT-12 | Timer mulai saat sesi dimulai | P0 | ✅ |
 | FR-CBT-13 | Menu ujian hanya saat ada jadwal | P1 | ✅ |
 | FR-CBT-14 | Ujian susulan/remedial: jadwal baru, alasan, batas, kebijakan nilai dipakai (form guru) | P1 | ✅ |
@@ -303,7 +303,7 @@ milestone (§12.2); status gate tetap ditentukan §15.
 | FR-AKD-04 | Daily quiz: pool (bank soal), attempt unik di server | P1 | ✅ |
 | FR-AKD-05 | Rekap nilai reproducible (kartu portal siswa + hash reproduksi) | P1 | ✅ |
 | FR-AKD-06 | Kuesioner sikap + MAD (form guru + hitung MAD) | P2 | ✅ |
-| FR-AKD-07 | Rapor 360 + versi (halaman /admin/rapor, hash reproduksi) | P1 | 🔶 versi + hash reproducible jalan; bobot 35/25/25/15 masih hardcode (`state/math.go`) |
+| FR-AKD-07 | Rapor 360 + versi (halaman /admin/rapor, hash reproduksi) | P1 | ✅ versi + hash reproducible; bobot per tahun bisa diubah Admin TU (validasi total 100) |
 | FR-AKD-08 | Lencana "Si Paling" (**statis — disembunyikan, tidak dirender**) | P2 | ✅ |
 | FR-AKD-09 | Radar keluh anak anonim di portal ortu (dari refleksi nyata) | P2 | ✅ |
 | FR-AKD-10 | Rewind (kartu riwayat ujian & kuis di portal siswa) | P2 | ✅ |
@@ -791,7 +791,7 @@ runbook · rollback diuji.
 | M1 | 🔶 hampir tuntas | 28 Des 2026 | 5 Feb 2027 | G1 | Tuntas di kode: worker retry+dead-letter, object storage S3+migrasi blob, observability (X-Request-ID+metrics), profil sekolah/pendidik/mapel, edit/nonaktif siswa, ganti/lupa sandi, onboarding terpandu, lifecycle akun (audit+alasan), consent WA+handshake, rotasi kunci, drop tabel mati, CI govulncheck+templ diff. **T1.4 slice 1**: shadow tugas (migrasi 026 `assignments`+`assignment_submissions`, syncDomain, flag `WESMK_DOMAIN_TASKS` default OFF) — teruji idempoten. **slice 2**: dual-read `assignments` (non-PII) di `loadStateForRole`, `ListAssignments`/`ListTaskSubmissions` (student app_id via join). **slice 3**: hydrate `taskSubmissions` scope-aware per siswa (`user.StudentProfileID`) di `buildStudentDashboard` (ortu ikut). **T1.5**: cutover pelanggaran — migrasi 027 shadow `student_violations`, `ListViolations` (student app_id), hydrate di `handleDisciplinePage` (flag `WESMK_DOMAIN_VIOLATIONS` default OFF), teruji idempoten. **T1.6**: rollback drill (`TestCutoverFlagsOffKeepBlob`) + runbook `docs/runbook-cutover.md` — flag OFF = blob utuh. Sisa: **flag ON + E2E (T1.4/T1.5 tutup)** |
 | M2 | 🔶 sebagian | 8 Feb 2027 | 5 Mar 2027 | G2 | Tagihan periode, kas tunai, kwitansi PDF+QR, ekspor kas/tunggakan, rekonsiliasi harian jalan. **Gate G2 belum**: provider VA nyata belum ada, jadi SPP online belum bisa dipakai. |
 | M3 | 🔶 sebagian | 8 Feb 2027 | 26 Feb 2027 | G3 | Bank soal, deadline server, timer kuis, lock/unlock + audit, esai antre, polling proctoring jalan. **Gate G3 belum**: SSE belum ada, beban 1.000 sesi belum terbukti (load test tidak terautentikasi). |
-| M4 | 🔶 sebagian | 1 Mar 2027 | 26 Mar 2027 | G4 | Timer kuis server, rapor reproducible + hash, rekap presensi + ekspor CSV, radar piket dari jadwal+jurnal jalan. **Gate G4 belum**: bobot rapor belum konfigurabel. |
+| M4 | ✅ selesai | 1 Mar 2027 | 26 Mar 2027 | G4 | Rapor reproducible + bobot per tahun (validasi total 100), rekap presensi + ekspor CSV, radar piket dari jadwal+jurnal, timer kuis server. Unit test hijau. |
 | M5 | 🔶 sebagian | 29 Mar 2027 | 7 Mei 2027 | G5 | Engine dampak guru, bullying (enkripsi identitas, triage SLA, utas anonim, eskalasi), inbox, audit viewer, audit reset ujian jalan. **Gate G5 belum**: E2E 9 peran + IDOR gate belum dijalankan. |
 | M6 | ⬜ | 10 Mei 2027 | 19 Jul 2027 | G6 | — |
 
@@ -801,7 +801,9 @@ Status naik hanya jika bukti gate ada di kolom terakhir.
 > (provider VA masih `fake`), FR-CBT-08 (SSE belum ada), FR-CBT-11 (load test tidak terautentikasi),
 > FR-AKD-07 (bobot rapor hardcode), FR-OPS-01 (backup belum terjadwal). M2–M5 dipindah dari ⬜ ke 🔶
 > karena mekanisme intinya sudah ada, tetapi **gate tetap belum lulus**; M6 (pilot) masih ⬜.
-> `go vet`, `go test ./...`, dan `templ generate -check` hijau pada 7 Des 2026.
+> Setelah audit: bobot rapor kini per tahun ajaran (FR-AKD-07 ✅, M4 ✅) dan load test CBT
+> sudah terautentikasi, tetapi belum dijalankan pada 1.000 sesi. `go vet`, `go test ./...`,
+> dan `templ generate -check` hijau pada 7 Des 2026.
 
 ---
 
