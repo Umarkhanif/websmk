@@ -4151,7 +4151,7 @@ func (s *Server) handleAdminRoleForm(w http.ResponseWriter, r *http.Request) {
 	userID := strings.TrimSpace(r.FormValue("user_id"))
 	newRole := strings.TrimSpace(r.FormValue("role"))
 	switch newRole {
-	case "teacher", "admin_tu", "treasurer", "headmaster", "discipline", "piket", "developer":
+	case "student", "parent", "teacher", "admin_tu", "treasurer", "headmaster", "discipline", "piket", "developer":
 	default:
 		redirectWithFlash(w, r, "/admin/master-data?section=accounts", "Peran tujuan tidak valid.", "danger")
 		return
