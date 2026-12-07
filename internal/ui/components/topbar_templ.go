@@ -184,7 +184,7 @@ func Topbar(shell ui.RoleShell) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		if shell.Role == "admin_tu" || shell.Role == "headmaster" {
+		if shell.AllowDemoReset && (shell.Role == "admin_tu" || shell.Role == "headmaster") {
 			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "<form method=\"post\" action=\"/state/reset\" class=\"menu-form\"><input type=\"hidden\" name=\"_csrf\" value=\"")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err

@@ -47,7 +47,7 @@ templ Topbar(shell ui.RoleShell) {
 						@Icon("lock", "icon")
 						<span>Keamanan Akun &amp; Sandi</span>
 					</a>
-					if shell.Role == "admin_tu" || shell.Role == "headmaster" {
+					if shell.AllowDemoReset && (shell.Role == "admin_tu" || shell.Role == "headmaster") {
 						<form method="post" action="/state/reset" class="menu-form">
 							<input type="hidden" name="_csrf" value={ shell.CSRFToken }/>
 							<button type="submit" class="menu-button">

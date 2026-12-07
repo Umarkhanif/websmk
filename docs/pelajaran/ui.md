@@ -169,3 +169,8 @@ Verifikasi: `templ generate`, `go vet`, `go test ./...` hijau.
 Masalah: `hidden={ inv.VANumber == "" }` menghasilkan atribut `hidden="false"`; di HTML kehadiran atribut boolean sudah berarti tersembunyi, jadi instruksi VA tidak pernah tampil untuk tagihan yang sudah punya VA.
 Perbaikan: pakai sintaks boolean templ `hidden?={ kondisi }` agar atribut hanya ditulis saat true.
 Verifikasi: tes `internal/ui/components` (3 kasus) + `go vet`/`go test ./...` hijau.
+
+## 2026-12-07 — data karangan di form BKK dan landing
+Masalah: form BKK Admin prefill gaji/jurusan contoh, landing menampilkan berita bertanggal dan testimoni fiktif, dan verifikasi berkas tetap mengklaim sukses saat `doc_id` tidak ada.
+Perbaikan: nilai contoh jadi placeholder; bagian berita/testimoni dihapus (nav diarahkan ke verifikasi); `VerifyStudentDoc` mengembalikan `ErrNotFound`; lamaran BKK admin kini tampil.
+Verifikasi: `templ generate -check`, `go vet ./...`, `go test ./...` hijau.

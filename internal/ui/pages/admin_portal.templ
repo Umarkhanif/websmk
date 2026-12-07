@@ -1208,14 +1208,14 @@ templ AdminTuPortal(data ui.AdminTuPortalPage) {
 								<div class="field-head">
 									<label class="field-label">Rentang Gaji</label>
 								</div>
-								<input class="input" type="text" name="salary_range" value="Rp 4.800.000 - Rp 5.600.000" required/>
+								<input class="input" type="text" name="salary_range" placeholder="mis. Rp 4.800.000 - Rp 5.600.000" required/>
 							</div>
 							<div class="field">
 								<div class="field-head">
 									<label class="field-label">Target Jurusan</label>
 									@components.InfoBubble("Jurusan yang diprioritaskan untuk lowongan ini.")
 								</div>
-								<input class="input" type="text" name="majors" value="TKJ, RPL" required/>
+								<input class="input" type="text" name="majors" placeholder="mis. TKJ, RPL" required/>
 							</div>
 						</div>
 						<button type="submit" class="button button-primary">Publikasikan Lowongan</button>
@@ -1243,6 +1243,42 @@ templ AdminTuPortal(data ui.AdminTuPortalPage) {
 							</tbody>
 						</table>
 					</div>
+
+					<div class="stat-card-head">
+						<div>
+							<span class="eyebrow">Lamaran Masuk</span>
+							<h3>Lamaran BKK ({ strconv.Itoa(len(data.BkkApps)) })</h3>
+						</div>
+						@components.InfoBubble("Daftar siswa yang melamar lowongan lewat portal. Status diperbarui setelah seleksi.")
+					</div>
+					if len(data.BkkApps) == 0 {
+						<p class="muted">Belum ada lamaran BKK yang masuk.</p>
+					} else {
+						<div class="table-wrap" tabindex="0" role="region" aria-label="Tabel lamaran BKK">
+							<table class="data-table">
+								<thead>
+									<tr>
+										<th>Siswa</th>
+										<th>Posisi</th>
+										<th>Perusahaan</th>
+										<th>Tanggal</th>
+										<th>Status</th>
+									</tr>
+								</thead>
+								<tbody>
+									for _, app := range data.BkkApps {
+										<tr>
+											<td><strong>{ app.StudentName }</strong></td>
+											<td>{ app.JobTitle }</td>
+											<td>{ app.CompanyName }</td>
+											<td class="mono">{ app.AppliedDate }</td>
+											<td><span class="badge badge-teal">{ app.Status }</span></td>
+										</tr>
+									}
+								</tbody>
+							</table>
+						</div>
+					}
 				</section>
 			</div>
 		}

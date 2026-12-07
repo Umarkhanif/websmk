@@ -176,7 +176,7 @@ func Home(page ui.HomePage) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "</strong><small>Portal Layanan Sekolah</small></span></a><nav class=\"sf-nav\" aria-label=\"Navigasi utama\"><details class=\"sf-drop\"><summary>Tentang</summary><div class=\"sf-drop-panel\"><a href=\"#tentang\">Tentang sekolah</a><a href=\"#magic\">Nilai &amp; pembelajaran</a><a href=\"/contact\">Kontak</a></div></details> <details class=\"sf-drop\"><summary>Akademik</summary><div class=\"sf-drop-panel\"><a href=\"#program\">Program keahlian</a><a href=\"#siswa\">Kampus &amp; praktik</a><a href=\"#mitra\">Mitra industri</a></div></details> <details class=\"sf-drop\"><summary>Kehidupan siswa</summary><div class=\"sf-drop-panel\"><a href=\"#siswa\">Kampus &amp; praktik</a><a href=\"#mitra\">PKL &amp; bursa kerja</a></div></details> <a class=\"sf-nav-caret\" href=\"#berita\">Berita</a></nav><div class=\"sf-header-actions\"><span class=\"sf-search\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><circle cx=\"10.5\" cy=\"10.5\" r=\"6.6\"></circle><path d=\"m15.6 15.6 4.4 4.4\"></path></svg></span> <a class=\"sf-btn sf-btn-primary sf-btn-round\" href=\"/login\">Masuk</a> <details class=\"sf-menu\"><summary class=\"sf-menu-btn\" aria-label=\"Buka menu\"><span class=\"sf-menu-bars\" aria-hidden=\"true\"></span></summary><nav class=\"sf-menu-panel\" aria-label=\"Navigasi selengkapnya\"><a href=\"#tentang\">Tentang sekolah</a><a href=\"#magic\">Nilai &amp; pembelajaran</a><a href=\"#program\">Program keahlian</a> <a href=\"#siswa\">Kampus &amp; praktik</a><a href=\"#mitra\">Mitra industri</a><a href=\"#berita\">Berita</a> <a href=\"/verify\">Verifikasi dokumen</a><a href=\"/contact\">Bantuan &amp; laporan</a><a class=\"sf-btn sf-btn-primary\" href=\"/login\">Masuk</a></nav></details></div></div></div></header><!-- Popup info (SFS-style): muncul 2 detik setelah load, cookie 7 hari. --><div class=\"sf-popup\" id=\"sf-popup\" aria-hidden=\"true\"><div class=\"sf-popup-backdrop\"></div><div class=\"sf-popup-dialog\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"sf-popup-title\"><button class=\"sf-popup-close\" type=\"button\" aria-label=\"Tutup popup\">×</button> <img src=\"/ui-assets/images/fiction-campus.jpg\" alt=\"Suasana kampus sekolah\" width=\"1100\" height=\"730\" loading=\"lazy\" decoding=\"async\"><div class=\"sf-popup-body\"><h2 id=\"sf-popup-title\">Kenali ")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "</strong><small>Portal Layanan Sekolah</small></span></a><nav class=\"sf-nav\" aria-label=\"Navigasi utama\"><details class=\"sf-drop\"><summary>Tentang</summary><div class=\"sf-drop-panel\"><a href=\"#tentang\">Tentang sekolah</a><a href=\"#magic\">Nilai &amp; pembelajaran</a><a href=\"/contact\">Kontak</a></div></details> <details class=\"sf-drop\"><summary>Akademik</summary><div class=\"sf-drop-panel\"><a href=\"#program\">Program keahlian</a><a href=\"#siswa\">Kampus &amp; praktik</a><a href=\"#mitra\">Mitra industri</a></div></details> <details class=\"sf-drop\"><summary>Kehidupan siswa</summary><div class=\"sf-drop-panel\"><a href=\"#siswa\">Kampus &amp; praktik</a><a href=\"#mitra\">PKL &amp; bursa kerja</a></div></details> <a class=\"sf-nav-caret\" href=\"/verify\">Verifikasi</a></nav><div class=\"sf-header-actions\"><span class=\"sf-search\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><circle cx=\"10.5\" cy=\"10.5\" r=\"6.6\"></circle><path d=\"m15.6 15.6 4.4 4.4\"></path></svg></span> <a class=\"sf-btn sf-btn-primary sf-btn-round\" href=\"/login\">Masuk</a> <details class=\"sf-menu\"><summary class=\"sf-menu-btn\" aria-label=\"Buka menu\"><span class=\"sf-menu-bars\" aria-hidden=\"true\"></span></summary><nav class=\"sf-menu-panel\" aria-label=\"Navigasi selengkapnya\"><a href=\"#tentang\">Tentang sekolah</a><a href=\"#magic\">Nilai &amp; pembelajaran</a><a href=\"#program\">Program keahlian</a> <a href=\"#siswa\">Kampus &amp; praktik</a><a href=\"#mitra\">Mitra industri</a> <a href=\"/verify\">Verifikasi dokumen</a><a href=\"/contact\">Bantuan &amp; laporan</a><a class=\"sf-btn sf-btn-primary\" href=\"/login\">Masuk</a></nav></details></div></div></div></header><!-- Popup info (SFS-style): muncul 2 detik setelah load, cookie 7 hari. --><div class=\"sf-popup\" id=\"sf-popup\" aria-hidden=\"true\"><div class=\"sf-popup-backdrop\"></div><div class=\"sf-popup-dialog\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"sf-popup-title\"><button class=\"sf-popup-close\" type=\"button\" aria-label=\"Tutup popup\">×</button> <img src=\"/ui-assets/images/fiction-campus.jpg\" alt=\"Suasana kampus sekolah\" width=\"1100\" height=\"730\" loading=\"lazy\" decoding=\"async\"><div class=\"sf-popup-body\"><h2 id=\"sf-popup-title\">Kenali ")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -465,167 +465,154 @@ func Home(page ui.HomePage) templ.Component {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 42, "</div></section><section class=\"sf-quote\"><div class=\"sf-wrap sf-narrow\"><blockquote>“Bersekolah di sini adalah salah satu keputusan terbaik untuk anak kami. Dia tumbuh percaya diri, dan kami pun ikut berkembang.”</blockquote><p>— Orang tua siswa ")
-		if templ_7745c5c3_Err != nil {
-			return templ_7745c5c3_Err
-		}
-		var templ_7745c5c3_Var29 string
-		templ_7745c5c3_Var29, templ_7745c5c3_Err = templ.JoinStringErrs(ui.SchoolName())
-		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/ui/pages/home.templ`, Line: 210, Col: 46}
-		}
-		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var29))
-		if templ_7745c5c3_Err != nil {
-			return templ_7745c5c3_Err
-		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 43, "</p></div></section><div class=\"sf-divider sf-divider-teal\" aria-hidden=\"true\"><span class=\"sf-divider-mark\"></span></div><section class=\"sf-section\" id=\"siswa\"><div class=\"sf-wrap sf-grid-2\"><figure class=\"sf-figure\"><img src=\"/ui-assets/images/fiction-workshop.jpg\" alt=\"Guru mendampingi siswa di bengkel\" width=\"1392\" height=\"752\" loading=\"lazy\" decoding=\"async\"></figure><div class=\"sf-prose\"><h2>Ruang praktik yang dipakai setiap hari</h2><p>Setiap program keahlian punya laboratorium atau bengkel sendiri, jadi jam produktif benar-benar dipakai untuk bekerja.</p><a class=\"sf-btn sf-btn-primary sf-btn-round\" href=\"#program\">Lihat program keahlian</a></div></div></section><section class=\"sf-section sf-section-alt\" id=\"berita\"><div class=\"sf-wrap\"><div class=\"sf-head-center\"><h2>Berita &amp; kegiatan</h2></div><div class=\"sf-posts\"><a class=\"sf-post sf-post-featured\" href=\"#mitra\"><img src=\"/ui-assets/images/fiction-workshop.jpg\" alt=\"Siswa praktik mesin di bengkel\" width=\"1392\" height=\"752\" loading=\"lazy\" decoding=\"async\"><p class=\"sf-post-date\">21 September 2026</p><h3>Siswa mengikuti pelatihan jaringan bersama mitra industri</h3></a><div class=\"sf-posts-list\"><a class=\"sf-post sf-post-row\" href=\"#siswa\"><img src=\"/ui-assets/images/fiction-campus.jpg\" alt=\"Upacara bendera\" width=\"1100\" height=\"730\" loading=\"lazy\" decoding=\"async\"><div><p class=\"sf-post-date\">29 Agustus 2026</p><h3>Upacara dan kegiatan komunitas sekolah</h3></div></a> <a class=\"sf-post sf-post-row\" href=\"#program\"><img src=\"/ui-assets/images/fiction-lab.jpg\" alt=\"Siswa mengerjakan tugas di kelas\" width=\"1800\" height=\"1200\" loading=\"lazy\" decoding=\"async\"><div><p class=\"sf-post-date\">27 Maret 2026</p><h3>Proyek kolaboratif siswa dalam pelajaran</h3></div></a></div></div></div></section><section class=\"sf-section sf-section-alt\" id=\"mitra\"><div class=\"sf-wrap\"><div class=\"sf-head-center\"><h2>Tempat siswa belajar bekerja</h2><p>Perusahaan yang sudah menerima siswa PKL. Nama pembimbing dan nomor kontak tetap di dalam portal.</p></div><ul class=\"sf-partners\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 42, "</div></section><div class=\"sf-divider sf-divider-teal\" aria-hidden=\"true\"><span class=\"sf-divider-mark\"></span></div><section class=\"sf-section\" id=\"siswa\"><div class=\"sf-wrap sf-grid-2\"><figure class=\"sf-figure\"><img src=\"/ui-assets/images/fiction-workshop.jpg\" alt=\"Guru mendampingi siswa di bengkel\" width=\"1392\" height=\"752\" loading=\"lazy\" decoding=\"async\"></figure><div class=\"sf-prose\"><h2>Ruang praktik yang dipakai setiap hari</h2><p>Setiap program keahlian punya laboratorium atau bengkel sendiri, jadi jam produktif benar-benar dipakai untuk bekerja.</p><a class=\"sf-btn sf-btn-primary sf-btn-round\" href=\"#program\">Lihat program keahlian</a></div></div></section><section class=\"sf-section sf-section-alt\" id=\"mitra\"><div class=\"sf-wrap\"><div class=\"sf-head-center\"><h2>Tempat siswa belajar bekerja</h2><p>Perusahaan yang sudah menerima siswa PKL. Nama pembimbing dan nomor kontak tetap di dalam portal.</p></div><ul class=\"sf-partners\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		for _, partner := range page.Partners {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 44, "<li><strong>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 43, "<li><strong>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			var templ_7745c5c3_Var30 string
-			templ_7745c5c3_Var30, templ_7745c5c3_Err = templ.JoinStringErrs(partner.Name)
+			var templ_7745c5c3_Var29 string
+			templ_7745c5c3_Var29, templ_7745c5c3_Err = templ.JoinStringErrs(partner.Name)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/ui/pages/home.templ`, Line: 251, Col: 32}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/ui/pages/home.templ`, Line: 224, Col: 32}
 			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var30))
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var29))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 45, "</strong> ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 44, "</strong> ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			if partner.Sector != "" {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 46, "<span>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 45, "<span>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				var templ_7745c5c3_Var31 string
-				templ_7745c5c3_Var31, templ_7745c5c3_Err = templ.JoinStringErrs(partner.Sector)
+				var templ_7745c5c3_Var30 string
+				templ_7745c5c3_Var30, templ_7745c5c3_Err = templ.JoinStringErrs(partner.Sector)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/ui/pages/home.templ`, Line: 253, Col: 33}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/ui/pages/home.templ`, Line: 226, Col: 33}
 				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var31))
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var30))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 47, "</span>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 46, "</span>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 48, "</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 47, "</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 49, "</ul>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 48, "</ul>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if page.Headmaster != "" {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 50, "<div class=\"sf-lead\"><span class=\"sf-lead-avatar\" aria-hidden=\"true\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 49, "<div class=\"sf-lead\"><span class=\"sf-lead-avatar\" aria-hidden=\"true\">")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var31 string
+			templ_7745c5c3_Var31, templ_7745c5c3_Err = templ.JoinStringErrs(ui.Initials(page.Headmaster))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/ui/pages/home.templ`, Line: 232, Col: 107}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var31))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 50, "</span><div><p class=\"sf-eyebrow\">Kepala sekolah</p><p class=\"sf-lead-name\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var32 string
-			templ_7745c5c3_Var32, templ_7745c5c3_Err = templ.JoinStringErrs(ui.Initials(page.Headmaster))
+			templ_7745c5c3_Var32, templ_7745c5c3_Err = templ.JoinStringErrs(page.Headmaster)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/ui/pages/home.templ`, Line: 259, Col: 107}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/ui/pages/home.templ`, Line: 232, Col: 202}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var32))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 51, "</span><div><p class=\"sf-eyebrow\">Kepala sekolah</p><p class=\"sf-lead-name\">")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			var templ_7745c5c3_Var33 string
-			templ_7745c5c3_Var33, templ_7745c5c3_Err = templ.JoinStringErrs(page.Headmaster)
-			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/ui/pages/home.templ`, Line: 259, Col: 202}
-			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var33))
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 52, "</p><p>Menandatangani dokumen resmi secara elektronik dan memantau mutu akademik lewat portal yang sama.</p></div></div>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 51, "</p><p>Menandatangani dokumen resmi secara elektronik dan memantau mutu akademik lewat portal yang sama.</p></div></div>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 53, "</div></section><section class=\"sf-section\" id=\"masuk\"><div class=\"sf-wrap sf-narrow\"><div class=\"sf-head-center\"><h2>Siap masuk ke portal sekolah?</h2><p>Siswa, guru, orang tua, dan staf masuk memakai akun yang diberikan sekolah.</p><a class=\"sf-btn sf-btn-primary sf-btn-round\" href=\"/login\">Masuk</a></div></div></section><section class=\"sf-reach\"><div class=\"sf-wrap sf-grid-2\"><div class=\"sf-prose\"><h2>Ada pertanyaan?</h2><p>Lupa kata sandi, kendala akun, atau data yang perlu diperbaiki — sampaikan lewat halaman bantuan.</p><a class=\"sf-btn sf-btn-primary sf-btn-round\" href=\"/contact\">Hubungi sekolah</a></div><figure class=\"sf-figure\"><img src=\"/ui-assets/images/fiction-campus.jpg\" alt=\"Upacara bendera di halaman sekolah\" width=\"1100\" height=\"730\" loading=\"lazy\" decoding=\"async\"></figure></div></section></main><footer class=\"sf-footer\"><div class=\"sf-wrap sf-footer-main\"><div class=\"sf-footer-left\"><a class=\"sf-logo\" href=\"/\"><span class=\"sf-logo-mark\" aria-hidden=\"true\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 52, "</div></section><section class=\"sf-section\" id=\"masuk\"><div class=\"sf-wrap sf-narrow\"><div class=\"sf-head-center\"><h2>Siap masuk ke portal sekolah?</h2><p>Siswa, guru, orang tua, dan staf masuk memakai akun yang diberikan sekolah.</p><a class=\"sf-btn sf-btn-primary sf-btn-round\" href=\"/login\">Masuk</a></div></div></section><section class=\"sf-reach\"><div class=\"sf-wrap sf-grid-2\"><div class=\"sf-prose\"><h2>Ada pertanyaan?</h2><p>Lupa kata sandi, kendala akun, atau data yang perlu diperbaiki — sampaikan lewat halaman bantuan.</p><a class=\"sf-btn sf-btn-primary sf-btn-round\" href=\"/contact\">Hubungi sekolah</a></div><figure class=\"sf-figure\"><img src=\"/ui-assets/images/fiction-campus.jpg\" alt=\"Upacara bendera di halaman sekolah\" width=\"1100\" height=\"730\" loading=\"lazy\" decoding=\"async\"></figure></div></section></main><footer class=\"sf-footer\"><div class=\"sf-wrap sf-footer-main\"><div class=\"sf-footer-left\"><a class=\"sf-logo\" href=\"/\"><span class=\"sf-logo-mark\" aria-hidden=\"true\">")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		var templ_7745c5c3_Var33 string
+		templ_7745c5c3_Var33, templ_7745c5c3_Err = templ.JoinStringErrs(ui.Initials(ui.SchoolName()))
+		if templ_7745c5c3_Err != nil {
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/ui/pages/home.templ`, Line: 255, Col: 110}
+		}
+		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var33))
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 53, "</span><span class=\"sf-logo-text\"><strong>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var34 string
-		templ_7745c5c3_Var34, templ_7745c5c3_Err = templ.JoinStringErrs(ui.Initials(ui.SchoolName()))
+		templ_7745c5c3_Var34, templ_7745c5c3_Err = templ.JoinStringErrs(ui.SchoolName())
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/ui/pages/home.templ`, Line: 282, Col: 110}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/ui/pages/home.templ`, Line: 255, Col: 171}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var34))
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 54, "</span><span class=\"sf-logo-text\"><strong>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 54, "</strong><small>Portal Layanan Sekolah</small></span></a><div class=\"sf-social\" aria-label=\"Tautan sekolah\"><a href=\"/contact\">Kontak</a><a href=\"/verify\">Verifikasi</a><a href=\"/login\">Portal</a></div></div><div class=\"sf-footer-cols\"><div><h4>Tentang</h4><a href=\"#tentang\">Tentang sekolah</a><a href=\"#magic\">Nilai &amp; pembelajaran</a><a href=\"#program\">Program keahlian</a><a href=\"/contact\">Kontak</a></div><div><h4>Sekolah</h4><a href=\"#siswa\">Kampus &amp; praktik</a><a href=\"#mitra\">Mitra industri</a><a href=\"/verify\">Verifikasi dokumen</a></div><div><h4>Akses</h4><a href=\"/login\">Masuk</a><a href=\"#masuk\">Pintu masuk</a><a href=\"/contact\">Hubungi sekolah</a></div></div></div><div class=\"sf-wrap sf-footer-note\"><h4>Kebijakan sekolah</h4><p>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var35 string
 		templ_7745c5c3_Var35, templ_7745c5c3_Err = templ.JoinStringErrs(ui.SchoolName())
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/ui/pages/home.templ`, Line: 282, Col: 171}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/ui/pages/home.templ`, Line: 264, Col: 86}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var35))
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 55, "</strong><small>Portal Layanan Sekolah</small></span></a><div class=\"sf-social\" aria-label=\"Tautan sekolah\"><a href=\"/contact\">Kontak</a><a href=\"/verify\">Verifikasi</a><a href=\"/login\">Portal</a></div></div><div class=\"sf-footer-cols\"><div><h4>Tentang</h4><a href=\"#tentang\">Tentang sekolah</a><a href=\"#magic\">Nilai &amp; pembelajaran</a><a href=\"#program\">Program keahlian</a><a href=\"/contact\">Kontak</a></div><div><h4>Sekolah</h4><a href=\"#siswa\">Kampus &amp; praktik</a><a href=\"#mitra\">Mitra industri</a><a href=\"#berita\">Berita</a><a href=\"/verify\">Verifikasi dokumen</a></div><div><h4>Akses</h4><a href=\"/login\">Masuk</a><a href=\"#masuk\">Pintu masuk</a><a href=\"/contact\">Hubungi sekolah</a></div></div></div><div class=\"sf-wrap sf-footer-note\"><h4>Kebijakan sekolah</h4><p>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 55, " menerima siswa tanpa memandang suku, agama, jenis kelamin, atau keadaan apapun dalam seluruh program dan kegiatan sekolah.</p></div><div class=\"sf-wrap sf-footer-bottom\"><span>© ")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var36 string
 		templ_7745c5c3_Var36, templ_7745c5c3_Err = templ.JoinStringErrs(ui.SchoolName())
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/ui/pages/home.templ`, Line: 291, Col: 86}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/ui/pages/home.templ`, Line: 265, Col: 68}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var36))
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 56, " menerima siswa tanpa memandang suku, agama, jenis kelamin, atau keadaan apapun dalam seluruh program dan kegiatan sekolah.</p></div><div class=\"sf-wrap sf-footer-bottom\"><span>© ")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 56, " · Portal WESMK</span><span>Tahun ajaran ")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var37 string
-		templ_7745c5c3_Var37, templ_7745c5c3_Err = templ.JoinStringErrs(ui.SchoolName())
+		templ_7745c5c3_Var37, templ_7745c5c3_Err = templ.JoinStringErrs(page.AcademicYear)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/ui/pages/home.templ`, Line: 292, Col: 68}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/ui/pages/home.templ`, Line: 265, Col: 131}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var37))
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 57, " · Portal WESMK</span><span>Tahun ajaran ")
-		if templ_7745c5c3_Err != nil {
-			return templ_7745c5c3_Err
-		}
-		var templ_7745c5c3_Var38 string
-		templ_7745c5c3_Var38, templ_7745c5c3_Err = templ.JoinStringErrs(page.AcademicYear)
-		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/ui/pages/home.templ`, Line: 292, Col: 131}
-		}
-		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var38))
-		if templ_7745c5c3_Err != nil {
-			return templ_7745c5c3_Err
-		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 58, "</span></div></footer></body></html>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 57, "</span></div></footer></body></html>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

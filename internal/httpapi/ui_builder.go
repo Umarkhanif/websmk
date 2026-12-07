@@ -243,19 +243,20 @@ func (s *Server) buildRoleShell(ctx context.Context, authVal requestAuth, active
 	}
 	academicYear := s.activeAcademicYearLabel(ctx)
 	return ui.RoleShell{
-		Role:         authVal.user.Role,
-		RoleLabel:    ui.RoleLabel(authVal.user.Role),
-		FullName:     authVal.user.FullName,
-		Initials:     ui.Initials(authVal.user.FullName),
-		Username:     authVal.user.Username,
-		SchoolName:   ui.SchoolName(),
-		AcademicYear: academicYear,
-		ActiveTab:    activeTab,
-		PageTitle:    ui.ActiveLabel(nav, activeTab),
-		Nav:          nav,
-		CSRFToken:    s.csrfTokenFor(authVal.token),
-		Flash:        flash,
-		FlashKind:    flashKind,
+		Role:           authVal.user.Role,
+		RoleLabel:      ui.RoleLabel(authVal.user.Role),
+		FullName:       authVal.user.FullName,
+		Initials:       ui.Initials(authVal.user.FullName),
+		Username:       authVal.user.Username,
+		SchoolName:     ui.SchoolName(),
+		AcademicYear:   academicYear,
+		ActiveTab:      activeTab,
+		PageTitle:      ui.ActiveLabel(nav, activeTab),
+		Nav:            nav,
+		CSRFToken:      s.csrfTokenFor(authVal.token),
+		Flash:          flash,
+		FlashKind:      flashKind,
+		AllowDemoReset: s.cfg.Env != "production",
 	}
 }
 
@@ -872,12 +873,10 @@ func (s *Server) buildStudentPortal(ctx context.Context, doc map[string]any, she
 	}
 
 	appliedJobs := map[string]bool{}
-	bkkApps := make([]ui.BkkAppView, 0)
 	for _, am := range asMapSlice(doc["bkkApplications"]) {
 		app := parseBkkApp(am)
 		if app.StudentID == dash.Student.ID {
 			appliedJobs[app.JobID] = true
-			bkkApps = append(bkkApps, app)
 		}
 	}
 
@@ -910,12 +909,6 @@ func (s *Server) buildStudentPortal(ctx context.Context, doc map[string]any, she
 				view := bkkJobViewFromDomain(job)
 				view.AlreadyApplied = applied[view.ID]
 				bkkJobs = append(bkkJobs, view)
-			}
-		}
-		if len(apps) >= len(bkkApps) && len(bkkApps) > 0 {
-			bkkApps = make([]ui.BkkAppView, 0, len(apps))
-			for _, app := range apps {
-				bkkApps = append(bkkApps, bkkAppViewFromDomain(app))
 			}
 		}
 	}
@@ -1021,7 +1014,6 @@ func (s *Server) buildStudentPortal(ctx context.Context, doc map[string]any, she
 		PklLogs:                pklLogs,
 		PklJournals:            pklJournals,
 		BkkJobs:                bkkJobs,
-		BkkApps:                bkkApps,
 		Expenses:               expenses,
 		TotalExpense:           totalExp,
 	}

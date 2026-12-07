@@ -443,7 +443,6 @@ type StudentPortalPage struct {
 	PklLogs                []PklLogView
 	PklJournals            []PklJournalView
 	BkkJobs                []BkkJobView
-	BkkApps                []BkkAppView
 	Expenses               []StudentExpenseView
 	TotalExpense           int
 }
@@ -512,7 +511,6 @@ type TreasurerPortalPage struct {
 	Ledger           []LedgerEntryView
 	ReversalRequests []ReversalRequestView
 	Tariffs          []FeeTariffView
-	ExpectedOTP      string
 	Recon            ReconView
 }
 

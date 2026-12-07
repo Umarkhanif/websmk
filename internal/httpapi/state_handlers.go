@@ -305,6 +305,12 @@ func (s *Server) handleResetState(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	// The embedded default is demo data; production must reset through a
+	// deliberate migration or import, not this endpoint.
+	if s.cfg.Env == "production" {
+		writeError(w, http.StatusForbidden, "Reset ke data demo dinonaktifkan di lingkungan produksi.")
+		return
+	}
 	if err := s.storeDB.PutState(r.Context(), state.DefaultStateBytes()); err != nil {
 		log.Printf("reset state failed: %v", err)
 		writeError(w, http.StatusInternalServerError, "Gagal mereset state.")

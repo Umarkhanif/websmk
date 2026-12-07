@@ -1204,7 +1204,17 @@ func (s *Server) handleResetStateForm(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	_ = s.storeDB.PutState(r.Context(), state.DefaultStateBytes())
+	// The embedded default is demo data. Replacing real school data with it in
+	// production would also desync the blob from the normalized finance tables.
+	if s.cfg.Env == "production" {
+		redirectWithFlash(w, r, ui.RoleHome(authVal.user.Role), "Reset ke data demo dinonaktifkan di lingkungan produksi.", "danger")
+		return
+	}
+	if err := s.storeDB.PutState(r.Context(), state.DefaultStateBytes()); err != nil {
+		log.Printf("reset state failed: %v", err)
+		redirectWithFlash(w, r, ui.RoleHome(authVal.user.Role), "Reset data gagal disimpan. Coba lagi.", "danger")
+		return
+	}
 	_ = s.storeDB.RecordStateAudit(r.Context(), store.StateAudit{
 		ActorID: authVal.user.ID, Role: authVal.user.Role, Action: "state.reset",
 	})
@@ -2251,14 +2261,20 @@ func (s *Server) handleTeacherProctorFragment(w http.ResponseWriter, r *http.Req
 
 // handleTeacherResitForm schedules a remedial/supplementary exam (FR-CBT-14).
 func (s *Server) handleTeacherResitForm(w http.ResponseWriter, r *http.Request) {
-	_, ok := requireWebRole(w, r, "teacher")
+	authVal, ok := requireWebRole(w, r, "teacher")
 	if !ok {
 		return
 	}
 	_ = r.ParseForm()
+	studentID := strings.TrimSpace(r.FormValue("student_id"))
+	doc, _ := s.loadStateForRole(r.Context(), authVal.user.Role)
+	if !s.teacherCanViewStudentRapor(r.Context(), authVal.user, doc, studentID) {
+		redirectWithFlash(w, r, "/teacher/exam-control", "Siswa ini bukan di kelas yang Anda ampu.", "danger")
+		return
+	}
 	maxAttempts, _ := strconv.Atoi(r.FormValue("max_attempts"))
 	if err := s.mutateStateDoc(r.Context(), func(doc map[string]any) error {
-		_, err := state.ScheduleResitExam(doc, r.FormValue("student_id"), r.FormValue("subject_id"),
+		_, err := state.ScheduleResitExam(doc, studentID, r.FormValue("subject_id"),
 			r.FormValue("reason"), r.FormValue("grading_policy"), maxAttempts, time.Now())
 		return err
 	}); err != nil {
@@ -2617,8 +2633,14 @@ func (s *Server) handleTeacherEmergencyTicketForm(w http.ResponseWriter, r *http
 		return
 	}
 	_ = r.ParseForm()
+	studentID := strings.TrimSpace(r.FormValue("student_id"))
+	doc, _ := s.loadStateForRole(r.Context(), authVal.user.Role)
+	if !s.teacherCanViewStudentRapor(r.Context(), authVal.user, doc, studentID) {
+		redirectWithFlash(w, r, "/teacher/exam-control", "Siswa ini bukan di kelas yang Anda ampu.", "danger")
+		return
+	}
 	if err := s.mutateStateDoc(r.Context(), func(doc map[string]any) error {
-		state.GrantEmergency2hTicket(doc, r.FormValue("student_id"), authVal.user.FullName, time.Now())
+		state.GrantEmergency2hTicket(doc, studentID, authVal.user.FullName, time.Now())
 		return nil
 	}); err != nil {
 		redirectWithFlash(w, r, "/teacher/exam-control", "Perubahan gagal disimpan: "+err.Error(), "danger")
@@ -2638,6 +2660,11 @@ func (s *Server) handleTeacherProctorResetExamForm(w http.ResponseWriter, r *htt
 	subjectID := strings.TrimSpace(r.FormValue("subject_id"))
 	if reason == "" {
 		reason = "Kendala teknis / izin pengawas ruangan"
+	}
+	doc, _ := s.loadStateForRole(r.Context(), authVal.user.Role)
+	if !s.teacherCanViewStudentRapor(r.Context(), authVal.user, doc, studentID) {
+		redirectWithFlash(w, r, "/teacher/exam-control", "Siswa ini bukan di kelas yang Anda ampu.", "danger")
+		return
 	}
 	if err := s.mutateStateDoc(r.Context(), func(doc map[string]any) error {
 		return state.ResetStudentExam(doc, studentID, subjectID, authVal.user.ID, authVal.user.FullName, reason, time.Now())
@@ -2660,30 +2687,62 @@ func (s *Server) handleTeacherProctorBulkResetForm(w http.ResponseWriter, r *htt
 	if reason == "" {
 		reason = "Reset massal pengawas lab komputer"
 	}
-	if r.FormValue("reset_all") == "1" {
-		studentIDs = []string{"ALL"}
+	resetAll := r.FormValue("reset_all") == "1"
+	allowed := s.teacherManagedClassIDs(r.Context(), authVal.user)
+	if len(allowed) == 0 {
+		redirectWithFlash(w, r, "/teacher/exam-control", "Anda belum memiliki kelas yang diampu hari ini.", "danger")
+		return
 	}
 	count := 0
 	if err := s.mutateStateDoc(r.Context(), func(doc map[string]any) error {
+		targets := make([]string, 0, len(studentIDs))
+		if resetAll {
+			for _, sm := range asMapSlice(doc["students"]) {
+				studentID := strVal(sm, "id")
+				if studentInManagedClasses(doc, studentID, allowed) {
+					targets = append(targets, studentID)
+				}
+			}
+		} else {
+			for _, studentID := range studentIDs {
+				if studentInManagedClasses(doc, strings.TrimSpace(studentID), allowed) {
+					targets = append(targets, strings.TrimSpace(studentID))
+				}
+			}
+		}
 		var err error
-		count, err = state.BulkResetStudentExams(doc, studentIDs, subjectID, authVal.user.ID, authVal.user.FullName, reason, time.Now())
+		count, err = state.BulkResetStudentExams(doc, targets, subjectID, authVal.user.ID, authVal.user.FullName, reason, time.Now())
 		return err
 	}); err != nil {
 		redirectWithFlash(w, r, "/teacher/exam-control", "Perubahan gagal disimpan: "+err.Error(), "danger")
 		return
 	}
-	redirectWithFlash(w, r, "/teacher/exam-control", fmt.Sprintf("Reset ujian massal berhasil dijalankan untuk %d peserta di lab.", count), "success")
+	if count == 0 {
+		redirectWithFlash(w, r, "/teacher/exam-control", "Tidak ada peserta dari kelas Anda yang direset. Pilih siswa di kelas yang Anda ampu.", "warning")
+		return
+	}
+	redirectWithFlash(w, r, "/teacher/exam-control", fmt.Sprintf("Reset ujian massal berhasil dijalankan untuk %d peserta di kelas Anda.", count), "success")
 }
 
 func (s *Server) handleTeacherEssayGradeForm(w http.ResponseWriter, r *http.Request) {
-	_, ok := requireWebRole(w, r, "teacher")
+	authVal, ok := requireWebRole(w, r, "teacher")
 	if !ok {
 		return
 	}
 	_ = r.ParseForm()
-	score, _ := strconv.Atoi(r.FormValue("score"))
+	score, err := strconv.Atoi(strings.TrimSpace(r.FormValue("score")))
+	if err != nil || score < 0 || score > 100 {
+		redirectWithFlash(w, r, "/teacher/exam-control", "Nilai esai harus berupa angka 0-100.", "danger")
+		return
+	}
+	studentID := strings.TrimSpace(r.FormValue("student_id"))
+	doc, _ := s.loadStateForRole(r.Context(), authVal.user.Role)
+	if !s.teacherCanViewStudentRapor(r.Context(), authVal.user, doc, studentID) {
+		redirectWithFlash(w, r, "/teacher/exam-control", "Siswa ini bukan di kelas yang Anda ampu.", "danger")
+		return
+	}
 	if err := s.mutateStateDoc(r.Context(), func(doc map[string]any) error {
-		return state.GradeEssayToRapor(doc, r.FormValue("student_id"), score)
+		return state.GradeEssayToRapor(doc, studentID, score)
 	}); err != nil {
 		redirectWithFlash(w, r, "/teacher/exam-control", "Perubahan gagal disimpan: "+err.Error(), "danger")
 		return
@@ -2692,21 +2751,30 @@ func (s *Server) handleTeacherEssayGradeForm(w http.ResponseWriter, r *http.Requ
 }
 
 func (s *Server) handleTeacherHomeroomAttitudeForm(w http.ResponseWriter, r *http.Request) {
-	_, ok := requireWebRole(w, r, "teacher")
+	authVal, ok := requireWebRole(w, r, "teacher")
 	if !ok {
 		return
 	}
 	_ = r.ParseForm()
 	var scores []float64
 	for _, key := range []string{"s1", "s2", "s3", "s4", "s5"} {
-		if v, err := strconv.ParseFloat(r.FormValue(key), 64); err == nil {
-			scores = append(scores, v)
+		v, err := strconv.ParseFloat(strings.TrimSpace(r.FormValue(key)), 64)
+		if err != nil || v < 0 || v > 100 {
+			redirectWithFlash(w, r, "/teacher/homeroom-pkl", "Setiap nilai sikap harus berupa angka 0-100.", "danger")
+			return
 		}
+		scores = append(scores, v)
+	}
+	studentID := strings.TrimSpace(r.FormValue("student_id"))
+	doc, _ := s.loadStateForRole(r.Context(), authVal.user.Role)
+	if !s.teacherCanViewStudentRapor(r.Context(), authVal.user, doc, studentID) {
+		redirectWithFlash(w, r, "/teacher/homeroom-pkl", "Siswa ini bukan di kelas yang Anda ampu.", "danger")
+		return
 	}
 	var filtered float64
 	if err := s.mutateStateDoc(r.Context(), func(doc map[string]any) error {
 		var err error
-		filtered, err = state.UpdateHomeroomAttitude(doc, r.FormValue("student_id"), scores, r.FormValue("homeroom_note"))
+		filtered, err = state.UpdateHomeroomAttitude(doc, studentID, scores, r.FormValue("homeroom_note"))
 		return err
 	}); err != nil {
 		redirectWithFlash(w, r, "/teacher/homeroom-pkl", "Perubahan gagal disimpan: "+err.Error(), "danger")
@@ -2716,18 +2784,28 @@ func (s *Server) handleTeacherHomeroomAttitudeForm(w http.ResponseWriter, r *htt
 }
 
 func (s *Server) handleTeacherBulkApprovePklForm(w http.ResponseWriter, r *http.Request) {
-	_, ok := requireWebRole(w, r, "teacher")
+	authVal, ok := requireWebRole(w, r, "teacher")
 	if !ok {
 		return
 	}
+	allowed := s.teacherManagedClassIDs(r.Context(), authVal.user)
+	if len(allowed) == 0 {
+		redirectWithFlash(w, r, "/teacher/homeroom-pkl", "Anda belum memiliki kelas yang diampu hari ini.", "danger")
+		return
+	}
+	approved := 0
 	if err := s.mutateStateDoc(r.Context(), func(doc map[string]any) error {
-		state.BulkApprovePklJournals(doc)
+		approved = state.BulkApprovePklJournals(doc, allowed)
 		return nil
 	}); err != nil {
 		redirectWithFlash(w, r, "/teacher/homeroom-pkl", "Perubahan gagal disimpan: "+err.Error(), "danger")
 		return
 	}
-	redirectWithFlash(w, r, "/teacher/homeroom-pkl", "Seluruh jurnal harian PKL siswa berhasil di-ACC oleh Guru Pembimbing.", "success")
+	if approved == 0 {
+		redirectWithFlash(w, r, "/teacher/homeroom-pkl", "Tidak ada jurnal PKL siswa di kelas Anda yang menunggu ACC.", "warning")
+		return
+	}
+	redirectWithFlash(w, r, "/teacher/homeroom-pkl", fmt.Sprintf("%d jurnal PKL siswa di kelas Anda berhasil di-ACC oleh Guru Pembimbing.", approved), "success")
 }
 
 // Discipline Handlers
@@ -3054,8 +3132,7 @@ func (s *Server) handleAdminVerifyDocForm(w http.ResponseWriter, r *http.Request
 	_ = r.ParseForm()
 	approved := r.FormValue("decision") == "approve"
 	if err := s.mutateStateDoc(r.Context(), func(doc map[string]any) error {
-		state.VerifyStudentDoc(doc, r.FormValue("doc_id"), approved, r.FormValue("reject_reason"))
-		return nil
+		return state.VerifyStudentDoc(doc, r.FormValue("doc_id"), approved, r.FormValue("reject_reason"))
 	}); err != nil {
 		redirectWithFlash(w, r, "/admin/master-data", "Perubahan gagal disimpan: "+err.Error(), "danger")
 		return
@@ -4239,27 +4316,41 @@ func (s *Server) handleRaporPage(w http.ResponseWriter, r *http.Request) {
 // teacherCanViewStudentRapor keeps the e-Rapor page inside a teacher's own
 // classes. Admin TU and the headmaster keep school-wide access.
 func (s *Server) teacherCanViewStudentRapor(ctx context.Context, user *model.User, doc map[string]any, studentID string) bool {
+	return studentInManagedClasses(doc, studentID, s.teacherManagedClassIDs(ctx, user))
+}
+
+// teacherManagedClassIDs collects the classrooms a teacher may manage today,
+// keyed by both ID and name so blob records can be matched without extra lookups.
+func (s *Server) teacherManagedClassIDs(ctx context.Context, user *model.User) map[string]bool {
+	out := map[string]bool{}
 	if s.storeDB == nil || user == nil {
+		return out
+	}
+	classes, err := s.storeDB.ListClassrooms(ctx)
+	if err != nil {
+		return out
+	}
+	for _, class := range classes {
+		if allowed, err := s.storeDB.TeacherCanManageClassroom(ctx, user.ID, class.ID, schoolDate()); err == nil && allowed {
+			out[class.ID] = true
+			out[class.Name] = true
+		}
+	}
+	return out
+}
+
+// studentInManagedClasses reports whether the student exists and belongs to one
+// of the given classrooms (by ID or name). Unknown IDs are rejected instead of
+// falling back to the first student in the document.
+func studentInManagedClasses(doc map[string]any, studentID string, classes map[string]bool) bool {
+	if studentID == "" || len(classes) == 0 {
 		return false
 	}
 	st := findStudentMap(doc, studentID)
-	if st == nil {
+	if st == nil || strVal(st, "id") != studentID {
 		return false
 	}
-	classID, className := strVal(st, "classroomId"), strVal(st, "classroomName")
-	classes, err := s.storeDB.ListClassrooms(ctx)
-	if err != nil {
-		return false
-	}
-	for _, class := range classes {
-		if class.ID != classID && class.Name != className {
-			continue
-		}
-		if allowed, err := s.storeDB.TeacherCanManageClassroom(ctx, user.ID, class.ID, schoolDate()); err == nil && allowed {
-			return true
-		}
-	}
-	return false
+	return classes[strVal(st, "classroomId")] || classes[strVal(st, "classroomName")]
 }
 
 // handleAdminRaporWeightsForm stores the 360° weighting for the active academic

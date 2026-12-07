@@ -1732,20 +1732,20 @@ func TeacherPortal(data ui.TeacherPortalPage) templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 172, "</select></div><h4>Input Nilai Sikap 5 Guru Mapel</h4><div class=\"form-row\"><label class=\"field\"><span class=\"field-label\">Guru Mapel 1</span> <input class=\"input input-mono\" type=\"number\" name=\"s1\" placeholder=\"0-100\" min=\"0\" max=\"100\" required></label> <label class=\"field\"><span class=\"field-label\">Guru Mapel 2</span> <input class=\"input input-mono\" type=\"number\" name=\"s2\" placeholder=\"0-100\" min=\"0\" max=\"100\" required></label> <label class=\"field\"><span class=\"field-label\">Guru Mapel 3</span> <input class=\"input input-mono\" type=\"number\" name=\"s3\" placeholder=\"0-100\" min=\"0\" max=\"100\" required></label> <label class=\"field\"><span class=\"field-label\">Guru Mapel 4</span> <input class=\"input input-mono\" type=\"number\" name=\"s4\" placeholder=\"0-100\" min=\"0\" max=\"100\" required></label> <label class=\"field\"><span class=\"field-label\">Guru Mapel 5</span> <input class=\"input input-mono\" type=\"number\" name=\"s5\" placeholder=\"0-100\" min=\"0\" max=\"100\" required></label></div><label class=\"field\"><span class=\"field-label\">Catatan Apresiasi Wali Kelas di Rapor &amp; Portal Orang Tua</span> <input class=\"input\" type=\"text\" name=\"homeroom_note\" placeholder=\"Catatan apresiasi untuk rapor...\" required></label> <button type=\"submit\" class=\"button button-primary\">Hitung Filter Konsensus MAD &amp; Simpan ke Rapor</button></form></section><section class=\"card form-stack\"><div class=\"stat-card-head\"><div><span class=\"eyebrow\">Pemantauan Guru Pembimbing PKL</span><h3>Log Presensi Haversine GPS &amp; Bulk ACC Jurnal Mingguan Siswa</h3></div><form method=\"post\" action=\"/teacher/pkl/bulk-approve\"><input type=\"hidden\" name=\"_csrf\" value=\"")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 172, "</select></div><h4>Input Nilai Sikap 5 Guru Mapel</h4><div class=\"form-row\"><label class=\"field\"><span class=\"field-label\">Guru Mapel 1</span> <input class=\"input input-mono\" type=\"number\" name=\"s1\" placeholder=\"0-100\" min=\"0\" max=\"100\" required></label> <label class=\"field\"><span class=\"field-label\">Guru Mapel 2</span> <input class=\"input input-mono\" type=\"number\" name=\"s2\" placeholder=\"0-100\" min=\"0\" max=\"100\" required></label> <label class=\"field\"><span class=\"field-label\">Guru Mapel 3</span> <input class=\"input input-mono\" type=\"number\" name=\"s3\" placeholder=\"0-100\" min=\"0\" max=\"100\" required></label> <label class=\"field\"><span class=\"field-label\">Guru Mapel 4</span> <input class=\"input input-mono\" type=\"number\" name=\"s4\" placeholder=\"0-100\" min=\"0\" max=\"100\" required></label> <label class=\"field\"><span class=\"field-label\">Guru Mapel 5</span> <input class=\"input input-mono\" type=\"number\" name=\"s5\" placeholder=\"0-100\" min=\"0\" max=\"100\" required></label></div><label class=\"field\"><span class=\"field-label\">Catatan Apresiasi Wali Kelas di Rapor &amp; Portal Orang Tua</span> <input class=\"input\" type=\"text\" name=\"homeroom_note\" placeholder=\"Catatan apresiasi untuk rapor...\" required></label> <button type=\"submit\" class=\"button button-primary\">Hitung Filter Konsensus MAD &amp; Simpan ke Rapor</button></form></section><section class=\"card form-stack\"><div class=\"stat-card-head\"><div><span class=\"eyebrow\">Pemantauan Guru Pembimbing PKL</span><h3>Log Presensi Haversine GPS &amp; Bulk ACC Jurnal Mingguan Siswa</h3><p class=\"muted\">Bulk ACC hanya menyetujui jurnal siswa di kelas yang Anda ampu hari ini.</p></div><form method=\"post\" action=\"/teacher/pkl/bulk-approve\"><input type=\"hidden\" name=\"_csrf\" value=\"")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var101 string
 			templ_7745c5c3_Var101, templ_7745c5c3_Err = templ.ResolveAttributeValue(data.Shell.CSRFToken)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/ui/pages/teacher_portal.templ`, Line: 687, Col: 68}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/ui/pages/teacher_portal.templ`, Line: 688, Col: 68}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var101)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 173, "\"> <button type=\"submit\" class=\"button button-primary button-small\">Bulk ACC Seluruh Jurnal PKL</button></form></div><div class=\"table-wrap\" tabindex=\"0\" role=\"region\" aria-label=\"Tabel data\"><table class=\"data-table\"><thead><tr><th>Tanggal</th><th>Siswa</th><th>Mitra DUDI</th><th>Aktivitas &amp; Kompetensi</th><th>Status DUDI</th><th>Status Guru Pembimbing</th></tr></thead> <tbody>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 173, "\"> <button type=\"submit\" class=\"button button-primary button-small\">Bulk ACC Jurnal Kelas Saya</button></form></div><div class=\"table-wrap\" tabindex=\"0\" role=\"region\" aria-label=\"Tabel data\"><table class=\"data-table\"><thead><tr><th>Tanggal</th><th>Siswa</th><th>Mitra DUDI</th><th>Aktivitas &amp; Kompetensi</th><th>Status DUDI</th><th>Status Guru Pembimbing</th></tr></thead> <tbody>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -1757,7 +1757,7 @@ func TeacherPortal(data ui.TeacherPortalPage) templ.Component {
 				var templ_7745c5c3_Var102 string
 				templ_7745c5c3_Var102, templ_7745c5c3_Err = templ.JoinStringErrs(j.Date)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/ui/pages/teacher_portal.templ`, Line: 707, Col: 34}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/ui/pages/teacher_portal.templ`, Line: 708, Col: 34}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var102))
 				if templ_7745c5c3_Err != nil {
@@ -1770,7 +1770,7 @@ func TeacherPortal(data ui.TeacherPortalPage) templ.Component {
 				var templ_7745c5c3_Var103 string
 				templ_7745c5c3_Var103, templ_7745c5c3_Err = templ.JoinStringErrs(j.StudentName)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/ui/pages/teacher_portal.templ`, Line: 708, Col: 36}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/ui/pages/teacher_portal.templ`, Line: 709, Col: 36}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var103))
 				if templ_7745c5c3_Err != nil {
@@ -1783,7 +1783,7 @@ func TeacherPortal(data ui.TeacherPortalPage) templ.Component {
 				var templ_7745c5c3_Var104 string
 				templ_7745c5c3_Var104, templ_7745c5c3_Err = templ.JoinStringErrs(j.CompanyName)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/ui/pages/teacher_portal.templ`, Line: 709, Col: 28}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/ui/pages/teacher_portal.templ`, Line: 710, Col: 28}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var104))
 				if templ_7745c5c3_Err != nil {
@@ -1796,7 +1796,7 @@ func TeacherPortal(data ui.TeacherPortalPage) templ.Component {
 				var templ_7745c5c3_Var105 string
 				templ_7745c5c3_Var105, templ_7745c5c3_Err = templ.JoinStringErrs(j.ActivityTitle)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/ui/pages/teacher_portal.templ`, Line: 710, Col: 38}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/ui/pages/teacher_portal.templ`, Line: 711, Col: 38}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var105))
 				if templ_7745c5c3_Err != nil {
@@ -1809,7 +1809,7 @@ func TeacherPortal(data ui.TeacherPortalPage) templ.Component {
 				var templ_7745c5c3_Var106 string
 				templ_7745c5c3_Var106, templ_7745c5c3_Err = templ.JoinStringErrs(j.CompetencyLearned)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/ui/pages/teacher_portal.templ`, Line: 710, Col: 95}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/ui/pages/teacher_portal.templ`, Line: 711, Col: 95}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var106))
 				if templ_7745c5c3_Err != nil {

@@ -22,6 +22,9 @@ type RoleShell struct {
 	CSRFToken    string
 	Flash        string
 	FlashKind    string
+	// AllowDemoReset keeps the "reset ke data demo" action out of production,
+	// where it would replace real school data with the embedded demo dataset.
+	AllowDemoReset bool
 }
 
 type NavItem struct {

@@ -70,7 +70,7 @@ templ Home(page ui.HomePage) {
 									<a href="#siswa">Kampus &amp; praktik</a><a href="#mitra">PKL &amp; bursa kerja</a>
 								</div>
 							</details>
-							<a class="sf-nav-caret" href="#berita">Berita</a>
+							<a class="sf-nav-caret" href="/verify">Verifikasi</a>
 						</nav>
 						<div class="sf-header-actions">
 							<span class="sf-search" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.6"/><path d="m15.6 15.6 4.4 4.4"/></svg></span>
@@ -79,7 +79,7 @@ templ Home(page ui.HomePage) {
 								<summary class="sf-menu-btn" aria-label="Buka menu"><span class="sf-menu-bars" aria-hidden="true"></span></summary>
 								<nav class="sf-menu-panel" aria-label="Navigasi selengkapnya">
 									<a href="#tentang">Tentang sekolah</a><a href="#magic">Nilai &amp; pembelajaran</a><a href="#program">Program keahlian</a>
-									<a href="#siswa">Kampus &amp; praktik</a><a href="#mitra">Mitra industri</a><a href="#berita">Berita</a>
+									<a href="#siswa">Kampus &amp; praktik</a><a href="#mitra">Mitra industri</a>
 									<a href="/verify">Verifikasi dokumen</a><a href="/contact">Bantuan &amp; laporan</a><a class="sf-btn sf-btn-primary" href="/login">Masuk</a>
 								</nav>
 							</details>
@@ -204,12 +204,6 @@ templ Home(page ui.HomePage) {
 						}
 					</div>
 				</section>
-				<section class="sf-quote">
-					<div class="sf-wrap sf-narrow">
-						<blockquote>“Bersekolah di sini adalah salah satu keputusan terbaik untuk anak kami. Dia tumbuh percaya diri, dan kami pun ikut berkembang.”</blockquote>
-						<p>— Orang tua siswa { ui.SchoolName() }</p>
-					</div>
-				</section>
 				<div class="sf-divider sf-divider-teal" aria-hidden="true"><span class="sf-divider-mark"></span></div>
 				<section class="sf-section" id="siswa">
 					<div class="sf-wrap sf-grid-2">
@@ -218,27 +212,6 @@ templ Home(page ui.HomePage) {
 							<h2>Ruang praktik yang dipakai setiap hari</h2>
 							<p>Setiap program keahlian punya laboratorium atau bengkel sendiri, jadi jam produktif benar-benar dipakai untuk bekerja.</p>
 							<a class="sf-btn sf-btn-primary sf-btn-round" href="#program">Lihat program keahlian</a>
-						</div>
-					</div>
-				</section>
-				<section class="sf-section sf-section-alt" id="berita">
-					<div class="sf-wrap">
-						<div class="sf-head-center"><h2>Berita &amp; kegiatan</h2></div>
-						<div class="sf-posts">
-							<a class="sf-post sf-post-featured" href="#mitra">
-								<img src="/ui-assets/images/fiction-workshop.jpg" alt="Siswa praktik mesin di bengkel" width="1392" height="752" loading="lazy" decoding="async"/>
-								<p class="sf-post-date">21 September 2026</p><h3>Siswa mengikuti pelatihan jaringan bersama mitra industri</h3>
-							</a>
-							<div class="sf-posts-list">
-								<a class="sf-post sf-post-row" href="#siswa">
-									<img src="/ui-assets/images/fiction-campus.jpg" alt="Upacara bendera" width="1100" height="730" loading="lazy" decoding="async"/>
-									<div><p class="sf-post-date">29 Agustus 2026</p><h3>Upacara dan kegiatan komunitas sekolah</h3></div>
-								</a>
-								<a class="sf-post sf-post-row" href="#program">
-									<img src="/ui-assets/images/fiction-lab.jpg" alt="Siswa mengerjakan tugas di kelas" width="1800" height="1200" loading="lazy" decoding="async"/>
-									<div><p class="sf-post-date">27 Maret 2026</p><h3>Proyek kolaboratif siswa dalam pelajaran</h3></div>
-								</a>
-							</div>
 						</div>
 					</div>
 				</section>
@@ -284,7 +257,7 @@ templ Home(page ui.HomePage) {
 					</div>
 					<div class="sf-footer-cols">
 						<div><h4>Tentang</h4><a href="#tentang">Tentang sekolah</a><a href="#magic">Nilai &amp; pembelajaran</a><a href="#program">Program keahlian</a><a href="/contact">Kontak</a></div>
-						<div><h4>Sekolah</h4><a href="#siswa">Kampus &amp; praktik</a><a href="#mitra">Mitra industri</a><a href="#berita">Berita</a><a href="/verify">Verifikasi dokumen</a></div>
+						<div><h4>Sekolah</h4><a href="#siswa">Kampus &amp; praktik</a><a href="#mitra">Mitra industri</a><a href="/verify">Verifikasi dokumen</a></div>
 						<div><h4>Akses</h4><a href="/login">Masuk</a><a href="#masuk">Pintu masuk</a><a href="/contact">Hubungi sekolah</a></div>
 					</div>
 				</div>

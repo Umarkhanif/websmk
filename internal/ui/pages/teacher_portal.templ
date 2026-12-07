@@ -682,10 +682,11 @@ templ TeacherPortal(data ui.TeacherPortalPage) {
 					<div>
 						<span class="eyebrow">Pemantauan Guru Pembimbing PKL</span>
 						<h3>Log Presensi Haversine GPS &amp; Bulk ACC Jurnal Mingguan Siswa</h3>
+						<p class="muted">Bulk ACC hanya menyetujui jurnal siswa di kelas yang Anda ampu hari ini.</p>
 					</div>
 					<form method="post" action="/teacher/pkl/bulk-approve">
 						<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
-						<button type="submit" class="button button-primary button-small">Bulk ACC Seluruh Jurnal PKL</button>
+						<button type="submit" class="button button-primary button-small">Bulk ACC Jurnal Kelas Saya</button>
 					</form>
 				</div>
 

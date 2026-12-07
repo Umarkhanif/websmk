@@ -959,13 +959,28 @@ func UpdateHomeroomAttitude(doc map[string]any, studentID string, scores []float
 	return filtered, nil
 }
 
-// BulkApprovePklJournals approves all pending student PKL journals as homeroom/advisor teacher.
-func BulkApprovePklJournals(doc map[string]any) {
+// BulkApprovePklJournals approves PKL journals only for students whose classroom
+// is in allowedClasses (classroom ID or name). The map comes from the teacher's
+// own classes so one teacher cannot approve another teacher's students.
+// It returns how many journals changed.
+func BulkApprovePklJournals(doc map[string]any, allowedClasses map[string]bool) int {
+	approved := 0
 	for _, item := range asList(doc["pklJournals"]) {
-		if j := asMap(item); j != nil {
-			j["teacherApproved"] = true
+		j := asMap(item)
+		if j == nil || j["teacherApproved"] == true {
+			continue
 		}
+		student := findStudent(doc, text(j["studentId"]))
+		if student == nil {
+			continue
+		}
+		if !allowedClasses[text(student["classroomId"])] && !allowedClasses[text(student["classroomName"])] {
+			continue
+		}
+		j["teacherApproved"] = true
+		approved++
 	}
+	return approved
 }
 
 // AddManualViolation records a discipline violation.
@@ -1110,7 +1125,13 @@ func AssignInvalTeacher(doc map[string]any, classroomID, teacherName, taskNote s
 }
 
 // VerifyStudentDoc approves or rejects a student document in the Admin TU queue.
-func VerifyStudentDoc(doc map[string]any, docID string, approved bool, rejectReason string) {
+// An unknown document ID returns ErrNotFound so the handler cannot report a
+// success that never happened.
+func VerifyStudentDoc(doc map[string]any, docID string, approved bool, rejectReason string) error {
+	docID = strings.TrimSpace(docID)
+	if docID == "" {
+		return ErrInvalid
+	}
 	for _, item := range asList(doc["studentDocuments"]) {
 		if d := asMap(item); d != nil && text(d["id"]) == docID {
 			if approved {
@@ -1120,8 +1141,10 @@ func VerifyStudentDoc(doc map[string]any, docID string, approved bool, rejectRea
 				d["status"] = "DITOLAK"
 				d["rejectReason"] = strings.TrimSpace(rejectReason)
 			}
+			return nil
 		}
 	}
+	return ErrNotFound
 }
 
 // NewStudentInput is the identity part shared by the blob snapshot and the
@@ -1537,7 +1560,9 @@ func BulkResetStudentExams(doc map[string]any, studentIDs []string, subjectID, p
 		}
 	}
 
-	if all || len(targetIDs) == 0 {
+	// An empty selection means "no one", never "everyone": a scoped caller
+	// that filtered every student out must not fall back to a global reset.
+	if all {
 		for _, item := range asList(doc["proctorStudents"]) {
 			if ps := asMap(item); ps != nil {
 				targetIDs[text(ps["studentId"])] = true

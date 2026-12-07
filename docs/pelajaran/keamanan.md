@@ -99,3 +99,8 @@ Masalah: `RecordCashPayment` menerima nominal melebihi sisa tagihan; tagihan di-
 Penyebab: hanya validasi `amount > 0`, tanpa batas sisa tagihan.
 Perbaikan: tolak nominal di atas sisa dan tagihan yang sudah lunas; rekonsiliasi harian membandingkan ledger vs `paidAmount` dan memberi alert lewat log, audit, serta metrik.
 Verifikasi: `TestCashPaymentRejectsOverpay`, `TestReconcileLedgerFindsAllDifferences`; `go vet ./...` dan `go test ./...` hijau.
+
+## 2026-12-07 — reset demo & aksi guru lintas kelas
+Masalah: tombol/endpoint reset menulis data demo embedded di produksi (blob demo vs tabel keuangan asli), dan beberapa aksi guru (bulk ACC PKL, nilai esai/sikap, reset/tiket ujian) menerima siswa mana pun; nilai esai rusak tersimpan 0.
+Perbaikan: reset ditolak saat `WESMK_ENV=production` dan tombolnya disembunyikan; aksi guru dibatasi ke kelas yang diampu, skor divalidasi 0–100, bulk reset tidak lagi menganggap pilihan kosong sebagai "semua".
+Verifikasi: `TestDemoResetAPIIsBlockedInProduction`, `TestDemoResetFormIsBlockedInProduction`; `go vet ./...` dan `go test ./...` hijau.
