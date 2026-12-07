@@ -13,7 +13,7 @@ templ ProctorTable(students []ui.ProctorSessionView, csrf string) {
 			<thead>
 				<tr>
 					<th style="width:36px; text-align:center;">
-						<input type="checkbox" x-model="selectAll" @change="selectedStudents = selectAll ? ['std-budi-01', 'std-budi-02', 'std-budi-03', 'std-budi-04'] : []" title="Pilih Semua"/>
+						<input type="checkbox" x-model="selectAll" @change={ proctorSelectAllExpr(students) } title="Pilih Semua"/>
 					</th>
 					<th>Nama Peserta</th>
 					<th>NISN</th>

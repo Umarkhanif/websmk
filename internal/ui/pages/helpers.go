@@ -3,6 +3,9 @@ package pages
 import (
 	"fmt"
 	"net/url"
+	"strings"
+
+	"wesmk/internal/ui"
 )
 
 func sectionTabClass(current, target string) string {
@@ -76,6 +79,19 @@ func leaderButtonClass(current, target string) string {
 		return "button button-primary button-small"
 	}
 	return "button button-secondary button-small"
+}
+
+// proctorSelectAllExpr lists the real participants in the proctor session so
+// "select all" never falls back to demo student IDs.
+func proctorSelectAllExpr(students []ui.ProctorSessionView) string {
+	ids := make([]string, 0, len(students))
+	for _, student := range students {
+		id := strings.ReplaceAll(strings.TrimSpace(student.StudentID), "'", "")
+		if id != "" {
+			ids = append(ids, "'"+id+"'")
+		}
+	}
+	return "selectedStudents = selectAll ? [" + strings.Join(ids, ", ") + "] : []"
 }
 
 func quizStepClass(index int) string {

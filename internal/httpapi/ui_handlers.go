@@ -219,6 +219,26 @@ func (s *Server) registerUIRoutes() {
 	s.mux.HandleFunc("GET /inbox", s.handleInboxPage)
 }
 
+// roleTabExists reports whether tab is a real navigation target inside the
+// role's own portal. Cross-portal links such as /inbox and /audit are excluded,
+// so an unknown /teacher/... URL renders the 404 page instead of an empty shell.
+func roleTabExists(role, tab string) bool {
+	prefix := map[string]string{
+		"student": "/student/", "parent": "/parent/", "treasurer": "/treasurer/",
+		"teacher": "/teacher/", "discipline": "/discipline/", "admin_tu": "/admin/",
+		"developer": "/developer/",
+	}[role]
+	if prefix == "" {
+		return true
+	}
+	for _, item := range ui.NavFor(role) {
+		if item.ID == tab && strings.HasPrefix(item.Href, prefix) {
+			return true
+		}
+	}
+	return false
+}
+
 func renderInternalError(w http.ResponseWriter, _ *http.Request) {
 	http.Error(w, "Terjadi kesalahan pada server.", http.StatusInternalServerError)
 }
@@ -1378,6 +1398,10 @@ func (s *Server) handleStudentPage(w http.ResponseWriter, r *http.Request) {
 	if tab == "" {
 		tab = "dashboard"
 	}
+	if !roleTabExists("student", tab) {
+		s.renderNotFoundUI(w, r)
+		return
+	}
 	doc, _ := s.loadOrSeedState(r.Context())
 	shell := s.buildRoleShell(r.Context(), authVal, tab, r.URL.Query().Get("flash"), r.URL.Query().Get("kind"))
 	if tab == "dashboard" {
@@ -1987,6 +2011,10 @@ func (s *Server) handleParentPage(w http.ResponseWriter, r *http.Request) {
 	if tab == "" {
 		tab = "dashboard"
 	}
+	if !roleTabExists("parent", tab) {
+		s.renderNotFoundUI(w, r)
+		return
+	}
 	doc, _ := s.loadOrSeedState(r.Context())
 	shell := s.buildRoleShell(r.Context(), authVal, tab, r.URL.Query().Get("flash"), r.URL.Query().Get("kind"))
 	user := authVal.user
@@ -2066,6 +2094,10 @@ func (s *Server) handleTreasurerPage(w http.ResponseWriter, r *http.Request) {
 	tab := r.PathValue("tab")
 	if tab == "" {
 		tab = "dashboard"
+	}
+	if !roleTabExists("treasurer", tab) {
+		s.renderNotFoundUI(w, r)
+		return
 	}
 	doc, _ := s.loadStateForRole(r.Context(), authVal.user.Role)
 	shell := s.buildRoleShell(r.Context(), authVal, tab, r.URL.Query().Get("flash"), r.URL.Query().Get("kind"))
@@ -2419,6 +2451,10 @@ func (s *Server) handleTeacherPage(w http.ResponseWriter, r *http.Request) {
 	tab := r.PathValue("tab")
 	if tab == "" {
 		tab = "dashboard"
+	}
+	if !roleTabExists("teacher", tab) {
+		s.renderNotFoundUI(w, r)
+		return
 	}
 	doc, _ := s.loadStateForRole(r.Context(), authVal.user.Role)
 	shell := s.buildRoleShell(r.Context(), authVal, tab, r.URL.Query().Get("flash"), r.URL.Query().Get("kind"))
@@ -2822,6 +2858,10 @@ func (s *Server) handleDisciplinePage(w http.ResponseWriter, r *http.Request) {
 	if tab == "" {
 		tab = "violations"
 	}
+	if !roleTabExists("discipline", tab) {
+		s.renderNotFoundUI(w, r)
+		return
+	}
 	doc, _ := s.loadStateForRole(r.Context(), authVal.user.Role)
 	s.hydrateViolations(r.Context(), doc)
 	applyDisciplineFilters(doc, r.URL.Query().Get("status"), r.URL.Query().Get("kategori"))
@@ -3115,6 +3155,10 @@ func (s *Server) handleAdminPage(w http.ResponseWriter, r *http.Request) {
 	tab := r.PathValue("tab")
 	if tab == "" {
 		tab = "master-data"
+	}
+	if !roleTabExists("admin_tu", tab) {
+		s.renderNotFoundUI(w, r)
+		return
 	}
 	doc, _ := s.loadStateForRole(r.Context(), authVal.user.Role)
 	shell := s.buildRoleShell(r.Context(), authVal, tab, r.URL.Query().Get("flash"), r.URL.Query().Get("kind"))
@@ -4249,6 +4293,10 @@ func (s *Server) handleDeveloperPage(w http.ResponseWriter, r *http.Request) {
 	tab := r.PathValue("tab")
 	if tab == "" {
 		tab = "dashboard"
+	}
+	if !roleTabExists("developer", tab) {
+		s.renderNotFoundUI(w, r)
+		return
 	}
 	doc, _ := s.loadStateForRole(r.Context(), authVal.user.Role)
 	shell := s.buildRoleShell(r.Context(), authVal, tab, r.URL.Query().Get("flash"), r.URL.Query().Get("kind"))

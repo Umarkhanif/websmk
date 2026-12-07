@@ -174,3 +174,8 @@ Verifikasi: tes `internal/ui/components` (3 kasus) + `go vet`/`go test ./...` hi
 Masalah: form BKK Admin prefill gaji/jurusan contoh, landing menampilkan berita bertanggal dan testimoni fiktif, dan verifikasi berkas tetap mengklaim sukses saat `doc_id` tidak ada.
 Perbaikan: nilai contoh jadi placeholder; bagian berita/testimoni dihapus (nav diarahkan ke verifikasi); `VerifyStudentDoc` mengembalikan `ErrNotFound`; lamaran BKK admin kini tampil.
 Verifikasi: `templ generate -check`, `go vet ./...`, `go test ./...` hijau.
+
+## 2026-12-07 — tab portal asing dan "pilih semua" pengawas
+Masalah: URL tab yang tidak ada (mis. `/teacher/foo`) merender kerangka portal kosong, dan centang "Pilih Semua" di tabel pengawas mengunci 4 ID siswa demo sehingga reset massal tidak mengenai peserta nyata.
+Perbaikan: `roleTabExists` mengembalikan halaman 404 untuk tab asing; ekspresi Alpine dibangun dari `StudentID` peserta yang benar-benar tampil; tautan langkah piket diarahkan ke papan piket sendiri.
+Verifikasi: `templ generate -check`, `go vet ./...`, `go test ./...` hijau.

@@ -125,7 +125,7 @@ func RoleGuideFor(role string) RoleGuide {
 				{Title: "Jaga gerbang", Detail: "Catat izin keluar-masuk dan teruskan ke wali kelas."},
 			},
 			Steps: []RoleStep{
-				{Title: "Sinyal Guru", Detail: "Izin mengajar masuk ke piket", Href: "/teacher/dashboard"},
+				{Title: "Sinyal Guru", Detail: "Izin mengajar masuk ke piket", Href: "/piket/dashboard"},
 				{Title: "Papan Piket", Detail: "Kelas, pengganti, log gerbang", Href: "/piket/dashboard"},
 				{Title: "Laporan", Detail: "Diteruskan ke TU & Kepsek", Href: "/piket/dashboard"},
 			},
