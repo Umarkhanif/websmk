@@ -144,6 +144,7 @@ func (s *Server) registerUIRoutes() {
 	s.mux.HandleFunc("POST /verify/peer-message", s.handlePublicPeerMessageForm)
 	s.mux.HandleFunc("POST /discipline/consultation/schedule", s.handleDisciplineScheduleConsultForm)
 	s.mux.HandleFunc("POST /discipline/counseling/update", s.handleDisciplineCounselingUpdateForm)
+	s.mux.HandleFunc("POST /discipline/counseling/create", s.handleDisciplineCounselingCreateForm)
 
 	// Piket Routes
 	s.mux.HandleFunc("GET /piket", s.handlePiketRedirect)
@@ -2882,6 +2883,25 @@ func (s *Server) handleDisciplineScheduleConsultForm(w http.ResponseWriter, r *h
 	redirectWithFlash(w, r, "/discipline/violations", "Jadwal konsultasi karir BMW orang tua berhasil dikonfirmasi oleh BK.", "success")
 }
 
+func (s *Server) handleDisciplineCounselingCreateForm(w http.ResponseWriter, r *http.Request) {
+	authVal, ok := requireWebRole(w, r, "discipline")
+	if !ok {
+		return
+	}
+	_ = r.ParseForm()
+	if err := s.mutateStateDoc(r.Context(), func(doc map[string]any) error {
+		_, err := state.AddCounselingSession(doc,
+			r.FormValue("student_name"), r.FormValue("counselor_name"), r.FormValue("issue_summary"),
+			r.FormValue("start_date"), r.FormValue("end_date"), r.FormValue("notes"), time.Now())
+		return err
+	}); err != nil {
+		redirectWithFlash(w, r, "/discipline/transformation-index", "Sesi konseling gagal dibuat: "+err.Error(), "danger")
+		return
+	}
+	s.auditAccount(r.Context(), authVal, "counseling.create", "", "", map[string]any{"student": r.FormValue("student_name")})
+	redirectWithFlash(w, r, "/discipline/transformation-index", "Sesi konseling baru dibuka dan masuk pemantauan.", "success")
+}
+
 func (s *Server) handleDisciplineCounselingUpdateForm(w http.ResponseWriter, r *http.Request) {
 	_, ok := requireWebRole(w, r, "discipline")
 	if !ok {
@@ -2952,7 +2972,11 @@ func (s *Server) handlePiketGateLogForm(w http.ResponseWriter, r *http.Request) 
 		redirectWithFlash(w, r, "/piket/dashboard", "Log gerbang gagal disimpan: "+err.Error(), "danger")
 		return
 	}
-	redirectWithFlash(w, r, "/piket/dashboard", "Log gerbang tersimpan.", "success")
+	msg := "Log gerbang tersimpan."
+	if passCode != "" {
+		msg += " Kode pass keluar: " + passCode + "."
+	}
+	redirectWithFlash(w, r, "/piket/dashboard", msg, "success")
 }
 
 // gatePassCode derives a short, verifiable pass code from the gate log fields.
@@ -3636,14 +3660,18 @@ func (s *Server) handleAdminExportCSV(w http.ResponseWriter, r *http.Request) {
 	doc, _ := s.loadOrSeedState(r.Context())
 	w.Header().Set("Content-Type", "text/csv; charset=utf-8")
 	w.Header().Set("Content-Disposition", `attachment; filename="erapor_holistik_360_wesmk.csv"`)
+	weights := state.RaporWeightsForYear(doc, strVal(doc, "academicYear"))
 	cw := csv.NewWriter(w)
-	_ = cw.Write([]string{"NISN", "Nama Lengkap", "Kelas", "Jurusan", "CBT (35%)", "Daily Quiz (25%)", "Sikap MAD (25%)", "Presensi (15%)", "Skor Holistik 360", "Apresiasi Vokasi"})
+	_ = cw.Write([]string{"NISN", "Nama Lengkap", "Kelas", "Jurusan",
+		fmt.Sprintf("CBT (%d%%)", weights.CBT), fmt.Sprintf("Daily Quiz (%d%%)", weights.Quiz),
+		fmt.Sprintf("Sikap MAD (%d%%)", weights.Attitude), fmt.Sprintf("Presensi (%d%%)", weights.Attendance),
+		"Skor Holistik 360", "Apresiasi Vokasi"})
 	for _, sm := range asMapSlice(doc["students"]) {
 		cbt := floatVal(sm, "cbtScore")
 		quiz := floatVal(sm, "dailyQuizAvg")
 		att := floatVal(sm, "attitudeScore")
 		pres := floatVal(sm, "attendanceConductScore")
-		hol := state.CalculateHolisticScore(cbt, quiz, att, pres)
+		hol := state.CalculateHolisticScoreWeighted(cbt, quiz, att, pres, weights)
 		_ = cw.Write([]string{
 			strVal(sm, "nisn"),
 			strVal(sm, "fullName"),
@@ -4147,7 +4175,7 @@ func (s *Server) handleDeveloperPage(w http.ResponseWriter, r *http.Request) {
 	}
 	doc, _ := s.loadStateForRole(r.Context(), authVal.user.Role)
 	shell := s.buildRoleShell(r.Context(), authVal, tab, r.URL.Query().Get("flash"), r.URL.Query().Get("kind"))
-	data := s.buildDeveloperDashboard(r.Context(), doc, shell, tab)
+	data := s.buildDeveloperDashboard(r.Context(), doc, shell, tab, r.URL.Query().Get("status"))
 	renderComponent(w, r, http.StatusOK, layout.Base(shell, pages.DeveloperPortal(data)))
 }
 
@@ -4186,6 +4214,10 @@ func (s *Server) handleRaporPage(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
+	if authVal.user.Role == "teacher" && !s.teacherCanViewStudentRapor(r.Context(), authVal.user, doc, studentID) {
+		http.NotFound(w, r)
+		return
+	}
 	snap := state.GenerateRapor(doc, studentID, state.RaporConfig{}, time.Now())
 	name := ""
 	if st := findStudentMap(doc, studentID); st != nil {
@@ -4202,6 +4234,32 @@ func (s *Server) handleRaporPage(w http.ResponseWriter, r *http.Request) {
 		Holistic: snap.Holistic, Rows: rows,
 	}
 	renderComponent(w, r, http.StatusOK, layout.Base(shell, pages.Rapor(page)))
+}
+
+// teacherCanViewStudentRapor keeps the e-Rapor page inside a teacher's own
+// classes. Admin TU and the headmaster keep school-wide access.
+func (s *Server) teacherCanViewStudentRapor(ctx context.Context, user *model.User, doc map[string]any, studentID string) bool {
+	if s.storeDB == nil || user == nil {
+		return false
+	}
+	st := findStudentMap(doc, studentID)
+	if st == nil {
+		return false
+	}
+	classID, className := strVal(st, "classroomId"), strVal(st, "classroomName")
+	classes, err := s.storeDB.ListClassrooms(ctx)
+	if err != nil {
+		return false
+	}
+	for _, class := range classes {
+		if class.ID != classID && class.Name != className {
+			continue
+		}
+		if allowed, err := s.storeDB.TeacherCanManageClassroom(ctx, user.ID, class.ID, schoolDate()); err == nil && allowed {
+			return true
+		}
+	}
+	return false
 }
 
 // handleAdminRaporWeightsForm stores the 360° weighting for the active academic
@@ -4250,9 +4308,19 @@ func (s *Server) handleInboxPage(w http.ResponseWriter, r *http.Request) {
 	}
 	shell := s.buildRoleShell(r.Context(), authVal, "inbox", r.URL.Query().Get("flash"), r.URL.Query().Get("kind"))
 	entries := make([]ui.InboxEntryView, 0)
-	if s.storeDB != nil && authVal.user.StudentProfileID != "" {
-		if contact, found, err := s.storeDB.ParentWAContact(r.Context(), authVal.user.StudentProfileID); err == nil && found {
-			if rows, err := s.storeDB.ListNotificationsByPhone(r.Context(), contact.Phone, 50); err == nil {
+	if s.storeDB != nil {
+		phone := ""
+		if authVal.user.StudentProfileID != "" {
+			if contact, found, err := s.storeDB.ParentWAContact(r.Context(), authVal.user.StudentProfileID); err == nil && found {
+				phone = contact.Phone
+			}
+		}
+		// Staff receive their operational notifications on their own WhatsApp.
+		if phone == "" {
+			phone = authVal.user.PhoneWA
+		}
+		if phone != "" {
+			if rows, err := s.storeDB.ListNotificationsByPhone(r.Context(), phone, 50); err == nil {
 				for _, e := range rows {
 					entries = append(entries, ui.InboxEntryView{Message: e.Message, Status: e.Status, CreatedAt: e.CreatedAt})
 				}

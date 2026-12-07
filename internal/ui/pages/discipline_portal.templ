@@ -241,6 +241,25 @@ templ DisciplinePortal(data ui.DisciplinePortalPage) {
 			</div>
 
 			<section class="card form-stack">
+				<span class="eyebrow">Buka Kasus Konseling</span>
+				<h3>Sesi Pembinaan Baru</h3>
+				<form method="post" action="/discipline/counseling/create" class="form-stack">
+					<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
+					<div class="form-row">
+						<label class="field"><span class="field-label">Nama Siswa &amp; Kelas</span><input class="input" type="text" name="student_name" placeholder="Nama Siswa (Kelas)..." required/></label>
+						<label class="field"><span class="field-label">Konselor BK</span><input class="input" type="text" name="counselor_name" required/></label>
+					</div>
+					<label class="field"><span class="field-label">Ringkasan Masalah</span><input class="input" type="text" name="issue_summary" placeholder="Mis. pemulihan disiplin kehadiran pagi" required/></label>
+					<div class="form-row">
+						<label class="field"><span class="field-label">Mulai Pemantauan</span><input class="input input-mono" type="date" name="start_date" required/></label>
+						<label class="field"><span class="field-label">Selesai Pemantauan</span><input class="input input-mono" type="date" name="end_date" required/></label>
+					</div>
+					<label class="field"><span class="field-label">Catatan Awal</span><textarea class="input" name="notes" rows="3"></textarea></label>
+					<button type="submit" class="button button-primary">Buka Sesi Konseling</button>
+				</form>
+			</section>
+
+			<section class="card form-stack">
 				<span class="eyebrow">Evaluasi Pemulihan Karakter</span>
 				<h3>Daftar Pembinaan Siswa Aktif</h3>
 				for _, cs := range data.CounselingSessions {

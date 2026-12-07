@@ -10,19 +10,6 @@ import (
 templ TeacherPortal(data ui.TeacherPortalPage) {
 	<div class="page-stack">
 		if data.Tab == "dashboard" {
-			<section class="card form-stack">
-				<div class="stat-card-head">
-					<div>
-						<span class="eyebrow">Hak Jawab</span>
-						<h3>Catatan atas Ringkasan Dampak</h3>
-					</div>
-				</div>
-				<form method="post" action="/teacher/impact-note" class="form-stack">
-					<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
-					<div class="field"><label class="field-label">Catatan (ditinjau kepsek sebelum dipakai)</label><textarea class="input" name="note" rows="3" minlength="5" required></textarea></div>
-					<button type="submit" class="button button-primary">Kirim Catatan</button>
-				</form>
-			</section>
 			<section class="identity-card">
 				<div class="identity-main">
 					<span class="avatar avatar-lg">{ data.Shell.Initials }</span>
@@ -76,6 +63,20 @@ templ TeacherPortal(data ui.TeacherPortalPage) {
 					</div>
 				</article>
 			</div>
+
+			<section class="card form-stack">
+				<div class="stat-card-head">
+					<div>
+						<span class="eyebrow">Hak Jawab</span>
+						<h3>Catatan atas Ringkasan Dampak</h3>
+					</div>
+				</div>
+				<form method="post" action="/teacher/impact-note" class="form-stack">
+					<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
+					<div class="field"><label class="field-label">Catatan (ditinjau kepsek sebelum dipakai)</label><textarea class="input" name="note" rows="3" minlength="5" required></textarea></div>
+					<button type="submit" class="button button-primary">Kirim Catatan</button>
+				</form>
+			</section>
 		} else if data.Tab == "classroom" {
 			<section class="card form-stack">
 				<div class="stat-card-head">
@@ -87,7 +88,17 @@ templ TeacherPortal(data ui.TeacherPortalPage) {
 				<form method="post" action="/teacher/attitude-survey" class="form-stack">
 					<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
 					<div class="form-row">
-						<div class="field"><label class="field-label">ID Siswa</label><input class="input" name="student_id" required/></div>
+						<div class="field">
+							<label class="field-label">Siswa</label>
+							<select class="input" name="student_id" required>
+								if len(data.Attendances) == 0 {
+									<option value="">Pilih kelas dulu di bagian Kelas Aktif</option>
+								}
+								for _, a := range data.Attendances {
+									<option value={ a.StudentID }>{ a.StudentName } — { a.NISN }</option>
+								}
+							</select>
+						</div>
 						<div class="field"><label class="field-label">Jawaban (1..5, pisah koma)</label><input class="input" name="responses" placeholder="4,5,4,3,5" required/></div>
 					</div>
 					<button type="submit" class="button button-primary">Simpan &amp; Hitung MAD</button>
@@ -102,7 +113,17 @@ templ TeacherPortal(data ui.TeacherPortalPage) {
 				</div>
 				<form method="post" action="/teacher/journal/approve" class="form-row">
 					<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
-					<div class="field"><label class="field-label">ID Kelas</label><input class="input" name="classroom_id" required/></div>
+					<div class="field">
+						<label class="field-label">Kelas</label>
+						<select class="input" name="classroom_id" required>
+							if len(data.Classes) == 0 {
+								<option value="">Belum ada kelas yang Anda ampu</option>
+							}
+							for _, class := range data.Classes {
+								<option value={ class.ID }>{ class.Name }</option>
+							}
+						</select>
+					</div>
 					<div class="field"><label class="field-label">Tanggal</label><input class="input" type="date" name="date" required/></div>
 					<div class="field" style="display:flex; align-items:flex-end;"><button type="submit" class="button button-primary">Setujui</button></div>
 				</form>
@@ -475,8 +496,28 @@ templ TeacherPortal(data ui.TeacherPortalPage) {
 					<form method="post" action="/teacher/resit-schedule" class="form-stack">
 						<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
 						<div class="form-row">
-							<div class="field"><label class="field-label">ID Siswa</label><input class="input" name="student_id" required/></div>
-							<div class="field"><label class="field-label">Mata Pelajaran</label><input class="input" name="subject_id" required/></div>
+							<div class="field">
+								<label class="field-label">Siswa</label>
+								<select class="input" name="student_id" required>
+									if len(data.Attendances) == 0 {
+										<option value="">Pilih kelas dulu di tab Kelas &amp; Presensi</option>
+									}
+									for _, a := range data.Attendances {
+										<option value={ a.StudentID }>{ a.StudentName } — { a.NISN }</option>
+									}
+								</select>
+							</div>
+							<div class="field">
+								<label class="field-label">Mata Pelajaran</label>
+								<select class="input" name="subject_id" required>
+									if len(data.TodaySchedules) == 0 {
+										<option value="">Belum ada jadwal hari ini</option>
+									}
+									for _, sc := range data.TodaySchedules {
+										<option value={ sc.SubjectID }>{ sc.SubjectID } — { sc.ClassName }</option>
+									}
+								</select>
+							</div>
 						</div>
 						<div class="field"><label class="field-label">Alasan</label><input class="input" name="reason" placeholder="mis. tidak hadir karena sakit" required/></div>
 						<div class="form-row">
@@ -497,7 +538,17 @@ templ TeacherPortal(data ui.TeacherPortalPage) {
 					<p class="muted">Draf AI bukan nilai final. Guru wajib meninjau dan menyahkan sendiri.</p>
 					<form method="post" action="/teacher/essay-draft" class="form-stack">
 						<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
-						<div class="field"><label class="field-label">ID Siswa</label><input class="input" name="student_id" required/></div>
+						<div class="field">
+							<label class="field-label">Siswa</label>
+							<select class="input" name="student_id" required>
+								if len(data.Attendances) == 0 {
+									<option value="">Pilih kelas dulu di tab Kelas &amp; Presensi</option>
+								}
+								for _, a := range data.Attendances {
+									<option value={ a.StudentID }>{ a.StudentName } — { a.NISN }</option>
+								}
+							</select>
+						</div>
 						<div class="field"><label class="field-label">Soal</label><input class="input" name="question" required/></div>
 						<div class="field"><label class="field-label">Jawaban Siswa</label><textarea class="input" name="answer" rows="4" required></textarea></div>
 						<button type="submit" class="button button-primary">Buat Draf AI</button>
@@ -552,13 +603,23 @@ templ TeacherPortal(data ui.TeacherPortalPage) {
 
 			<section class="card form-stack">
 				<span class="eyebrow">Koreksi Esai</span>
-				<h3>Koreksi Jawaban Esai Siswa ({ data.ActiveStudent.FullName })</h3>
+				<h3>Koreksi Jawaban Esai Siswa</h3>
 				<form method="post" action="/teacher/essay/grade" class="form-row">
 					<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
-					<input type="hidden" name="student_id" value={ data.ActiveStudent.ID }/>
+					<label class="field">
+						<span class="field-label">Siswa</span>
+						<select class="input" name="student_id" required>
+							if len(data.Attendances) == 0 {
+								<option value="">Pilih kelas dulu di tab Kelas &amp; Presensi</option>
+							}
+							for _, a := range data.Attendances {
+								<option value={ a.StudentID }>{ a.StudentName } — { a.NISN }</option>
+							}
+						</select>
+					</label>
 					<label class="field">
 						<span class="field-label">Nilai Akhir CBT &amp; Esai (0–100)</span>
-						<input class="input input-mono" type="number" name="score" value={ strconv.Itoa(data.CbtScore) } min="0" max="100" required/>
+						<input class="input input-mono" type="number" name="score" placeholder="0-100" min="0" max="100" required/>
 					</label>
 					<div class="field">
 						<span class="field-label">&nbsp;</span>
@@ -574,33 +635,43 @@ templ TeacherPortal(data ui.TeacherPortalPage) {
 
 				<form method="post" action="/teacher/homeroom/attitude" class="form-stack">
 					<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
-					<input type="hidden" name="student_id" value={ data.ActiveStudent.ID }/>
-					<h4>Input Nilai Sikap 5 Guru Mapel untuk: { data.ActiveStudent.FullName } (Skor Saat Ini: { strconv.Itoa(data.ActiveStudent.AttitudeScore) })</h4>
+					<div class="field">
+						<label class="field-label">Siswa</label>
+						<select class="input" name="student_id" required>
+							if len(data.Attendances) == 0 {
+								<option value="">Pilih kelas dulu di tab Kelas &amp; Presensi</option>
+							}
+							for _, a := range data.Attendances {
+								<option value={ a.StudentID }>{ a.StudentName } — { a.NISN }</option>
+							}
+						</select>
+					</div>
+					<h4>Input Nilai Sikap 5 Guru Mapel</h4>
 					<div class="form-row">
 						<label class="field">
-							<span class="field-label">Guru Produktif TKJ</span>
-							<input class="input input-mono" type="number" name="s1" value="94" min="0" max="100" required/>
+							<span class="field-label">Guru Mapel 1</span>
+							<input class="input input-mono" type="number" name="s1" placeholder="0-100" min="0" max="100" required/>
 						</label>
 						<label class="field">
-							<span class="field-label">Guru Matematika</span>
-							<input class="input input-mono" type="number" name="s2" value="92" min="0" max="100" required/>
+							<span class="field-label">Guru Mapel 2</span>
+							<input class="input input-mono" type="number" name="s2" placeholder="0-100" min="0" max="100" required/>
 						</label>
 						<label class="field">
-							<span class="field-label">Guru Bahasa Inggris</span>
-							<input class="input input-mono" type="number" name="s3" value="93" min="0" max="100" required/>
+							<span class="field-label">Guru Mapel 3</span>
+							<input class="input input-mono" type="number" name="s3" placeholder="0-100" min="0" max="100" required/>
 						</label>
 						<label class="field">
-							<span class="field-label">Guru Kewirausahaan</span>
-							<input class="input input-mono" type="number" name="s4" value="95" min="0" max="100" required/>
+							<span class="field-label">Guru Mapel 4</span>
+							<input class="input input-mono" type="number" name="s4" placeholder="0-100" min="0" max="100" required/>
 						</label>
 						<label class="field">
-							<span class="field-label">Guru Mapel Lain (Uji Outlier)</span>
-							<input class="input input-mono" type="number" name="s5" value="45" min="0" max="100" required/>
+							<span class="field-label">Guru Mapel 5</span>
+							<input class="input input-mono" type="number" name="s5" placeholder="0-100" min="0" max="100" required/>
 						</label>
 					</div>
 					<label class="field">
 						<span class="field-label">Catatan Apresiasi Wali Kelas di Rapor &amp; Portal Orang Tua</span>
-						<input class="input" type="text" name="homeroom_note" value={ data.ActiveStudent.HomeroomNote } required/>
+						<input class="input" type="text" name="homeroom_note" placeholder="Catatan apresiasi untuk rapor..." required/>
 					</label>
 					<button type="submit" class="button button-primary">Hitung Filter Konsensus MAD &amp; Simpan ke Rapor</button>
 				</form>

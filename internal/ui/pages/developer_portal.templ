@@ -62,9 +62,23 @@ templ DeveloperPortal(data ui.DeveloperPortalPage) {
 					</a>
 				</div>
 
+				<form method="get" action="/developer/dashboard" class="leader-actions" role="search" aria-label="Filter laporan bug">
+					<select class="input" name="status" aria-label="Filter status bug">
+						<option value="" selected?={ data.BugStatusFilter == "" }>Semua status</option>
+						<option value="OPEN" selected?={ data.BugStatusFilter == "OPEN" }>Open</option>
+						<option value="INVESTIGATING" selected?={ data.BugStatusFilter == "INVESTIGATING" }>Investigating</option>
+						<option value="FIXED" selected?={ data.BugStatusFilter == "FIXED" }>Fixed</option>
+						<option value="RESOLVED" selected?={ data.BugStatusFilter == "RESOLVED" }>Resolved / Closed</option>
+					</select>
+					<button type="submit" class="button button-secondary button-small">Terapkan Filter</button>
+					if data.BugStatusFilter != "" {
+						<a class="button button-secondary button-small" href="/developer/dashboard">Reset</a>
+					}
+				</form>
+
 				if len(data.BugReports) == 0 {
 					<div class="note-card" style="text-align:center; padding:32px 16px;">
-						<p class="muted">Belum ada laporan bug yang dilaporkan ke sistem. Semua modul beroperasi normal.</p>
+						<p class="muted">Belum ada laporan bug yang cocok dengan filter ini.</p>
 					</div>
 				} else {
 					<div class="table-wrap" tabindex="0" role="region" aria-label="Tabel data">

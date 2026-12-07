@@ -687,6 +687,7 @@ templ AdminTuPortal(data ui.AdminTuPortalPage) {
 											}
 										</td>
 										<td>
+											<a class="text-link" href={ templ.SafeURL("/admin/rapor/" + s.ID) }>Lihat Rapor 360°</a>
 											<details class="row-actions">
 												<summary>Ubah</summary>
 												<form method="post" action="/admin/student/update" class="form-stack">
@@ -938,6 +939,8 @@ templ AdminTuPortal(data ui.AdminTuPortalPage) {
 								<option value="treasurer">Bendahara</option>
 								<option value="discipline">Kesiswaan / BK</option>
 								<option value="piket">Guru Piket</option>
+								<option value="headmaster">Kepala Sekolah</option>
+								<option value="developer">Developer</option>
 							</select>
 						</label>
 						<label class="field">
@@ -1128,13 +1131,13 @@ templ AdminTuPortal(data ui.AdminTuPortalPage) {
 								<div class="field-head">
 									<label class="field-label">Latitude</label>
 								</div>
-								<input class="input input-mono" type="text" name="lat" value="-6.9147" required/>
+								<input class="input input-mono" type="text" name="lat" placeholder="mis. -6.9147" required/>
 							</div>
 							<div class="field">
 								<div class="field-head">
 									<label class="field-label">Longitude</label>
 								</div>
-								<input class="input input-mono" type="text" name="lng" value="107.6098" required/>
+								<input class="input input-mono" type="text" name="lng" placeholder="mis. 107.6098" required/>
 							</div>
 							<div class="field">
 								<div class="field-head">

@@ -542,16 +542,22 @@ func (s *Server) buildStudentDashboard(ctx context.Context, doc map[string]any, 
 // buildStudentProgress collects the numbers that already exist in the state
 // document so the student home page can show one honest snapshot instead of
 // making the student open four different tabs to piece it together.
+func raporWeightsView(weights state.RaporWeights) ui.RaporWeightsView {
+	return ui.RaporWeightsView{CBT: weights.CBT, Quiz: weights.Quiz, Attitude: weights.Attitude, Attendance: weights.Attendance}
+}
+
 func (s *Server) buildStudentProgress(doc map[string]any, student ui.StudentView, invoice ui.InvoiceView, hasInvoice bool) ui.StudentProgressView {
 	stdMap := findStudentMap(doc, student.ID)
 	attendance := intVal(stdMap, "attendanceConductScore")
+	weights := state.RaporWeightsForYear(doc, strVal(doc, "academicYear"))
 	progress := ui.StudentProgressView{
 		QuizAverage:   student.DailyQuizAvg,
 		AttitudeScore: student.AttitudeScore,
 		Attendance:    attendance,
-		TotalExams:    4,
+		TotalExams:    len(asMapSlice(doc["examSchedules"])),
 		PendingTasks:  0,
-		HolisticScore: fmt.Sprintf("%.1f", state.CalculateHolisticScore(float64(intVal(stdMap, "cbtScore")), float64(student.DailyQuizAvg), float64(student.AttitudeScore), float64(attendance))),
+		HolisticScore: fmt.Sprintf("%.1f", state.CalculateHolisticScoreWeighted(float64(intVal(stdMap, "cbtScore")), float64(student.DailyQuizAvg), float64(student.AttitudeScore), float64(attendance), weights)),
+		Weights:       raporWeightsView(weights),
 	}
 	if hasInvoice {
 		progress.SppRemaining = invoice.Remaining
@@ -653,11 +659,13 @@ func (s *Server) buildStudentPortal(ctx context.Context, doc map[string]any, she
 	stdMap := findStudentMap(doc, dash.Student.ID)
 	cbtScore := intVal(stdMap, "cbtScore")
 	attScore := intVal(stdMap, "attendanceConductScore")
-	holistic := state.CalculateHolisticScore(
+	weights := state.RaporWeightsForYear(doc, strVal(doc, "academicYear"))
+	holistic := state.CalculateHolisticScoreWeighted(
 		float64(cbtScore),
 		float64(dash.Student.DailyQuizAvg),
 		float64(dash.Student.AttitudeScore),
 		float64(attScore),
+		weights,
 	)
 
 	jMap, _ := doc["classJournal"].(map[string]any)
@@ -767,6 +775,7 @@ func (s *Server) buildStudentPortal(ctx context.Context, doc map[string]any, she
 	schedules := buildExamSchedules(doc, submittedScores)
 
 	activeExamID := ""
+	activeExamDuration := 0
 	activeSubjectName := ""
 	activeSubjectTeacher := ""
 	activeSubjectRoom := ""
@@ -779,6 +788,7 @@ func (s *Server) buildStudentPortal(ctx context.Context, doc map[string]any, she
 		} else if sc.Status == "READY" && !hasReadyExam {
 			hasReadyExam = true
 			activeExamID = sc.ID
+			activeExamDuration = sc.DurationMin
 			activeSubjectName = sc.SubjectName
 			activeSubjectTeacher = sc.TeacherName
 			activeSubjectRoom = sc.Room
@@ -786,6 +796,9 @@ func (s *Server) buildStudentPortal(ctx context.Context, doc map[string]any, she
 		}
 	}
 
+	if activeExamDuration <= 0 {
+		activeExamDuration = 90
+	}
 	examSubmitted := len(schedules) > 0 && !hasReadyExam && completedExamsCount == len(schedules)
 	if hasReadyExam && proctor.Status == "SUBMITTED" {
 		proctor.Status = "ACTIVE"
@@ -969,6 +982,7 @@ func (s *Server) buildStudentPortal(ctx context.Context, doc map[string]any, she
 		JoinCode:               state.ExamJoinCode(dash.Student.ID),
 		StudentNames:           studentNames(doc),
 		Tab:                    tab,
+		RaporWeights:           raporWeightsView(weights),
 		Student:                dash.Student,
 		CbtScore:               cbtScore,
 		AttendanceConductScore: attScore,
@@ -987,6 +1001,7 @@ func (s *Server) buildStudentPortal(ctx context.Context, doc map[string]any, she
 		ExamQuestions:          examQs,
 		ExamSchedules:          schedules,
 		ActiveExamID:           activeExamID,
+		ActiveExamDuration:     activeExamDuration,
 		ActiveSubjectName:      activeSubjectName,
 		ActiveSubjectTeacher:   activeSubjectTeacher,
 		ActiveSubjectRoom:      activeSubjectRoom,
@@ -1070,6 +1085,7 @@ func (s *Server) buildParentPortal(ctx context.Context, doc map[string]any, shel
 	return ui.ParentPortalPage{
 		Shell:                  shell,
 		Tab:                    tab,
+		RaporWeights:           sp.RaporWeights,
 		Student:                sp.Student,
 		CbtScore:               sp.CbtScore,
 		AttendanceConductScore: sp.AttendanceConductScore,
@@ -1669,6 +1685,14 @@ func (s *Server) buildPiketPortal(ctx context.Context, shell ui.RoleShell) ui.Pi
 	// empty class, not just a time-based guess.
 	doc, _ := s.loadOrSeedState(ctx)
 	journal, _ := doc["classJournal"].(map[string]any)
+	// A teacher's 1-click absence signal writes to piketClassrooms. Read it back
+	// so the radar actually shows the emergency instead of dropping the signal.
+	alertByClass := map[string]map[string]any{}
+	for _, item := range asMapSlice(doc["piketClassrooms"]) {
+		if strVal(item, "status") == "RED_EMPTY" {
+			alertByClass[strings.ToLower(strVal(item, "name"))] = item
+		}
+	}
 	clsList := make([]ui.PiketClassroomView, 0, len(todaySchedules))
 	for _, schedule := range todaySchedules {
 		status, class, note := piketClassStatus(schedule.StartTime, schedule.EndTime, now)
@@ -1683,6 +1707,10 @@ func (s *Server) buildPiketPortal(ctx context.Context, shell ui.RoleShell) ui.Pi
 			} else {
 				status, class, note = "POTENSI KOSONG", "badge-danger", "Slot berlangsung tanpa jurnal kelas."
 			}
+		}
+		if alert, ok := alertByClass[strings.ToLower(schedule.ClassName)]; ok {
+			status, class = "RED_EMPTY", "badge-danger"
+			note = strVal(alert, "note")
 		}
 		if substitute, ok := assignmentBySchedule[schedule.ID]; ok {
 			status, class, note = "DIGANTIKAN", "badge-success", "Guru pengganti: "+substitute
@@ -1702,7 +1730,7 @@ func (s *Server) buildPiketPortal(ctx context.Context, shell ui.RoleShell) ui.Pi
 			for _, row := range rows {
 				gateLogs = append(gateLogs, ui.GateLogView{
 					ID: row.ID, NISN: row.NISN, StudentName: row.StudentName, LogType: row.LogType,
-					Reason: row.Reason, RecordedAt: row.RecordedAt,
+					Reason: row.Reason, PassCode: row.PassCode, RecordedAt: row.RecordedAt,
 				})
 			}
 		}
@@ -2002,18 +2030,18 @@ func (s *Server) buildAdminTuPortal(ctx context.Context, user *model.User, doc m
 			CBT: raporWeights.CBT, Quiz: raporWeights.Quiz,
 			Attitude: raporWeights.Attitude, Attendance: raporWeights.Attendance,
 		},
-		PklPlacements:   placements,
-		BkkJobs:         jobs,
-		BkkApps:         apps,
-		Accounts:        accounts,
-		AcademicYears:   academicYears,
-		Classrooms:      classrooms,
-		Schedules:       schedules,
-		RolloverRows:    rolloverRows,
-		RolloverYears:   rolloverYears,
-		RolloverReady:   rolloverReady,
-		Onboarding:      onboarding,
-		OnboardingDone:  onboardingDone,
+		PklPlacements:  placements,
+		BkkJobs:        jobs,
+		BkkApps:        apps,
+		Accounts:       accounts,
+		AcademicYears:  academicYears,
+		Classrooms:     classrooms,
+		Schedules:      schedules,
+		RolloverRows:   rolloverRows,
+		RolloverYears:  rolloverYears,
+		RolloverReady:  rolloverReady,
+		Onboarding:     onboarding,
+		OnboardingDone: onboardingDone,
 	}
 }
 
@@ -2411,7 +2439,8 @@ func parseReversalReq(rm map[string]any) ui.ReversalRequestView {
 	}
 }
 
-func (s *Server) buildDeveloperDashboard(ctx context.Context, doc map[string]any, shell ui.RoleShell, tab string) ui.DeveloperPortalPage {
+func (s *Server) buildDeveloperDashboard(ctx context.Context, doc map[string]any, shell ui.RoleShell, tab, statusFilter string) ui.DeveloperPortalPage {
+	statusFilter = strings.ToUpper(strings.TrimSpace(statusFilter))
 	bugs := make([]ui.BugReportView, 0)
 	total := 0
 	open := 0
@@ -2435,6 +2464,9 @@ func (s *Server) buildDeveloperDashboard(ctx context.Context, doc map[string]any
 			investigating++
 		case "FIXED", "RESOLVED", "CLOSED":
 			resolved++
+		}
+		if statusFilter != "" && status != statusFilter && !(statusFilter == "RESOLVED" && (status == "FIXED" || status == "CLOSED")) {
+			continue
 		}
 
 		sevClass := "badge-neutral"
@@ -2520,6 +2552,7 @@ func (s *Server) buildDeveloperDashboard(ctx context.Context, doc map[string]any
 	page := ui.DeveloperPortalPage{
 		Shell:             shell,
 		Tab:               tab,
+		BugStatusFilter:   statusFilter,
 		TotalBugs:         total,
 		OpenBugs:          open,
 		InvestigatingBugs: investigating,

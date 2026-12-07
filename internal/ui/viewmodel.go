@@ -63,6 +63,7 @@ type StudentProgressView struct {
 	SppRemaining   int
 	PendingTasks   int
 	PklJournals    int
+	Weights        RaporWeightsView
 }
 
 type QuizQuestionView struct {
@@ -260,6 +261,7 @@ func NavFor(role string) []NavItem {
 			{ID: "exam-kiosk", Label: "Ujian CBT", ShortLabel: "Ujian", Icon: "monitor", Href: "/student/exam-kiosk"},
 			{ID: "documents", Label: "Berkas & Tugas", ShortLabel: "Berkas", Icon: "file-text", Href: "/student/documents"},
 			{ID: "academic", Label: "Rapor, PKL & Karir", ShortLabel: "Rapor & PKL", Badge: "Prestasi", Icon: "award", Href: "/student/academic"},
+			{ID: "inbox", Label: "Kotak Masuk", ShortLabel: "Inbox", Icon: "mail", Href: "/inbox"},
 		}
 	case "parent":
 		return []NavItem{
@@ -275,6 +277,7 @@ func NavFor(role string) []NavItem {
 			{ID: "billing", Label: "Loket SPP", ShortLabel: "Loket SPP", Badge: "Kwitansi", Icon: "receipt", Href: "/treasurer/billing"},
 			{ID: "exam-clearance", Label: "Izin Ujian", ShortLabel: "Izin Ujian", Badge: "Dispensasi", Icon: "shield-alert", Href: "/treasurer/exam-clearance"},
 			{ID: "reports", Label: "Buku Kas", ShortLabel: "Buku Kas", Badge: "Pembukuan", Icon: "file-text", Href: "/treasurer/reports"},
+			{ID: "inbox", Label: "Kotak Masuk", ShortLabel: "Inbox", Icon: "mail", Href: "/inbox"},
 		}
 	case "teacher":
 		return []NavItem{
@@ -283,15 +286,18 @@ func NavFor(role string) []NavItem {
 			{ID: "exam-control", Label: "Pengawasan Ujian", ShortLabel: "Pengawasan", Badge: "Langsung", Icon: "monitor", Href: "/teacher/exam-control"},
 			{ID: "question-bank", Label: "Bank Soal", ShortLabel: "Bank Soal", Icon: "help", Href: "/teacher/question-bank"},
 			{ID: "homeroom-pkl", Label: "Wali Kelas & PKL", ShortLabel: "Wali & PKL", Badge: "Pantau", Icon: "users", Href: "/teacher/homeroom-pkl"},
+			{ID: "inbox", Label: "Kotak Masuk", ShortLabel: "Inbox", Icon: "mail", Href: "/inbox"},
 		}
 	case "discipline":
 		return []NavItem{
 			{ID: "violations", Label: "Tata Tertib & BK", ShortLabel: "Tata Tertib", Badge: "Konseling", Icon: "alert", Href: "/discipline/violations"},
 			{ID: "transformation-index", Label: "Perkembangan Sikap", ShortLabel: "Perkembangan", Badge: "Evaluasi", Icon: "flame", Href: "/discipline/transformation-index"},
+			{ID: "inbox", Label: "Kotak Masuk", ShortLabel: "Inbox", Icon: "mail", Href: "/inbox"},
 		}
 	case "piket":
 		return []NavItem{
 			{ID: "dashboard", Label: "Pemantauan Kelas Harian", ShortLabel: "Piket Harian", Badge: "Piket", Icon: "radio", Href: "/piket/dashboard"},
+			{ID: "inbox", Label: "Kotak Masuk", ShortLabel: "Inbox", Icon: "mail", Href: "/inbox"},
 		}
 	case "admin_tu":
 		return []NavItem{
@@ -299,17 +305,20 @@ func NavFor(role string) []NavItem {
 			{ID: "dapodik-erapor", Label: "Surat & e-Rapor", ShortLabel: "e-Rapor", Badge: "Resmi", Icon: "file-text", Href: "/admin/dapodik-erapor"},
 			{ID: "pkl-bkk", Label: "PKL & BKK", ShortLabel: "PKL & BKK", Icon: "briefcase", Href: "/admin/pkl-bkk"},
 			{ID: "audit", Label: "Audit", ShortLabel: "Audit", Icon: "shield-alert", Href: "/audit"},
+			{ID: "inbox", Label: "Kotak Masuk", ShortLabel: "Inbox", Icon: "mail", Href: "/inbox"},
 		}
 	case "headmaster":
 		return []NavItem{
 			{ID: "executive", Label: "Pusat Kendali", ShortLabel: "Pusat Kendali", Badge: "Utama", Icon: "graduation", Href: "/headmaster/executive"},
 			{ID: "audit", Label: "Audit", ShortLabel: "Audit", Icon: "shield-alert", Href: "/audit"},
+			{ID: "inbox", Label: "Kotak Masuk", ShortLabel: "Inbox", Icon: "mail", Href: "/inbox"},
 		}
 	case "developer":
 		return []NavItem{
 			{ID: "dashboard", Label: "Laporan Bug", ShortLabel: "Bug", Badge: "Aktif", Icon: "bug", Href: "/developer/dashboard"},
 			{ID: "resets", Label: "Audit Reset Ujian", ShortLabel: "Audit Ujian", Icon: "rotate-ccw", Href: "/developer/resets"},
 			{ID: "system", Label: "Status Sistem", ShortLabel: "Sistem", Icon: "sliders", Href: "/developer/system"},
+			{ID: "inbox", Label: "Kotak Masuk", ShortLabel: "Inbox", Icon: "mail", Href: "/inbox"},
 		}
 	default:
 		return nil

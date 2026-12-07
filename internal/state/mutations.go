@@ -1049,6 +1049,29 @@ func ScheduleConsultation(doc map[string]any, consultID string) {
 	}
 }
 
+// AddCounselingSession opens a new monitored counseling case for BK. The
+// student is chosen from the roster by name; no score or status is invented.
+func AddCounselingSession(doc map[string]any, studentName, counselorName, issueSummary, startDate, endDate, notes string, now time.Time) (string, error) {
+	studentName = strings.TrimSpace(studentName)
+	issueSummary = strings.TrimSpace(issueSummary)
+	counselorName = strings.TrimSpace(counselorName)
+	startDate = strings.TrimSpace(startDate)
+	endDate = strings.TrimSpace(endDate)
+	if studentName == "" || issueSummary == "" || counselorName == "" || startDate == "" || endDate == "" {
+		return "", fmt.Errorf("%w: siswa, konselor, ringkasan masalah, dan periode wajib diisi", ErrInvalid)
+	}
+	if endDate < startDate {
+		return "", fmt.Errorf("%w: tanggal selesai tidak boleh sebelum tanggal mulai", ErrInvalid)
+	}
+	id := "cs-" + now.UTC().Format("20060102150405")
+	doc["counselingSessions"] = append(asList(doc["counselingSessions"]), map[string]any{
+		"id": id, "studentName": studentName, "counselorName": counselorName,
+		"issueSummary": issueSummary, "startMonitoringDate": startDate, "endMonitoringDate": endDate,
+		"recoveryStatus": "MONITORING", "dailyCheckinsCompleted": 0, "notes": strings.TrimSpace(notes),
+	})
+	return id, nil
+}
+
 // UpdateCounselingSession updates a student's counseling recovery status.
 func UpdateCounselingSession(doc map[string]any, sessionID, status, notes string) {
 	for _, item := range asList(doc["counselingSessions"]) {

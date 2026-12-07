@@ -159,12 +159,13 @@ templ PiketPortal(data ui.PiketPortalPage) {
 							<th>NISN</th>
 							<th>Nama Siswa</th>
 							<th>Jenis Log</th>
+							<th>Kode Pass</th>
 							<th>Keterangan</th>
 						</tr>
 					</thead>
 					<tbody>
 						if len(data.GateLogs) == 0 {
-							<tr><td colspan="5" class="muted">Belum ada log gerbang.</td></tr>
+							<tr><td colspan="6" class="muted">Belum ada log gerbang.</td></tr>
 						}
 						for _, g := range data.GateLogs {
 							<tr>
@@ -172,6 +173,13 @@ templ PiketPortal(data ui.PiketPortalPage) {
 								<td class="mono">{ g.NISN }</td>
 								<td><strong>{ g.StudentName }</strong></td>
 								<td><span class="badge badge-warning">{ g.LogType }</span></td>
+								<td class="mono">
+									if g.PassCode != "" {
+										<span class="badge badge-teal">{ g.PassCode }</span>
+									} else {
+										<span class="muted">-</span>
+									}
+								</td>
 								<td>{ g.Reason }</td>
 							</tr>
 						}

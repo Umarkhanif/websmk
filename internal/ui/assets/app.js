@@ -971,7 +971,7 @@
           setTimeout(function () {
             if (hintEl) {
               hintEl.classList.remove("text-danger");
-              hintEl.textContent = "Selesaikan seluruh ujian (4 mapel) untuk membuka nilai.";
+              hintEl.textContent = "Selesaikan seluruh ujian untuk membuka nilai.";
             }
           }, 3000);
         }

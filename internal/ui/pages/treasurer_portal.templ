@@ -212,11 +212,22 @@ templ TreasurerPortal(data ui.TreasurerPortalPage) {
 				<form method="post" action="/treasurer/cash-payment" class="form-stack">
 					<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
 					<div class="form-row">
-						<div class="field">
+						<div class="field" x-data="{
+							q: '',
+							invoices: [],
+							init() { this.invoices = Array.from(this.$refs.source.options).map(function (o) { return { v: o.value, t: o.textContent.trim() }; }); },
+							visible() { return this.invoices.filter((o) => o.t.toLowerCase().includes(this.q.toLowerCase())); }
+						}">
 							<div class="field-head">
 								<label class="field-label">Tagihan Siswa</label>
 							</div>
+							<input class="input" type="search" x-model="q" placeholder="Cari nama atau nomor tagihan..." aria-label="Cari tagihan"/>
 							<select class="input" name="invoice_id">
+								<template x-for="o in visible()" :key="o.v">
+									<option :value="o.v" x-text="o.t"></option>
+								</template>
+							</select>
+							<select x-ref="source" hidden aria-hidden="true">
 								for _, inv := range data.Invoices {
 									<option value={ inv.ID }>{ inv.Number } — Sisa { ui.FormatRupiah(inv.Remaining) } ({ inv.StatusLabel })</option>
 								}

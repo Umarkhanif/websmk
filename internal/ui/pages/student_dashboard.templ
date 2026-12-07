@@ -53,8 +53,8 @@ templ StudentDashboardPage(data ui.StudentDashboard) {
 				<p class="stat-value mono">{ data.Attendance.Time }</p>
 				<p class="stat-note">{ data.Attendance.Source }</p>
 				<div class="info-strip">
-					<span class="info-strip-label">Notifikasi Ortu</span>
-					<span>Terkirim otomatis ke WhatsApp { data.Student.ParentName }.</span>
+					<span class="info-strip-label">Portal Orang Tua</span>
+					<span>Presensi dan nilai dipantau wali lewat portal orang tua, bukan pesan otomatis.</span>
 				</div>
 				<div class="stat-card-foot">
 					<span>Poin Sikap</span>
@@ -160,7 +160,7 @@ templ StudentProgressBoard(data ui.StudentDashboard) {
 				<strong class="mono">{ data.Progress.HolisticScore }</strong>
 				<span>/100 skor holistik</span>
 			</p>
-			<p class="progress-note">Gabungan nilai CBT, kuis, sikap, dan presensi. Bukan nilai rapor resmi — rapor resmi tetap dari wali kelas.</p>
+			<p class="progress-note">Gabungan CBT { strconv.Itoa(data.Progress.Weights.CBT) }%, kuis { strconv.Itoa(data.Progress.Weights.Quiz) }%, sikap { strconv.Itoa(data.Progress.Weights.Attitude) }%, presensi { strconv.Itoa(data.Progress.Weights.Attendance) }%. Bukan nilai rapor resmi — rapor resmi tetap dari wali kelas.</p>
 		</div>
 
 		<div class="progress-meters">

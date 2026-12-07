@@ -328,6 +328,7 @@ type GateLogView struct {
 	StudentName string
 	LogType     string
 	Reason      string
+	PassCode    string
 	RecordedAt  string
 }
 
@@ -398,6 +399,7 @@ type PublicVerifyPage struct {
 type StudentPortalPage struct {
 	Shell                  RoleShell
 	Tab                    string
+	RaporWeights           RaporWeightsView
 	Student                StudentView
 	CbtScore               int
 	AttendanceConductScore int
@@ -421,6 +423,7 @@ type StudentPortalPage struct {
 	ExamQuestions          []ExamQuestionView
 	ExamSchedules          []ExamScheduleView
 	ActiveExamID           string
+	ActiveExamDuration     int
 	ActiveSubjectName      string
 	ActiveSubjectTeacher   string
 	ActiveSubjectRoom      string
@@ -457,6 +460,7 @@ type ParentLeaveView struct {
 type ParentPortalPage struct {
 	Shell                  RoleShell
 	Tab                    string
+	RaporWeights           RaporWeightsView
 	Student                StudentView
 	CbtScore               int
 	AttendanceConductScore int
@@ -546,9 +550,9 @@ type ClassOptionView struct {
 
 // NilaiRowView is one reproducible score component shown to a student.
 type NilaiRowView struct {
-	Kind    string
-	Score   int
-	Date    string
+	Kind  string
+	Score int
+	Date  string
 }
 
 // RaporWeightsView is the editable 360° weighting on the admin e-Rapor tab.
@@ -823,6 +827,7 @@ type ExamResetLogView struct {
 type DeveloperPortalPage struct {
 	Shell             RoleShell
 	Tab               string
+	BugStatusFilter   string
 	TotalBugs         int
 	OpenBugs          int
 	InvestigatingBugs int

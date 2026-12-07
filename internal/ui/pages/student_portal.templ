@@ -512,7 +512,7 @@ templ StudentPortal(data ui.StudentPortalPage) {
 						</div>
 						<div class="cbt-timer-box">
 							@components.Icon("clock", "icon")
-							<span class="quiz-timer mono" data-cbt-timer data-seconds="5400">90:00</span>
+							<span class="quiz-timer mono" data-cbt-timer data-seconds={ strconv.Itoa(data.ActiveExamDuration * 60) }>{ fmt.Sprintf("%d:00", data.ActiveExamDuration) }</span>
 						</div>
 						<div class="cbt-navbar-actions">
 							<button type="button" class="button button-gold button-small cbt-questions-btn" data-cbt-toggle-questions title="Buka Daftar Nomor Soal">
@@ -840,7 +840,7 @@ templ StudentPortal(data ui.StudentPortalPage) {
 							if data.AllExamsGraded {
 								Ketuk lingkaran untuk melihat aura &amp; nilai rata-rata.
 							} else {
-								Selesaikan seluruh ujian (4 mapel) untuk membuka nilai.
+								Selesaikan seluruh ujian untuk membuka nilai.
 							}
 						</p>
 						<div class="cbt-tier-pill" data-cbt-tier-pill hidden>
@@ -900,19 +900,19 @@ templ StudentPortal(data ui.StudentPortalPage) {
 
 					<div class="grid-2">
 						<div class="info-strip">
-							<span class="info-strip-label">Ujian CBT (35%)</span>
+							<span class="info-strip-label">Ujian CBT ({ strconv.Itoa(data.RaporWeights.CBT) }%)</span>
 							<strong class="mono">{ strconv.Itoa(data.CbtScore) } / 100</strong>
 						</div>
 						<div class="info-strip">
-							<span class="info-strip-label">Kuis Harian (25%)</span>
+							<span class="info-strip-label">Kuis Harian ({ strconv.Itoa(data.RaporWeights.Quiz) }%)</span>
 							<strong class="mono">{ strconv.Itoa(data.Student.DailyQuizAvg) } / 100</strong>
 						</div>
 						<div class="info-strip">
-							<span class="info-strip-label">Sikap &amp; Etika (25%)</span>
+							<span class="info-strip-label">Sikap &amp; Etika ({ strconv.Itoa(data.RaporWeights.Attitude) }%)</span>
 							<strong class="mono">{ strconv.Itoa(data.Student.AttitudeScore) } / 100</strong>
 						</div>
 						<div class="info-strip">
-							<span class="info-strip-label">Presensi (15%)</span>
+							<span class="info-strip-label">Presensi ({ strconv.Itoa(data.RaporWeights.Attendance) }%)</span>
 							<strong class="mono">{ strconv.Itoa(data.AttendanceConductScore) } / 100</strong>
 						</div>
 					</div>
@@ -1007,6 +1007,39 @@ templ StudentPortal(data ui.StudentPortalPage) {
 						</tbody>
 					</table>
 				</div>
+
+				if len(data.PklLogs) > 0 {
+					<h4>Riwayat Presensi GPS PKL ({ strconv.Itoa(len(data.PklLogs)) })</h4>
+					<div class="table-wrap" tabindex="0" role="region" aria-label="Riwayat presensi PKL">
+						<table class="data-table">
+							<thead>
+								<tr><th>Waktu</th><th>Jarak dari Titik Mitra</th><th>Status Geofence</th><th>Bukti EXIF</th></tr>
+							</thead>
+							<tbody>
+								for _, log := range data.PklLogs {
+									<tr>
+										<td class="mono">{ log.Timestamp }</td>
+										<td class="mono">{ strconv.Itoa(log.DistanceMeters) } m</td>
+										<td>
+											if log.GeofenceStatus == "VALID" {
+												<span class="badge badge-success">{ log.GeofenceStatus }</span>
+											} else {
+												<span class="badge badge-warning">{ log.GeofenceStatus }</span>
+											}
+										</td>
+										<td>
+											if log.ExifVerified {
+												<span class="badge badge-success">Terverifikasi</span>
+											} else {
+												<span class="badge badge-neutral">Tidak ada</span>
+											}
+										</td>
+									</tr>
+								}
+							</tbody>
+						</table>
+					</div>
+				}
 			</section>
 
 			<div class="grid-2">

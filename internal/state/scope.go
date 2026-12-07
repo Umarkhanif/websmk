@@ -120,6 +120,13 @@ func ScopedView(doc map[string]any, access Access) map[string]any {
 
 	out["invoices"] = filterOwned(doc, "invoices", access.StudentID)
 	out["studentExpenses"] = filterOwned(doc, "studentExpenses", access.StudentID)
+	// The report weights and academic year are school-wide policy, not personal
+	// data. Both roles need them so the 360° score matches the official rapor.
+	for _, key := range []string{"academicYear", "raporWeights"} {
+		if value, ok := doc[key]; ok {
+			out[key] = value
+		}
+	}
 
 	if access.Role == "parent" {
 		// ParentView only needs the child's profile, billing, expenses,

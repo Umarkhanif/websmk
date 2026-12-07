@@ -48,12 +48,12 @@ func Inbox(data ui.InboxPage) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, " pesan</span></div><p class=\"muted\">Notifikasi terkirim ke nomor WhatsApp yang terhubung dengan akun wali.</p>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, " pesan</span></div><p class=\"muted\">Notifikasi terkirim ke nomor WhatsApp yang terhubung dengan akun Anda.</p>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(data.Entries) == 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<div class=\"info-strip\"><p class=\"muted\">Belum ada notifikasi. Nomor WhatsApp wali belum terhubung atau belum ada pesan terkirim.</p></div>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<div class=\"info-strip\"><p class=\"muted\">Belum ada notifikasi. Nomor WhatsApp akun ini belum terhubung atau belum ada pesan terkirim.</p></div>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

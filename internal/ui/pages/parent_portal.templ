@@ -108,11 +108,14 @@ templ ParentPortal(data ui.ParentPortalPage) {
 			</div>
 
 			<section class="card form-stack">
-				<span class="eyebrow">Saran Obrolan Keluarga</span>
-				<h3>Topik Obrolan Malam Ini</h3>
-				<div class="info-strip">
-					<strong>Saran Diskusi:</strong>
-					<span>“Bagaimana praktik bengkel hari ini, Nak? Sekolah mengapresiasi kedisiplinan dan keaktifanmu minggu ini.”</span>
+				<span class="eyebrow">Rapor Holistik 360°</span>
+				<h3>Komposisi Nilai Tahun Ini</h3>
+				<p class="muted">Bobot ditetapkan sekolah untuk tahun ajaran berjalan.</p>
+				<div class="grid-4">
+					<div class="info-strip"><span class="info-strip-label">Ujian CBT</span><strong class="mono">{ strconv.Itoa(data.RaporWeights.CBT) }%</strong></div>
+					<div class="info-strip"><span class="info-strip-label">Kuis Harian</span><strong class="mono">{ strconv.Itoa(data.RaporWeights.Quiz) }%</strong></div>
+					<div class="info-strip"><span class="info-strip-label">Sikap &amp; Etika</span><strong class="mono">{ strconv.Itoa(data.RaporWeights.Attitude) }%</strong></div>
+					<div class="info-strip"><span class="info-strip-label">Presensi</span><strong class="mono">{ strconv.Itoa(data.RaporWeights.Attendance) }%</strong></div>
 				</div>
 			</section>
 		} else if data.Tab == "roadmap" {
@@ -196,23 +199,8 @@ templ ParentPortal(data ui.ParentPortalPage) {
 				<span class="eyebrow">Konsultasi Karir (BMW)</span>
 				<h2>Jalur Karir Ananda ({ data.Student.FullName })</h2>
 				<p class="muted">Pilihan minat saat ini: <strong>{ data.Student.BMWChoice }</strong></p>
-
-				<div class="dashboard-grid">
-					<div class="info-strip">
-						<span class="badge badge-teal">Bekerja (DUDI)</span>
-						<h4>Network Specialist</h4>
-						<p class="muted">Mitra BKK: PT Telkom Akses &amp; PT Biznet Gio.</p>
-					</div>
-					<div class="info-strip">
-						<span class="badge badge-gold">Kuliah Vokasi</span>
-						<h4>D4 Teknik Telekomunikasi</h4>
-						<p class="muted">Peluang beasiswa vokasi via Rapor 360°.</p>
-					</div>
-					<div class="info-strip">
-						<span class="badge badge-success">Wirausaha</span>
-						<h4>Teknisi &amp; Jasa Jaringan</h4>
-						<p class="muted">Pendampingan unit produksi dan modal alat.</p>
-					</div>
+				<div class="info-strip">
+					<p class="muted">Rekomendasi jalur kerja, kuliah, atau wirausaha disusun bersama Guru BK berdasarkan minat anak dan data sekolah. Ajukan konsultasi di bawah untuk membahasnya.</p>
 				</div>
 
 				<form method="post" action="/parent/consultation" class="form-stack">
