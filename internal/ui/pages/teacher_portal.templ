@@ -349,12 +349,32 @@ templ TeacherPortal(data ui.TeacherPortalPage) {
 				<div class="stat-card-head">
 					<div>
 						<span class="eyebrow">Bank Soal</span>
-						<h2>Bank Soal AIJ ({ strconv.Itoa(len(data.ExamQuestions)) } Soal Aktif)</h2>
+						<h2>Bank Soal ({ strconv.Itoa(len(data.ExamQuestions)) } Soal Aktif)</h2>
 					</div>
 					@components.InfoBubble("Butir soal CBT dengan validasi kunci otomatis di server untuk pilihan ganda.")
 				</div>
 				<form method="post" action="/teacher/question/add" class="form-stack">
 					<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
+					<div class="form-row">
+						<div class="field">
+							<div class="field-head">
+								<label class="field-label">Mata Pelajaran</label>
+								@components.InfoBubble("Soal terikat ke mapel yang Anda ampu, bukan ke mapel contoh.")
+							</div>
+							<select class="input" name="subject_name" required>
+								if len(data.Subjects) == 0 {
+									<option value="">Belum ada jadwal mengajar</option>
+								}
+								for _, subject := range data.Subjects {
+									<option value={ subject }>{ subject }</option>
+								}
+							</select>
+						</div>
+						<div class="field">
+							<label class="field-label">Kompetensi Dasar (KD)</label>
+							<input class="input input-mono" type="text" name="kd_code" placeholder="mis. KD-3.4"/>
+						</div>
+					</div>
 					<div class="form-row">
 						<div class="field">
 							<div class="field-head">
@@ -406,6 +426,7 @@ templ TeacherPortal(data ui.TeacherPortalPage) {
 						<thead>
 							<tr>
 								<th>No</th>
+								<th>Mapel / KD</th>
 								<th>Tipe</th>
 								<th>Pertanyaan</th>
 								<th>Kunci / Rubrik</th>
@@ -416,6 +437,16 @@ templ TeacherPortal(data ui.TeacherPortalPage) {
 							for _, q := range data.ExamQuestions {
 								<tr>
 									<td class="mono">#{ strconv.Itoa(q.QuestionNumber) }</td>
+									<td>
+										if q.SubjectName != "" {
+											<strong>{ q.SubjectName }</strong>
+										} else {
+											<span class="muted">Belum ber-mapel</span>
+										}
+										if q.KdCode != "" {
+											<br/><span class="muted mono">{ q.KdCode }</span>
+										}
+									</td>
 									<td><span class="badge badge-neutral">{ q.QuestionType }</span></td>
 									<td><strong>{ q.QuestionText }</strong></td>
 									<td class="mono">

@@ -172,7 +172,7 @@ func TestQuizServerTimerEnforced(t *testing.T) {
 	doc2 := map[string]any{
 		"students": []any{map[string]any{"id": "std-2", "fullName": "Siti"}},
 		"dailyQuiz": map[string]any{
-			"id": "quiz-1",
+			"id":        "quiz-1",
 			"questions": []any{map[string]any{"id": "q1", "correctKey": "A", "timeLimitSec": 10}},
 		},
 	}
@@ -204,7 +204,7 @@ func TestExamDraftRoundTrip(t *testing.T) {
 
 func TestExamHeartbeatStale(t *testing.T) {
 	doc := map[string]any{
-		"students": []any{map[string]any{"id": "std-1", "fullName": "Budi"}},
+		"students":        []any{map[string]any{"id": "std-1", "fullName": "Budi"}},
 		"proctorStudents": []any{map[string]any{"studentId": "std-1", "status": "IN_PROGRESS"}},
 	}
 	now := time.Date(2026, 12, 6, 8, 0, 0, 0, time.UTC)
@@ -218,5 +218,40 @@ func TestExamHeartbeatStale(t *testing.T) {
 	}
 	if !ExamHeartbeatStale(doc, "std-1", now.Add(60*time.Second), 30*time.Second) {
 		t.Fatalf("old heartbeat must be stale")
+	}
+}
+
+func TestSubmitExamScoresOnlyTheActiveSubject(t *testing.T) {
+	doc := mustDoc(t, `{
+		"students": [{"id": "std-1", "fullName": "Siswa", "cbtScore": 0}],
+		"proctorStudents": [{"id": "ps-1", "studentId": "std-1", "status": "ACTIVE"}],
+		"examQuestions": [
+			{"id": "q-aij", "questionNumber": 1, "questionType": "MULTIPLE_CHOICE", "subjectName": "AIJ", "correctKey": "A"},
+			{"id": "q-mtk", "questionNumber": 2, "questionType": "MULTIPLE_CHOICE", "subjectName": "Matematika", "correctKey": "A"}
+		]
+	}`)
+	result, err := SubmitExamForSubject(doc, "std-1", "exam-active", "AIJ", []ExamAnswer{
+		{QuestionNumber: 1, Answer: "A"},
+		{QuestionNumber: 2, Answer: "A"},
+	}, time.Now())
+	if err != nil {
+		t.Fatalf("submit exam: %v", err)
+	}
+	if result.McqTotal != 1 || result.McqScore != 100 {
+		t.Fatalf("result = %+v, want only the AIJ question scored (1/1 = 100)", result)
+	}
+}
+
+func TestSubmitExamIgnoresUnknownQuestionNumbers(t *testing.T) {
+	doc := mustDoc(t, `{
+		"students": [{"id": "std-1", "fullName": "Siswa"}],
+		"proctorStudents": [{"id": "ps-1", "studentId": "std-1", "status": "ACTIVE"}],
+		"examQuestions": [
+			{"id": "q-1", "questionNumber": 1, "questionType": "MULTIPLE_CHOICE", "subjectName": "AIJ", "correctKey": "A"}
+		]
+	}`)
+	_, err := SubmitExam(doc, "std-1", []ExamAnswer{{QuestionNumber: 99, Answer: "A"}}, time.Now())
+	if !errors.Is(err, ErrInvalid) {
+		t.Fatalf("forged question number error = %v, want ErrInvalid", err)
 	}
 }

@@ -529,6 +529,7 @@ templ StudentPortal(data ui.StudentPortalPage) {
 					<form id="cbt-exam-form" method="post" action="/student/exam" class="cbt-kiosk-body">
 						<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
 						<input type="hidden" name="exam_id" value={ data.ActiveExamID }/>
+						<input type="hidden" name="subject_name" value={ data.ActiveSubjectName }/>
 						<main class="cbt-question-pane">
 							for idx, q := range data.ExamQuestions {
 								<div class="card cbt-question-card" data-cbt-question data-index={ strconv.Itoa(idx) }>

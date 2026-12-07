@@ -609,6 +609,7 @@ type TeacherPortalPage struct {
 	SelectedSchedule string
 	SelectedSubject  string
 	Classes          []ClassOptionView
+	Subjects         []string
 	TodaySchedules   []ScheduleView
 	ActiveStudent    StudentView
 	CbtScore         int

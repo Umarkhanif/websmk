@@ -179,3 +179,8 @@ Verifikasi: `templ generate -check`, `go vet ./...`, `go test ./...` hijau.
 Masalah: URL tab yang tidak ada (mis. `/teacher/foo`) merender kerangka portal kosong, dan centang "Pilih Semua" di tabel pengawas mengunci 4 ID siswa demo sehingga reset massal tidak mengenai peserta nyata.
 Perbaikan: `roleTabExists` mengembalikan halaman 404 untuk tab asing; ekspresi Alpine dibangun dari `StudentID` peserta yang benar-benar tampil; tautan langkah piket diarahkan ke papan piket sendiri.
 Verifikasi: `templ generate -check`, `go vet ./...`, `go test ./...` hijau.
+
+## 2026-12-07 — bank soal dan navigasi HP
+Masalah: bank soal menulis semua soal ke mapel AIJ/KD-3.4 karangan, dan bottom nav hanya memuat 3 menu sehingga Ujian CBT murid tersembunyi di drawer.
+Perbaikan: soal memakai mapel dari jadwal ujian guru + KD yang diisi; pilihan mapel tampil di tabel; bottom nav memuat 4 menu utama sebelum "Lainnya".
+Verifikasi: `TestAddExamQuestionKeepsTeacherSubject`, `templ generate -check`, `go vet ./...`, `go test ./...` hijau.

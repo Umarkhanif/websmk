@@ -824,8 +824,9 @@ func ToggleStudentAlpa(doc map[string]any, attendanceID string, now time.Time) e
 }
 
 // AddExamQuestion appends a new question to the vocational question bank.
-func AddExamQuestion(doc map[string]any, qType, questionText, optA, optB, optC, optD, correctKey, rubric string, now time.Time) error {
-	if strings.TrimSpace(questionText) == "" {
+func AddExamQuestion(doc map[string]any, subjectName, kdCode, qType, questionText, optA, optB, optC, optD, correctKey, rubric string, now time.Time) error {
+	subjectName = strings.TrimSpace(subjectName)
+	if subjectName == "" || strings.TrimSpace(questionText) == "" {
 		return ErrInvalid
 	}
 	if qType != "ESSAY" {
@@ -833,12 +834,11 @@ func AddExamQuestion(doc map[string]any, qType, questionText, optA, optB, optC, 
 	}
 	questions := asList(doc["examQuestions"])
 	entry := map[string]any{
-		"id":             fmt.Sprintf("q-%04d", now.UnixNano()%10000),
-		"examId":         "exam-cbt-tkj-01",
+		"id":             fmt.Sprintf("q-%d", now.UnixNano()),
 		"questionNumber": len(questions) + 1,
 		"questionType":   qType,
-		"subjectName":    "Administrasi Infrastruktur Jaringan",
-		"kdCode":         "KD-3.4",
+		"subjectName":    subjectName,
+		"kdCode":         strings.TrimSpace(kdCode),
 		"questionText":   strings.TrimSpace(questionText),
 		"options": []any{
 			map[string]any{"key": "A", "text": optA},

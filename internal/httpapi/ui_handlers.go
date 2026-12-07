@@ -1665,10 +1665,11 @@ func (s *Server) handleStudentExamForm(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	examID := strings.TrimSpace(r.FormValue("exam_id"))
+	subjectName := strings.TrimSpace(r.FormValue("subject_name"))
 	var res state.ExamResult
 	err := s.mutateStateDoc(r.Context(), func(doc map[string]any) error {
 		var err error
-		res, err = state.SubmitExamForSubject(doc, studentID, examID, answers, time.Now())
+		res, err = state.SubmitExamForSubject(doc, studentID, examID, subjectName, answers, time.Now())
 		return err
 	})
 	if err != nil {
@@ -2506,9 +2507,9 @@ func (s *Server) handleTeacherCreateAssignmentForm(w http.ResponseWriter, r *htt
 		redirectWithFlash(w, r, "/teacher/classroom", "Pilih kelas yang Anda ampu.", "danger")
 		return
 	}
-	allowed, err := s.storeDB.TeacherCanManageClassroom(r.Context(), authVal.user.ID, classroomID, schoolDate())
+	allowed, err := s.storeDB.TeacherTeachesClassroom(r.Context(), authVal.user.ID, classroomID)
 	if err != nil || !allowed {
-		redirectWithFlash(w, r, "/teacher/classroom", "Anda tidak mengampu kelas tersebut hari ini.", "danger")
+		redirectWithFlash(w, r, "/teacher/classroom", "Anda tidak mengampu kelas tersebut.", "danger")
 		return
 	}
 	class, err := s.storeDB.ClassroomByID(r.Context(), classroomID)
@@ -2600,8 +2601,13 @@ func (s *Server) handleTeacherAddQuestionForm(w http.ResponseWriter, r *http.Req
 		return
 	}
 	_ = r.ParseForm()
+	subjectName := strings.TrimSpace(r.FormValue("subject_name"))
+	if subjectName == "" {
+		redirectWithFlash(w, r, "/teacher/question-bank", "Pilih mata pelajaran sebelum menyimpan soal.", "danger")
+		return
+	}
 	if err := s.mutateStateDoc(r.Context(), func(doc map[string]any) error {
-		return state.AddExamQuestion(doc, r.FormValue("question_type"), r.FormValue("question_text"), r.FormValue("opt_a"), r.FormValue("opt_b"), r.FormValue("opt_c"), r.FormValue("opt_d"), r.FormValue("correct_key"), r.FormValue("essay_rubric"), time.Now())
+		return state.AddExamQuestion(doc, subjectName, r.FormValue("kd_code"), r.FormValue("question_type"), r.FormValue("question_text"), r.FormValue("opt_a"), r.FormValue("opt_b"), r.FormValue("opt_c"), r.FormValue("opt_d"), r.FormValue("correct_key"), r.FormValue("essay_rubric"), time.Now())
 	}); err != nil {
 		redirectWithFlash(w, r, "/teacher/question-bank", "Perubahan gagal disimpan: "+err.Error(), "danger")
 		return
@@ -4379,7 +4385,7 @@ func (s *Server) teacherManagedClassIDs(ctx context.Context, user *model.User) m
 		return out
 	}
 	for _, class := range classes {
-		if allowed, err := s.storeDB.TeacherCanManageClassroom(ctx, user.ID, class.ID, schoolDate()); err == nil && allowed {
+		if allowed, err := s.storeDB.TeacherTeachesClassroom(ctx, user.ID, class.ID); err == nil && allowed {
 			out[class.ID] = true
 			out[class.Name] = true
 		}

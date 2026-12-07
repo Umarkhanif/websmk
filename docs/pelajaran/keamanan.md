@@ -104,3 +104,8 @@ Verifikasi: `TestCashPaymentRejectsOverpay`, `TestReconcileLedgerFindsAllDiffere
 Masalah: tombol/endpoint reset menulis data demo embedded di produksi (blob demo vs tabel keuangan asli), dan beberapa aksi guru (bulk ACC PKL, nilai esai/sikap, reset/tiket ujian) menerima siswa mana pun; nilai esai rusak tersimpan 0.
 Perbaikan: reset ditolak saat `WESMK_ENV=production` dan tombolnya disembunyikan; aksi guru dibatasi ke kelas yang diampu, skor divalidasi 0–100, bulk reset tidak lagi menganggap pilihan kosong sebagai "semua".
 Verifikasi: `TestDemoResetAPIIsBlockedInProduction`, `TestDemoResetFormIsBlockedInProduction`; `go vet ./...` dan `go test ./...` hijau.
+
+## 2026-12-07 — skor CBT bisa diisi nomor soal karangan
+Masalah: `examQuestionFor` memetakan nomor soal yang tidak ada ke soal lain lewat modulo, jadi form yang dimanipulasi bisa mengirim kunci tambahan dan tetap dinilai.
+Perbaikan: nomor tak dikenal kini menghasilkan `nil` (jawaban diabaikan), penilaian dibatasi ke mapel ujian aktif, dan kewenangan guru dipisah: presensi per slot hari ini vs penilaian/PKL per kelas yang diampu.
+Verifikasi: `TestSubmitExamIgnoresUnknownQuestionNumbers`, `TestSubmitExamScoresOnlyTheActiveSubject`; `go vet ./...` dan `go test ./...` hijau.

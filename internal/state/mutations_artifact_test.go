@@ -169,3 +169,22 @@ func TestAddManualViolationRejectsUnknownStudent(t *testing.T) {
 		t.Fatalf("wrote %d violations, want none", got)
 	}
 }
+
+func TestAddExamQuestionKeepsTeacherSubject(t *testing.T) {
+	doc := map[string]any{}
+	err := AddExamQuestion(doc, "Matematika", "KD-3.1", "MULTIPLE_CHOICE", "Berapa 1+1?", "1", "2", "3", "4", "B", "", time.Now())
+	if err != nil {
+		t.Fatalf("add question: %v", err)
+	}
+	questions := asList(doc["examQuestions"])
+	if len(questions) != 1 {
+		t.Fatalf("questions = %d, want 1", len(questions))
+	}
+	question := asMap(questions[0])
+	if got := text(question["subjectName"]); got != "Matematika" {
+		t.Fatalf("subjectName = %q, want Matematika", got)
+	}
+	if got := text(question["kdCode"]); got != "KD-3.1" {
+		t.Fatalf("kdCode = %q, want KD-3.1", got)
+	}
+}

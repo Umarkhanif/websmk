@@ -205,11 +205,14 @@ type ExamResult struct {
 // SubmitExam archives the raw answers and scores multiple-choice questions on
 // the server. Essay answers are stored for the teacher's rubric review.
 func SubmitExam(doc map[string]any, studentID string, answers []ExamAnswer, now time.Time) (ExamResult, error) {
-	return SubmitExamForSubject(doc, studentID, "", answers, now)
+	return SubmitExamForSubject(doc, studentID, "", "", answers, now)
 }
 
 // SubmitExamForSubject archives answers for a specific subject/exam schedule ID.
-func SubmitExamForSubject(doc map[string]any, studentID, subjectID string, answers []ExamAnswer, now time.Time) (ExamResult, error) {
+// When subjectName is set, only questions for that subject (plus legacy rows
+// without a subject) are scored, so questions from another mapel cannot inflate
+// the result.
+func SubmitExamForSubject(doc map[string]any, studentID, subjectID, subjectName string, answers []ExamAnswer, now time.Time) (ExamResult, error) {
 	student := findStudent(doc, studentID)
 	if student == nil {
 		return ExamResult{}, fmt.Errorf("%w: profil siswa", ErrNotFound)
@@ -229,6 +232,21 @@ func SubmitExamForSubject(doc map[string]any, studentID, subjectID string, answe
 	questions := asList(doc["examQuestions"])
 	if len(questions) == 0 {
 		return ExamResult{}, fmt.Errorf("%w: bank soal ujian", ErrUnavailable)
+	}
+	if subjectName = strings.TrimSpace(subjectName); subjectName != "" {
+		scoped := make([]any, 0, len(questions))
+		for _, item := range questions {
+			question := asMap(item)
+			if question == nil {
+				continue
+			}
+			if text(question["subjectName"]) == "" || text(question["subjectName"]) == subjectName {
+				scoped = append(scoped, question)
+			}
+		}
+		if len(scoped) > 0 {
+			questions = scoped
+		}
 	}
 	if len(answers) == 0 {
 		return ExamResult{}, fmt.Errorf("%w: jawaban kosong", ErrInvalid)
@@ -358,7 +376,9 @@ func examQuestionFor(questions []any, number int) map[string]any {
 			return question
 		}
 	}
-	return asMap(questions[(number-1)%len(questions)])
+	// Never map an unknown number to some other question: a forged form could
+	// otherwise submit extra answer keys and be scored against them.
+	return nil
 }
 
 func markProctorSubmitted(doc map[string]any, student map[string]any, progress string, now time.Time) {

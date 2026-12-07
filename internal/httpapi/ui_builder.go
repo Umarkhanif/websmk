@@ -804,10 +804,18 @@ func (s *Server) buildStudentPortal(ctx context.Context, doc map[string]any, she
 	if hasReadyExam && proctor.Status == "SUBMITTED" {
 		proctor.Status = "ACTIVE"
 	}
-	if activeExamID != "" {
-		for i := range examQs {
-			examQs[i].SubjectName = activeSubjectName
+	if activeExamID != "" && activeSubjectName != "" {
+		// Only the active subject's questions belong to this exam. Questions
+		// without a subject are legacy rows and stay visible until migrated.
+		filtered := make([]ui.ExamQuestionView, 0, len(examQs))
+		for _, question := range examQs {
+			if question.SubjectName != "" && question.SubjectName != activeSubjectName {
+				continue
+			}
+			question.SubjectName = activeSubjectName
+			filtered = append(filtered, question)
 		}
+		examQs = filtered
 	}
 
 	docs := make([]ui.StudentDocView, 0)
@@ -1495,6 +1503,7 @@ func (s *Server) buildTeacherPortal(ctx context.Context, doc map[string]any, she
 		SelectedSchedule: selectedSchedule,
 		SelectedSubject:  selectedSubject,
 		Classes:          classes,
+		Subjects:         s.teacherSubjectOptions(ctx, doc, user),
 		TodaySchedules:   todaySchedules,
 		ActiveStudent:    activeStudent,
 		CbtScore:         cbtScore,
@@ -2104,6 +2113,39 @@ func (s *Server) schedulesForClass(ctx context.Context, className string) []ui.S
 
 // schedulesForToday reads the Postgres schedule master. A teacher filter of ""
 // returns every class for the piket board.
+// teacherSubjectOptions lists exam subjects assigned to the teacher. Questions
+// are labelled with the same subject name the exam schedule uses, so the CBT
+// filter can match them. When no exam schedule exists yet, the teacher's own
+// timetable subjects are offered instead.
+func (s *Server) teacherSubjectOptions(ctx context.Context, doc map[string]any, user *model.User) []string {
+	if user == nil {
+		return nil
+	}
+	seen := map[string]bool{}
+	out := make([]string, 0, 4)
+	for _, item := range asMapSlice(doc["examSchedules"]) {
+		subject := strings.TrimSpace(strVal(item, "subjectName"))
+		if subject == "" || seen[subject] || !sameTeacher(strVal(item, "teacherName"), user.FullName) {
+			continue
+		}
+		seen[subject] = true
+		out = append(out, subject)
+	}
+	if s.storeDB != nil {
+		if rows, err := s.storeDB.ListSchedules(ctx); err == nil {
+			for _, schedule := range rows {
+				if schedule.TeacherID != user.ID || strings.TrimSpace(schedule.SubjectID) == "" || seen[schedule.SubjectID] {
+					continue
+				}
+				seen[schedule.SubjectID] = true
+				out = append(out, schedule.SubjectID)
+			}
+		}
+	}
+	sort.Strings(out)
+	return out
+}
+
 func (s *Server) schedulesForToday(ctx context.Context, teacherID string) []ui.ScheduleView {
 	if s.storeDB == nil {
 		return nil

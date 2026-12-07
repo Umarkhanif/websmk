@@ -252,7 +252,7 @@ type SecurityLoginEvent struct {
 
 // NavFor returns the same navigation labels and order as the React prototype,
 // so the migration does not change the information architecture.
-// Order matters: when a role has more than four items, the first three become
+// Order matters: when a role has more than four items, the first four become
 // the mobile bottom bar (see MobileItems).
 func NavFor(role string) []NavItem {
 	switch role {
@@ -346,14 +346,14 @@ func MobileItems(items []NavItem) []NavItem {
 	if len(items) <= 4 {
 		return items
 	}
-	return items[:3]
+	return items[:4]
 }
 
 func MoreItems(items []NavItem) []NavItem {
 	if len(items) <= 4 {
 		return nil
 	}
-	return items[3:]
+	return items[4:]
 }
 
 func HasMore(items []NavItem) bool { return len(items) > 4 }

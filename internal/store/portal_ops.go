@@ -118,6 +118,23 @@ func (p *Postgres) ClassroomRoster(ctx context.Context, classroomID string, date
 
 // TeacherCanManageClassroom permits a teacher only for their homeroom or a
 // class they teach on that weekday.
+// TeacherTeachesClassroom reports whether the teacher is the homeroom teacher
+// or teaches that classroom on any day. Grading and PKL supervision follow the
+// assignment, not today's timetable; attendance uses TeacherCanManageClassroom.
+func (p *Postgres) TeacherTeachesClassroom(ctx context.Context, teacherID, classroomID string) (bool, error) {
+	var allowed bool
+	err := p.pool.QueryRow(ctx, `
+		SELECT EXISTS (
+			SELECT 1 FROM classrooms
+			WHERE id = $2::uuid AND homeroom_teacher_id = $1
+		) OR EXISTS (
+			SELECT 1 FROM schedules
+			WHERE classroom_id = $2::uuid AND teacher_id = $1
+		)
+	`, teacherID, classroomID).Scan(&allowed)
+	return allowed, err
+}
+
 func (p *Postgres) TeacherCanManageClassroom(ctx context.Context, teacherID, classroomID string, date time.Time) (bool, error) {
 	var allowed bool
 	err := p.pool.QueryRow(ctx, `
