@@ -28,29 +28,23 @@
     padding: 28px 22px 70px;
   }
   .hand { font-family: "Chalkboard SE", "Comic Sans MS", "Segoe Print", "Segoe UI", cursive; }
+  button { font: inherit; color: inherit; }
 
   header.masthead {
     max-width: 1500px; margin: 0 auto 18px;
     display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-end;
     justify-content: space-between;
   }
-  .masthead h1 {
-    font-size: clamp(1.6rem, 2.4vw, 2.4rem); margin: 0;
-    letter-spacing: -.02em; line-height: 1.05;
-  }
-  .masthead h1 .mark {
-    background: linear-gradient(transparent 62%, var(--marker) 62%);
-    padding: 0 4px;
-  }
+  .masthead h1 { font-size: clamp(1.6rem, 2.4vw, 2.4rem); margin: 0; letter-spacing: -.02em; line-height: 1.05; }
+  .masthead h1 .mark { background: linear-gradient(transparent 62%, var(--marker) 62%); padding: 0 4px; }
   .masthead p { margin: 6px 0 0; color: var(--muted); max-width: 62ch; font-size: .92rem; }
   .stamp {
-    border: 2px dashed var(--crimson); color: var(--crimson);
-    border-radius: 4px; padding: 8px 12px; font-size: .74rem; font-weight: 700;
-    text-transform: uppercase; letter-spacing: .08em; transform: rotate(-2deg);
-    background: #fff;
+    border: 2px dashed var(--crimson); color: var(--crimson); border-radius: 4px;
+    padding: 8px 12px; font-size: .74rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .08em; transform: rotate(-2deg); background: #fff;
   }
 
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 auto 22px; max-width: 1500px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 auto 14px; max-width: 1500px; }
   .chip {
     border: 1.5px solid var(--navy); background: #fff; color: var(--navy);
     border-radius: 100px; padding: 6px 14px; font-size: .8rem; font-weight: 650;
@@ -58,37 +52,51 @@
   }
   .chip:hover { transform: translateY(-1px); }
   .chip[aria-pressed="true"] { background: var(--navy); color: #fff; }
-  .chip small { font-weight: 400; opacity: .7; }
 
-  .layout {
-    max-width: 1500px; margin: 0 auto;
-    display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 26px;
-    align-items: start;
+  .rolebar { max-width: 1500px; margin: 0 auto 18px; display: none; }
+  .rolebar.is-on { display: block; }
+  .rolebar-inner {
+    background: #fff; border: 2px solid var(--crimson); border-radius: 4px;
+    padding: 14px 16px; box-shadow: 6px 6px 0 var(--crimson-soft);
+    display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 2fr); gap: 16px;
   }
+  @media (max-width: 900px) { .rolebar-inner { grid-template-columns: 1fr; } }
+  .rolebar h2 { margin: 0 0 2px; font-size: 1.15rem; }
+  .rolebar .sub { color: var(--muted); font-size: .8rem; margin: 0 0 8px; }
+  .rolebar dl { margin: 0; font-size: .8rem; display: grid; gap: 6px; }
+  .rolebar dt { font-size: .68rem; text-transform: uppercase; letter-spacing: .09em; color: var(--crimson); font-weight: 700; }
+  .rolebar dd { margin: 1px 0 0; }
+  .rolebar .count { font-size: .72rem; color: var(--muted); margin-top: 8px; }
+  .rolebar-close {
+    margin-top: 10px; border: 1.5px solid var(--navy); background: #fff;
+    border-radius: 100px; padding: 4px 12px; font-size: .76rem; font-weight: 650; cursor: pointer;
+  }
+
+  .layout { max-width: 1500px; margin: 0 auto; display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 26px; align-items: start; }
   @media (max-width: 1100px) { .layout { grid-template-columns: 1fr; } }
 
-  .rail { position: sticky; top: 20px; display: grid; gap: 12px; }
+  .rail { position: sticky; top: 20px; display: grid; gap: 10px; }
   @media (max-width: 1100px) { .rail { position: static; } }
-  .rail-title {
-    font-size: .74rem; text-transform: uppercase; letter-spacing: .12em;
-    color: var(--muted); font-weight: 700; margin: 0 0 2px;
-  }
+  .rail-title { font-size: .74rem; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); font-weight: 700; margin: 0 0 2px; }
+  .rail-hint { font-size: .72rem; color: var(--muted); margin: -4px 0 4px; }
+
   .role {
-    background: var(--card); border: 1.5px solid var(--navy); border-radius: 3px;
-    padding: 10px 12px; box-shadow: 4px 4px 0 rgba(55,62,67,.13);
+    text-align: left; background: var(--card); border: 1.5px solid var(--navy);
+    border-radius: 3px; padding: 9px 12px; cursor: pointer;
+    box-shadow: 4px 4px 0 rgba(55,62,67,.13); transition: transform .12s, box-shadow .12s, border-color .12s;
   }
-  .role:nth-child(even) { transform: rotate(-.35deg); }
-  .role:nth-child(odd) { transform: rotate(.25deg); }
-  .role h3 { margin: 0 0 2px; font-size: .95rem; }
-  .role .tag { font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; color: var(--crimson); font-weight: 700; }
-  .role ul { margin: 6px 0 0; padding-left: 16px; font-size: .78rem; color: var(--muted); }
-  .role li { margin-bottom: 2px; }
-  .role .deny { color: var(--crimson); }
+  .role:hover { transform: translate(-1px, -1px); box-shadow: 6px 6px 0 rgba(55,62,67,.16); }
+  .role:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+  .role[aria-pressed="true"] { border-color: var(--crimson); box-shadow: 5px 5px 0 var(--crimson-soft); background: #fff; }
+  .role h3 { margin: 0 0 1px; font-size: .95rem; }
+  .role .tag { font-size: .66rem; text-transform: uppercase; letter-spacing: .08em; color: var(--crimson); font-weight: 700; }
+  .role .deny { font-size: .72rem; color: var(--crimson); margin-top: 3px; }
+  .role .hint { font-size: .68rem; color: var(--muted); margin-top: 2px; }
+  .role[aria-pressed="true"] .hint { display: none; }
 
   .canonical {
     background: #fff; border: 2px solid var(--teal); border-radius: 4px;
-    padding: 12px 14px; margin-bottom: 20px;
-    box-shadow: 6px 6px 0 rgba(0,175,169,.16);
+    padding: 12px 14px; margin-bottom: 20px; box-shadow: 6px 6px 0 rgba(0,175,169,.16);
   }
   .canonical h2 { margin: 0 0 4px; font-size: 1rem; }
   .canonical p { margin: 0 0 10px; color: var(--muted); font-size: .8rem; }
@@ -103,20 +111,13 @@
   .chain .in { color: #045a57; opacity: .55; font-weight: 700; margin-right: 5px; }
   .chain .in[hidden] { display: none; }
 
-  .lane {
-    background: rgba(255,255,255,.55);
-    border-left: 4px solid var(--navy);
-    padding: 12px 14px 16px; margin-bottom: 16px; border-radius: 2px;
-  }
+  .lane { background: rgba(255,255,255,.55); border-left: 4px solid var(--navy); padding: 12px 14px 16px; margin-bottom: 16px; border-radius: 2px; }
   .lane-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
   .lane-head h2 { margin: 0; font-size: 1.02rem; letter-spacing: -.01em; }
   .lane-head .who { font-size: .72rem; color: var(--muted); }
   .lane-head .code { margin-left: auto; font-family: ui-monospace, "Cascadia Code", monospace; font-size: .7rem; color: var(--muted); }
   .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
-  .card {
-    background: var(--card); border: 1.5px solid #2f363b; border-radius: 3px;
-    padding: 11px 13px; box-shadow: 4px 4px 0 rgba(55,62,67,.12);
-  }
+  .card { background: var(--card); border: 1.5px solid #2f363b; border-radius: 3px; padding: 11px 13px; box-shadow: 4px 4px 0 rgba(55,62,67,.12); }
   .card h3 { margin: 0 0 4px; font-size: .9rem; }
   .card p { margin: 0; font-size: .79rem; color: #2c3338; }
   .card ul { margin: 6px 0 0; padding-left: 15px; font-size: .77rem; color: #2c3338; }
@@ -130,38 +131,32 @@
   .lane[data-flow="masuk"] { border-left-color: var(--teal); }
   .lane[data-flow="baca"] { border-left-color: var(--navy); }
   .lane[data-flow="tulis"] { border-left-color: var(--amber); }
-  .lane[data-flow="data"] { border-left-color: var(--crimson); }
-  .lane[data-flow="uang"] { border-left-color: var(--crimson); }
-  .lane[data-flow="cbt"] { border-left-color: var(--teal); }
-  .lane[data-flow="presensi"] { border-left-color: var(--amber); }
-  .lane[data-flow="kesiswaan"] { border-left-color: var(--navy); }
-  .lane[data-flow="akademik"] { border-left-color: var(--teal); }
-  .lane[data-flow="pkl"] { border-left-color: var(--amber); }
-  .lane[data-flow="admin"] { border-left-color: var(--navy); }
+  .lane[data-flow="data"], .lane[data-flow="uang"] { border-left-color: var(--crimson); }
+  .lane[data-flow="cbt"], .lane[data-flow="akademik"] { border-left-color: var(--teal); }
+  .lane[data-flow="presensi"], .lane[data-flow="pkl"] { border-left-color: var(--amber); }
+  .lane[data-flow="kesiswaan"], .lane[data-flow="admin"] { border-left-color: var(--navy); }
 
-  body[data-focus]:not([data-focus="all"]) .lane:not([data-focus-match]) { opacity: .22; filter: grayscale(.6); }
-  body[data-focus="all"] .lane { opacity: 1; filter: none; }
-
-  table.impact {
-    width: 100%; border-collapse: collapse; background: #fff; font-size: .8rem;
-    border: 1.5px solid var(--navy);
+  [hidden] { display: none !important; }
+  .empty-note {
+    display: none; max-width: 1500px; margin: 0 auto 16px; background: #fff;
+    border: 2px dashed var(--crimson); border-radius: 4px; padding: 12px 14px;
+    color: var(--crimson); font-size: .85rem; font-weight: 600;
   }
+  .empty-note.is-on { display: block; }
+
+  table.impact { width: 100%; border-collapse: collapse; background: #fff; font-size: .8rem; border: 1.5px solid var(--navy); }
   table.impact th, table.impact td { border-bottom: 1px solid var(--line); padding: 7px 10px; text-align: left; vertical-align: top; }
   table.impact th { background: var(--navy); color: #fff; font-size: .74rem; text-transform: uppercase; letter-spacing: .06em; }
   table.impact tr:last-child td { border-bottom: none; }
   table.impact td.src { font-weight: 650; white-space: nowrap; }
 
-  .note {
-    background: var(--amber-soft); border: 1.5px dashed var(--amber-text);
-    color: var(--amber-text); border-radius: 3px; padding: 10px 12px;
-    font-size: .79rem; margin-top: 12px;
-  }
+  .note { background: var(--amber-soft); border: 1.5px dashed var(--amber-text); color: var(--amber-text); border-radius: 3px; padding: 10px 12px; font-size: .79rem; margin-top: 12px; }
   footer.foot { max-width: 1500px; margin: 26px auto 0; color: var(--muted); font-size: .76rem; }
   footer.foot code { font-size: .72rem; }
 
   @media print {
     body { background: #fff; }
-    .chips { display: none; }
+    .chips, .rolebar, .rail-hint { display: none; }
     .lane { break-inside: avoid; }
   }
 </style>
@@ -171,121 +166,103 @@
 <header class="masthead">
   <div>
     <h1 class="hand">Peta <span class="mark">WESMK</span><br>fitur &amp; alur data</h1>
-    <p>ERP SMK — Go + templ/HTMX + PostgreSQL + Redis. Satu baris <code>app_state</code> (JSONB) jadi sumber kebenaran, tabel ternormalisasi menyusul sebagai bayangan. Klik chip untuk menyorot satu jalur.</p>
+    <p>ERP SMK — Go + templ/HTMX + PostgreSQL + Redis. Satu baris <code>app_state</code> (JSONB) jadi sumber kebenaran, tabel ternormalisasi menyusul sebagai bayangan. Klik peran di kiri untuk melihat hanya yang dia sentuh; klik chip untuk menyorot satu jalur.</p>
   </div>
   <div class="stamp">Audit 10 Des 2026<br>sesuai kode, bukan brosur</div>
 </header>
 
 <div class="chips" role="toolbar" aria-label="Filter jalur">
-  <button class="chip" data-target="all" aria-pressed="true">Semua</button>
-  <button class="chip" data-target="masuk" aria-pressed="false">1 · Masuk &amp; sesi</button>
-  <button class="chip" data-target="baca" aria-pressed="false">2 · Baca (scope)</button>
-  <button class="chip" data-target="tulis" aria-pressed="false">3 · Tulis</button>
-  <button class="chip" data-target="data" aria-pressed="false">4 · Data</button>
-  <button class="chip" data-target="uang" aria-pressed="false">5 · Uang</button>
-  <button class="chip" data-target="cbt" aria-pressed="false">6 · CBT</button>
-  <button class="chip" data-target="presensi" aria-pressed="false">7 · Presensi</button>
-  <button class="chip" data-target="kesiswaan" aria-pressed="false">8 · Kesiswaan</button>
-  <button class="chip" data-target="akademik" aria-pressed="false">9 · Akademik</button>
-  <button class="chip" data-target="pkl" aria-pressed="false">10 · PKL &amp; BKK</button>
-  <button class="chip" data-target="admin" aria-pressed="false">11 · Admin</button>
-  <button class="chip" data-target="impact" aria-pressed="false">Efek antar fitur</button>
+  <button class="chip" data-flow="all" aria-pressed="true">Semua jalur</button>
+  <button class="chip" data-flow="masuk" aria-pressed="false">1 · Masuk &amp; sesi</button>
+  <button class="chip" data-flow="baca" aria-pressed="false">2 · Baca (scope)</button>
+  <button class="chip" data-flow="tulis" aria-pressed="false">3 · Tulis</button>
+  <button class="chip" data-flow="data" aria-pressed="false">4 · Data</button>
+  <button class="chip" data-flow="uang" aria-pressed="false">5 · Uang</button>
+  <button class="chip" data-flow="cbt" aria-pressed="false">6 · CBT</button>
+  <button class="chip" data-flow="presensi" aria-pressed="false">7 · Presensi</button>
+  <button class="chip" data-flow="kesiswaan" aria-pressed="false">8 · Kesiswaan</button>
+  <button class="chip" data-flow="akademik" aria-pressed="false">9 · Akademik</button>
+  <button class="chip" data-flow="pkl" aria-pressed="false">10 · PKL &amp; BKK</button>
+  <button class="chip" data-flow="admin" aria-pressed="false">11 · Admin</button>
 </div>
+
+<div class="rolebar" id="rolebar" aria-live="polite">
+  <div class="rolebar-inner">
+    <div>
+      <h2 class="hand" id="role-name">Peran</h2>
+      <p class="sub" id="role-sub"></p>
+      <div class="count" id="role-count"></div>
+      <button class="rolebar-close" id="role-clear" type="button">Tampilkan semua peran</button>
+    </div>
+    <dl>
+      <div><dt>Tab yang dia punya</dt><dd id="role-tabs"></dd></div>
+      <div><dt>Boleh menulis</dt><dd id="role-write"></dd></div>
+      <div><dt>Tidak bisa</dt><dd id="role-deny"></dd></div>
+    </dl>
+  </div>
+</div>
+
+<div class="empty-note" id="empty-note">Tidak ada kartu yang cocok untuk kombinasi ini.</div>
 
 <div class="layout">
 
   <aside class="rail">
     <p class="rail-title">Sembilan peran</p>
+    <p class="rail-hint">Klik satu peran → papan menyaring otomatis.</p>
 
-    <div class="role">
-      <span class="tag">Siswa</span>
-      <h3 class="hand">student</h3>
-      <ul>
-        <li>Beranda, kelas &amp; kuis, lobi ujian, kiosk CBT, berkas, rapor/PKL/karir, inbox</li>
-        <li>Hanya record miliknya; kunci jawaban &amp; rubrik dipangkas server</li>
-        <li class="deny">Tidak bisa: nilai, tagihan, profil siswa lain</li>
-      </ul>
-    </div>
+    <button class="role" type="button" data-role="st" aria-pressed="false">
+      <span class="tag">Siswa</span><h3 class="hand">student</h3>
+      <div class="deny">Tidak bisa: nilai, tagihan, data siswa lain</div>
+      <div class="hint">Klik untuk lihat jalurnya</div>
+    </button>
 
-    <div class="role">
-      <span class="tag">Orang tua</span>
-      <h3 class="hand">parent</h3>
-      <ul>
-        <li>Perkembangan anak, SPP, konsultasi karir, izin &amp; layanan, inbox</li>
-        <li>Hanya anak yang tertaut; izin = <strong>permohonan</strong>, bukan presensi</li>
-        <li class="deny">Tidak bisa: mengubah presensi/nilai</li>
-      </ul>
-    </div>
+    <button class="role" type="button" data-role="pa" aria-pressed="false">
+      <span class="tag">Orang tua</span><h3 class="hand">parent</h3>
+      <div class="deny">Tidak bisa: mengubah presensi/nilai</div>
+      <div class="hint">Klik untuk lihat jalurnya</div>
+    </button>
 
-    <div class="role">
-      <span class="tag">Guru</span>
-      <h3 class="hand">teacher</h3>
-      <ul>
-        <li>Presensi kelas, pengawasan CBT, bank soal, wali kelas &amp; PKL</li>
-        <li>Menulis presensi kelas yang diampu; soal hanya miliknya</li>
-        <li class="deny">Tidak bisa: uang, peran akun</li>
-      </ul>
-    </div>
+    <button class="role" type="button" data-role="te" aria-pressed="false">
+      <span class="tag">Guru</span><h3 class="hand">teacher</h3>
+      <div class="deny">Tidak bisa: uang, peran akun</div>
+      <div class="hint">Klik untuk lihat jalurnya</div>
+    </button>
 
-    <div class="role">
-      <span class="tag">Bimbingan Konseling</span>
-      <h3 class="hand">discipline</h3>
-      <ul>
-        <li>Tata tertib, konseling, indeks transformasi, inbox</li>
-        <li>Mencatat pelanggaran by <code>student_id</code>, membalas laporan anonim</li>
-        <li class="deny">Tidak bisa: nilai rapor, kas</li>
-      </ul>
-    </div>
+    <button class="role" type="button" data-role="bk" aria-pressed="false">
+      <span class="tag">Bimbingan Konseling</span><h3 class="hand">discipline</h3>
+      <div class="deny">Tidak bisa: nilai rapor, kas</div>
+      <div class="hint">Klik untuk lihat jalurnya</div>
+    </button>
 
-    <div class="role">
-      <span class="tag">Piket</span>
-      <h3 class="hand">piket</h3>
-      <ul>
-        <li>Gerbang + kode pass, guru inval, verifikasi izin ortu</li>
-        <li>Unlock ujian massal hanya kelas yang diampu</li>
-        <li class="deny">Tidak bisa: baca sesi ujian siswa (<code>proctorStudents</code>)</li>
-      </ul>
-    </div>
+    <button class="role" type="button" data-role="pk" aria-pressed="false">
+      <span class="tag">Piket</span><h3 class="hand">piket</h3>
+      <div class="deny">Tidak bisa: baca sesi ujian siswa</div>
+      <div class="hint">Klik untuk lihat jalurnya</div>
+    </button>
 
-    <div class="role">
-      <span class="tag">Bendahara</span>
-      <h3 class="hand">treasurer</h3>
-      <ul>
-        <li>Loket SPP, izin ujian, buku kas, ekspor CSV</li>
-        <li>Satu-satunya penulis invoice &amp; ledger operasional</li>
-        <li class="deny">Tidak bisa: ubah pengaturan sekolah, approve reversal sendiri</li>
-      </ul>
-    </div>
+    <button class="role" type="button" data-role="tr" aria-pressed="false">
+      <span class="tag">Bendahara</span><h3 class="hand">treasurer</h3>
+      <div class="deny">Tidak bisa: pengaturan sekolah, approve reversal sendiri</div>
+      <div class="hint">Klik untuk lihat jalurnya</div>
+    </button>
 
-    <div class="role">
-      <span class="tag">Admin TU</span>
-      <h3 class="hand">admin_tu</h3>
-      <ul>
-        <li>Data pokok, surat &amp; e-Rapor, PKL/BKK, audit</li>
-        <li>Mengelola akun operasional (guru, BK, piket, bendahara)</li>
-        <li class="deny">Tidak bisa: memberi peran privileged, reset sandi mereka</li>
-      </ul>
-    </div>
+    <button class="role" type="button" data-role="at" aria-pressed="false">
+      <span class="tag">Admin TU</span><h3 class="hand">admin_tu</h3>
+      <div class="deny">Tidak bisa: beri peran privileged, reset sandi mereka</div>
+      <div class="hint">Klik untuk lihat jalurnya</div>
+    </button>
 
-    <div class="role">
-      <span class="tag">Kepala sekolah</span>
-      <h3 class="hand">headmaster</h3>
-      <ul>
-        <li>Pusat kendali, audit, persetujuan &amp; e-sign</li>
-        <li>Snapshot penuh, tapi kunci jawaban/rubrik/PIN/keluhan dihapus</li>
-        <li>Hanya dia yang melihat kartu OTP miliknya</li>
-      </ul>
-    </div>
+    <button class="role" type="button" data-role="hm" aria-pressed="false">
+      <span class="tag">Kepala sekolah</span><h3 class="hand">headmaster</h3>
+      <div class="deny">Tidak melihat: kunci jawaban, rubrik, PIN, keluhan</div>
+      <div class="hint">Klik untuk lihat jalurnya</div>
+    </button>
 
-    <div class="role">
-      <span class="tag">Developer</span>
-      <h3 class="hand">developer</h3>
-      <ul>
-        <li>Laporan bug, audit reset ujian, status sistem</li>
-        <li>Baca <code>bugReports</code> + <code>examResetLogs</code> saja</li>
-        <li class="deny">Tidak bisa: konseling, jawaban ujian, identitas pelapor</li>
-      </ul>
-    </div>
+    <button class="role" type="button" data-role="dv" aria-pressed="false">
+      <span class="tag">Developer</span><h3 class="hand">developer</h3>
+      <div class="deny">Tidak bisa: konseling, jawaban ujian, identitas pelapor</div>
+      <div class="hint">Klik untuk lihat jalurnya</div>
+    </button>
   </aside>
 
   <main>
@@ -310,7 +287,7 @@
         <span class="code">auth/ · server.go</span>
       </div>
       <div class="cards">
-        <div class="card">
+        <div class="card" data-roles="st pa te bk pk tr at hm dv">
           <h3>Login &amp; sesi</h3>
           <ul>
             <li>Argon2id untuk sandi, sesi di Redis (TTL)</li>
@@ -319,7 +296,7 @@
           </ul>
           <span class="ref">internal/auth/*</span>
         </div>
-        <div class="card">
+        <div class="card" data-roles="st pa te bk pk tr at hm dv">
           <h3>CSRF &amp; Origin</h3>
           <ul>
             <li>POST/PUT/PATCH/DELETE wajib token; seed per konteks: sesi, <code>login</code>, <code>forgot</code>, <code>verify</code>, <code>contact</code></li>
@@ -327,7 +304,7 @@
           </ul>
           <span class="ref">server.go: csrfGuard</span>
         </div>
-        <div class="card">
+        <div class="card" data-roles="st pa te bk pk tr at hm dv">
           <h3>Rate limit</h3>
           <ul>
             <li>Login, kirim ulang verifikasi, <code>/verify/peer-message</code></li>
@@ -344,7 +321,7 @@
         <span class="code">state/scope.go · ui_builder.go</span>
       </div>
       <div class="cards">
-        <div class="card">
+        <div class="card" data-roles="st pa">
           <h3>Siswa &amp; orang tua → ScopedView</h3>
           <ul>
             <li>Siswa: profil sendiri, presensi, tugas, jurnal PKL, lamaran BKK, kuis tanpa kunci, pengumuman kelas</li>
@@ -353,7 +330,7 @@
           </ul>
           <span class="ref">scope.go: ScopedView</span>
         </div>
-        <div class="card">
+        <div class="card" data-roles="te bk pk tr at hm dv">
           <h3>Staf → allowlist per peran</h3>
           <ul>
             <li><code>staffKeys</code>: bendahara (invoices, ledger, dispensasi), guru (presensi, soal, proktor), BK (pelanggaran, konseling), piket (kelas, gerbang), admin TU, developer</li>
@@ -361,7 +338,7 @@
           </ul>
           <span class="ref">scope.go: staffKeys, StaffView</span>
         </div>
-        <div class="card warn">
+        <div class="card warn" data-roles="st pa te bk pk tr at hm dv">
           <h3>Redaksi yang berlaku</h3>
           <ul>
             <li>Kunci jawaban, rubrik, PIN supervisor, teks keluhan, OTP orang lain</li>
@@ -379,7 +356,7 @@
         <span class="code">state_handlers.go · mutations.go</span>
       </div>
       <div class="cards">
-        <div class="card biz">
+        <div class="card biz" data-roles="st pa te bk pk tr at hm">
           <h3>A. Form POST (web)</h3>
           <ul>
             <li>Handler menghitung sendiri field sensitif: poin dari record, status <code>MENUNGGU</code>, nama dari master data</li>
@@ -387,7 +364,7 @@
           </ul>
           <span class="ref">ui_handlers.go</span>
         </div>
-        <div class="card biz">
+        <div class="card biz" data-roles="st pa at">
           <h3>B. <code>PUT /api/state</code></h3>
           <ul>
             <li>Siswa/ortu: <code>MergeOwned</code> — hanya record miliknya, status dipaksa server</li>
@@ -396,7 +373,7 @@
           </ul>
           <span class="ref">state/scope.go: MergeOwned</span>
         </div>
-        <div class="card money">
+        <div class="card money" data-roles="tr hm">
           <h3>C. Callback gateway</h3>
           <ul>
             <li>HMAC <code>timestamp.body</code>, jendela ±5 menit</li>
@@ -414,7 +391,7 @@
         <span class="code">db/migrations 001–032</span>
       </div>
       <div class="cards">
-        <div class="card">
+        <div class="card" data-roles="st pa te bk pk tr at hm dv">
           <h3>app_state (otoritatif)</h3>
           <ul>
             <li>Satu baris, JSONB; setiap tulis mengunci baris (<code>FOR UPDATE</code>)</li>
@@ -422,7 +399,7 @@
           </ul>
           <span class="ref">store/postgres.go</span>
         </div>
-        <div class="card">
+        <div class="card" data-roles="st pa te bk pk tr at hm dv">
           <h3>Tabel bayangan</h3>
           <ul>
             <li><code>SyncDomainFromState</code> setelah setiap tulis; gagal = log saja</li>
@@ -431,7 +408,7 @@
           </ul>
           <span class="ref">store/backfill.go · domain/*</span>
         </div>
-        <div class="card warn">
+        <div class="card warn" data-roles="tr hm at">
           <h3>Ledger tak bisa diubah</h3>
           <ul>
             <li><code>financial_audit_ledgers</code> append-only lewat trigger</li>
@@ -449,7 +426,7 @@
         <span class="code">state/payment.go · store/finance.go</span>
       </div>
       <div class="cards">
-        <div class="card money">
+        <div class="card money" data-roles="pa st tr hm">
           <h3>Alur pembayaran</h3>
           <ul>
             <li>Tagihan → intent VA (<code>expiresAt</code>) → bayar di gateway</li>
@@ -458,7 +435,7 @@
           </ul>
           <span class="ref">SettlePaymentIntent</span>
         </div>
-        <div class="card money">
+        <div class="card money" data-roles="tr hm">
           <h3>Reversal</h3>
           <ul>
             <li>Permintaan bendahara → persetujuan kepsek + OTP</li>
@@ -466,7 +443,7 @@
           </ul>
           <span class="ref">reversal_approvals</span>
         </div>
-        <div class="card">
+        <div class="card" data-roles="tr hm at">
           <h3>Keluar</h3>
           <ul>
             <li>Buku kas + ekspor CSV (audit ekspor tercatat)</li>
@@ -474,7 +451,7 @@
           </ul>
           <span class="ref">finance_export.go</span>
         </div>
-        <div class="card warn">
+        <div class="card warn" data-roles="tr hm">
           <h3>Yang belum diputuskan</h3>
           <ul>
             <li>Pembayaran telat: intent kedaluwarsa ditolak, padahal uang sudah masuk</li>
@@ -491,7 +468,7 @@
         <span class="code">domain/exam · state/exam*.go</span>
       </div>
       <div class="cards">
-        <div class="card teal">
+        <div class="card teal" data-roles="te">
           <h3>Bank soal → ujian</h3>
           <ul>
             <li>Soal menyimpan <code>teacherId</code>; hanya pemilik yang bisa menghapus</li>
@@ -499,7 +476,7 @@
           </ul>
           <span class="ref">state/mutations.go: AddExamQuestion</span>
         </div>
-        <div class="card">
+        <div class="card" data-roles="st te">
           <h3>Kiosk &amp; timer</h3>
           <ul>
             <li>45 detik per soal dihitung server dari <code>started_at</code></li>
@@ -507,7 +484,7 @@
           </ul>
           <span class="ref">exam kiosk handler</span>
         </div>
-        <div class="card">
+        <div class="card" data-roles="te pk dv">
           <h3>Pengawasan</h3>
           <ul>
             <li>Unlock massal hanya siswa di kelas yang diampu + audit</li>
@@ -524,7 +501,7 @@
         <span class="code">store/portal_ops.go</span>
       </div>
       <div class="cards">
-        <div class="card biz">
+        <div class="card biz" data-roles="te pk st pa hm">
           <h3>Dua jenis baris</h3>
           <ul>
             <li><strong>Harian</strong> (<code>schedule_id</code> kosong): gerbang, guru kelas, izin</li>
@@ -533,7 +510,7 @@
           </ul>
           <span class="ref">UpsertStudentAttendance</span>
         </div>
-        <div class="card biz">
+        <div class="card biz" data-roles="pk hm">
           <h3>Gerbang &amp; inval</h3>
           <ul>
             <li>NISN → <code>gate_logs</code>, kode pass = HMAC(nisn, jenis, tanggal sekolah)</li>
@@ -541,7 +518,7 @@
           </ul>
           <span class="ref">gatePassCode · substitute_assignments</span>
         </div>
-        <div class="card">
+        <div class="card" data-roles="pa pk te hm st">
           <h3>Izin orang tua</h3>
           <ul>
             <li>Permohonan <code>MENUNGGU</code> → piket setujui/tolak</li>
@@ -559,7 +536,7 @@
         <span class="code">state/discipline*.go</span>
       </div>
       <div class="cards">
-        <div class="card">
+        <div class="card" data-roles="bk te pk hm pa st">
           <h3>Pelanggaran → sikap</h3>
           <ul>
             <li>Dipilih <code>student_id</code>, bukan nama; poin 1–100; audit</li>
@@ -567,7 +544,7 @@
           </ul>
           <span class="ref">AddManualViolation</span>
         </div>
-        <div class="card">
+        <div class="card" data-roles="bk pa hm">
           <h3>Konseling &amp; karir</h3>
           <ul>
             <li>Jadwal konsultasi ortu (BMW: bekerja/melanjutkan/wirausaha)</li>
@@ -575,7 +552,7 @@
           </ul>
           <span class="ref">counselingSessions</span>
         </div>
-        <div class="card">
+        <div class="card" data-roles="st pa bk hm">
           <h3>Laporan anonim</h3>
           <ul>
             <li>Kode pelacakan 64-bit dikirim di body, bukan URL</li>
@@ -584,7 +561,7 @@
           </ul>
           <span class="ref">peer_report_received.templ</span>
         </div>
-        <div class="card">
+        <div class="card" data-roles="st te bk">
           <h3>Jurnal kelas</h3>
           <ul>
             <li>Validasi hanya ketua kelas/sekretaris yang ditunjuk</li>
@@ -600,7 +577,7 @@
         <span class="code">state/mutations.go · pages/rapor.templ</span>
       </div>
       <div class="cards">
-        <div class="card teal">
+        <div class="card teal" data-roles="te st">
           <h3>Tugas</h3>
           <ul>
             <li><code>CreateAssignment</code> menyimpan <code>teacherId</code>; penilaian hanya pemilik</li>
@@ -608,7 +585,7 @@
           </ul>
           <span class="ref">teacherOwnsTask</span>
         </div>
-        <div class="card">
+        <div class="card" data-roles="st pa te at hm dv">
           <h3>Bobot rapor</h3>
           <ul>
             <li>35 CBT / 25 kuis / 25 sikap / 15 presensi</li>
@@ -616,7 +593,7 @@
           </ul>
           <span class="ref">raporWeights</span>
         </div>
-        <div class="card">
+        <div class="card" data-roles="te at hm">
           <h3>Terbit</h3>
           <ul>
             <li>Snapshot + persetujuan + publish</li>
@@ -633,7 +610,7 @@
         <span class="code">domain/pkl · domain/bkk</span>
       </div>
       <div class="cards">
-        <div class="card biz">
+        <div class="card biz" data-roles="st te at hm">
           <h3>PKL</h3>
           <ul>
             <li>Penempatan DUDI; PIN supervisor tidak dikirim ke siswa</li>
@@ -642,7 +619,7 @@
           </ul>
           <span class="ref">pklPlacements · pklJournals</span>
         </div>
-        <div class="card biz">
+        <div class="card biz" data-roles="at st te hm">
           <h3>BKK</h3>
           <ul>
             <li>Admin TU mengelola lowongan &amp; mitra</li>
@@ -659,7 +636,7 @@
         <span class="code">ui_handlers.go (akun) · store/postgres.go</span>
       </div>
       <div class="cards">
-        <div class="card">
+        <div class="card" data-roles="at hm dv">
           <h3>Peran akun</h3>
           <ul>
             <li><code>mayGrantRole</code>: privileged (admin TU, bendahara, kepsek, developer) hanya kepsek/developer</li>
@@ -667,7 +644,7 @@
             <li>Perubahan peran mencabut sesi + wajib alasan tertulis</li>
           </ul>
         </div>
-        <div class="card">
+        <div class="card" data-roles="at hm dv tr">
           <h3>Jejak audit</h3>
           <ul>
             <li>Mutasi state sukses, ekspor keuangan, keputusan izin, penolakan callback</li>
@@ -675,7 +652,7 @@
           </ul>
           <span class="ref">state_audit_log</span>
         </div>
-        <div class="card warn">
+        <div class="card warn" data-roles="st pa te bk pk tr at hm dv">
           <h3>Sisa utang teknis</h3>
           <ul>
             <li><code>authz.Can</code> belum dipakai lapisan HTTP (masih matriks di domain)</li>
@@ -696,42 +673,42 @@
           <tr><th>Kejadian</th><th>Menyentuh</th><th>Kalau salah</th></tr>
         </thead>
         <tbody>
-          <tr>
+          <tr data-roles="te pk st pa hm">
             <td class="src">Presensi harian</td>
             <td>Rapor (15%), beranda ortu, rekap guru, antrean BK untuk alpa</td>
             <td>Nilai rapor &amp; tagihan perhatian ortu ikut melenceng</td>
           </tr>
-          <tr>
+          <tr data-roles="pa pk te st hm">
             <td class="src">Izin ortu disetujui</td>
             <td>Baris harian presensi → rapor; tidak menyentuh baris per-slot</td>
             <td>Kehadiran jam pelajaran bisa terhapus</td>
           </tr>
-          <tr>
+          <tr data-roles="bk te pk st pa hm">
             <td class="src">Pelanggaran</td>
             <td>Poin sikap (25%), indeks transformasi, konseling</td>
             <td>Siswa senama bisa tertukar poin</td>
           </tr>
-          <tr>
+          <tr data-roles="pa tr hm st">
             <td class="src">Pembayaran VA</td>
             <td>Invoice, ledger, buku kas, izin ujian</td>
             <td>Replay callback = tagihan lunas dua kali</td>
           </tr>
-          <tr>
+          <tr data-roles="st te pk">
             <td class="src">Submit CBT</td>
             <td>Skor CBT (35%), rapor, pengawasan</td>
             <td>Timer klien dimajukan = waktu tambahan</td>
           </tr>
-          <tr>
+          <tr data-roles="te st pa">
             <td class="src">Tugas dinilai</td>
             <td>Nilai mapel, rapor, beranda siswa</td>
             <td>Guru lain bisa menilai tugas yang bukan miliknya</td>
           </tr>
-          <tr>
+          <tr data-roles="at hm dv">
             <td class="src">Peran berubah</td>
             <td>Semua portal, <code>staffKeys</code>, audit</td>
             <td>Eskalasi hak akses (admin TU → kepsek)</td>
           </tr>
-          <tr>
+          <tr data-roles="st te at hm">
             <td class="src">PKL disetujui</td>
             <td>Nilai PKL, rapor, BKK</td>
             <td>Jurnal tanpa persetujuan dianggap sah</td>
@@ -751,24 +728,160 @@
 </footer>
 
 <script>
-  const chips = document.querySelectorAll('.chip');
-  const lanes = document.querySelectorAll('.lane');
-  chips.forEach(chip => {
-    chip.addEventListener('click', () => {
-      const target = chip.dataset.target;
-      chips.forEach(c => c.setAttribute('aria-pressed', String(c === chip)));
-      document.body.dataset.focus = target;
-      lanes.forEach(lane => {
-        const match = target === 'all' || lane.dataset.flow === target;
-        if (match) { lane.setAttribute('data-focus-match', ''); }
-        else { lane.removeAttribute('data-focus-match'); }
+  const ROLE_INFO = {
+    st: {
+      name: "Siswa",
+      sub: "Paling sempit: hanya dirinya, dan hanya yang tidak bisa dipakai untuk menilai dirinya sendiri.",
+      tabs: "Beranda · Kelas & Kuis · Lobi Ujian · Kiosk CBT · Berkas · Rapor/PKL/Karir · Kotak Masuk",
+      write: "Submit tugas, jurnal PKL, lamaran BKK, refleksi, laporan anonim, jawaban CBT — skor tetap dihitung server",
+      deny: "Nilai & tagihan (server-owned), data siswa lain, kunci jawaban, PIN supervisor"
+    },
+    pa: {
+      name: "Orang tua",
+      sub: "Hanya anak yang tertaut. Yang paling penting: izin adalah permohonan, bukan perubahan presensi.",
+      tabs: "Perkembangan Anak · Biaya SPP · Konsultasi Karir · Izin & Layanan · Kotak Masuk",
+      write: "Ajukan izin (status MENUNGGU), booking konsultasi karir, lapor perundungan, bayar VA",
+      deny: "Mengubah presensi atau nilai, melihat anak lain, menyetujui izinnya sendiri"
+    },
+    te: {
+      name: "Guru",
+      sub: "Menulis hanya di kelas/jadwal yang diampu dan soal yang dia buat sendiri.",
+      tabs: "Beranda · Kelas & Presensi · Pengawasan Ujian · Bank Soal · Wali Kelas & PKL · Kotak Masuk",
+      write: "Presensi kelas yang diampu, bank soal miliknya, nilai tugas miliknya, persetujuan PKL, catat pelanggaran",
+      deny: "Uang, peran akun, soal guru lain, kelas yang tidak diampu"
+    },
+    bk: {
+      name: "Bimbingan Konseling",
+      sub: "Pemegang konteks kesiswaan: pelanggaran, konseling, laporan anonim.",
+      tabs: "Tata Tertib & BK · Perkembangan Sikap · Kotak Masuk",
+      write: "Catat/ubah pelanggaran (by student_id), sesi konseling, balas laporan anonim, jadwalkan konsultasi",
+      deny: "Nilai rapor, kas, membuka identitas pelapor tanpa audit"
+    },
+    pk: {
+      name: "Piket",
+      sub: "Pintu gerbang operasional harian: kehadiran fisik dan verifikasi izin.",
+      tabs: "Pemantauan Kelas Harian · Kotak Masuk",
+      write: "Log gerbang + kode pass, penugasan guru inval, verifikasi izin ortu (menulis baris harian), unlock ujian kelas diampu",
+      deny: "Membaca sesi ujian siswa (proctorStudents), uang, peran akun"
+    },
+    tr: {
+      name: "Bendahara",
+      sub: "Satu-satunya penulis invoice & ledger operasional; reversal tetap butuh kepsek.",
+      tabs: "Ringkasan Kas · Loket SPP · Izin Ujian · Buku Kas · Kotak Masuk",
+      write: "Invoice, pembayaran loket, dispensasi ujian, ekspor kas",
+      deny: "Pengaturan sekolah, menyetujui reversal sendiri, nilai/rapor"
+    },
+    at: {
+      name: "Admin TU",
+      sub: "Operator data & akun, tetapi bukan pemberi peran privileged.",
+      tabs: "Data Pokok · Surat & e-Rapor · PKL & BKK · Audit · Kotak Masuk",
+      write: "Master data, akun operasional, surat/dokumen, lowongan BKK, impor state (PUT /api/state)",
+      deny: "Memberi peran privileged, reset sandi/nonaktifkan akun privileged, nilai, kas"
+    },
+    hm: {
+      name: "Kepala sekolah",
+      sub: "Melihat paling luas, tetapi justru karena itu paling banyak diredaksi.",
+      tabs: "Pusat Kendali · Audit · Kotak Masuk",
+      write: "Persetujuan (reversal, surat, rapor), e-sign, pemberian peran privileged",
+      deny: "Kunci jawaban, rubrik, PIN DUDI, teks keluhan, catatan konseling, OTP orang lain"
+    },
+    dv: {
+      name: "Developer",
+      sub: "Tidak membaca isi akademik sama sekali — hanya jejak teknis.",
+      tabs: "Laporan Bug · Audit Reset Ujian · Status Sistem · Kotak Masuk",
+      write: "Tutup/ubah status laporan bug, reset teknis (tercatat)",
+      deny: "Konseling, jawaban ujian, identitas pelapor, data siswa"
+    }
+  };
+
+  const chips = [...document.querySelectorAll(".chip")];
+  const roleButtons = [...document.querySelectorAll(".role")];
+  const lanes = [...document.querySelectorAll(".lane")];
+  const rolebar = document.getElementById("rolebar");
+  const emptyNote = document.getElementById("empty-note");
+
+  const state = { role: "", flow: "all" };
+
+  function apply() {
+    let visibleCards = 0;
+
+    lanes.forEach(lane => {
+      const flowOk = state.flow === "all" || lane.dataset.flow === state.flow;
+      let laneVisible = 0;
+
+      lane.querySelectorAll("[data-roles]").forEach(el => {
+        const roles = el.dataset.roles.split(" ");
+        const roleOk = !state.role || roles.includes(state.role);
+        const show = flowOk && roleOk;
+        el.hidden = !show;
+        if (show) laneVisible++;
       });
-      if (target !== 'all') {
-        const first = document.querySelector(`.lane[data-flow="${target}"]`);
-        if (first) { first.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+
+      // Lanes without any per-role card (e.g. impact table) follow the flow filter only.
+      if (!lane.querySelector("[data-roles]")) {
+        lane.hidden = !flowOk;
+        if (flowOk) laneVisible = 1;
+      } else {
+        lane.hidden = laneVisible === 0;
+      }
+      visibleCards += laneVisible;
+    });
+
+    emptyNote.classList.toggle("is-on", visibleCards === 0 && (state.role !== "" || state.flow !== "all"));
+    document.getElementById("role-count").textContent =
+      state.role ? visibleCards + " blok tersentuh peran ini (kartu + baris tabel)" : "";
+  }
+
+  function selectRole(code) {
+    state.role = code;
+    state.flow = "all";
+    chips.forEach(c => c.setAttribute("aria-pressed", String(c.dataset.flow === "all")));
+    roleButtons.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.role === code)));
+
+    if (!code) {
+      rolebar.classList.remove("is-on");
+      apply();
+      return;
+    }
+
+    const info = ROLE_INFO[code];
+    document.getElementById("role-name").textContent = info.name;
+    document.getElementById("role-sub").textContent = info.sub;
+    document.getElementById("role-tabs").textContent = info.tabs;
+    document.getElementById("role-write").textContent = info.write;
+    document.getElementById("role-deny").textContent = info.deny;
+    rolebar.classList.add("is-on");
+    apply();
+    rolebar.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  roleButtons.forEach(button => {
+    button.addEventListener("click", () => {
+      selectRole(button.getAttribute("aria-pressed") === "true" ? "" : button.dataset.role);
+    });
+  });
+  document.getElementById("role-clear").addEventListener("click", () => selectRole(""));
+
+  chips.forEach(chip => {
+    chip.addEventListener("click", () => {
+      state.flow = chip.dataset.flow;
+      state.role = "";
+      rolebar.classList.remove("is-on");
+      roleButtons.forEach(b => b.setAttribute("aria-pressed", "false"));
+      chips.forEach(c => c.setAttribute("aria-pressed", String(c === chip)));
+      apply();
+      if (state.flow !== "all") {
+        const first = document.querySelector(`.lane[data-flow="${state.flow}"]`);
+        if (first) first.scrollIntoView({ behavior: "smooth", block: "start" });
       }
     });
   });
+
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && state.role) selectRole("");
+  });
+
+  apply();
 </script>
 </body>
 </html>
