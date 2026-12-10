@@ -7,7 +7,7 @@ import (
 )
 
 const assessmentState = `{
-  "students": [{"id": "std-1", "fullName": "Budi", "nisn": "0058471290"}],
+  "students": [{"id": "std-1", "fullName": "Budi", "nisn": "0058471290", "examDeadlineAt": "2099-01-01T00:00:00Z"}],
   "dailyQuiz": {
     "id": "quiz-1",
     "questions": [
@@ -29,6 +29,9 @@ const assessmentState = `{
 func TestSubmitQuizScoresOnServerAndReplaysFirstAttempt(t *testing.T) {
 	doc := mustDoc(t, assessmentState)
 	now := time.Date(2026, 10, 25, 9, 0, 0, 0, time.UTC)
+	if err := StartQuiz(doc, "std-1", now); err != nil {
+		t.Fatalf("start quiz: %v", err)
+	}
 
 	result, err := SubmitQuiz(doc, "std-1", []QuizAnswer{
 		{QuestionID: "q1", OptionKey: "A"},
@@ -131,7 +134,7 @@ func TestSubmitExamIgnoresDuplicateAnswers(t *testing.T) {
 
 func TestSubmitExamBlockedWhenProctorLocked(t *testing.T) {
 	doc := mustDoc(t, `{
-		"students": [{"id": "std-1", "fullName": "Budi", "nisn": "0058471290"}],
+		"students": [{"id": "std-1", "fullName": "Budi", "nisn": "0058471290", "examDeadlineAt": "2099-01-01T00:00:00Z"}],
 		"examQuestions": [
 			{"id": "e1", "examId": "exam-1", "questionNumber": 1, "questionType": "MCQ", "correctKey": "A"}
 		],
@@ -223,7 +226,7 @@ func TestExamHeartbeatStale(t *testing.T) {
 
 func TestSubmitExamScoresOnlyTheActiveSubject(t *testing.T) {
 	doc := mustDoc(t, `{
-		"students": [{"id": "std-1", "fullName": "Siswa", "cbtScore": 0}],
+		"students": [{"id": "std-1", "fullName": "Siswa", "cbtScore": 0, "examDeadlineAt": "2099-01-01T00:00:00Z"}],
 		"proctorStudents": [{"id": "ps-1", "studentId": "std-1", "status": "ACTIVE"}],
 		"examQuestions": [
 			{"id": "q-aij", "questionNumber": 1, "questionType": "MULTIPLE_CHOICE", "subjectName": "AIJ", "correctKey": "A"},
@@ -244,7 +247,7 @@ func TestSubmitExamScoresOnlyTheActiveSubject(t *testing.T) {
 
 func TestSubmitExamIgnoresUnknownQuestionNumbers(t *testing.T) {
 	doc := mustDoc(t, `{
-		"students": [{"id": "std-1", "fullName": "Siswa"}],
+		"students": [{"id": "std-1", "fullName": "Siswa", "examDeadlineAt": "2099-01-01T00:00:00Z"}],
 		"proctorStudents": [{"id": "ps-1", "studentId": "std-1", "status": "ACTIVE"}],
 		"examQuestions": [
 			{"id": "q-1", "questionNumber": 1, "questionType": "MULTIPLE_CHOICE", "subjectName": "AIJ", "correctKey": "A"}
@@ -253,5 +256,29 @@ func TestSubmitExamIgnoresUnknownQuestionNumbers(t *testing.T) {
 	_, err := SubmitExam(doc, "std-1", []ExamAnswer{{QuestionNumber: 99, Answer: "A"}}, time.Now())
 	if !errors.Is(err, ErrInvalid) {
 		t.Fatalf("forged question number error = %v, want ErrInvalid", err)
+	}
+}
+
+func TestSubmitExamRequiresServerStart(t *testing.T) {
+	doc := mustDoc(t, `{
+		"students": [{"id": "std-1", "fullName": "Siswa"}],
+		"examQuestions": [
+			{"id": "e1", "examId": "exam-1", "questionNumber": 1, "questionType": "MCQ", "correctKey": "A"}
+		],
+		"examSubmissions": []
+	}`)
+	if _, err := SubmitExam(doc, "std-1", []ExamAnswer{{QuestionNumber: 1, Answer: "A"}}, time.Now()); !errors.Is(err, ErrNotStarted) {
+		t.Fatalf("submit without start error = %v, want ErrNotStarted", err)
+	}
+}
+
+func TestSubmitQuizRequiresServerStart(t *testing.T) {
+	doc := mustDoc(t, `{
+		"students": [{"id": "std-1", "fullName": "Siswa"}],
+		"dailyQuiz": {"id": "quiz-1", "questions": [{"id": "q1", "correctKey": "A"}]},
+		"quizSessions": [], "quizAttempts": []
+	}`)
+	if _, err := SubmitQuiz(doc, "std-1", []QuizAnswer{{QuestionID: "q1", OptionKey: "A"}}, time.Now()); !errors.Is(err, ErrNotStarted) {
+		t.Fatalf("submit quiz without start error = %v, want ErrNotStarted", err)
 	}
 }

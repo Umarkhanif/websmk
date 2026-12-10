@@ -98,6 +98,8 @@ func writeStateError(w http.ResponseWriter, err error) {
 		writeError(w, http.StatusConflict, "Data sudah berubah. Muat ulang lalu coba lagi.")
 	case errors.Is(err, state.ErrInvalid):
 		writeError(w, http.StatusBadRequest, "Data yang dikirim tidak valid.")
+	case errors.Is(err, state.ErrNotStarted):
+		writeError(w, http.StatusForbidden, "Sesi belum dimulai di server. Buka kiosk dan tekan mulai dulu sebelum mengirim jawaban.")
 	case errors.Is(err, state.ErrForbidden):
 		writeError(w, http.StatusForbidden, "Akses ditolak: sesi ujian sedang terkunci oleh sistem anti-curang.")
 	case errors.Is(err, state.ErrUnavailable):

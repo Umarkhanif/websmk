@@ -15,6 +15,9 @@ var (
 	ErrUnavailable = errors.New("data belum tersedia")
 	ErrInvalid     = errors.New("data tidak valid")
 	ErrForbidden   = errors.New("akses ditolak")
+	// ErrNotStarted marks a submission that arrived before the server-side
+	// start, so it can be told apart from an anti-cheat lock.
+	ErrNotStarted = errors.New("sesi belum dimulai")
 )
 
 type QuizAnswer struct {
@@ -98,11 +101,14 @@ func SubmitQuiz(doc map[string]any, studentID string, answers []QuizAnswer, now 
 
 	// Server-side per-question timer (FR-AKD-14): reject a submission that
 	// arrives after the recorded start plus the total question time budget.
+	// Without a session there is no timer, so a direct submit is refused.
+	sessionStarted := false
 	for _, item := range asList(doc["quizSessions"]) {
 		s := asMap(item)
 		if s == nil || text(s["studentId"]) != studentID || text(s["quizId"]) != quizID {
 			continue
 		}
+		sessionStarted = true
 		budget, _ := number(s["totalBudgetSec"])
 		if budget <= 0 {
 			break
@@ -115,6 +121,9 @@ func SubmitQuiz(doc map[string]any, studentID string, answers []QuizAnswer, now 
 			}
 		}
 		break
+	}
+	if !sessionStarted {
+		return QuizResult{}, fmt.Errorf("%w: kuis belum dimulai lewat server", ErrNotStarted)
 	}
 
 	answerByQuestion := map[string]string{}
@@ -217,7 +226,13 @@ func SubmitExamForSubject(doc map[string]any, studentID, subjectID, subjectName 
 	if student == nil {
 		return ExamResult{}, fmt.Errorf("%w: profil siswa", ErrNotFound)
 	}
-	if deadline, ok := ExamDeadline(doc, studentID); ok && now.After(deadline) {
+	// Submitting without a server-recorded deadline would skip the eligibility
+	// gate and the 90-minute window entirely, so a start is mandatory.
+	deadline, started := ExamDeadline(doc, studentID)
+	if !started {
+		return ExamResult{}, fmt.Errorf("%w: ujian belum dimulai lewat server", ErrNotStarted)
+	}
+	if now.After(deadline) {
 		return ExamResult{}, fmt.Errorf("%w: waktu ujian habis", ErrInvalid)
 	}
 	for _, item := range asList(doc["proctorStudents"]) {

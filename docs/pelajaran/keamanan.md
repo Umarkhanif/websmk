@@ -164,3 +164,8 @@ Verifikasi: `TestPaymentCallbackRejectionIsAudited` + `TestPaymentCallbackSettle
 Masalah: `ExecuteReversal` sudah dibatasi 10 percobaan/10 menit, tetapi `POST /treasurer/cash-payment` menerima PIN 6-digit berulang tanpa batas sehingga bisa ditebak; alas an reversal juga diterima parameter tapi tidak pernah disimpan.
 Perbaikan: kegagalan PIN dihitung per akun bendahara (blokir setelah 5 gagal, reset saat berhasil); reversal wajib alasan dan menyimpannya sebagai `reversalReason`, serta menautkan `reversalApprovalId` ke id permintaan.
 Verifikasi: `TestReversalRequiresReasonAndLinksRequest`, uji hidup 5 PIN salah lalu percobaan ke-6 diblokir (counter Redis 5), pembayaran benar tetap lolos dan counter dihapus.
+
+## 2026-12-10 — submit CBT tanpa start server
+Masalah: `SubmitExamForSubject`/`SubmitQuiz` hanya memeriksa deadline/timer bila sesi start ada, sehingga `POST /api/learning/exam/submit` langsung melewati gerbang kelayakan (tunggakan/dispensasi) dan jendela 90 menit.
+Perbaikan: submisi mensyaratkan sesi start server (`state.ErrNotStarted`), dipetakan ke 403 dengan pesan jelas; hasil submit tetap idempoten (replay mengembalikan skor pertama).
+Verifikasi: `TestSubmitExamRequiresServerStart`, `TestSubmitQuizRequiresServerStart`, uji hidup: submit tanpa start → 403 "Sesi belum dimulai di server..."; start → 403 "ada tagihan belum lunas".
