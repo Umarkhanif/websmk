@@ -1333,6 +1333,32 @@ func romanMonth(month time.Month) string {
 	return months[int(month)-1]
 }
 
+// nextLetterSequence returns one past the highest sequence already issued in
+// the given year, so the register never reuses a number.
+func nextLetterSequence(doc map[string]any, year int) int {
+	suffix := fmt.Sprintf("/%d", year)
+	highest := 0
+	for _, item := range asList(doc["officialLetters"]) {
+		letter := asMap(item)
+		if letter == nil {
+			continue
+		}
+		number := text(letter["letterNumber"])
+		if !strings.HasSuffix(number, suffix) {
+			continue
+		}
+		parts := strings.Split(number, "/")
+		if len(parts) != 5 {
+			continue
+		}
+		sequence := 0
+		if _, err := fmt.Sscanf(parts[1], "%d", &sequence); err == nil && sequence > highest {
+			highest = sequence
+		}
+	}
+	return highest + 1
+}
+
 // CreateOfficialLetter issues an HMAC-SHA256 signed official school letter.
 func CreateOfficialLetter(doc map[string]any, letterType, studentName, recipient string, head Letterhead, secret string, now time.Time) map[string]any {
 	code := strings.TrimSpace(head.LetterCode)
@@ -1342,14 +1368,16 @@ func CreateOfficialLetter(doc map[string]any, letterType, studentName, recipient
 	if code == "" {
 		code = "SMK"
 	}
-	letterNumber := fmt.Sprintf("421.5/%d/%s/%s/%d", 100+(now.UnixNano()%899), code, romanMonth(now.Month()), now.Year())
+	// A letter number is a document identifier, so it must not collide: take the
+	// next sequence for this year from the register, not a hashed timestamp.
+	letterNumber := fmt.Sprintf("421.5/%03d/%s/%s/%d", nextLetterSequence(doc, now.Year()), code, romanMonth(now.Month()), now.Year())
 	issueDate := now.Format("2006-01-02")
 	mac := hmac.New(sha256.New, []byte(secret))
 	fmt.Fprintf(mac, "%s|%s|%s|%s", letterNumber, letterType, studentName, issueDate)
 	hash := hex.EncodeToString(mac.Sum(nil))[:32]
 
 	letter := map[string]any{
-		"id":            fmt.Sprintf("ltr-%04d", now.UnixNano()%10000),
+		"id":            "ltr-" + strings.ToLower(randomHex(8)),
 		"letterNumber":  letterNumber,
 		"letterType":    letterType,
 		"studentName":   strings.TrimSpace(studentName),

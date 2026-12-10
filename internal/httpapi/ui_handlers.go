@@ -3936,6 +3936,12 @@ func (s *Server) handleAdminCreateLetterForm(w http.ResponseWriter, r *http.Requ
 		return
 	}
 	_ = r.ParseForm()
+	letterType := strings.TrimSpace(r.FormValue("letter_type"))
+	studentName := strings.TrimSpace(r.FormValue("student_name"))
+	if letterType == "" || studentName == "" {
+		redirectWithFlash(w, r, "/admin/dapodik-erapor", "Jenis surat dan nama siswa wajib diisi sebelum menerbitkan surat.", "danger")
+		return
+	}
 	profile, err := s.storeDB.SchoolProfile(r.Context())
 	if err != nil || !profile.LetterReady() {
 		redirectWithFlash(w, r, "/admin/dapodik-erapor", "Lengkapi Profil Sekolah (nama sekolah dan kepala sekolah) sebelum menerbitkan surat.", "danger")
@@ -3944,7 +3950,7 @@ func (s *Server) handleAdminCreateLetterForm(w http.ResponseWriter, r *http.Requ
 	head := letterheadFromStore(profile)
 	var hash string
 	if err := s.mutateStateDoc(r.Context(), func(doc map[string]any) error {
-		ltr := state.CreateOfficialLetter(doc, r.FormValue("letter_type"), r.FormValue("student_name"), r.FormValue("recipient"), head, s.cfg.ReceiptSecret, time.Now())
+		ltr := state.CreateOfficialLetter(doc, letterType, studentName, r.FormValue("recipient"), head, s.cfg.ReceiptSecret, time.Now())
 		hash = strVal(ltr, "hmacHash")
 		return nil
 	}); err != nil {

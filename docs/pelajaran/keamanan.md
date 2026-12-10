@@ -169,3 +169,8 @@ Verifikasi: `TestReversalRequiresReasonAndLinksRequest`, uji hidup 5 PIN salah l
 Masalah: `SubmitExamForSubject`/`SubmitQuiz` hanya memeriksa deadline/timer bila sesi start ada, sehingga `POST /api/learning/exam/submit` langsung melewati gerbang kelayakan (tunggakan/dispensasi) dan jendela 90 menit.
 Perbaikan: submisi mensyaratkan sesi start server (`state.ErrNotStarted`), dipetakan ke 403 dengan pesan jelas; hasil submit tetap idempoten (replay mengembalikan skor pertama).
 Verifikasi: `TestSubmitExamRequiresServerStart`, `TestSubmitQuizRequiresServerStart`, uji hidup: submit tanpa start → 403 "Sesi belum dimulai di server..."; start → 403 "ada tagihan belum lunas".
+
+## 2026-12-10 — nomor surat resmi bentrok
+Masalah: `CreateOfficialLetter` memakai `100 + now.UnixNano()%899` untuk nomor dan `%04d` untuk id, jadi dua surat dalam tahun yang sama bisa bernomor sama dan id bentrok.
+Perbaikan: nomor diambil dari urutan register per tahun (`nextLetterSequence`), id acak 8 byte; handler menolak jenis surat/nama siswa kosong.
+Verifikasi: `TestOfficialLetterNumbersAreUniquePerYear`; uji hidup dua surat berurutan → `421.5/459/...` lalu `421.5/460/...` dengan id berbeda, field kosong → flash danger.

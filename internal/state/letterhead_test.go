@@ -45,3 +45,23 @@ func TestSummonLetterUsesGivenLetterhead(t *testing.T) {
 		t.Fatalf("summon letter = %+v", letter)
 	}
 }
+
+func TestOfficialLetterNumbersAreUniquePerYear(t *testing.T) {
+	head := Letterhead{SchoolName: "SMK UP", NPSN: "12345678", LetterCode: "SMK-UP", HeadmasterName: "Kepsek"}
+	doc := mustDoc(t, `{"officialLetters": [
+		{"id": "ltr-old", "letterNumber": "421.5/084/SMK-UP/X/2026"},
+		{"id": "ltr-other", "letterNumber": "421.5/009/SMK-UP/XII/2025"}
+	]}`)
+	now := time.Date(2026, 12, 10, 9, 0, 0, 0, time.UTC)
+	first := CreateOfficialLetter(doc, "SURAT_AKTIF", "Budi", "Dudi", head, "secret", now)
+	second := CreateOfficialLetter(doc, "SURAT_AKTIF", "Budi", "Dudi", head, "secret", now)
+	if text(first["letterNumber"]) != "421.5/085/SMK-UP/XII/2026" {
+		t.Fatalf("first number = %q, want next sequence after 084", text(first["letterNumber"]))
+	}
+	if text(second["letterNumber"]) != "421.5/086/SMK-UP/XII/2026" {
+		t.Fatalf("second number = %q, want 086", text(second["letterNumber"]))
+	}
+	if text(first["id"]) == text(second["id"]) {
+		t.Fatalf("ids collide: %q", text(first["id"]))
+	}
+}
