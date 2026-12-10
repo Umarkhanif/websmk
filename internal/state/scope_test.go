@@ -456,3 +456,32 @@ func TestHeadmasterViewRedactsCredentialsButKeepsOwnOTP(t *testing.T) {
 		t.Fatal("StaffView must not mutate the stored document")
 	}
 }
+
+func TestVisibleExamQuestionsHidesUnopenedSession(t *testing.T) {
+	doc := mustDoc(t, `{
+		"examSchedules": [
+			{"id": "sch-1", "subjectName": "AIJ", "status": "READY"},
+			{"id": "sch-2", "subjectName": "Keamanan Jaringan", "status": "WAITING"}
+		],
+		"examQuestions": [
+			{"id": "q-aij", "subjectName": "AIJ", "correctKey": "A"},
+			{"id": "q-kj", "subjectName": "Keamanan Jaringan", "correctKey": "B"},
+			{"id": "q-legacy", "correctKey": "C"}
+		]
+	}`)
+	visible := VisibleExamQuestions(doc)
+	if len(visible) != 2 {
+		t.Fatalf("visible questions = %d, want the open subject plus legacy row", len(visible))
+	}
+	for _, item := range visible {
+		if text(asMap(item)["id"]) == "q-kj" {
+			t.Fatal("next session's question leaked to the student")
+		}
+	}
+	view := ScopedView(doc, Access{Role: "student", StudentID: "std-x"})
+	for _, item := range asList(view["examQuestions"]) {
+		if _, leaked := asMap(item)["correctKey"]; leaked {
+			t.Fatal("answer key leaked into the student view")
+		}
+	}
+}

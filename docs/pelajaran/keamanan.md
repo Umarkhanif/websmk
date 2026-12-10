@@ -184,3 +184,8 @@ Verifikasi: `TestGrantDispensationRequiresWrittenReason`; uji hidup: alasan koso
 Masalah: `RecordExamHeartbeat`/`ExamHeartbeatStale` hanya mencatat, tidak pernah dipanggil di jalur tulis; menutup halaman atau mematikan JS tetap bisa mengirim jawaban.
 Perbaikan: start mengikat sesi proctor + heartbeat, submit ditolak (`ErrKioskStale`, 409) bila beat terakhir >60 dtk, dan heartbeat yang balik setelah jeda >90 dtk otomatis LOCKED + alasan + token buka guru.
 Verifikasi: `TestSubmitExamRejectsStaleKiosk`, `TestHeartbeatGapLocksSession`, `TestStartExamBindsLiveKioskSession`; uji hidup: start → diam 65 dtk → submit 409; diam 95 dtk → status LOCKED "terputus 95 detik", submit 403.
+
+## 2026-12-10 — bank soal terkirim utuh ke siswa
+Masalah: `examQuestions` seluruh mapel dikirim ke view siswa (kunci sudah diredaksi), jadi soal sesi berikutnya bisa dibaca/difoto sebelum sesinya dibuka.
+Perbaikan: `state.VisibleExamQuestions` hanya meloloskan soal mapel dengan jadwal `READY` (plus baris legacy tanpa `subjectName`); dipakai oleh `/api/state` dan builder kiosk. Tanpa jadwal terbit, perilaku lama dipertahankan agar bank tidak kosong.
+Verifikasi: `TestVisibleExamQuestionsHidesUnopenedSession`; kiosk live tetap menampilkan soal sesi READY setelah perubahan.

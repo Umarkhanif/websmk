@@ -681,7 +681,9 @@ func (s *Server) buildStudentPortal(ctx context.Context, doc map[string]any, she
 	refMap, _ := doc["studentReflection"].(map[string]any)
 
 	examQs := make([]ui.ExamQuestionView, 0)
-	for _, qm := range asMapSlice(doc["examQuestions"]) {
+	// Only the session that is open now reaches the kiosk; the next session's
+	// paper stays on the server.
+	for _, qm := range asMapSlice(state.VisibleExamQuestions(doc)) {
 		opts := make([]ui.QuizOptionView, 0)
 		for _, om := range asMapSlice(qm["options"]) {
 			opts = append(opts, ui.QuizOptionView{Key: strVal(om, "key"), Text: strVal(om, "text")})

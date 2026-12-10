@@ -163,8 +163,8 @@ func ScopedView(doc map[string]any, access Access) map[string]any {
 	if value, ok := doc["dailyQuiz"]; ok {
 		out["dailyQuiz"] = redactKeys(value, "correctKey", "explanation")
 	}
-	if value, ok := doc["examQuestions"]; ok {
-		out["examQuestions"] = redactKeys(value, "correctKey", "essayRubric")
+	if _, ok := doc["examQuestions"]; ok {
+		out["examQuestions"] = redactKeys(VisibleExamQuestions(doc), "correctKey", "essayRubric")
 	}
 	// The supervisor PIN is a credential for DUDI journal approval; a student
 	// may see the placement but never the PIN.
@@ -173,6 +173,40 @@ func ScopedView(doc map[string]any, access Access) map[string]any {
 	}
 
 	return out
+}
+
+// VisibleExamQuestions keeps only questions whose subject has a session open
+// right now, so a student cannot read the next session's paper in advance.
+// Questions without a subject name are legacy rows and stay visible.
+func VisibleExamQuestions(doc map[string]any) []any {
+	questions := asList(doc["examQuestions"])
+	schedules := asList(doc["examSchedules"])
+	if len(schedules) == 0 {
+		// No published schedule means the school has not adopted per-subject
+		// sessions yet; gating here would hide the whole bank by accident.
+		return questions
+	}
+	open := map[string]bool{}
+	for _, item := range schedules {
+		schedule := asMap(item)
+		if schedule == nil || text(schedule["status"]) != "READY" {
+			continue
+		}
+		if subject := text(schedule["subjectName"]); subject != "" {
+			open[subject] = true
+		}
+	}
+	kept := make([]any, 0, len(questions))
+	for _, item := range questions {
+		question := asMap(item)
+		if question == nil {
+			continue
+		}
+		if subject := text(question["subjectName"]); subject == "" || open[subject] {
+			kept = append(kept, item)
+		}
+	}
+	return kept
 }
 
 // redactKeys deep-copies value without the given object keys, leaving the
