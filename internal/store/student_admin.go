@@ -37,7 +37,8 @@ func (p *Postgres) UpdateStudentProfile(ctx context.Context, appID string, input
 	}
 	defer func() { _ = tx.Rollback(ctx) }()
 
-	var userID string
+	// Imported/demo students may not have a login account yet.
+	var userID *string
 	if err := tx.QueryRow(ctx, `SELECT user_id FROM students WHERE app_id = $1`, appID).Scan(&userID); err != nil {
 		return ErrStudentNotFound
 	}
@@ -62,8 +63,10 @@ func (p *Postgres) UpdateStudentProfile(ctx context.Context, appID string, input
 		return fmt.Errorf("update student: %w", err)
 	}
 
-	if _, err := tx.Exec(ctx, `UPDATE users SET full_name = $2, updated_at = now() WHERE id = $1`, userID, input.FullName); err != nil {
-		return fmt.Errorf("update student user: %w", err)
+	if userID != nil {
+		if _, err := tx.Exec(ctx, `UPDATE users SET full_name = $2, updated_at = now() WHERE id = $1`, *userID, input.FullName); err != nil {
+			return fmt.Errorf("update student user: %w", err)
+		}
 	}
 	if _, err := tx.Exec(ctx, `
 		UPDATE users SET full_name = $2, phone_wa = $3, updated_at = now()

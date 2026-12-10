@@ -22,11 +22,25 @@ func (p *Postgres) BackfillDomainData(ctx context.Context) error {
 	if err := p.syncDomain(ctx, doc, false); err != nil {
 		return err
 	}
-	log.Printf("[db] backfill: %d siswa, %d tagihan, %d jurnal keuangan, %d presensi, %d soal, %d sesi ujian, %d PKL, %d BKK dari app_state",
-		len(asListAny(doc["students"])), len(asListAny(doc["invoices"])),
-		len(asListAny(doc["ledger"])), len(asListAny(doc["attendances"])),
-		len(asListAny(doc["examQuestions"])), len(asListAny(doc["proctorStudents"])),
-		len(asListAny(doc["pklPlacements"])), len(asListAny(doc["bkkJobs"])))
+	// Report what actually landed in the tables. Reporting the blob's list
+	// lengths hid rows that were skipped, e.g. students without a users row.
+	var students, invoices, ledger, attendances, questions, sessions, placements, jobs int
+	err = p.pool.QueryRow(ctx, `SELECT
+		(SELECT count(*) FROM students),
+		(SELECT count(*) FROM tuition_invoices),
+		(SELECT count(*) FROM financial_audit_ledgers),
+		(SELECT count(*) FROM attendances),
+		(SELECT count(*) FROM exam_questions),
+		(SELECT count(*) FROM exam_sessions),
+		(SELECT count(*) FROM pkl_placements),
+		(SELECT count(*) FROM bkk_job_postings)
+	`).Scan(&students, &invoices, &ledger, &attendances, &questions, &sessions, &placements, &jobs)
+	if err != nil {
+		log.Printf("[db] backfill selesai; hitungan tabel gagal dibaca: %v", err)
+		return nil
+	}
+	log.Printf("[db] backfill dari app_state; tabel kini: %d siswa, %d tagihan, %d entri ledger, %d presensi, %d soal, %d sesi ujian, %d PKL, %d lowongan BKK",
+		students, invoices, ledger, attendances, questions, sessions, placements, jobs)
 	return nil
 }
 
@@ -111,8 +125,7 @@ func (p *Postgres) syncDomain(ctx context.Context, doc map[string]any, overwrite
 				is_ketua_kelas, is_sekretaris, is_alumni,
 				scholarship_type, discount_percent, attitude_score, updated_at
 			)
-			SELECT $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, now()
-			WHERE EXISTS (SELECT 1 FROM users WHERE id = $2)
+			SELECT $1, (SELECT id FROM users WHERE id = NULLIF($2, '')), $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, now()
 			ON CONFLICT (nisn) %s
 		`, studentConflict)
 		if _, err := tx.Exec(ctx, query,

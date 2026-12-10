@@ -82,3 +82,8 @@ Verifikasi: migrasi 001–017 di Postgres 16 + query CTE manual (link `t`, 5 poi
 Masalah: mutasi mengarang data nyata: `journalId` "jrn-tkj-01", kelas "Lintas Kelas SMK", penempatan/perusahaan PKL cadangan, foto Unsplash, URL PDF dispensasi, dan nama/kelas default; data karangan tak bisa dibedakan dari data asli.
 Perbaikan: refleksi memakai ID jurnal kelas nyata, laporan teman memakai `classroomName` siswa asli (kosong bila tak ketemu), jurnal PKL wajib penempatan milik siswa, metadata berkas wajib nyata, alert piket memakai kelas milik guru, URL dokumen fiktif dihapus.
 Verifikasi: `go test ./internal/state` (7 test baru) + `go vet`/`go test ./...` hijau.
+
+## 2026-12-10 — backfill membuang siswa tanpa akun
+Masalah: insert siswa memakai `WHERE EXISTS (... users ...)`, jadi siswa demo/impor tanpa akun tidak pernah masuk tabel walau log melaporkan "4 siswa" (itu panjang list blob, bukan baris tertulis).
+Perbaikan: `students.user_id` boleh NULL (migrasi 033), `user_id` diisi hanya bila user-nya ada, log membaca count tabel sungguhan, dan `UpdateStudentProfile` tidak gagal saat akun belum ada.
+Verifikasi: `TestBackfillKeepsStudentsWithoutAccount` (termasuk edit profil siswa tanpa akun) di Postgres nyata; boot demo: 5 siswa, 4 tanpa akun.
