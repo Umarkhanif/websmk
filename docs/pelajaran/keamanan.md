@@ -114,3 +114,13 @@ Verifikasi: `TestSubmitExamIgnoresUnknownQuestionNumbers`, `TestSubmitExamScores
 Masalah: `POST /admin/account/role` dan `account/create` menerima `headmaster`/`developer`, dan reset sandi/MFA/nonaktif/cabut sesi bisa menyasar akun privileged — satu akun TU cukup untuk mengambil alih sekolah.
 Perbaikan: `mayGrantRole` (peran istimewa hanya oleh Kepsek/Developer) + `canManageAccount` pada reset sandi, reset MFA, ubah status, dan cabut sesi.
 Verifikasi: `go vet ./...` dan `go test ./...` hijau; review alur handler admin.
+
+## 2026-12-10 — wewenang ujian lintas guru
+Masalah: `MassUnlockProctor` membuka SEMUA sesi CBT se-sekolah dan menulis alasan karangan "Kendala WiFi Lab Teratasi"; `DeleteExamQuestion` menghapus soal guru lain karena pemilik soal tidak pernah disimpan.
+Perbaikan: mass unlock hanya menyentuh siswa di kelas yang diampu hari itu (via `TeacherCanManageClassroom`) + audit + tanpa alasan karangan; soal menyimpan `teacherId`, hapus ditolak untuk non-pemilik (legacy tanpa pemilik tetap bisa dibersihkan).
+Verifikasi: `TestMassUnlockProctorOnlyListedStudents`, `TestDeleteExamQuestionOnlyOwner`; `go vet` + `go test` hijau.
+
+## 2026-12-10 — kode pelacakan laporan di URL
+Masalah: pesan sukses mengirim kode pelacakan lewat query string `flash=`, jadi kredensial pelapor anonim masuk access log dan riwayat browser; endpoint balasan pelapor juga tidak punya form sama sekali.
+Perbaikan: halaman konfirmasi `pages.PeerReportReceived` menampilkan kode sekali di body + form balasan anonim (CSRF seed `verify`), bukan redirect berisi kode.
+Verifikasi: `templ generate`, `go build ./...`, `go vet ./...`, `go test ./...` hijau.

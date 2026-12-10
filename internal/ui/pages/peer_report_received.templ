@@ -1,0 +1,71 @@
+package pages
+
+import (
+	"wesmk/internal/ui"
+	"wesmk/internal/ui/components"
+)
+
+// PeerReportReceived confirms an anonymous report and shows the tracking code
+// once in the page body. The code is deliberately never placed in the URL: it is
+// the reporter's only credential for the follow-up thread, so it must not land in
+// access logs, browser history, or a Referer header.
+templ PeerReportReceived(trackingCode string, csrfToken string) {
+	<!DOCTYPE html>
+	<html lang="id">
+		<head>
+			<meta charset="UTF-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+			<meta name="color-scheme" content="light"/>
+			<meta name="theme-color" content="#C60C46"/>
+			<meta name="robots" content="noindex"/>
+			<title>Laporan Terkirim — { ui.SchoolName() }</title>
+			<link rel="icon" type="image/svg+xml" href="/ui-assets/favicon.svg"/>
+			<link rel="manifest" href="/ui-assets/manifest.webmanifest"/>
+			<link rel="apple-touch-icon" href="/ui-assets/apple-touch-icon.png"/>
+			<meta name="apple-mobile-web-app-capable" content="yes"/>
+			<meta name="apple-mobile-web-app-title" content="WESMK"/>
+			<link rel="preload" href="/ui-assets/fonts/poppins-400-latin.woff2" as="font" type="font/woff2" crossorigin/>
+			<link rel="preload" href="/ui-assets/fonts/poppins-700-latin.woff2" as="font" type="font/woff2" crossorigin/>
+			<link rel="stylesheet" href="/ui-assets/app.css?v=20261205e"/>
+		</head>
+		<body class="app-body">
+			<main class="page">
+				<div class="page-stack" style="max-width:560px; margin:8vh auto;">
+					<section class="card form-stack">
+						<div class="stat-card-head">
+							<div>
+								<span class="eyebrow">Laporan Perundungan</span>
+								<h2>Laporan Anda Terkirim</h2>
+							</div>
+							@components.Icon("check", "icon")
+						</div>
+						<p class="muted">
+							Catat kode di bawah. Kode ini satu-satunya cara untuk mengirim pesan tambahan
+							secara anonim, dan tidak akan ditampilkan lagi setelah halaman ini ditutup.
+						</p>
+						<div class="info-strip">
+							<span class="info-strip-label">Kode pelacakan</span>
+							<strong class="mono" id="tracking-code">{ trackingCode }</strong>
+						</div>
+						<form method="post" action="/verify/peer-message" class="form-stack">
+							<input type="hidden" name="_csrf" value={ csrfToken }/>
+							<input type="hidden" name="tracking_code" value={ trackingCode }/>
+							<div class="field">
+								<div class="field-head">
+									<label class="field-label" for="reporter-message">Pesan tambahan untuk Guru BK (opsional)</label>
+									@components.InfoBubble("Kronologi tambahan, nama saksi, atau kekhawatiran Anda. Identitas Anda tidak disertakan.")
+								</div>
+								<textarea id="reporter-message" class="input" name="message" rows="3" placeholder="Tulis pesan tambahan di sini"></textarea>
+							</div>
+							<button type="submit" class="button button-secondary">
+								@components.Icon("arrow-right", "icon")
+								<span>Kirim Pesan Anonim</span>
+							</button>
+						</form>
+						<a href="/" class="button button-secondary button-small">Kembali ke Beranda</a>
+					</section>
+				</div>
+			</main>
+		</body>
+	</html>
+}

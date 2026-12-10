@@ -1606,7 +1606,9 @@ func (s *Server) handleStudentPeerReportForm(w http.ResponseWriter, r *http.Requ
 	if identityEnc != "" && reportID != "" && s.storeDB != nil {
 		_ = s.storeDB.PutPeerReportIdentity(r.Context(), reportID, identityEnc)
 	}
-	redirectWithFlash(w, r, "/student/classroom", "Laporan diterima. Simpan kode pelacakan Anda: "+trackingCode, "success")
+	// Render the confirmation instead of redirecting with the code in the query
+	// string: the code is the reporter's only credential on the public thread.
+	renderComponent(w, r, http.StatusOK, pages.PeerReportReceived(trackingCode, s.csrfTokenFor("verify")))
 }
 
 func (s *Server) handleStudentProctorStatusForm(w http.ResponseWriter, r *http.Request) {
@@ -2596,7 +2598,7 @@ func (s *Server) handleTeacherToggleAlpaForm(w http.ResponseWriter, r *http.Requ
 }
 
 func (s *Server) handleTeacherAddQuestionForm(w http.ResponseWriter, r *http.Request) {
-	_, ok := requireWebRole(w, r, "teacher")
+	authVal, ok := requireWebRole(w, r, "teacher")
 	if !ok {
 		return
 	}
@@ -2607,7 +2609,7 @@ func (s *Server) handleTeacherAddQuestionForm(w http.ResponseWriter, r *http.Req
 		return
 	}
 	if err := s.mutateStateDoc(r.Context(), func(doc map[string]any) error {
-		return state.AddExamQuestion(doc, subjectName, r.FormValue("kd_code"), r.FormValue("question_type"), r.FormValue("question_text"), r.FormValue("opt_a"), r.FormValue("opt_b"), r.FormValue("opt_c"), r.FormValue("opt_d"), r.FormValue("correct_key"), r.FormValue("essay_rubric"), time.Now())
+		return state.AddExamQuestion(doc, authVal.user.ID, subjectName, r.FormValue("kd_code"), r.FormValue("question_type"), r.FormValue("question_text"), r.FormValue("opt_a"), r.FormValue("opt_b"), r.FormValue("opt_c"), r.FormValue("opt_d"), r.FormValue("correct_key"), r.FormValue("essay_rubric"), time.Now())
 	}); err != nil {
 		redirectWithFlash(w, r, "/teacher/question-bank", "Perubahan gagal disimpan: "+err.Error(), "danger")
 		return
@@ -2616,18 +2618,25 @@ func (s *Server) handleTeacherAddQuestionForm(w http.ResponseWriter, r *http.Req
 }
 
 func (s *Server) handleTeacherDeleteQuestionForm(w http.ResponseWriter, r *http.Request) {
-	_, ok := requireWebRole(w, r, "teacher")
+	authVal, ok := requireWebRole(w, r, "teacher")
 	if !ok {
 		return
 	}
 	_ = r.ParseForm()
+	questionID := strings.TrimSpace(r.FormValue("question_id"))
+	deleted := false
 	if err := s.mutateStateDoc(r.Context(), func(doc map[string]any) error {
-		state.DeleteExamQuestion(doc, r.FormValue("question_id"))
+		deleted = state.DeleteExamQuestion(doc, questionID, authVal.user.ID)
 		return nil
 	}); err != nil {
 		redirectWithFlash(w, r, "/teacher/question-bank", "Perubahan gagal disimpan: "+err.Error(), "danger")
 		return
 	}
+	if !deleted {
+		redirectWithFlash(w, r, "/teacher/question-bank", "Soal tidak ditemukan atau bukan milik Anda.", "danger")
+		return
+	}
+	s.auditAccount(r.Context(), authVal, "exam_question.delete", questionID, "", nil)
 	redirectWithFlash(w, r, "/teacher/question-bank", "Soal berhasil dihapus dan nomor urut telah disesuaikan.", "success")
 }
 
@@ -2655,18 +2664,48 @@ func (s *Server) handleTeacherProctorUnlockForm(w http.ResponseWriter, r *http.R
 }
 
 func (s *Server) handleTeacherProctorMassUnlockForm(w http.ResponseWriter, r *http.Request) {
-	_, ok := requireWebRole(w, r, "teacher")
+	authVal, ok := requireWebRole(w, r, "teacher")
 	if !ok {
 		return
 	}
+	doc, _ := s.loadStateForRole(r.Context(), authVal.user.Role)
+	allowed := s.supervisedStudentIDs(r.Context(), authVal.user, doc)
+	unlocked := 0
 	if err := s.mutateStateDoc(r.Context(), func(doc map[string]any) error {
-		state.MassUnlockProctor(doc)
+		unlocked = state.MassUnlockProctor(doc, allowed, authVal.user.FullName)
 		return nil
 	}); err != nil {
 		redirectWithFlash(w, r, "/teacher/exam-control", "Perubahan gagal disimpan: "+err.Error(), "danger")
 		return
 	}
-	redirectWithFlash(w, r, "/teacher/exam-control", "Mass Unlock berhasil dijalankan untuk seluruh peserta di ruangan lab.", "success")
+	if unlocked == 0 {
+		redirectWithFlash(w, r, "/teacher/exam-control", "Tidak ada peserta ujian di kelas yang Anda awasi.", "danger")
+		return
+	}
+	s.auditAccount(r.Context(), authVal, "proctor.mass_unlock", "", "", map[string]any{"students": unlocked})
+	redirectWithFlash(w, r, "/teacher/exam-control", fmt.Sprintf("Mass Unlock dijalankan untuk %d peserta di kelas yang Anda awasi.", unlocked), "success")
+}
+
+// supervisedStudentIDs lists students whose class this teacher supervises today,
+// so a proctor action can never reach another teacher's room.
+func (s *Server) supervisedStudentIDs(ctx context.Context, user *model.User, doc map[string]any) map[string]bool {
+	rooms, err := s.storeDB.ListClassrooms(ctx)
+	if err != nil {
+		return map[string]bool{}
+	}
+	classes := map[string]bool{}
+	for _, room := range rooms {
+		if allowed, err := s.storeDB.TeacherCanManageClassroom(ctx, user.ID, room.ID, schoolDate()); err == nil && allowed {
+			classes[strings.ToLower(strings.TrimSpace(room.Name))] = true
+		}
+	}
+	out := map[string]bool{}
+	for _, item := range asMapSlice(doc["students"]) {
+		if classes[strings.ToLower(strings.TrimSpace(strVal(item, "classroomName")))] {
+			out[strVal(item, "id")] = true
+		}
+	}
+	return out
 }
 
 func (s *Server) handleTeacherEmergencyTicketForm(w http.ResponseWriter, r *http.Request) {

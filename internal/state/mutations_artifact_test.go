@@ -178,7 +178,7 @@ func TestAddManualViolationRejectsUnknownStudent(t *testing.T) {
 
 func TestAddExamQuestionKeepsTeacherSubject(t *testing.T) {
 	doc := map[string]any{}
-	err := AddExamQuestion(doc, "Matematika", "KD-3.1", "MULTIPLE_CHOICE", "Berapa 1+1?", "1", "2", "3", "4", "B", "", time.Now())
+	err := AddExamQuestion(doc, "usr-guru-1", "Matematika", "KD-3.1", "MULTIPLE_CHOICE", "Berapa 1+1?", "1", "2", "3", "4", "B", "", time.Now())
 	if err != nil {
 		t.Fatalf("add question: %v", err)
 	}
@@ -192,5 +192,54 @@ func TestAddExamQuestionKeepsTeacherSubject(t *testing.T) {
 	}
 	if got := text(question["kdCode"]); got != "KD-3.1" {
 		t.Fatalf("kdCode = %q, want KD-3.1", got)
+	}
+}
+
+func TestDeleteExamQuestionOnlyOwner(t *testing.T) {
+	doc := map[string]any{}
+	now := time.Now()
+	if err := AddExamQuestion(doc, "usr-a", "Matematika", "KD-1", "MULTIPLE_CHOICE", "Soal A", "1", "2", "3", "4", "A", "", now); err != nil {
+		t.Fatalf("add: %v", err)
+	}
+	question := asMap(asList(doc["examQuestions"])[0])
+	id := text(question["id"])
+	if got := text(question["teacherId"]); got != "usr-a" {
+		t.Fatalf("teacherId = %q, want usr-a", got)
+	}
+	if DeleteExamQuestion(doc, id, "usr-b") {
+		t.Fatal("teacher usr-b must not delete a question owned by usr-a")
+	}
+	if len(asList(doc["examQuestions"])) != 1 {
+		t.Fatal("question removed by a non-owner")
+	}
+	if !DeleteExamQuestion(doc, id, "usr-a") {
+		t.Fatal("owner should be able to delete the question")
+	}
+	if len(asList(doc["examQuestions"])) != 0 {
+		t.Fatal("question still present after owner delete")
+	}
+}
+
+func TestMassUnlockProctorOnlyListedStudents(t *testing.T) {
+	doc := map[string]any{
+		"proctorStudents": []any{
+			map[string]any{"studentId": "std-1", "status": "LOCKED", "lastViolation": "pindah tab"},
+			map[string]any{"studentId": "std-2", "status": "LOCKED", "lastViolation": "pindah tab"},
+		},
+	}
+	unlocked := MassUnlockProctor(doc, map[string]bool{"std-1": true}, "Guru A")
+	if unlocked != 1 {
+		t.Fatalf("unlocked = %d, want 1", unlocked)
+	}
+	first := asMap(asList(doc["proctorStudents"])[0])
+	second := asMap(asList(doc["proctorStudents"])[1])
+	if text(first["status"]) != "ACTIVE" {
+		t.Fatalf("supervised student = %q, want ACTIVE", text(first["status"]))
+	}
+	if text(second["status"]) != "LOCKED" {
+		t.Fatalf("student in another room = %q, want LOCKED", text(second["status"]))
+	}
+	if text(first["lastViolation"]) != "" {
+		t.Fatalf("mass unlock must not invent a reason, got %q", text(first["lastViolation"]))
 	}
 }

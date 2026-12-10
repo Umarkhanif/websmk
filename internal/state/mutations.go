@@ -825,8 +825,9 @@ func ToggleStudentAlpa(doc map[string]any, attendanceID string, now time.Time) e
 	return ErrNotFound
 }
 
-// AddExamQuestion appends a new question to the vocational question bank.
-func AddExamQuestion(doc map[string]any, subjectName, kdCode, qType, questionText, optA, optB, optC, optD, correctKey, rubric string, now time.Time) error {
+// AddExamQuestion appends a new question to the question bank and records which
+// teacher owns it, so the question bank stays per-mapel instead of school-wide.
+func AddExamQuestion(doc map[string]any, teacherID, subjectName, kdCode, qType, questionText, optA, optB, optC, optD, correctKey, rubric string, now time.Time) error {
 	subjectName = strings.TrimSpace(subjectName)
 	if subjectName == "" || strings.TrimSpace(questionText) == "" {
 		return ErrInvalid
@@ -839,6 +840,7 @@ func AddExamQuestion(doc map[string]any, subjectName, kdCode, qType, questionTex
 		"id":             fmt.Sprintf("q-%d", now.UnixNano()),
 		"questionNumber": len(questions) + 1,
 		"questionType":   qType,
+		"teacherId":      strings.TrimSpace(teacherID),
 		"subjectName":    subjectName,
 		"kdCode":         strings.TrimSpace(kdCode),
 		"questionText":   strings.TrimSpace(questionText),
@@ -855,10 +857,26 @@ func AddExamQuestion(doc map[string]any, subjectName, kdCode, qType, questionTex
 	return nil
 }
 
-// DeleteExamQuestion removes a question from the bank and renumbers the remaining items.
-func DeleteExamQuestion(doc map[string]any, questionID string) {
-	var out []any
-	for _, item := range asList(doc["examQuestions"]) {
+// DeleteExamQuestion removes a question owned by teacherID and renumbers the
+// remaining items. Legacy questions without an owner stay deletable so old rows
+// can still be cleaned up, but an owned question belongs to one teacher only.
+func DeleteExamQuestion(doc map[string]any, questionID, teacherID string) bool {
+	questions := asList(doc["examQuestions"])
+	var target map[string]any
+	for _, item := range questions {
+		if q := asMap(item); q != nil && text(q["id"]) == questionID {
+			target = q
+			break
+		}
+	}
+	if target == nil {
+		return false
+	}
+	if owner := text(target["teacherId"]); owner != "" && owner != teacherID {
+		return false
+	}
+	out := make([]any, 0, len(questions))
+	for _, item := range questions {
 		q := asMap(item)
 		if q == nil || text(q["id"]) == questionID {
 			continue
@@ -867,6 +885,7 @@ func DeleteExamQuestion(doc map[string]any, questionID string) {
 		out = append(out, q)
 	}
 	doc["examQuestions"] = out
+	return true
 }
 
 // UnlockProctorStudent unlocks a locked CBT student session.
@@ -893,13 +912,22 @@ func UnlockProctorStudentWithToken(doc map[string]any, studentID, token string) 
 }
 
 // MassUnlockProctor unlocks all student sessions in the lab at once.
-func MassUnlockProctor(doc map[string]any) {
+// MassUnlockProctor restores only the sessions named by the caller, so one
+// proctor cannot open another teacher's room. The reason is cleared instead of
+// filled with a diagnosis nobody verified.
+func MassUnlockProctor(doc map[string]any, studentIDs map[string]bool, actorName string) int {
+	unlocked := 0
 	for _, item := range asList(doc["proctorStudents"]) {
-		if ps := asMap(item); ps != nil {
-			ps["status"] = "ACTIVE"
-			ps["lastViolation"] = "Mass Unlock Ruangan: Kendala WiFi Lab Teratasi"
+		ps := asMap(item)
+		if ps == nil || !studentIDs[text(ps["studentId"])] {
+			continue
 		}
+		ps["status"] = "ACTIVE"
+		ps["lastViolation"] = ""
+		ps["massUnlockBy"] = actorName
+		unlocked++
 	}
+	return unlocked
 }
 
 // GrantEmergency2hTicket issues a 2-hour proctor emergency exam clearance ticket.

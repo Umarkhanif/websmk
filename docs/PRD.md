@@ -1445,8 +1445,8 @@ perbaikan kode masuk M1, koreksi dokumen berlaku langsung.
 | # | Klaim matriks | Kenyataan kode | Keputusan |
 |---|---|---|---|
 | D-01 | Kepsek "R agregat" | `StaffView` mengirim snapshot penuh: detail `peerReports`, `counselingSessions`, `examQuestions.correctKey`, `pklPlacements.supervisorPin` (`state/scope.go:72`) | Ikuti matriks: redaksi per peran |
-| D-02 | Setiap handler pakai scope pemilik | `MassUnlockProctor` (`state/mutations.go:894`) & `DeleteExamQuestion` (`:857`) tanpa scope; siswa mana pun bisa menimpa `classJournal.leaderValidationStatus` | Ikuti matriks: scope ruang/kelas/mapel |
-| D-03 | Guru "own W" bank soal | `AddExamQuestion` tidak menyimpan `teacherId` (`state/mutations.go:827`) | Simpan pemilik soal |
+| D-02 | Setiap handler pakai scope pemilik | **Mass unlock & hapus soal ditutup 10 Des** (mass unlock hanya siswa di kelas yang diampu + audit; hapus soal wajib pemilik). Siswa mana pun masih bisa menimpa `classJournal.leaderValidationStatus` | Sisa: validasi ketua kelas per kelas |
+| D-03 | Guru "own W" bank soal | **Ditutup 10 Des**: `AddExamQuestion` menyimpan `teacherId`; `DeleteExamQuestion` menolak non-pemilik (soal legacy tanpa pemilik tetap bisa dibersihkan) | — |
 | D-04 | Piket "Sesi ujian R" | `staffKeys["piket"]` tidak memuat `proctorStudents` | Hapus dari matriks |
 | D-05 | Dev "Bank soal R" | `staffKeys["developer"]` hanya `bugReports` + `examResetLogs` | Hapus dari matriks |
 | D-06 | Perubahan peran hanya Admin TU | Admin TU bisa memberi `headmaster`/`developer` | **Ditutup 10 Des**: `mayGrantRole` + `canManageAccount` |
