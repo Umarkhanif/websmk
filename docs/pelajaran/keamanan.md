@@ -134,3 +134,8 @@ Verifikasi: `TestHeadmasterViewRedactsCredentialsButKeepsOwnOTP`; `go vet` + `go
 Masalah: `AddManualViolation` mencari siswa lewat `fullName` (dua siswa senama = poin masuk ke orang yang salah, tanpa cara memperbaiki), dan `UpdateLeaderValidation` bisa dipanggil siswa mana pun lalu menimpa status satu kelas; form-nya hanya input nama bebas.
 Perbaikan: form memakai `<select name="student_id">` dari daftar siswa; mutasi menerima ID dan mengambil nama dari record; validasi jurnal hanya untuk `isKetuaKelas`/`isSekretaris`; pencatatan pelanggaran diaudit (`violation.add`).
 Verifikasi: `TestAddManualViolationLinksRealStudentID`, `TestAddManualViolationRejectsUnknownStudent`, `TestUpdateLeaderValidationRequiresClassLeader`; `templ generate`, `go vet`, `go test ./...` hijau.
+
+## 2026-12-10 — wewenang pengawas ujian memakai jadwal harian
+Masalah: filter mass unlock memakai `TeacherCanManageClassroom` (jadwal hari itu), sehingga pengawas ujian yang bukan guru kelas pada jam tersebut tidak bisa membuka peserta; kepemilikan tugas juga masih dicocokkan lewat nama guru.
+Perbaikan: mass unlock memakai `teacherManagedClassIDs` + `studentInManagedClasses` (`TeacherTeachesClassroom`, kelas yang diampu semester ini); assignment menyimpan `teacherId` dan `teacherOwnsTask` memakai ID (fallback nama hanya untuk data lama).
+Verifikasi: `go build ./...`, `go vet ./...`, `go test ./...` hijau.

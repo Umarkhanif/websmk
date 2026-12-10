@@ -166,7 +166,7 @@ func UploadStudentDocument(doc map[string]any, studentID, docID string, upload D
 
 // CreateAssignment publishes a teacher task for one classroom. The due date is
 // validated server-side so a client cannot backdate a closed task.
-func CreateAssignment(doc map[string]any, teacherName, className, subjectName, title, description, dueDate string, now time.Time) error {
+func CreateAssignment(doc map[string]any, teacherID, teacherName, className, subjectName, title, description, dueDate string, now time.Time) error {
 	dueDate = strings.TrimSpace(dueDate)
 	if strings.TrimSpace(title) == "" || strings.TrimSpace(className) == "" || strings.TrimSpace(subjectName) == "" {
 		return ErrInvalid
@@ -185,6 +185,7 @@ func CreateAssignment(doc map[string]any, teacherName, className, subjectName, t
 		"title":       strings.TrimSpace(title),
 		"description": strings.TrimSpace(description),
 		"dueDate":     dueDate,
+		"teacherId":   strings.TrimSpace(teacherID),
 		"teacherName": teacherName,
 		"createdAt":   now.In(time.FixedZone("WIB", 7*3600)).Format("2006-01-02 15:04 WIB"),
 	}

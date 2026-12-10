@@ -26,7 +26,7 @@ func TestAssignmentClassAndDueDateAreEnforced(t *testing.T) {
 			"id": "siswa-1", "fullName": "Siswa Uji", "classroomName": "XII TKJ 1",
 		}},
 	}
-	if err := CreateAssignment(doc, "Guru Uji", "XII TKJ 1", "Jaringan", "Tugas VLAN", "Instruksi", "2026-12-01", now); err != nil {
+	if err := CreateAssignment(doc, "usr-guru-uji", "Guru Uji", "XII TKJ 1", "Jaringan", "Tugas VLAN", "Instruksi", "2026-12-01", now); err != nil {
 		t.Fatalf("create: %v", err)
 	}
 	assignmentID := asMap(asList(doc["assignments"])[0])["id"].(string)
@@ -38,7 +38,7 @@ func TestAssignmentClassAndDueDateAreEnforced(t *testing.T) {
 		t.Fatalf("unexpected linked submission: %+v", record)
 	}
 
-	if err := CreateAssignment(doc, "Guru Uji", "XII TKJ 1", "Jaringan", "Tugas Lewat", "", "2026-11-20", now); err != ErrInvalid {
+	if err := CreateAssignment(doc, "usr-guru-uji", "Guru Uji", "XII TKJ 1", "Jaringan", "Tugas Lewat", "", "2026-11-20", now); err != ErrInvalid {
 		t.Fatalf("past due date must be rejected, got %v", err)
 	}
 	if err := SubmitStudentTask(doc, "siswa-1", assignmentID, "Tugas", "x.pdf", "blob-2", "application/pdf", 12, now); err != ErrInvalid {

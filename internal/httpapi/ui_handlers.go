@@ -2520,7 +2520,7 @@ func (s *Server) handleTeacherCreateAssignmentForm(w http.ResponseWriter, r *htt
 		return
 	}
 	if err := s.mutateStateDoc(r.Context(), func(doc map[string]any) error {
-		return state.CreateAssignment(doc, authVal.user.FullName,
+		return state.CreateAssignment(doc, authVal.user.ID, authVal.user.FullName,
 			class.Name, r.FormValue("subject_name"),
 			r.FormValue("title"), r.FormValue("description"), r.FormValue("due_date"), time.Now())
 	}); err != nil {
@@ -2689,20 +2689,13 @@ func (s *Server) handleTeacherProctorMassUnlockForm(w http.ResponseWriter, r *ht
 // supervisedStudentIDs lists students whose class this teacher supervises today,
 // so a proctor action can never reach another teacher's room.
 func (s *Server) supervisedStudentIDs(ctx context.Context, user *model.User, doc map[string]any) map[string]bool {
-	rooms, err := s.storeDB.ListClassrooms(ctx)
-	if err != nil {
-		return map[string]bool{}
-	}
-	classes := map[string]bool{}
-	for _, room := range rooms {
-		if allowed, err := s.storeDB.TeacherCanManageClassroom(ctx, user.ID, room.ID, schoolDate()); err == nil && allowed {
-			classes[strings.ToLower(strings.TrimSpace(room.Name))] = true
-		}
-	}
+	// Use "classes this teacher teaches" rather than today's daily schedule: an
+	// exam proctor is often not the class's teacher on that time slot.
+	classes := s.teacherManagedClassIDs(ctx, user)
 	out := map[string]bool{}
 	for _, item := range asMapSlice(doc["students"]) {
-		if classes[strings.ToLower(strings.TrimSpace(strVal(item, "classroomName")))] {
-			out[strVal(item, "id")] = true
+		if id := strVal(item, "id"); studentInManagedClasses(doc, id, classes) {
+			out[id] = true
 		}
 	}
 	return out
@@ -3186,10 +3179,16 @@ func (s *Server) teacherOwnsTask(ctx context.Context, user *model.User, doc map[
 	}
 	className := ""
 	for _, item := range asMapSlice(doc["assignments"]) {
-		if strVal(item, "id") == assignmentID && sameTeacher(strVal(item, "teacherName"), user.FullName) {
-			className = strVal(item, "className")
-			break
+		if strVal(item, "id") != assignmentID {
+			continue
 		}
+		// New assignments bind to the user ID; older rows only carry a display
+		// name, so the name fallback stays for data written before the change.
+		owner := strVal(item, "teacherId")
+		if owner == user.ID || (owner == "" && sameTeacher(strVal(item, "teacherName"), user.FullName)) {
+			className = strVal(item, "className")
+		}
+		break
 	}
 	if className == "" {
 		return false
