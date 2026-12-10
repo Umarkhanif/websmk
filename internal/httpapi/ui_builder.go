@@ -1613,9 +1613,18 @@ func (s *Server) buildDisciplinePortal(doc map[string]any, shell ui.RoleShell, t
 
 	tScore, tTrend := state.CalculateTransformationIndex(active, recovered, relapsed)
 
+	students := make([]ui.StudentOption, 0, len(asMapSlice(doc["students"])))
+	for _, item := range asMapSlice(doc["students"]) {
+		students = append(students, ui.StudentOption{
+			ID: strVal(item, "id"), Name: strVal(item, "fullName"), Class: strVal(item, "classroomName"),
+		})
+	}
+	sort.Slice(students, func(i, j int) bool { return students[i].Name < students[j].Name })
+
 	return ui.DisciplinePortalPage{
 		Shell:               shell,
 		Tab:                 tab,
+		Students:            students,
 		Violations:          viols,
 		PeerReports:         prs,
 		Consultations:       consults,

@@ -626,9 +626,18 @@ type TeacherPortalPage struct {
 	TaskSubmissions  []TaskSubmissionView
 }
 
+// StudentOption is one row of a picker; the value is the student ID, never the
+// display name, so a sanction lands on exactly one student.
+type StudentOption struct {
+	ID    string
+	Name  string
+	Class string
+}
+
 type DisciplinePortalPage struct {
 	Shell               RoleShell
 	Tab                 string
+	Students            []StudentOption
 	Violations          []ViolationView
 	PeerReports         []PeerReportView
 	Consultations       []ConsultationView

@@ -24,6 +24,13 @@ func UpdateLeaderValidation(doc map[string]any, studentID, status string, now ti
 	if student == nil {
 		return ErrNotFound
 	}
+	// A class journal is validated by the class leader or secretary; any other
+	// student would be overwriting a record about their own class.
+	leader, _ := student["isKetuaKelas"].(bool)
+	secretary, _ := student["isSekretaris"].(bool)
+	if !leader && !secretary {
+		return fmt.Errorf("%w: hanya ketua atau sekretaris kelas yang dapat memvalidasi jurnal", ErrForbidden)
+	}
 	studentName := text(student["fullName"])
 	journal := asMap(doc["classJournal"])
 	if journal == nil {
@@ -1014,23 +1021,18 @@ func BulkApprovePklJournals(doc map[string]any, allowedClasses map[string]bool) 
 }
 
 // AddManualViolation records a discipline violation.
-func AddManualViolation(doc map[string]any, studentName, articleCode, articleTitle string, points int, now time.Time) error {
-	studentName = strings.TrimSpace(studentName)
-	if studentName == "" || strings.TrimSpace(articleTitle) == "" {
+func AddManualViolation(doc map[string]any, studentID, articleCode, articleTitle string, points int, now time.Time) error {
+	studentID = strings.TrimSpace(studentID)
+	if studentID == "" || strings.TrimSpace(articleTitle) == "" {
 		return ErrInvalid
 	}
-	// Resolve the real student UUID from school data. Never fabricate "std-"+NISN:
-	// a violation that points at a non-existent student cannot be scoped or audited.
-	studentID := ""
-	for _, item := range asList(doc["students"]) {
-		if s := asMap(item); s != nil && strings.EqualFold(text(s["fullName"]), studentName) {
-			studentID = recordID(s["id"])
-			break
-		}
-	}
-	if studentID == "" {
+	// Bind the sanction to a student ID, never a typed name: two students can
+	// share a name, and a violation is a document the school can be asked to prove.
+	student := findStudent(doc, studentID)
+	if student == nil {
 		return ErrNotFound
 	}
+	studentName := text(student["fullName"])
 	// A sanction must not be guessed: a typo would otherwise become a default
 	// 10 points or a thousand-point penalty. Tata tertib scale is 1..100.
 	if points <= 0 || points > 100 {

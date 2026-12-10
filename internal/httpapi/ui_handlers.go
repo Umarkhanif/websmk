@@ -2916,18 +2916,26 @@ func (s *Server) handleDisciplinePage(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleDisciplineAddViolationForm(w http.ResponseWriter, r *http.Request) {
-	_, ok := requireWebRole(w, r, "discipline")
+	authVal, ok := requireWebRole(w, r, "discipline")
 	if !ok {
 		return
 	}
 	_ = r.ParseForm()
+	studentID := strings.TrimSpace(r.FormValue("student_id"))
+	if studentID == "" {
+		redirectWithFlash(w, r, "/discipline/violations", "Pilih siswa dari daftar sebelum mencatat pelanggaran.", "danger")
+		return
+	}
 	pts, _ := strconv.Atoi(r.FormValue("points"))
 	if err := s.mutateStateDoc(r.Context(), func(doc map[string]any) error {
-		return state.AddManualViolation(doc, r.FormValue("student_name"), r.FormValue("article_code"), r.FormValue("article_title"), pts, time.Now())
+		return state.AddManualViolation(doc, studentID, r.FormValue("article_code"), r.FormValue("article_title"), pts, time.Now())
 	}); err != nil {
 		redirectWithFlash(w, r, "/discipline/violations", "Perubahan gagal disimpan: "+err.Error(), "danger")
 		return
 	}
+	s.auditAccount(r.Context(), authVal, "violation.add", studentID, "", map[string]any{
+		"points": pts, "article": r.FormValue("article_code"),
+	})
 	redirectWithFlash(w, r, "/discipline/violations", "Catatan pelanggaran tata tertib berhasil disimpan.", "success")
 }
 

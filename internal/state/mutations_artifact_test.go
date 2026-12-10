@@ -155,12 +155,15 @@ func TestAddManualViolationLinksRealStudentID(t *testing.T) {
 	doc := map[string]any{
 		"students": []any{map[string]any{"id": "std-1", "fullName": "Budi"}},
 	}
-	if err := AddManualViolation(doc, "Budi", "PASAL-01", "Terlambat", 10, time.Now()); err != nil {
+	if err := AddManualViolation(doc, "std-1", "PASAL-01", "Terlambat", 10, time.Now()); err != nil {
 		t.Fatalf("violation: %v", err)
 	}
 	entry := asMap(asList(doc["violations"])[0])
 	if entry["studentId"] != "std-1" {
 		t.Fatalf("studentId = %v, want the real student UUID", entry["studentId"])
+	}
+	if entry["studentName"] != "Budi" {
+		t.Fatalf("studentName = %v, want the name copied from the record", entry["studentName"])
 	}
 }
 
@@ -168,7 +171,7 @@ func TestAddManualViolationRejectsUnknownStudent(t *testing.T) {
 	doc := map[string]any{
 		"students": []any{map[string]any{"id": "std-1", "fullName": "Budi"}},
 	}
-	if err := AddManualViolation(doc, "Hantu", "PASAL-01", "X", 10, time.Now()); !errors.Is(err, ErrNotFound) {
+	if err := AddManualViolation(doc, "std-hantu", "PASAL-01", "X", 10, time.Now()); !errors.Is(err, ErrNotFound) {
 		t.Fatalf("error = %v, want ErrNotFound rather than a fabricated std- id", err)
 	}
 	if got := len(asList(doc["violations"])); got != 0 {
@@ -241,5 +244,18 @@ func TestMassUnlockProctorOnlyListedStudents(t *testing.T) {
 	}
 	if text(first["lastViolation"]) != "" {
 		t.Fatalf("mass unlock must not invent a reason, got %q", text(first["lastViolation"]))
+	}
+}
+
+func TestUpdateLeaderValidationRequiresClassLeader(t *testing.T) {
+	doc := map[string]any{"students": []any{
+		map[string]any{"id": "std-1", "fullName": "Budi", "isKetuaKelas": false},
+		map[string]any{"id": "std-2", "fullName": "Sari", "isKetuaKelas": true},
+	}}
+	if err := UpdateLeaderValidation(doc, "std-1", "VALID_FULL", time.Now()); !errors.Is(err, ErrForbidden) {
+		t.Fatalf("ordinary student err = %v, want ErrForbidden", err)
+	}
+	if err := UpdateLeaderValidation(doc, "std-2", "VALID_FULL", time.Now()); err != nil {
+		t.Fatalf("class leader err = %v, want nil", err)
 	}
 }

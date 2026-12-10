@@ -24,9 +24,15 @@ templ DisciplinePortal(data ui.DisciplinePortalPage) {
 					<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
 					<div class="field">
 						<div class="field-head">
-							<label class="field-label">Nama Siswa &amp; Kelas</label>
+							<label class="field-label" for="violation-student">Siswa</label>
+							@components.InfoBubble("Pelanggaran terikat ke ID siswa, bukan nama yang diketik, agar tidak salah orang.")
 						</div>
-						<input class="input" type="text" name="student_name" placeholder="Nama Siswa (Kelas)..." required/>
+						<select class="input" id="violation-student" name="student_id" required>
+							<option value="">Pilih siswa...</option>
+							for _, s := range data.Students {
+								<option value={ s.ID }>{ s.Name } — { s.Class }</option>
+							}
+						</select>
 					</div>
 					<div class="field">
 						<div class="field-head">

@@ -1445,7 +1445,7 @@ perbaikan kode masuk M1, koreksi dokumen berlaku langsung.
 | # | Klaim matriks | Kenyataan kode | Keputusan |
 |---|---|---|---|
 | D-01 | Kepsek "R agregat" | **Ditutup 10 Des**: snapshot tetap penuh tetapi melewati redaksi yang sama (kunci jawaban, rubrik, PIN DUDI, teks keluhan); portal kepsek hanya menampilkan status laporan tanpa identitas/narasi/utas. OTP milik kepsek sendiri tetap tampil | — |
-| D-02 | Setiap handler pakai scope pemilik | **Mass unlock & hapus soal ditutup 10 Des** (mass unlock hanya siswa di kelas yang diampu + audit; hapus soal wajib pemilik). Siswa mana pun masih bisa menimpa `classJournal.leaderValidationStatus` | Sisa: validasi ketua kelas per kelas |
+| D-02 | Setiap handler pakai scope pemilik | **Ditutup 10 Des**: mass unlock hanya siswa di kelas yang diampu (+audit), hapus soal wajib pemilik, validasi jurnal hanya `isKetuaKelas`/`isSekretaris`, pelanggaran diikat ke `student_id` | — |
 | D-03 | Guru "own W" bank soal | **Ditutup 10 Des**: `AddExamQuestion` menyimpan `teacherId`; `DeleteExamQuestion` menolak non-pemilik (soal legacy tanpa pemilik tetap bisa dibersihkan) | — |
 | D-04 | Piket "Sesi ujian R" | `staffKeys["piket"]` tidak memuat `proctorStudents` | Hapus dari matriks |
 | D-05 | Dev "Bank soal R" | `staffKeys["developer"]` hanya `bugReports` + `examResetLogs` | Hapus dari matriks |
