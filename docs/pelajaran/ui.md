@@ -189,3 +189,8 @@ Verifikasi: `TestAddExamQuestionKeepsTeacherSubject`, `templ generate -check`, `
 Masalah: `roleTabExists` tidak memuat `piket`/`headmaster` dan kedua handler mengabaikan `{tab}`, jadi `/piket/apa-saja` membalas 200 dengan portal kosong.
 Perbaikan: kedua peran masuk peta prefix; handler memvalidasi tab dan memanggil `renderNotFoundUI`.
 Verifikasi: `TestRoleTabExistsCoversEveryPortal`, `go vet`, `go test ./...` hijau.
+
+## 2026-12-10 — kode pass gerbang memakai tanggal server
+Masalah: kode pass memakai `time.Now()` (UTC server) sementara log ditampilkan dalam `Asia/Jakarta`, jadi di sekitar tengah malam kode tidak cocok dengan tanggal yang terlihat.
+Perbaikan: derivasi memakai `schoolDate()` (tanggal sekolah) sehingga sejalan dengan tampilan log.
+Verifikasi: `TestGatePassCodeBindsDateTypeAndSecret`, vet + test hijau.

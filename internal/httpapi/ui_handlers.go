@@ -3151,7 +3151,7 @@ func (s *Server) handlePiketGateLogForm(w http.ResponseWriter, r *http.Request) 
 	// one) so the gate pass can be verified later.
 	passCode := ""
 	if logType == "IZIN_KELUAR_SEMENTARA" && nisn != "" {
-		passCode = gatePassCode(s.cfg.ReceiptSecret, nisn, logType, time.Now().Format("2006-01-02"))
+		passCode = gatePassCode(s.cfg.ReceiptSecret, nisn, logType, schoolDate().Format("2006-01-02"))
 	}
 	if _, err := s.storeDB.CreateGateLog(r.Context(), nisn, logType,
 		r.FormValue("reason"), passCode, authVal.user.ID); err != nil {
@@ -3190,7 +3190,9 @@ func (s *Server) handlePiketLeaveDecisionForm(w http.ResponseWriter, r *http.Req
 	redirectWithFlash(w, r, "/piket/dashboard", message, "success")
 }
 
-// gatePassCode derives a short, verifiable pass code from the gate log fields.
+// gatePassCode derives the gate pass code from the log fields and the school
+// date (Asia/Jakarta), so it matches the date shown in the log instead of the
+// server's own day around midnight UTC.
 func gatePassCode(secret, nisn, logType, date string) string {
 	mac := hmac.New(sha256.New, []byte(secret))
 	mac.Write([]byte(nisn + "|" + logType + "|" + date))

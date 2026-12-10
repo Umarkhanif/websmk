@@ -1067,12 +1067,15 @@ sesi terkunci ditolak sampai di-unlock.
 
 **Tujuan:** nilai yang bisa dihitung ulang & dipertanggungjawabkan. **Aktor:** guru, wali kelas, siswa.
 
-**Alur:** 1) presensi unik per (siswa, jadwal, tanggal): HADIR/SAKIT/IZIN/ALPA. 2) izin ortu → antrean
-wali kelas → setujui → presensi diperbarui. 3) kuis: satu percobaan per siswa per kuis; **45 detik per
+**Alur:** 1) presensi = HADIR/SAKIT/IZIN/ALPA; baris **harian** (`schedule_id` kosong) dipakai gerbang,
+guru kelas, dan izin; baris **per-slot** dipakai guru mapel. Baris harian tidak pernah menimpa baris slot.
+2) izin ortu → antrean **piket** → setujui → baris harian diperbarui (baris slot yang sudah ada dibiarkan);
+tolak → tidak ada perubahan. 3) kuis: satu percobaan per siswa per kuis; **45 detik per
 soal dihitung server** dari `started_at`; lewat batas ditolak. 4) rapor: bobot per tahun (default
 35 CBT / 25 kuis / 25 sikap / 15 presensi), komponen hilang = 0 + tanda, snapshot, approval, publish.
 
-**Validasi:** guru hanya mengubah presensi jadwalnya; bobot total 100; rapor terbit tidak bisa diubah
+**Validasi:** guru hanya mengubah presensi kelas yang diampu (kini per kelas+tanggal, bukan per slot — D-07);
+bobot total 100; rapor terbit tidak bisa diubah
 (hanya versi baru); skor kuis = benar/total × 100.
 **Tepi:** kuis belum ada (0 + tanda), siswa pindahan, hitung ulang setelah publish, guru terlambat
 mengisi nilai.
@@ -1450,6 +1453,7 @@ perbaikan kode masuk M1, koreksi dokumen berlaku langsung.
 | D-04 | Piket "Sesi ujian R" | `staffKeys["piket"]` tidak memuat `proctorStudents` | Hapus dari matriks |
 | D-05 | Dev "Bank soal R" | `staffKeys["developer"]` hanya `bugReports` + `examResetLogs` | Hapus dari matriks |
 | D-06 | Perubahan peran hanya Admin TU | Admin TU bisa memberi `headmaster`/`developer` | **Ditutup 10 Des**: `mayGrantRole` + `canManageAccount` |
+| D-07 | Presensi unik per (siswa, jadwal, tanggal) | `attendances` hanya unik di `app_id`; UI guru menulis satu baris harian per kelas+tanggal | Perbaiki kode ke per-slot (M4) atau koreksi klaim |
 
 ---
 
