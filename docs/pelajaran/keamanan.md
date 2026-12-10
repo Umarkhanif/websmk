@@ -109,3 +109,8 @@ Verifikasi: `TestDemoResetAPIIsBlockedInProduction`, `TestDemoResetFormIsBlocked
 Masalah: `examQuestionFor` memetakan nomor soal yang tidak ada ke soal lain lewat modulo, jadi form yang dimanipulasi bisa mengirim kunci tambahan dan tetap dinilai.
 Perbaikan: nomor tak dikenal kini menghasilkan `nil` (jawaban diabaikan), penilaian dibatasi ke mapel ujian aktif, dan kewenangan guru dipisah: presensi per slot hari ini vs penilaian/PKL per kelas yang diampu.
 Verifikasi: `TestSubmitExamIgnoresUnknownQuestionNumbers`, `TestSubmitExamScoresOnlyTheActiveSubject`; `go vet ./...` dan `go test ./...` hijau.
+
+## 2026-12-10 — Admin TU bisa naik jadi Kepala Sekolah
+Masalah: `POST /admin/account/role` dan `account/create` menerima `headmaster`/`developer`, dan reset sandi/MFA/nonaktif/cabut sesi bisa menyasar akun privileged — satu akun TU cukup untuk mengambil alih sekolah.
+Perbaikan: `mayGrantRole` (peran istimewa hanya oleh Kepsek/Developer) + `canManageAccount` pada reset sandi, reset MFA, ubah status, dan cabut sesi.
+Verifikasi: `go vet ./...` dan `go test ./...` hijau; review alur handler admin.

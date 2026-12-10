@@ -101,13 +101,13 @@ administrasi TU, dengan 9 peran dan scoping data per peran.
 | Aspek | Status 7 Des 2026 (diverifikasi ulang terhadap kode) |
 |---|---|
 | UI 9 peran | ✅ lengkap; sebagian celah operasional M1–M5 tersisa (§18.3) |
-| Auth, sesi, MFA, scoping | ✅ teruji |
-| Nilai & ujian di server | ✅ kunci jawaban tidak ke siswa; deadline server (`handleStartExam`) |
+| Auth, sesi, MFA, scoping | 🔶 teruji; escalation Admin TU → `headmaster`/`developer` ditutup 10 Des (`mayGrantRole`, `canManageAccount`) |
+| Nilai & ujian di server | 🔶 kunci jawaban tidak ke siswa & deadline server ✅; **kepala sekolah masih menerima `correctKey`/`essayRubric`** (§21.1 D-01) |
 | Keuangan | 🔶 tagihan periode + kas tunai + kwitansi PDF/QR + rekonsiliasi jalan; UI bayar + intent ada tetapi provider VA masih sandbox `fake`, provider nyata belum |
 | Administrasi | ✅ profil sekolah, pendidik, mapel, edit/nonaktif siswa, ganti/lupa sandi, onboarding terpandu, lifecycle akun (audit+alasan) jalan |
 | **Pilar unggulan** | 🔶 Fase 0 ditutup (PKL jujur, peer report by-ID, OTP `crypto/rand`); engine dampak guru & alur bullying sudah ada di kode, **gate E2E/multi-peran M5 belum** (§15) |
 | Sumber data | 🔶 blob `app_state` + 5 domain dual-read; **cutover tugas & pelanggaran** belum (§11.5) |
-| Integritas data | ✅ artefak demo, seed produksi, & ID pelanggaran palsu ditutup (M0/Fase 0) |
+| Integritas data | 🔶 artefak demo, seed produksi, & ID pelanggaran ditutup (M0/Fase 0); **analisis AI karangan & baseline indeks 8/1 baru ditutup 10 Des** (MK-19/MK-20) |
 | Operasional | 🔶 backup/restore/uptime **script** ada, worker retry+dead-letter, observability (request ID+metrics), consent WA; **cron/penjadwalan, alert/paging & antrean penuh** belum |
 | **Layak data nyata** | 🟡 M0 tuntas (gate G0 lewat); M1 berjalan menuju data nyata |
 
@@ -152,7 +152,7 @@ Yayasan bukan peran v1.0 (D-02). Publik: `/`, `/login`, `/login/mfa`, `/verify/{
 |---|---|---|
 | P1 | Server pemegang kebenaran | waktu, skor, saldo, kunci, PIN, OTP tidak dari klien |
 | P2 | Jangan mengarang data | tidak ada koordinat/cluster/foto/nama cadangan |
-| P3 | Tidak ada hukuman otomatis | AI & ambang angka tidak menjatuhkan sanksi |
+| P3 | Tidak ada hukuman otomatis | AI & ambang angka tidak menjatuhkan sanksi. Satu pengecualian tertulis: tap gerbang terlambat membuat pelanggaran berpoin (FR-DSC-02) — poinnya dari tata tertib, bukan dari AI |
 | P4 | Minimisasi data publik | `/verify` hanya menjawab kode |
 | P5 | Satu sumber kebenaran per agregat | blob **atau** tabel |
 | P6 | Aksesibilitas bukan tambahan | AA, fokus, 48px, keyboard |
@@ -912,7 +912,7 @@ Status implementasi ada di §8; status gate ada di §15.
 
 **Rekap:** 21 v1.0 · 4 v1.1 · 3 dihapus.
 
-### 18.4 Mock register — 15 fitur yang terlihat nyata tetapi belum
+### 18.4 Mock register — 20 fitur yang terlihat nyata tetapi belum
 
 Aturan: setiap baris harus **dibangun**, **disembunyikan**, atau **dihapus**. Tidak boleh
 dibiarkan tampil. T0.17 adalah pembersihan awal; T5.9/T5.10 membangun dua yang paling penting.
@@ -937,8 +937,10 @@ dibiarkan tampil. T0.17 adalah pembersihan awal; T5.9/T5.10 membangun dua yang p
 | MK-16 | Presensi default "HADIR 06:48" | Dashboard mengarang saat tidak ada record (`ui_builder.go:302-308`) | FR-UI-03 | hapus default | M0 |
 | MK-17 | Roadmap biaya pendidikan | Teks 3 tahun hardcode di templ; tabel `education_cost_roadmaps` tak dipakai | FR-FIN-17 | bangun dari data | M2 |
 | MK-18 | Consent WhatsApp | Tabel `whatsapp_handshake_contacts` tanpa handler; antrean tetap kirim | FR-OPS-07 | bangun di onboarding | M1 |
+| MK-19 | Analisis AI kepala sekolah | Saat AI mati/gagal, handler merender diagnosis karangan bernama guru tertentu (`ui_handlers.go` `handleHeadmasterAIAdvisorForm`) | FR-EXE-05 | **diperbaiki 10 Des**: tampilkan "tidak tersedia" | M1 |
+| MK-20 | Baseline Indeks Transformasi | `ui_builder.go` mulai dari `recovered=8, relapsed=1` sehingga sekolah kosong tampak punya 8 kasus pulih | FR-DSC-05 | **diperbaiki 10 Des**: hitung dari sesi konseling saja | M1 |
 
-**Rekap:** 11 dibangun/diperbaiki sampai GA · 2 diperbaiki sebagian (sisa v1.1) ·
+**Rekap:** 13 dibangun/diperbaiki sampai GA · 2 diperbaiki sebagian (sisa v1.1) ·
 4 disembunyikan/ditunda ke v1.1 · 1 dihapus. Tidak ada baris tanpa tujuan.
 
 ---
@@ -1427,9 +1429,27 @@ Angka ini yang diuji IDOR (G0/G5); UI hanya menyembunyikan, server tetap menolak
 
 Aturan tambahan:
 1. **Deny by default**; setiap handler memanggil `requireWebRole` + scope pemilik.
+   *Belum seluruhnya*: bank soal & mass unlock belum scope pemilik (D-02/D-03).
 2. BK tidak bisa membuka identitas pelapor tanpa audit; kepsek hanya melihat agregat.
+   *Belum*: kepsek masih menerima detail kasus & konseling (D-01).
 3. Developer tidak bisa membaca isi konseling, jawaban ujian, atau identitas pelapor.
-4. Perubahan peran akun hanya Admin TU + audit; developer tidak bisa menaikkan peran sendiri.
+4. Peran privileged (`admin_tu`, `treasurer`, `headmaster`, `developer`) hanya diberikan oleh
+   Kepala Sekolah atau Developer; Admin TU hanya mengelola peran operasional, dan tidak dapat
+   mereset sandi/MFA atau menonaktifkan akun privileged (sejak 10 Des 2026).
+
+### 21.1 Drift matriks vs kode — audit 10 Des 2026
+
+Matriks §21 adalah **target**, bukan status. Enam baris di bawah belum/usang terhadap kode;
+perbaikan kode masuk M1, koreksi dokumen berlaku langsung.
+
+| # | Klaim matriks | Kenyataan kode | Keputusan |
+|---|---|---|---|
+| D-01 | Kepsek "R agregat" | `StaffView` mengirim snapshot penuh: detail `peerReports`, `counselingSessions`, `examQuestions.correctKey`, `pklPlacements.supervisorPin` (`state/scope.go:72`) | Ikuti matriks: redaksi per peran |
+| D-02 | Setiap handler pakai scope pemilik | `MassUnlockProctor` (`state/mutations.go:894`) & `DeleteExamQuestion` (`:857`) tanpa scope; siswa mana pun bisa menimpa `classJournal.leaderValidationStatus` | Ikuti matriks: scope ruang/kelas/mapel |
+| D-03 | Guru "own W" bank soal | `AddExamQuestion` tidak menyimpan `teacherId` (`state/mutations.go:827`) | Simpan pemilik soal |
+| D-04 | Piket "Sesi ujian R" | `staffKeys["piket"]` tidak memuat `proctorStudents` | Hapus dari matriks |
+| D-05 | Dev "Bank soal R" | `staffKeys["developer"]` hanya `bugReports` + `examResetLogs` | Hapus dari matriks |
+| D-06 | Perubahan peran hanya Admin TU | Admin TU bisa memberi `headmaster`/`developer` | **Ditutup 10 Des**: `mayGrantRole` + `canManageAccount` |
 
 ---
 

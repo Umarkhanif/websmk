@@ -107,12 +107,18 @@ func TestSubmitPeerReportLinksRealStudentID(t *testing.T) {
 			map[string]any{"id": "std-1", "fullName": "Budi", "classroomName": "X TKJ 1"},
 		},
 	}
-	_, code, err := SubmitPeerReport(doc, "BULLYING", "Kantin", "Budi", "Diejek berulang", "hash-ref", "blob-evidence", time.Now())
+	id, code, err := SubmitPeerReport(doc, "BULLYING", "Kantin", "Budi", "Diejek berulang", "hash-ref", "blob-evidence", time.Now())
 	if err != nil {
 		t.Fatalf("report: %v", err)
 	}
-	if len(code) != 8 {
-		t.Fatalf("tracking code = %q, want 8 chars", code)
+	// 64 bits: the tracking code is the only credential on the public reporter
+	// thread, so 32 bits (8 hex chars) was brute-forceable.
+	if len(code) != 16 {
+		t.Fatalf("tracking code = %q, want 16 hex chars", code)
+	}
+	// Random, not time-derived: a 10k ID space collides after ~118 reports.
+	if len(id) != 19 || id[:3] != "pr-" {
+		t.Fatalf("report id = %q, want pr-<16 hex>", id)
 	}
 	entry := asMap(asList(doc["peerReports"])[0])
 	if entry["targetStudentId"] != "std-1" || entry["targetStudentClass"] != "X TKJ 1" {

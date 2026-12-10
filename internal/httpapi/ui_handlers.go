@@ -2962,6 +2962,19 @@ func (s *Server) handleDisciplinePeerMessageForm(w http.ResponseWriter, r *http.
 // tracking code (FR-BLY-06). No identity is required or stored.
 func (s *Server) handlePublicPeerMessageForm(w http.ResponseWriter, r *http.Request) {
 	_ = r.ParseForm()
+	// The tracking code is the only credential on this public endpoint; without
+	// a throttle it can be enumerated to post into a bullying case thread.
+	if s.cache != nil {
+		attempts, err := s.cache.IncrementCounter(r.Context(), "ratelimit:peer-msg:"+s.clientIP(r), 10*time.Minute)
+		if err != nil {
+			redirectWithFlash(w, r, "/verify", "Layanan laporan sedang sibuk. Coba lagi nanti.", "danger")
+			return
+		}
+		if attempts > 20 {
+			redirectWithFlash(w, r, "/verify", "Terlalu banyak percobaan kode pelacakan. Coba lagi nanti.", "danger")
+			return
+		}
+	}
 	trackingCode := strings.ToUpper(strings.TrimSpace(r.FormValue("tracking_code")))
 	message := strings.TrimSpace(r.FormValue("message"))
 	if trackingCode == "" || message == "" {
@@ -3895,6 +3908,10 @@ func (s *Server) handleAdminCreateAccountForm(w http.ResponseWriter, r *http.Req
 		redirectWithFlash(w, r, "/admin/master-data", "Peran akun tidak valid.", "danger")
 		return
 	}
+	if !mayGrantRole(authVal.user.Role, role) {
+		redirectWithFlash(w, r, "/admin/master-data", "Peran tersebut hanya dapat dibuat oleh Kepala Sekolah atau Developer.", "danger")
+		return
+	}
 	if identifier == "" || fullName == "" || len(password) < 8 {
 		redirectWithFlash(w, r, "/admin/master-data", "Nama, identitas, dan kata sandi minimal 8 karakter wajib diisi.", "danger")
 		return
@@ -3934,6 +3951,10 @@ func (s *Server) handleAdminResetMFAForm(w http.ResponseWriter, r *http.Request)
 		redirectWithFlash(w, r, "/admin/master-data", "Reset MFA akun sendiri harus lewat halaman Keamanan Akun.", "danger")
 		return
 	}
+	if !s.canManageAccount(r.Context(), authVal.user, userID) {
+		redirectWithFlash(w, r, "/admin/master-data", "Akun ini hanya dapat dikelola oleh Kepala Sekolah atau Developer.", "danger")
+		return
+	}
 	reason, ok := requireAdminReason(w, r)
 	if !ok {
 		return
@@ -3961,6 +3982,10 @@ func (s *Server) handleAdminResetPasswordForm(w http.ResponseWriter, r *http.Req
 	password := r.FormValue("password")
 	if userID == "" || len(password) < 8 {
 		redirectWithFlash(w, r, "/admin/master-data", "Kata sandi baru minimal 8 karakter.", "danger")
+		return
+	}
+	if !s.canManageAccount(r.Context(), authVal.user, userID) {
+		redirectWithFlash(w, r, "/admin/master-data", "Akun ini hanya dapat dikelola oleh Kepala Sekolah atau Developer.", "danger")
 		return
 	}
 	reason, ok := requireAdminReason(w, r)
@@ -4000,6 +4025,10 @@ func (s *Server) handleAdminAccountStatusForm(w http.ResponseWriter, r *http.Req
 		redirectWithFlash(w, r, "/admin/master-data", "Anda tidak dapat menonaktifkan akun sendiri.", "danger")
 		return
 	}
+	if !s.canManageAccount(r.Context(), authVal.user, userID) {
+		redirectWithFlash(w, r, "/admin/master-data", "Akun ini hanya dapat dikelola oleh Kepala Sekolah atau Developer.", "danger")
+		return
+	}
 	reason, ok := requireAdminReason(w, r)
 	if !ok {
 		return
@@ -4031,6 +4060,10 @@ func (s *Server) handleAdminRevokeSessionsForm(w http.ResponseWriter, r *http.Re
 	userID := strings.TrimSpace(r.FormValue("user_id"))
 	if userID == "" || s.cache == nil {
 		redirectWithFlash(w, r, "/admin/master-data", "Sesi gagal dicabut.", "danger")
+		return
+	}
+	if !s.canManageAccount(r.Context(), authVal.user, userID) {
+		redirectWithFlash(w, r, "/admin/master-data", "Akun ini hanya dapat dikelola oleh Kepala Sekolah atau Developer.", "danger")
 		return
 	}
 	reason, ok := requireAdminReason(w, r)
@@ -4156,6 +4189,10 @@ func (s *Server) handleAdminRoleForm(w http.ResponseWriter, r *http.Request) {
 		redirectWithFlash(w, r, "/admin/master-data?section=accounts", "Peran tujuan tidak valid.", "danger")
 		return
 	}
+	if !mayGrantRole(authVal.user.Role, newRole) {
+		redirectWithFlash(w, r, "/admin/master-data?section=accounts", "Peran tersebut hanya dapat diberikan oleh Kepala Sekolah atau Developer.", "danger")
+		return
+	}
 	if userID == "" {
 		http.NotFound(w, r)
 		return
@@ -4189,6 +4226,34 @@ func requireAdminReason(w http.ResponseWriter, r *http.Request) (string, bool) {
 		return "", false
 	}
 	return reason, true
+}
+
+// privilegedRoles own money, exams, or the whole school snapshot.
+var privilegedRoles = map[string]bool{
+	"admin_tu": true, "treasurer": true, "headmaster": true, "developer": true,
+}
+
+// mayGrantRole keeps role granting inside the hierarchy: Admin TU manages
+// teaching and operations accounts, while privileged roles are only handed out
+// by the headmaster or a developer.
+func mayGrantRole(actorRole, targetRole string) bool {
+	if !privilegedRoles[targetRole] {
+		return true
+	}
+	return actorRole == "headmaster" || actorRole == "developer"
+}
+
+// canManageAccount blocks Admin TU from touching an account at or above its own
+// privilege level, so a TU account cannot reset the headmaster and take over.
+func (s *Server) canManageAccount(ctx context.Context, actor *model.User, targetID string) bool {
+	if actor.Role == "headmaster" || actor.Role == "developer" {
+		return true
+	}
+	target, err := s.storeDB.UserByID(ctx, targetID)
+	if err != nil || target == nil {
+		return false
+	}
+	return !privilegedRoles[target.Role]
 }
 
 func (s *Server) auditAccount(ctx context.Context, authVal requestAuth, action, targetID, targetRole string, extra map[string]any) {
@@ -4278,7 +4343,10 @@ func (s *Server) handleHeadmasterAIAdvisorForm(w http.ResponseWriter, r *http.Re
 		}
 	}
 	if advice == "" {
-		advice = "Diagnosis Strategis Eksekutif WESMK: (1) Akar Masalah Pedagogis: Siswa kelas XII TKJ memiliki ketimpangan antara penguasaan teori perutean (95%) dan diagnosis physical/data-link layer (65%). (2) Intervensi Terukur: Tugaskan Guru Berkinerja Terbaik (#1 Ir. Hendro Wijaya) untuk memimpin workshop kilat 3 sesi simulasi insiden kabel dan DHCP exhaustion sebelum asesmen BNSP. (3) Kemitraan DUDI: Koordinasikan dengan supervisor PT Telkom Akses untuk menyertakan skenario troubleshooting nyata pada jurnal magang mingguan."
+		// Never invent an analysis: a fabricated diagnosis shown to the
+		// headmaster is worse than an honest "unavailable".
+		redirectWithFlash(w, r, "/headmaster/executive", "Analisis AI tidak tersedia: layanan belum dikonfigurasi atau gagal dihubungi.", "danger")
+		return
 	}
 	doc, _ := s.loadOrSeedState(r.Context())
 	shell := s.buildRoleShell(r.Context(), authVal, "executive", "Analisis strategis selesai dijalankan.", "success")

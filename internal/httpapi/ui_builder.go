@@ -1583,8 +1583,10 @@ func (s *Server) buildDisciplinePortal(doc map[string]any, shell ui.RoleShell, t
 	}
 
 	csList := make([]ui.CounselingView, 0)
-	recovered := 8
-	relapsed := 1
+	// Counts come from real sessions only; a seed baseline here made an empty
+	// school look like it had 8 recovered and 1 relapsed case.
+	recovered := 0
+	relapsed := 0
 	active := 0
 	for _, cm := range asMapSlice(doc["counselingSessions"]) {
 		st := strVal(cm, "recoveryStatus")

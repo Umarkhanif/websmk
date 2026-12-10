@@ -96,8 +96,10 @@ func SubmitPeerReport(doc map[string]any, category, location, targetName, descri
 			break
 		}
 	}
-	reportID = fmt.Sprintf("pr-%04d", now.UnixNano()%10000)
-	trackingCode = strings.ToUpper(randomHex(4))
+	// Random, not time-derived: a 10k-wide ID space collides after ~118 reports
+	// (birthday bound) and would merge two students' case threads.
+	reportID = "pr-" + strings.ToLower(randomHex(8))
+	trackingCode = strings.ToUpper(randomHex(8))
 	entry := map[string]any{
 		"id":                 reportID,
 		"targetStudentName":  strings.TrimSpace(targetName),
@@ -1001,11 +1003,13 @@ func AddManualViolation(doc map[string]any, studentName, articleCode, articleTit
 	if studentID == "" {
 		return ErrNotFound
 	}
-	if points <= 0 {
-		points = 10
+	// A sanction must not be guessed: a typo would otherwise become a default
+	// 10 points or a thousand-point penalty. Tata tertib scale is 1..100.
+	if points <= 0 || points > 100 {
+		return fmt.Errorf("%w: poin pelanggaran harus 1..100", ErrInvalid)
 	}
 	entry := map[string]any{
-		"id":             fmt.Sprintf("v-%04d", now.UnixNano()%10000),
+		"id":             "v-" + strings.ToLower(randomHex(8)),
 		"studentId":      studentID,
 		"studentName":    studentName,
 		"articleCode":    strings.TrimSpace(articleCode),
