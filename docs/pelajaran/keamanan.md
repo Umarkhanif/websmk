@@ -159,3 +159,8 @@ Verifikasi: `TestDayLevelAttendanceKeepsLessonRows` di Postgres nyata (gagal saa
 Masalah: `updateState` hanya mengaudit mutasi yang berhasil; settlement yang ditolak (intent tidak ada/kedaluwarsa) hilang tanpa catatan padahal uangnya sudah masuk di gateway.
 Perbaikan: callback menulis sendiri lewat `UpdateStateAudited`, dan kegagalan dicatat sebagai `payment.callback.rejected` berisi intent, referensi, nominal, dan alasan.
 Verifikasi: `TestPaymentCallbackRejectionIsAudited` + `TestPaymentCallbackSettlesPendingIntentOnce` (replay tidak menambah ledger) di Postgres nyata.
+
+## 2026-12-10 — PIN kasir tanpa batas percobaan
+Masalah: `ExecuteReversal` sudah dibatasi 10 percobaan/10 menit, tetapi `POST /treasurer/cash-payment` menerima PIN 6-digit berulang tanpa batas sehingga bisa ditebak; alas an reversal juga diterima parameter tapi tidak pernah disimpan.
+Perbaikan: kegagalan PIN dihitung per akun bendahara (blokir setelah 5 gagal, reset saat berhasil); reversal wajib alasan dan menyimpannya sebagai `reversalReason`, serta menautkan `reversalApprovalId` ke id permintaan.
+Verifikasi: `TestReversalRequiresReasonAndLinksRequest`, uji hidup 5 PIN salah lalu percobaan ke-6 diblokir (counter Redis 5), pembayaran benar tetap lolos dan counter dihapus.

@@ -2224,13 +2224,33 @@ func (s *Server) handleTreasurerCashPaymentForm(w http.ResponseWriter, r *http.R
 		return
 	}
 	_ = r.ParseForm()
+	// A 6-digit PIN is guessable, so wrong attempts are throttled per treasurer
+	// account instead of being retried without limit.
+	pinKey := "pinfail:cash:" + authVal.user.ID
+	if s.cache != nil {
+		failures, err := s.cache.LoginFailureCount(r.Context(), pinKey)
+		if err != nil {
+			redirectWithFlash(w, r, "/treasurer/billing", "Layanan otorisasi sedang sibuk. Coba lagi nanti.", "danger")
+			return
+		}
+		if failures >= 5 {
+			redirectWithFlash(w, r, "/treasurer/billing", "Terlalu banyak percobaan PIN. Tunggu 10 menit sebelum mencoba lagi.", "danger")
+			return
+		}
+	}
 	amt, _ := strconv.ParseInt(r.FormValue("amount"), 10, 64)
 	err := s.mutateStateDoc(r.Context(), func(doc map[string]any) error {
 		return state.RecordCashPayment(doc, r.FormValue("invoice_id"), amt, r.FormValue("pin"), s.cfg.TreasurerPin, authVal.user.ID, authVal.user.FullName, s.cfg.ReceiptSecret, time.Now())
 	})
 	if err != nil {
+		if s.cache != nil {
+			_, _ = s.cache.RecordLoginFailure(r.Context(), pinKey, 10*time.Minute)
+		}
 		redirectWithFlash(w, r, "/treasurer/billing", err.Error(), "danger")
 		return
+	}
+	if s.cache != nil {
+		_ = s.cache.ClearLoginFailures(r.Context(), pinKey)
 	}
 	redirectWithFlash(w, r, "/treasurer/billing", "Pembayaran tunai berhasil diverifikasi PIN 6-digit dan dibukukan ke Buku Kas Append-Only.", "success")
 }

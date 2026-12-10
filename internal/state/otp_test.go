@@ -57,3 +57,38 @@ func TestReversalOTPIsSingleUseAndNotPersisted(t *testing.T) {
 		t.Fatalf("second reversal error = %v, want ErrInvalid", err)
 	}
 }
+
+func TestReversalRequiresReasonAndLinksRequest(t *testing.T) {
+	now := time.Date(2026, 11, 23, 10, 0, 0, 0, time.UTC)
+	doc := map[string]any{
+		"ledger": []any{
+			map[string]any{"id": float64(1001), "invoiceId": "inv-1", "amountDelta": float64(350000), "studentName": "Budi"},
+		},
+		"reversalRequests": []any{
+			map[string]any{"id": "req-1", "ledgerId": float64(1001), "status": "OTORISASI_OTP_TERBIT"},
+		},
+	}
+	otp, err := GenerateReversalOTP(doc, "req-1", now)
+	if err != nil {
+		t.Fatalf("generate otp: %v", err)
+	}
+
+	if err := ExecuteReversal(doc, 1001, "   ", otp, "usr-b", "Bendahara", "secret", now); !errors.Is(err, ErrInvalid) {
+		t.Fatalf("blank reason error = %v, want ErrInvalid", err)
+	}
+
+	if err := ExecuteReversal(doc, 1001, "Kwitansi dobel dengan VA", otp, "usr-b", "Bendahara", "secret", now); err != nil {
+		t.Fatalf("reversal: %v", err)
+	}
+	entry := asMap(asList(doc["ledger"])[0])
+	if text(entry["reversalReason"]) != "Kwitansi dobel dengan VA" {
+		t.Fatalf("reversalReason = %q, want the written reason", text(entry["reversalReason"]))
+	}
+	if text(entry["reversalApprovalId"]) != "req-1" {
+		t.Fatalf("reversalApprovalId = %q, want the request id", text(entry["reversalApprovalId"]))
+	}
+	request := asMap(asList(doc["reversalRequests"])[0])
+	if text(request["decisionReason"]) != "Kwitansi dobel dengan VA" {
+		t.Fatalf("request decisionReason = %q", text(request["decisionReason"]))
+	}
+}

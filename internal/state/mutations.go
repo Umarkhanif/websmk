@@ -673,6 +673,12 @@ func RecordCashPayment(doc map[string]any, invoiceID string, amount int64, pinIn
 // ExecuteReversal verifies the Headmaster's 6-digit OTP and appends a REVERSAL_VOID
 // entry to the append-only ledger without deleting historical rows.
 func ExecuteReversal(doc map[string]any, ledgerID int64, reason, otpInput, actorID, actorName, receiptSecret string, now time.Time) error {
+	// A void entry without a written reason is not auditable, so the reason is
+	// part of the payload rather than an optional note.
+	reason = strings.TrimSpace(reason)
+	if reason == "" {
+		return fmt.Errorf("%w: alasan pembatalan wajib diisi", ErrInvalid)
+	}
 	expectedOTP := strings.TrimSpace(text(doc["activeHeadmasterOtp"]))
 	if expectedOTP == "" {
 		return fmt.Errorf("%w: kode OTP Kepala Sekolah belum diterbitkan", ErrInvalid)
@@ -707,6 +713,22 @@ func ExecuteReversal(doc map[string]any, ledgerID int64, reason, otpInput, actor
 	createdAt := now.UTC().Format(time.RFC3339)
 	sig := ReceiptSignature(receiptSecret, invoiceID, receiptNumber, revDelta, createdAt)
 
+	// Link the entry to the request it settles when one exists, so the reason
+	// and the approval stay traceable instead of pointing at a random id.
+	approvalRef := "appr-" + randomHex(4)
+	for _, item := range asList(doc["reversalRequests"]) {
+		req := asMap(item)
+		if req == nil {
+			continue
+		}
+		if reqLedgerID, _ := number(req["ledgerId"]); int64(reqLedgerID) == ledgerID {
+			if id := text(req["id"]); id != "" {
+				approvalRef = id
+			}
+			break
+		}
+	}
+
 	entry := map[string]any{
 		"id":                   nextLedgerID(doc),
 		"invoiceId":            invoiceID,
@@ -717,8 +739,10 @@ func ExecuteReversal(doc map[string]any, ledgerID int64, reason, otpInput, actor
 		"actorUserId":          actorID,
 		"actorName":            actorName,
 		"treasurerPinVerified": true,
-		// Never persist the OTP itself; keep an opaque approval reference.
-		"reversalApprovalId": "appr-" + randomHex(4),
+		// Never persist the OTP itself; keep the approval reference and the
+		// written reason for audit.
+		"reversalApprovalId": approvalRef,
+		"reversalReason":     reason,
 		"signatureHmac":      sig,
 		"createdAt":          createdAt,
 	}
@@ -746,6 +770,7 @@ func ExecuteReversal(doc map[string]any, ledgerID int64, reason, otpInput, actor
 			reqLedgerID, _ := number(req["ledgerId"])
 			if int64(reqLedgerID) == ledgerID {
 				req["status"] = "SELESAI_DIBUKUKAN"
+				req["decisionReason"] = reason
 				delete(req, "otpCode")
 			}
 		}
