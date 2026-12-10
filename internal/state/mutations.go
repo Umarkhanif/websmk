@@ -592,11 +592,17 @@ func GrantDispensation(doc map[string]any, studentID, reason, grantedBy string, 
 	if student == nil {
 		return ErrNotFound
 	}
-	if strings.TrimSpace(reason) == "" {
-		reason = "Komitmen Cicilan Orang Tua Wali (Dispensasi 7 Hari)"
+	// A dispensation opens the exam gate, so it needs the officer's own written
+	// reason. A canned default would put words in their mouth on the document.
+	reason = strings.TrimSpace(reason)
+	if len(reason) < 5 {
+		return fmt.Errorf("%w: alasan dispensasi wajib diisi (minimal 5 karakter)", ErrInvalid)
+	}
+	if strings.TrimSpace(grantedBy) == "" {
+		return fmt.Errorf("%w: pejabat pemberi dispensasi tidak diketahui", ErrInvalid)
 	}
 	entry := map[string]any{
-		"id":             fmt.Sprintf("disp-%04d", now.UnixNano()%10000),
+		"id":             "disp-" + strings.ToLower(randomHex(6)),
 		"studentId":      studentID,
 		"studentName":    text(student["fullName"]),
 		"examPeriod":     "Penilaian Akhir Semester Ganjil 2026",

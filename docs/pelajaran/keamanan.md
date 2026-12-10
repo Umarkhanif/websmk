@@ -174,3 +174,8 @@ Verifikasi: `TestSubmitExamRequiresServerStart`, `TestSubmitQuizRequiresServerSt
 Masalah: `CreateOfficialLetter` memakai `100 + now.UnixNano()%899` untuk nomor dan `%04d` untuk id, jadi dua surat dalam tahun yang sama bisa bernomor sama dan id bentrok.
 Perbaikan: nomor diambil dari urutan register per tahun (`nextLetterSequence`), id acak 8 byte; handler menolak jenis surat/nama siswa kosong.
 Verifikasi: `TestOfficialLetterNumbersAreUniquePerYear`; uji hidup dua surat berurutan → `421.5/459/...` lalu `421.5/460/...` dengan id berbeda, field kosong → flash danger.
+
+## 2026-12-10 — dispensasi ujian tanpa alasan nyata
+Masalah: `GrantDispensation` mengganti alasan kosong dengan kalimat default ("Komitmen Cicilan..."), jadi dispensasi pembuka gerbang ujian tercatat atas dasar yang tidak pernah ditulis petugas.
+Perbaikan: alasan wajib >=5 karakter dan pejabat pemberi wajib diketahui; id `disp-` memakai hex acak; form memakai placeholder, bukan nilai terisi.
+Verifikasi: `TestGrantDispensationRequiresWrittenReason`; uji hidup: alasan kosong → flash danger, alasan nyata tersimpan apa adanya di `reasonCategory`.

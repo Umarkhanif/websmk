@@ -1,6 +1,7 @@
 package state
 
 import (
+	"errors"
 	"testing"
 	"time"
 )
@@ -77,5 +78,23 @@ func TestExamEligibleRejectsUnknownStudent(t *testing.T) {
 	doc := eligibilityDoc(t, `[]`, `[]`)
 	if ok, _ := ExamEligible(doc, "std-missing", time.Now()); ok {
 		t.Fatal("unknown student must not be eligible")
+	}
+}
+
+func TestGrantDispensationRequiresWrittenReason(t *testing.T) {
+	doc := mustDoc(t, `{"students": [{"id": "std-1", "fullName": "Budi"}]}`)
+	now := time.Date(2026, 12, 10, 9, 0, 0, 0, time.UTC)
+	if err := GrantDispensation(doc, "std-1", "  ", "Bendahara", now); !errors.Is(err, ErrInvalid) {
+		t.Fatalf("blank reason error = %v, want ErrInvalid", err)
+	}
+	if err := GrantDispensation(doc, "std-1", "Surat perjanjian cicilan 12 Des 2026", "", now); !errors.Is(err, ErrInvalid) {
+		t.Fatalf("missing officer error = %v, want ErrInvalid", err)
+	}
+	if err := GrantDispensation(doc, "std-1", "Surat perjanjian cicilan 12 Des 2026", "Bendahara", now); err != nil {
+		t.Fatalf("grant: %v", err)
+	}
+	entry := asMap(asList(doc["dispensations"])[0])
+	if got := text(entry["reasonCategory"]); got != "Surat perjanjian cicilan 12 Des 2026" {
+		t.Fatalf("reason = %q, want the officer's own words", got)
 	}
 }

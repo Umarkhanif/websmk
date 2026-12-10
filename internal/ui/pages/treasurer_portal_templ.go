@@ -895,7 +895,7 @@ func TreasurerPortal(data ui.TreasurerPortalPage) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 84, "</div><input class=\"input\" type=\"text\" name=\"reason\" value=\"Surat Perjanjian Komitmen Cicilan Orang Tua Wali\" required></div><div class=\"field\"><div class=\"field-head\"><label class=\"field-label\">Otorisasi</label></div><button type=\"submit\" class=\"button button-primary\">Terbitkan Dispensasi</button></div></form><h3>Dispensasi Aktif (")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 84, "</div><input class=\"input\" type=\"text\" name=\"reason\" placeholder=\"Dasar tertulis, mis. Surat Perjanjian Komitmen Cicilan Orang Tua Wali\" minlength=\"5\" required></div><div class=\"field\"><div class=\"field-head\"><label class=\"field-label\">Otorisasi</label></div><button type=\"submit\" class=\"button button-primary\">Terbitkan Dispensasi</button></div></form><h3>Dispensasi Aktif (")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
