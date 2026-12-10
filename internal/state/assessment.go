@@ -18,6 +18,18 @@ var (
 	// ErrNotStarted marks a submission that arrived before the server-side
 	// start, so it can be told apart from an anti-cheat lock.
 	ErrNotStarted = errors.New("sesi belum dimulai")
+	// ErrKioskStale marks a write from a kiosk that stopped checking in, so a
+	// student who walks away from the exam page cannot keep writing answers.
+	ErrKioskStale = errors.New("kiosk ujian tidak aktif")
+)
+
+const (
+	// examHeartbeatTTL is how old the last kiosk check-in may be before an exam
+	// write is refused.
+	examHeartbeatTTL = 60 * time.Second
+	// examHeartbeatGap locks the session when the kiosk was silent this long and
+	// then came back; only a teacher unlock reopens it.
+	examHeartbeatGap = 90 * time.Second
 )
 
 type QuizAnswer struct {
@@ -243,6 +255,11 @@ func SubmitExamForSubject(doc map[string]any, studentID, subjectID, subjectName 
 			}
 			break
 		}
+	}
+	// Submitting from a kiosk that stopped checking in means the exam page was
+	// closed, backgrounded long enough, or its JS was switched off.
+	if ExamHeartbeatStale(doc, studentID, now, examHeartbeatTTL) {
+		return ExamResult{}, fmt.Errorf("%w: kembalikan kiosk ke depan layar lalu kirim ulang", ErrKioskStale)
 	}
 	questions := asList(doc["examQuestions"])
 	if len(questions) == 0 {
@@ -483,10 +500,27 @@ func ExamDraft(doc map[string]any, studentID, subjectID string) []ExamAnswer {
 func RecordExamHeartbeat(doc map[string]any, studentID string, now time.Time) {
 	for _, item := range asList(doc["proctorStudents"]) {
 		session := asMap(item)
-		if session != nil && text(session["studentId"]) == studentID {
-			session["lastHeartbeatAt"] = now.UTC().Format(time.RFC3339)
+		if session == nil || text(session["studentId"]) != studentID {
+			continue
+		}
+		previous := text(session["lastHeartbeatAt"])
+		session["lastHeartbeatAt"] = now.UTC().Format(time.RFC3339)
+		status := text(session["status"])
+		if status != "ACTIVE" && status != "IN_PROGRESS" {
 			return
 		}
+		// A kiosk that vanished and reappeared was not watching the screen the
+		// whole time; the session locks until a teacher unlocks it.
+		if parsed, err := time.Parse(time.RFC3339, previous); err == nil && now.Sub(parsed) > examHeartbeatGap {
+			session["status"] = "LOCKED"
+			lockCnt, _ := number(session["lockCount"])
+			session["lockCount"] = lockCnt + 1
+			session["lastViolation"] = fmt.Sprintf("Kiosk ujian terputus %d detik (heartbeat hilang)", int(now.Sub(parsed).Seconds()))
+			if unlock := text(session["unlockToken"]); unlock == "" {
+				session["unlockToken"] = fmt.Sprintf("UNK-%04d", now.UnixNano()%10000)
+			}
+		}
+		return
 	}
 }
 
@@ -521,6 +555,35 @@ func intValue(value any) int {
 	return 0
 }
 
+// ensureProctorSession binds a started exam to a live proctor row, creating an
+// ACTIVE one when the student has never had a kiosk session.
+func ensureProctorSession(doc map[string]any, student map[string]any, now time.Time) {
+	studentID := text(student["id"])
+	for _, item := range asList(doc["proctorStudents"]) {
+		session := asMap(item)
+		if session == nil || text(session["studentId"]) != studentID {
+			continue
+		}
+		if text(session["status"]) == "" {
+			session["status"] = "ACTIVE"
+		}
+		session["lastHeartbeatAt"] = now.UTC().Format(time.RFC3339)
+		return
+	}
+	doc["proctorStudents"] = append(asList(doc["proctorStudents"]), map[string]any{
+		"id":              "ps-" + strings.ToLower(randomHex(6)),
+		"studentId":       studentID,
+		"name":            text(student["fullName"]),
+		"nisn":            text(student["nisn"]),
+		"status":          "ACTIVE",
+		"progress":        "",
+		"warnCount":       0,
+		"lockCount":       0,
+		"lastViolation":   "",
+		"lastHeartbeatAt": now.UTC().Format(time.RFC3339),
+	})
+}
+
 // StartExam records a server-side CBT deadline for a student. Repeated calls
 // keep the first deadline so a refresh cannot extend the timer.
 func StartExam(doc map[string]any, studentID string, now time.Time, duration time.Duration) (time.Time, error) {
@@ -528,6 +591,9 @@ func StartExam(doc map[string]any, studentID string, now time.Time, duration tim
 	if student == nil {
 		return time.Time{}, fmt.Errorf("%w: profil siswa", ErrNotFound)
 	}
+	// A started exam always has a live proctor session, so the heartbeat rule
+	// below has something to check from the first second.
+	ensureProctorSession(doc, student, now)
 	if existing := text(student["examDeadlineAt"]); existing != "" {
 		if parsed, err := time.Parse(time.RFC3339, existing); err == nil {
 			return parsed, nil

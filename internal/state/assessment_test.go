@@ -2,6 +2,7 @@ package state
 
 import (
 	"errors"
+	"strings"
 	"testing"
 	"time"
 )
@@ -82,6 +83,7 @@ func TestSubmitQuizRequiresAnswersAndBank(t *testing.T) {
 func TestSubmitExamGradesMcqAndQueuesEssay(t *testing.T) {
 	doc := mustDoc(t, assessmentState)
 	now := time.Date(2026, 10, 25, 9, 0, 0, 0, time.UTC)
+	RecordExamHeartbeat(doc, "std-1", now)
 
 	result, err := SubmitExam(doc, "std-1", []ExamAnswer{
 		{QuestionNumber: 1, Answer: "a"},
@@ -118,6 +120,7 @@ func TestSubmitExamGradesMcqAndQueuesEssay(t *testing.T) {
 
 func TestSubmitExamIgnoresDuplicateAnswers(t *testing.T) {
 	doc := mustDoc(t, assessmentState)
+	RecordExamHeartbeat(doc, "std-1", time.Now())
 
 	result, err := SubmitExam(doc, "std-1", []ExamAnswer{
 		{QuestionNumber: 1, Answer: "A"},
@@ -233,6 +236,7 @@ func TestSubmitExamScoresOnlyTheActiveSubject(t *testing.T) {
 			{"id": "q-mtk", "questionNumber": 2, "questionType": "MULTIPLE_CHOICE", "subjectName": "Matematika", "correctKey": "A"}
 		]
 	}`)
+	RecordExamHeartbeat(doc, "std-1", time.Now())
 	result, err := SubmitExamForSubject(doc, "std-1", "exam-active", "AIJ", []ExamAnswer{
 		{QuestionNumber: 1, Answer: "A"},
 		{QuestionNumber: 2, Answer: "A"},
@@ -253,6 +257,7 @@ func TestSubmitExamIgnoresUnknownQuestionNumbers(t *testing.T) {
 			{"id": "q-1", "questionNumber": 1, "questionType": "MULTIPLE_CHOICE", "subjectName": "AIJ", "correctKey": "A"}
 		]
 	}`)
+	RecordExamHeartbeat(doc, "std-1", time.Now())
 	_, err := SubmitExam(doc, "std-1", []ExamAnswer{{QuestionNumber: 99, Answer: "A"}}, time.Now())
 	if !errors.Is(err, ErrInvalid) {
 		t.Fatalf("forged question number error = %v, want ErrInvalid", err)
@@ -280,5 +285,70 @@ func TestSubmitQuizRequiresServerStart(t *testing.T) {
 	}`)
 	if _, err := SubmitQuiz(doc, "std-1", []QuizAnswer{{QuestionID: "q1", OptionKey: "A"}}, time.Now()); !errors.Is(err, ErrNotStarted) {
 		t.Fatalf("submit quiz without start error = %v, want ErrNotStarted", err)
+	}
+}
+
+func TestSubmitExamRejectsStaleKiosk(t *testing.T) {
+	doc := mustDoc(t, `{
+		"students": [{"id": "std-1", "fullName": "Siswa", "examDeadlineAt": "2099-01-01T00:00:00Z"}],
+		"proctorStudents": [{"id": "ps-1", "studentId": "std-1", "status": "ACTIVE",
+			"lastHeartbeatAt": "2026-12-10T08:00:00Z"}],
+		"examQuestions": [
+			{"id": "e1", "examId": "exam-1", "questionNumber": 1, "questionType": "MCQ", "correctKey": "A"}
+		],
+		"examSubmissions": []
+	}`)
+	now := time.Date(2026, 12, 10, 9, 0, 0, 0, time.UTC)
+	if _, err := SubmitExam(doc, "std-1", []ExamAnswer{{QuestionNumber: 1, Answer: "A"}}, now); !errors.Is(err, ErrKioskStale) {
+		t.Fatalf("stale kiosk error = %v, want ErrKioskStale", err)
+	}
+
+	// A kiosk that checked in seconds ago may submit; one that comes back after
+	// a long silence is locked by the heartbeat gap rule (see
+	// TestHeartbeatGapLocksSession) and needs a teacher unlock.
+	fresh := mustDoc(t, `{
+		"students": [{"id": "std-1", "fullName": "Siswa", "examDeadlineAt": "2099-01-01T00:00:00Z"}],
+		"proctorStudents": [{"id": "ps-1", "studentId": "std-1", "status": "ACTIVE",
+			"lastHeartbeatAt": "2026-12-10T08:59:55Z"}],
+		"examQuestions": [
+			{"id": "e1", "examId": "exam-1", "questionNumber": 1, "questionType": "MCQ", "correctKey": "A"}
+		],
+		"examSubmissions": []
+	}`)
+	if _, err := SubmitExam(fresh, "std-1", []ExamAnswer{{QuestionNumber: 1, Answer: "A"}}, now); err != nil {
+		t.Fatalf("fresh kiosk submit: %v", err)
+	}
+}
+
+func TestHeartbeatGapLocksSession(t *testing.T) {
+	now := time.Date(2026, 12, 10, 9, 0, 0, 0, time.UTC)
+	doc := map[string]any{
+		"students": []any{map[string]any{"id": "std-1", "fullName": "Budi"}},
+		"proctorStudents": []any{map[string]any{
+			"id": "ps-1", "studentId": "std-1", "status": "ACTIVE",
+			"lastHeartbeatAt": now.Add(-2 * time.Minute).Format(time.RFC3339),
+		}},
+	}
+	RecordExamHeartbeat(doc, "std-1", now)
+	session := asMap(asList(doc["proctorStudents"])[0])
+	if status := text(session["status"]); status != "LOCKED" {
+		t.Fatalf("status = %q, want LOCKED after a 2-minute gap", status)
+	}
+	if !strings.Contains(text(session["lastViolation"]), "terputus") {
+		t.Fatalf("lastViolation = %q, want the gap duration recorded", text(session["lastViolation"]))
+	}
+	if text(session["unlockToken"]) == "" {
+		t.Fatal("locked session must carry an unlock token for the teacher")
+	}
+}
+
+func TestStartExamBindsLiveKioskSession(t *testing.T) {
+	doc := map[string]any{"students": []any{map[string]any{"id": "std-1", "fullName": "Budi", "nisn": "0058471290"}}}
+	now := time.Date(2026, 12, 10, 9, 0, 0, 0, time.UTC)
+	if _, err := StartExam(doc, "std-1", now, 90*time.Minute); err != nil {
+		t.Fatalf("start: %v", err)
+	}
+	if ExamHeartbeatStale(doc, "std-1", now, 60*time.Second) {
+		t.Fatal("a fresh start must not look stale")
 	}
 }

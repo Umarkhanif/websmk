@@ -179,3 +179,8 @@ Verifikasi: `TestOfficialLetterNumbersAreUniquePerYear`; uji hidup dua surat ber
 Masalah: `GrantDispensation` mengganti alasan kosong dengan kalimat default ("Komitmen Cicilan..."), jadi dispensasi pembuka gerbang ujian tercatat atas dasar yang tidak pernah ditulis petugas.
 Perbaikan: alasan wajib >=5 karakter dan pejabat pemberi wajib diketahui; id `disp-` memakai hex acak; form memakai placeholder, bukan nilai terisi.
 Verifikasi: `TestGrantDispensationRequiresWrittenReason`; uji hidup: alasan kosong → flash danger, alasan nyata tersimpan apa adanya di `reasonCategory`.
+
+## 2026-12-10 — heartbeat kiosk tidak ditegakkan
+Masalah: `RecordExamHeartbeat`/`ExamHeartbeatStale` hanya mencatat, tidak pernah dipanggil di jalur tulis; menutup halaman atau mematikan JS tetap bisa mengirim jawaban.
+Perbaikan: start mengikat sesi proctor + heartbeat, submit ditolak (`ErrKioskStale`, 409) bila beat terakhir >60 dtk, dan heartbeat yang balik setelah jeda >90 dtk otomatis LOCKED + alasan + token buka guru.
+Verifikasi: `TestSubmitExamRejectsStaleKiosk`, `TestHeartbeatGapLocksSession`, `TestStartExamBindsLiveKioskSession`; uji hidup: start → diam 65 dtk → submit 409; diam 95 dtk → status LOCKED "terputus 95 detik", submit 403.
