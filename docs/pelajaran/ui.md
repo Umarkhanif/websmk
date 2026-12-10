@@ -184,3 +184,8 @@ Verifikasi: `templ generate -check`, `go vet ./...`, `go test ./...` hijau.
 Masalah: bank soal menulis semua soal ke mapel AIJ/KD-3.4 karangan, dan bottom nav hanya memuat 3 menu sehingga Ujian CBT murid tersembunyi di drawer.
 Perbaikan: soal memakai mapel dari jadwal ujian guru + KD yang diisi; pilihan mapel tampil di tabel; bottom nav memuat 4 menu utama sebelum "Lainnya".
 Verifikasi: `TestAddExamQuestionKeepsTeacherSubject`, `templ generate -check`, `go vet ./...`, `go test ./...` hijau.
+
+## 2026-12-10 — tab asing pada /piket dan /headmaster
+Masalah: `roleTabExists` tidak memuat `piket`/`headmaster` dan kedua handler mengabaikan `{tab}`, jadi `/piket/apa-saja` membalas 200 dengan portal kosong.
+Perbaikan: kedua peran masuk peta prefix; handler memvalidasi tab dan memanggil `renderNotFoundUI`.
+Verifikasi: `TestRoleTabExistsCoversEveryPortal`, `go vet`, `go test ./...` hijau.

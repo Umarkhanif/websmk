@@ -227,7 +227,7 @@ func roleTabExists(role, tab string) bool {
 	prefix := map[string]string{
 		"student": "/student/", "parent": "/parent/", "treasurer": "/treasurer/",
 		"teacher": "/teacher/", "discipline": "/discipline/", "admin_tu": "/admin/",
-		"developer": "/developer/",
+		"developer": "/developer/", "piket": "/piket/", "headmaster": "/headmaster/",
 	}[role]
 	if prefix == "" {
 		return true
@@ -3106,7 +3106,15 @@ func (s *Server) handlePiketPage(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	shell := s.buildRoleShell(r.Context(), authVal, "dashboard", r.URL.Query().Get("flash"), r.URL.Query().Get("kind"))
+	tab := r.PathValue("tab")
+	if tab == "" {
+		tab = "dashboard"
+	}
+	if !roleTabExists("piket", tab) {
+		s.renderNotFoundUI(w, r)
+		return
+	}
+	shell := s.buildRoleShell(r.Context(), authVal, tab, r.URL.Query().Get("flash"), r.URL.Query().Get("kind"))
 	data := s.buildPiketPortal(r.Context(), shell)
 	renderComponent(w, r, http.StatusOK, layout.Base(shell, pages.PiketPortal(data)))
 }
@@ -4355,8 +4363,16 @@ func (s *Server) handleHeadmasterPage(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	tab := r.PathValue("tab")
+	if tab == "" {
+		tab = "executive"
+	}
+	if !roleTabExists("headmaster", tab) {
+		s.renderNotFoundUI(w, r)
+		return
+	}
 	doc, _ := s.loadStateForRole(r.Context(), authVal.user.Role)
-	shell := s.buildRoleShell(r.Context(), authVal, "executive", r.URL.Query().Get("flash"), r.URL.Query().Get("kind"))
+	shell := s.buildRoleShell(r.Context(), authVal, tab, r.URL.Query().Get("flash"), r.URL.Query().Get("kind"))
 	data := s.buildHeadmasterPortal(r.Context(), doc, shell, r.URL.Query().Get("advice"))
 	renderComponent(w, r, http.StatusOK, layout.Base(shell, pages.HeadmasterPortal(data)))
 }
