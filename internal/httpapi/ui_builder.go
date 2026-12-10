@@ -2193,6 +2193,13 @@ func (s *Server) buildHeadmasterPortal(ctx context.Context, doc map[string]any, 
 	for i := range disc.CounselingSessions {
 		disc.CounselingSessions[i].IssueSummary = ""
 	}
+	// §21 row "Laporan bullying: R agregat": the headmaster sees that a case
+	// exists and its status, not the target identity, narrative, or BK thread.
+	for i := range disc.PeerReports {
+		disc.PeerReports[i].TargetStudentName = ""
+		disc.PeerReports[i].Description = ""
+		disc.PeerReports[i].Messages = nil
+	}
 	revs := make([]ui.ReversalRequestView, 0)
 	for _, rm := range asMapSlice(doc["reversalRequests"]) {
 		revs = append(revs, parseReversalReq(rm))

@@ -102,7 +102,7 @@ administrasi TU, dengan 9 peran dan scoping data per peran.
 |---|---|
 | UI 9 peran | ✅ lengkap; sebagian celah operasional M1–M5 tersisa (§18.3) |
 | Auth, sesi, MFA, scoping | 🔶 teruji; escalation Admin TU → `headmaster`/`developer` ditutup 10 Des (`mayGrantRole`, `canManageAccount`) |
-| Nilai & ujian di server | 🔶 kunci jawaban tidak ke siswa & deadline server ✅; **kepala sekolah masih menerima `correctKey`/`essayRubric`** (§21.1 D-01) |
+| Nilai & ujian di server | ✅ kunci jawaban tidak ke siswa maupun ke kepala sekolah (redaksi 10 Des); deadline server (`handleStartExam`) |
 | Keuangan | 🔶 tagihan periode + kas tunai + kwitansi PDF/QR + rekonsiliasi jalan; UI bayar + intent ada tetapi provider VA masih sandbox `fake`, provider nyata belum |
 | Administrasi | ✅ profil sekolah, pendidik, mapel, edit/nonaktif siswa, ganti/lupa sandi, onboarding terpandu, lifecycle akun (audit+alasan) jalan |
 | **Pilar unggulan** | 🔶 Fase 0 ditutup (PKL jujur, peer report by-ID, OTP `crypto/rand`); engine dampak guru & alur bullying sudah ada di kode, **gate E2E/multi-peran M5 belum** (§15) |
@@ -1444,7 +1444,7 @@ perbaikan kode masuk M1, koreksi dokumen berlaku langsung.
 
 | # | Klaim matriks | Kenyataan kode | Keputusan |
 |---|---|---|---|
-| D-01 | Kepsek "R agregat" | `StaffView` mengirim snapshot penuh: detail `peerReports`, `counselingSessions`, `examQuestions.correctKey`, `pklPlacements.supervisorPin` (`state/scope.go:72`) | Ikuti matriks: redaksi per peran |
+| D-01 | Kepsek "R agregat" | **Ditutup 10 Des**: snapshot tetap penuh tetapi melewati redaksi yang sama (kunci jawaban, rubrik, PIN DUDI, teks keluhan); portal kepsek hanya menampilkan status laporan tanpa identitas/narasi/utas. OTP milik kepsek sendiri tetap tampil | — |
 | D-02 | Setiap handler pakai scope pemilik | **Mass unlock & hapus soal ditutup 10 Des** (mass unlock hanya siswa di kelas yang diampu + audit; hapus soal wajib pemilik). Siswa mana pun masih bisa menimpa `classJournal.leaderValidationStatus` | Sisa: validasi ketua kelas per kelas |
 | D-03 | Guru "own W" bank soal | **Ditutup 10 Des**: `AddExamQuestion` menyimpan `teacherId`; `DeleteExamQuestion` menolak non-pemilik (soal legacy tanpa pemilik tetap bisa dibersihkan) | — |
 | D-04 | Piket "Sesi ujian R" | `staffKeys["piket"]` tidak memuat `proctorStudents` | Hapus dari matriks |

@@ -124,3 +124,8 @@ Verifikasi: `TestMassUnlockProctorOnlyListedStudents`, `TestDeleteExamQuestionOn
 Masalah: pesan sukses mengirim kode pelacakan lewat query string `flash=`, jadi kredensial pelapor anonim masuk access log dan riwayat browser; endpoint balasan pelapor juga tidak punya form sama sekali.
 Perbaikan: halaman konfirmasi `pages.PeerReportReceived` menampilkan kode sekali di body + form balasan anonim (CSRF seed `verify`), bukan redirect berisi kode.
 Verifikasi: `templ generate`, `go build ./...`, `go vet ./...`, `go test ./...` hijau.
+
+## 2026-12-10 — kepala sekolah memegang kunci jawaban & PIN mitra
+Masalah: `StaffView` mengembalikan snapshot penuh lebih awal untuk `headmaster`, sehingga seluruh blok redaksi terlewati: kunci jawaban, rubrik esai, PIN supervisor DUDI, dan teks keluhan peribadi ikut ke view model; detail laporan perundungan juga tampil penuh.
+Perbaikan: snapshot tetap penuh tetapi melewati redaksi yang sama (OTP milik kepsek sendiri tetap ada), dan portal kepsek hanya menampilkan status laporan tanpa identitas/narasi/utas.
+Verifikasi: `TestHeadmasterViewRedactsCredentialsButKeepsOwnOTP`; `go vet` + `go test` hijau.

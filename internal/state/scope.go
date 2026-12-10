@@ -52,21 +52,23 @@ func StaffView(doc map[string]any, role string) map[string]any {
 	if doc == nil {
 		return nil
 	}
+	out := map[string]any{}
 	if role == "headmaster" {
-		out := make(map[string]any, len(doc))
+		// The headmaster owns the reports, so the snapshot stays complete — but
+		// answer keys and credentials below are not "reports" and are stripped
+		// for him too, so they never reach a browser.
 		for key, value := range doc {
 			out[key] = value
 		}
-		return out
-	}
-	keys, ok := staffKeys[role]
-	if !ok {
-		return map[string]any{}
-	}
-	out := map[string]any{}
-	for _, key := range keys {
-		if value, exists := doc[key]; exists {
-			out[key] = value
+	} else {
+		keys, ok := staffKeys[role]
+		if !ok {
+			return map[string]any{}
+		}
+		for _, key := range keys {
+			if value, exists := doc[key]; exists {
+				out[key] = value
+			}
 		}
 	}
 	// Teachers grade essays and run the exam kiosk, so they keep answer keys.
@@ -88,8 +90,11 @@ func StaffView(doc map[string]any, role string) map[string]any {
 	if value, exists := out["pklPlacements"]; exists {
 		out["pklPlacements"] = redactKeys(value, "supervisorPin")
 	}
-	delete(out, "activeHeadmasterOtp")
-	delete(out, "activeHeadmasterOtpExpiresAt")
+	// The headmaster needs his own OTP card; no other role may see it.
+	if role != "headmaster" {
+		delete(out, "activeHeadmasterOtp")
+		delete(out, "activeHeadmasterOtpExpiresAt")
+	}
 	return out
 }
 

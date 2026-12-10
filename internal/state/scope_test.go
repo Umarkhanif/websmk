@@ -435,3 +435,34 @@ func TestScopedViewEmptyDocument(t *testing.T) {
 		t.Fatalf("ScopedView(nil) = %#v, want nil", view)
 	}
 }
+
+func TestHeadmasterViewRedactsCredentialsButKeepsOwnOTP(t *testing.T) {
+	doc := map[string]any{
+		"students":            []any{map[string]any{"id": "std-1", "fullName": "Budi"}},
+		"examQuestions":       []any{map[string]any{"id": "q-1", "correctKey": "A", "essayRubric": "rubrik"}},
+		"pklPlacements":       []any{map[string]any{"id": "pkl-1", "supervisorPin": "123456"}},
+		"dailyQuiz":           []any{map[string]any{"id": "quiz-1", "correctKey": "B", "explanation": "x"}},
+		"activeHeadmasterOtp": "981240",
+	}
+
+	view := StaffView(doc, "headmaster")
+
+	if len(asList(view["students"])) != 1 {
+		t.Fatal("headmaster must keep the school snapshot")
+	}
+	if _, ok := asMap(asList(view["examQuestions"])[0])["correctKey"]; ok {
+		t.Fatal("headmaster must not receive exam answer keys")
+	}
+	if _, ok := asMap(asList(view["pklPlacements"])[0])["supervisorPin"]; ok {
+		t.Fatal("headmaster must not receive the DUDI supervisor PIN")
+	}
+	if _, ok := asMap(asList(view["dailyQuiz"])[0])["correctKey"]; ok {
+		t.Fatal("headmaster must not receive quiz answer keys")
+	}
+	if text(view["activeHeadmasterOtp"]) != "981240" {
+		t.Fatal("headmaster must keep his own OTP card")
+	}
+	if text(asMap(asList(doc["examQuestions"])[0])["correctKey"]) != "A" {
+		t.Fatal("StaffView must not mutate the stored document")
+	}
+}
