@@ -204,9 +204,9 @@ func redactKeys(value any, keys ...string) any {
 // global/administrative slices.
 func MergeOwned(existing, incoming map[string]any, access Access) (map[string]any, error) {
 	if len(existing) == 0 {
-		// First write on an empty database: keep the client bootstrap snapshot
-		// so the demo has data to show. Subsequent writes are merged below.
-		return incoming, nil
+		// Scoped writes must never seed the school document. An empty row means
+		// the admin import has not run yet, so there is nothing to own.
+		return nil, errors.New("state not initialized")
 	}
 	if access.StudentID == "" {
 		return existing, errors.New("missing student profile")

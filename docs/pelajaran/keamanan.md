@@ -144,3 +144,8 @@ Verifikasi: `go build ./...`, `go vet ./...`, `go test ./...` hijau.
 Masalah: `CreateParentLeaveRequest` menulis presensi (status TERCATAT) tanpa persetujuan siapa pun, dan `MergeOwned` masih menerima perubahan presensi dari snapshot ortu lewat `PUT /api/state`, jadi izin retroaktif bisa menghapus ALPA.
 Perbaikan: permohonan disimpan `MENUNGGU`; hanya `DecideParentLeave` (piket, `/piket/leave/decision`) yang menulis presensi, dalam satu transaksi; jalur merge presensi untuk ortu dihapus; keputusan diaudit.
 Verifikasi: integrasi `portal_ops` (status `MENUNGGU`), `TestMergeOwnedParentLeaveAndConsultation` (presensi tidak berubah), `templ generate`, `go vet`, `go test ./...` hijau.
+
+## 2026-12-10 — MergeOwned menerima snapshot saat state kosong
+Masalah: `MergeOwned` mengembalikan `incoming` apa adanya bila dokumen server kosong; satu-satunya penghalang ada di handler HTTP, jadi pemanggil baru bisa mewarisi celah "browser mengisi data sekolah".
+Perbaikan: state kosong kini menghasilkan error; admin import tetap satu-satunya jalur inisialisasi.
+Verifikasi: `TestMergeOwnedRejectsEmptyState`, vet + test hijau.

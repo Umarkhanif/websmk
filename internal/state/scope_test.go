@@ -404,6 +404,13 @@ func TestMergeOwnedParentLeaveAndConsultation(t *testing.T) {
 	}
 }
 
+func TestMergeOwnedRejectsEmptyState(t *testing.T) {
+	incoming := mustDoc(t, `{"students":[{"id":"std-1","fullName":"Siswa Palsu"}]}`)
+	if _, err := MergeOwned(map[string]any{}, incoming, Access{Role: "student", StudentID: "std-1"}); err == nil {
+		t.Fatal("empty server state must not accept a client bootstrapped snapshot")
+	}
+}
+
 func TestMergeOwnedRequiresLinkedStudent(t *testing.T) {
 	existing := mustDoc(t, sampleState)
 
