@@ -151,6 +151,7 @@ func (s *Server) registerUIRoutes() {
 	s.mux.HandleFunc("GET /piket/{tab}", s.handlePiketPage)
 	s.mux.HandleFunc("POST /piket/assign-inval", s.handlePiketAssignInvalForm)
 	s.mux.HandleFunc("POST /piket/gate-log", s.handlePiketGateLogForm)
+	s.mux.HandleFunc("POST /piket/leave/decision", s.handlePiketLeaveDecisionForm)
 
 	// Admin TU Routes
 	s.mux.HandleFunc("GET /admin", s.handleAdminRedirect)
@@ -3154,6 +3155,31 @@ func (s *Server) handlePiketGateLogForm(w http.ResponseWriter, r *http.Request) 
 		msg += " Kode pass keluar: " + passCode + "."
 	}
 	redirectWithFlash(w, r, "/piket/dashboard", msg, "success")
+}
+
+// handlePiketLeaveDecisionForm verifies a parent leave request. Only approval
+// touches attendance; a request by itself never changes a student's record.
+func (s *Server) handlePiketLeaveDecisionForm(w http.ResponseWriter, r *http.Request) {
+	authVal, ok := requireWebRole(w, r, "piket")
+	if !ok {
+		return
+	}
+	_ = r.ParseForm()
+	leaveID := strings.TrimSpace(r.FormValue("leave_id"))
+	decision := strings.TrimSpace(r.FormValue("decision"))
+	entry, err := s.storeDB.DecideParentLeave(r.Context(), leaveID, decision)
+	if err != nil {
+		redirectWithFlash(w, r, "/piket/dashboard", "Izin gagal diproses: "+err.Error(), "danger")
+		return
+	}
+	s.auditAccount(r.Context(), authVal, "parent_leave."+strings.ToLower(decision), leaveID, "", map[string]any{
+		"student_id": entry.StudentID, "date": entry.LeaveDate,
+	})
+	message := "Izin ditolak; presensi siswa tidak diubah."
+	if decision == "DISETUJUI" {
+		message = "Izin disetujui dan presensi " + entry.StudentName + " diperbarui."
+	}
+	redirectWithFlash(w, r, "/piket/dashboard", message, "success")
 }
 
 // gatePassCode derives a short, verifiable pass code from the gate log fields.

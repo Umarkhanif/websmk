@@ -1415,7 +1415,7 @@ Angka ini yang diuji IDOR (G0/G5); UI hanya menyembunyikan, server tetap menolak
 | Dispensasi | own R | child R | – | – | W tiket | W | – | A | R |
 | Bank soal | – | – | own W | – | – | – | – | R | R |
 | Sesi ujian | own W | – | own W | – | R | – | – | R | R |
-| Presensi | own R | child R | own W | R | R | – | R | R | R |
+| Presensi | own R | child R | own W | R | R, W izin | – | R | R | R |
 | Jurnal | own R | – | own W | R | R | – | – | R | R |
 | Nilai/rapor | own R | child R | own W | – | – | – | R | A | R |
 | Pelanggaran | own R | child R | create | W | create | – | – | R | R |

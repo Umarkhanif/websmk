@@ -381,8 +381,7 @@ func TestMergeOwnedParentLeaveAndConsultation(t *testing.T) {
 	existing := mustDoc(t, sampleState)
 	incoming := mustDoc(t, `{
       "attendances": [
-        {"id": "att-1", "studentId": "std-1", "status": "SAKIT_ORTU", "verifiedSource": "Surat dokter", "updatedAt": "2026-10-25T08:00:00Z"},
-        {"id": "att-2", "studentId": "std-2", "status": "ALPA_BOLOS"}
+        {"id": "att-1", "studentId": "std-1", "status": "SAKIT_ORTU", "verifiedSource": "Surat dokter", "updatedAt": "2026-10-25T08:00:00Z"}
       ],
       "careerConsultations": [{"id": "cons-new", "studentId": "std-1", "status": "TERJADWAL_BK"}]
     }`)
@@ -392,32 +391,16 @@ func TestMergeOwnedParentLeaveAndConsultation(t *testing.T) {
 		t.Fatalf("merge: %v", err)
 	}
 
+	// Leave requests go through piket verification, so a scoped snapshot must
+	// leave the server's attendance value untouched even for the parent's child.
 	attendance := findOwnedRecord(asList(merged["attendances"]), "att-1", "std-1")
-	if status := text(attendance["status"]); status != "SAKIT_ORTU" {
-		t.Fatalf("own child attendance = %q, want SAKIT_ORTU", status)
-	}
-	if source := text(attendance["verifiedSource"]); source != "Surat dokter" {
-		t.Fatalf("leave source = %q, want the parent's note", source)
-	}
-
-	foreign := findOwnedRecord(asList(merged["attendances"]), "att-2", "std-2")
-	if status := text(foreign["status"]); status != "HADIR_GERBANG" {
-		t.Fatalf("foreign attendance = %q, want it unchanged", status)
+	if status := text(attendance["status"]); status != "HADIR_GERBANG" {
+		t.Fatalf("parent snapshot changed attendance to %q, want server value HADIR_GERBANG", status)
 	}
 
 	consultation := findOwnedRecord(asList(merged["careerConsultations"]), "cons-new", "std-1")
 	if status := text(consultation["status"]); status != "MENUNGGU_JADWAL" {
 		t.Fatalf("new consultation status = %q, want MENUNGGU_JADWAL", status)
-	}
-
-	// A parent cannot escalate an absence into a school-side status.
-	escalation := mustDoc(t, `{"attendances":[{"id":"att-1","studentId":"std-1","status":"ALPA_BOLOS"}]}`)
-	if _, err := MergeOwned(merged, escalation, Access{Role: "parent", StudentID: "std-1"}); err != nil {
-		t.Fatalf("merge escalation: %v", err)
-	}
-	attendance = findOwnedRecord(asList(merged["attendances"]), "att-1", "std-1")
-	if status := text(attendance["status"]); status != "SAKIT_ORTU" {
-		t.Fatalf("attendance after escalation = %q, want SAKIT_ORTU", status)
 	}
 }
 

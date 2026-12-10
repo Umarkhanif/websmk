@@ -117,6 +117,51 @@ templ PiketPortal(data ui.PiketPortalPage) {
 		<section class="card form-stack">
 			<div class="stat-card-head">
 				<div>
+					<span class="eyebrow">Izin Orang Tua</span>
+					<h3>Permohonan Izin Menunggu Verifikasi</h3>
+				</div>
+				@components.InfoBubble("Permohonan izin baru mengubah presensi setelah piket menyetujui. Menolak tidak mengubah apa pun.")
+			</div>
+			<div class="table-wrap" tabindex="0" role="region" aria-label="Permohonan izin">
+				<table class="data-table">
+					<thead><tr><th>Siswa</th><th>Kelas</th><th>Jenis</th><th>Tanggal</th><th>Catatan</th><th>Aksi</th></tr></thead>
+					<tbody>
+						if len(data.PendingLeaves) == 0 {
+							<tr><td colspan="6" class="muted">Tidak ada permohonan izin yang menunggu.</td></tr>
+						}
+						for _, lv := range data.PendingLeaves {
+							<tr>
+								<td><strong>{ lv.StudentName }</strong></td>
+								<td>{ lv.ClassName }</td>
+								<td><span class="badge badge-warning">{ lv.LeaveType }</span></td>
+								<td class="mono">{ lv.LeaveDate }</td>
+								<td>{ lv.Note }</td>
+								<td>
+									<div class="leader-actions">
+										<form method="post" action="/piket/leave/decision">
+											<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
+											<input type="hidden" name="leave_id" value={ lv.ID }/>
+											<input type="hidden" name="decision" value="DISETUJUI"/>
+											<button type="submit" class="button button-primary button-small">Setujui</button>
+										</form>
+										<form method="post" action="/piket/leave/decision">
+											<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
+											<input type="hidden" name="leave_id" value={ lv.ID }/>
+											<input type="hidden" name="decision" value="DITOLAK"/>
+											<button type="submit" class="button button-secondary button-small">Tolak</button>
+										</form>
+									</div>
+								</td>
+							</tr>
+						}
+					</tbody>
+				</table>
+			</div>
+		</section>
+
+		<section class="card form-stack">
+			<div class="stat-card-head">
+				<div>
 					<span class="eyebrow">Akses Gerbang</span>
 					<h3>Pencatatan Keterlambatan &amp; Izin Keluar</h3>
 				</div>

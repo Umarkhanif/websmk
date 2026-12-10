@@ -1758,6 +1758,18 @@ func (s *Server) buildPiketPortal(ctx context.Context, shell ui.RoleShell) ui.Pi
 		}
 	}
 
+	pending := make([]ui.PendingLeaveView, 0)
+	if s.storeDB != nil {
+		if rows, err := s.storeDB.PendingParentLeaves(ctx); err == nil {
+			for _, row := range rows {
+				pending = append(pending, ui.PendingLeaveView{
+					ID: row.ID, StudentName: row.StudentName, ClassName: row.ClassName,
+					LeaveType: row.LeaveType, LeaveDate: row.LeaveDate, Note: row.Note, CreatedAt: row.CreatedAt,
+				})
+			}
+		}
+	}
+
 	return ui.PiketPortalPage{
 		Shell:          shell,
 		Classrooms:     clsList,
@@ -1765,6 +1777,7 @@ func (s *Server) buildPiketPortal(ctx context.Context, shell ui.RoleShell) ui.Pi
 		Assignments:    assignments,
 		GateLogs:       gateLogs,
 		Teachers:       teachers,
+		PendingLeaves:  pending,
 	}
 }
 

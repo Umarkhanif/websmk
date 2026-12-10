@@ -104,11 +104,6 @@ var validBMWChoices = map[string]bool{
 	"WIRAUSAHA":   true,
 }
 
-var validParentAttendance = map[string]bool{
-	"SAKIT_ORTU": true,
-	"IZIN_ORTU":  true,
-}
-
 // ScopedView returns the subset of the state a student or parent may read.
 func ScopedView(doc map[string]any, access Access) map[string]any {
 	if doc == nil {
@@ -249,7 +244,8 @@ func MergeOwned(existing, incoming map[string]any, access Access) (map[string]an
 		appendRecords(existing, incoming, "studentExpenses", access.StudentID, nil)
 		appendPeerReports(existing, incoming)
 	case "parent":
-		mergeAttendances(existing, incoming, access.StudentID)
+		// Parent leave goes through /parent/leave and piket verification, so a
+		// scoped snapshot must never write attendance directly.
 		appendRecords(existing, incoming, "careerConsultations", access.StudentID, func(rec map[string]any) {
 			rec["status"] = "MENUNGGU_JADWAL"
 		})
@@ -350,31 +346,6 @@ func mergeReflection(existing, incoming map[string]any, studentID string) {
 		return
 	}
 	existing["studentReflection"] = record
-}
-
-func mergeAttendances(existing, incoming map[string]any, studentID string) {
-	list := asList(existing["attendances"])
-	for _, item := range asList(incoming["attendances"]) {
-		record := asMap(item)
-		if record == nil || text(record["studentId"]) != studentID {
-			continue
-		}
-		status := text(record["status"])
-		if !validParentAttendance[status] {
-			continue
-		}
-		target := findOwnedRecord(list, recordID(record["id"]), studentID)
-		if target == nil {
-			continue
-		}
-		target["status"] = status
-		if source, ok := record["verifiedSource"]; ok {
-			target["verifiedSource"] = source
-		}
-		if updatedAt, ok := record["updatedAt"]; ok {
-			target["updatedAt"] = updatedAt
-		}
-	}
 }
 
 func appendRecords(existing, incoming map[string]any, key, studentID string, sanitize func(map[string]any)) {

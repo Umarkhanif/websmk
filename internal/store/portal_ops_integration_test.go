@@ -118,7 +118,7 @@ func TestPortalOperationsUseNormalizedData(t *testing.T) {
 	}
 
 	leave, err := service.CreateParentLeaveRequest(ctx, studentAppID, "SAKIT", date, "Demam")
-	if err != nil || leave.LeaveDate != "2026-11-24" || leave.Status != "TERCATAT" {
+	if err != nil || leave.LeaveDate != "2026-11-24" || leave.Status != "MENUNGGU" {
 		t.Fatalf("leave = %+v, %v", leave, err)
 	}
 	leaves, err := service.ParentLeavesForStudent(ctx, studentAppID)

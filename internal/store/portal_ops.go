@@ -217,14 +217,10 @@ func (p *Postgres) CreateParentLeaveRequest(ctx context.Context, studentAppID, l
 	if leaveType != "SAKIT" && leaveType != "IZIN" {
 		return ParentLeaveEntry{}, errors.New("jenis izin tidak valid")
 	}
-	status := "IZIN_ORTU"
-	if leaveType == "SAKIT" {
-		status = "SAKIT_ORTU"
-	}
 	var entry ParentLeaveEntry
 	err := p.pool.QueryRow(ctx, `
 		INSERT INTO parent_leave_requests (student_id, leave_type, leave_date, note, status)
-		SELECT s.id, $2, $3, $4, 'TERCATAT'
+		SELECT s.id, $2, $3, $4, 'MENUNGGU'
 		FROM students s WHERE s.app_id = $1
 		RETURNING id::text, leave_type, to_char(leave_date, 'YYYY-MM-DD'), note, status,
 		          to_char(created_at AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI')
@@ -233,9 +229,107 @@ func (p *Postgres) CreateParentLeaveRequest(ctx context.Context, studentAppID, l
 	if err != nil {
 		return ParentLeaveEntry{}, ErrStudentNotFound
 	}
-	source := fmt.Sprintf("Izin orang tua (%s): %s", entry.LeaveDate, strings.TrimSpace(note))
-	if _, err := p.UpsertStudentAttendance(ctx, studentAppID, date, status, source); err != nil {
-		return ParentLeaveEntry{}, err
+	// A request never changes attendance by itself; piket verifies it first.
+	return entry, nil
+}
+
+// ParentLeaveRequest is a pending leave request together with its student.
+type ParentLeaveRequest struct {
+	ID          string
+	StudentID   string
+	StudentName string
+	ClassName   string
+	LeaveType   string
+	LeaveDate   string
+	Note        string
+	CreatedAt   string
+}
+
+// PendingParentLeaves lists requests that nobody has verified yet.
+func (p *Postgres) PendingParentLeaves(ctx context.Context) ([]ParentLeaveRequest, error) {
+	rows, err := p.pool.Query(ctx, `
+		SELECT l.id::text, s.app_id, s.full_name, s.classroom_name,
+		       l.leave_type, to_char(l.leave_date, 'YYYY-MM-DD'), l.note,
+		       to_char(l.created_at AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI')
+		FROM parent_leave_requests l
+		JOIN students s ON s.id = l.student_id
+		WHERE l.status = 'MENUNGGU'
+		ORDER BY l.leave_date ASC, l.created_at ASC
+		LIMIT 100
+	`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	entries := make([]ParentLeaveRequest, 0)
+	for rows.Next() {
+		var entry ParentLeaveRequest
+		if err := rows.Scan(&entry.ID, &entry.StudentID, &entry.StudentName, &entry.ClassName,
+			&entry.LeaveType, &entry.LeaveDate, &entry.Note, &entry.CreatedAt); err != nil {
+			return nil, err
+		}
+		entries = append(entries, entry)
+	}
+	return entries, rows.Err()
+}
+
+// DecideParentLeave verifies a pending request. Approval is the only path that
+// writes attendance, and both happen in one transaction so a failed update can
+// never leave a verified leave without its attendance record.
+func (p *Postgres) DecideParentLeave(ctx context.Context, id, decision string) (ParentLeaveRequest, error) {
+	if decision != "DISETUJUI" && decision != "DITOLAK" {
+		return ParentLeaveRequest{}, errors.New("keputusan izin tidak valid")
+	}
+	tx, err := p.pool.Begin(ctx)
+	if err != nil {
+		return ParentLeaveRequest{}, err
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+
+	var entry ParentLeaveRequest
+	err = tx.QueryRow(ctx, `
+		UPDATE parent_leave_requests l
+		SET status = $2
+		FROM students s
+		WHERE l.id = $1::uuid AND s.id = l.student_id AND l.status = 'MENUNGGU'
+		RETURNING l.id::text, s.app_id, s.full_name, s.classroom_name,
+		          l.leave_type, to_char(l.leave_date, 'YYYY-MM-DD'), l.note,
+		          to_char(l.created_at AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI')
+	`, id, decision).Scan(&entry.ID, &entry.StudentID, &entry.StudentName, &entry.ClassName,
+		&entry.LeaveType, &entry.LeaveDate, &entry.Note, &entry.CreatedAt)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return ParentLeaveRequest{}, errors.New("permohonan izin tidak ditemukan atau sudah diputuskan")
+		}
+		return ParentLeaveRequest{}, err
+	}
+	if decision == "DISETUJUI" {
+		status := "IZIN_ORTU"
+		if entry.LeaveType == "SAKIT" {
+			status = "SAKIT_ORTU"
+		}
+		source := fmt.Sprintf("Izin orang tua (%s): %s", entry.LeaveDate, entry.Note)
+		tag, err := tx.Exec(ctx, `
+			UPDATE attendances a
+			SET status = $3, verified_source = $4, updated_at = now()
+			FROM students s
+			WHERE s.id = a.student_id AND s.app_id = $1 AND a.attendance_date = $2::date
+		`, entry.StudentID, entry.LeaveDate, status, source)
+		if err != nil {
+			return ParentLeaveRequest{}, err
+		}
+		if tag.RowsAffected() == 0 {
+			if _, err := tx.Exec(ctx, `
+				INSERT INTO attendances (app_id, student_id, schedule_id, student_name, status, verified_source, attendance_date, classroom_id, updated_at)
+				SELECT 'leave-' || s.app_id || '-' || $2::date, s.id, '', s.full_name, $3, $4, $2::date, s.classroom_id, now()
+				FROM students s WHERE s.app_id = $1
+			`, entry.StudentID, entry.LeaveDate, status, source); err != nil {
+				return ParentLeaveRequest{}, err
+			}
+		}
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return ParentLeaveRequest{}, err
 	}
 	return entry, nil
 }

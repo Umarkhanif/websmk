@@ -649,6 +649,17 @@ type DisciplinePortalPage struct {
 	LetterArchive       []LetterView
 }
 
+// PendingLeaveView is one parent leave request waiting for piket verification.
+type PendingLeaveView struct {
+	ID          string
+	StudentName string
+	ClassName   string
+	LeaveType   string
+	LeaveDate   string
+	Note        string
+	CreatedAt   string
+}
+
 type PiketPortalPage struct {
 	Shell          RoleShell
 	Classrooms     []PiketClassroomView
@@ -656,6 +667,7 @@ type PiketPortalPage struct {
 	Assignments    []SubstituteAssignmentView
 	GateLogs       []GateLogView
 	Teachers       []TeacherImpactView
+	PendingLeaves  []PendingLeaveView
 }
 
 type AccountView struct {
