@@ -261,7 +261,7 @@ templ ParentPortal(data ui.ParentPortalPage) {
 							<span class="eyebrow">Izin Kehadiran</span>
 							<h2>Surat Izin / Sakit Resmi</h2>
 						</div>
-						@components.InfoBubble("Pengajuan izin langsung terhubung ke presensi kelas guru mapel dan guru piket.")
+						@components.InfoBubble("Pengajuan izin diverifikasi guru piket dulu; presensi baru berubah setelah disetujui.")
 					</div>
 					<form method="post" action="/parent/leave" class="form-stack">
 						<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>

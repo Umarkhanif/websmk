@@ -828,7 +828,7 @@ func ParentPortal(data ui.ParentPortalPage) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = components.InfoBubble("Pengajuan izin langsung terhubung ke presensi kelas guru mapel dan guru piket.").Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = components.InfoBubble("Pengajuan izin diverifikasi guru piket dulu; presensi baru berubah setelah disetujui.").Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

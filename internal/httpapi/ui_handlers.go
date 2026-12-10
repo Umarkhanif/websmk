@@ -2082,7 +2082,7 @@ func (s *Server) handleParentLeaveForm(w http.ResponseWriter, r *http.Request) {
 		redirectWithFlash(w, r, "/parent/services", "Izin gagal disimpan: "+err.Error(), "danger")
 		return
 	}
-	redirectWithFlash(w, r, "/parent/services", "Izin tersimpan untuk tanggal tersebut dan presensi siswa sudah diperbarui.", "success")
+	redirectWithFlash(w, r, "/parent/services", "Permohonan izin tersimpan dan menunggu verifikasi guru piket. Presensi berubah setelah disetujui.", "success")
 }
 
 // Treasurer Handlers
