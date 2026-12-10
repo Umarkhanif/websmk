@@ -149,3 +149,8 @@ Verifikasi: integrasi `portal_ops` (status `MENUNGGU`), `TestMergeOwnedParentLea
 Masalah: `MergeOwned` mengembalikan `incoming` apa adanya bila dokumen server kosong; satu-satunya penghalang ada di handler HTTP, jadi pemanggil baru bisa mewarisi celah "browser mengisi data sekolah".
 Perbaikan: state kosong kini menghasilkan error; admin import tetap satu-satunya jalur inisialisasi.
 Verifikasi: `TestMergeOwnedRejectsEmptyState`, vet + test hijau.
+
+## 2026-12-10 — izin harian menimpa presensi per mata pelajaran
+Masalah: `DecideParentLeave` meng-update semua baris presensi pada tanggal izin dan `UpsertStudentAttendance` memilih baris terbaru, keduanya tanpa memandang `schedule_id`, sehingga kehadiran nyata di satu jam pelajaran berubah jadi IZIN/SAKIT.
+Perbaikan: kedua jalur hanya menyentuh baris harian (`schedule_id = ''`); baris per-jadwal milik guru mapel tidak pernah ditimpa.
+Verifikasi: `TestDayLevelAttendanceKeepsLessonRows` di Postgres nyata (gagal saat filter dihapus, hijau setelah dipulihkan), seluruh `./internal/store` hijau.

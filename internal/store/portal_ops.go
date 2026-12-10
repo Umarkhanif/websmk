@@ -162,9 +162,9 @@ func (p *Postgres) AttendanceClassroom(ctx context.Context, attendanceID string)
 	return classroomID, date, nil
 }
 
-// UpsertStudentAttendance updates the latest record for the date, or creates
-// the first one. The app id is deterministic so repeated parent submissions do
-// not multiply rows.
+// UpsertStudentAttendance updates the day-level record for the date, or creates
+// one. Per-lesson rows (schedule_id set) belong to the teacher of that slot and
+// are never overwritten by a day-level write.
 func (p *Postgres) UpsertStudentAttendance(ctx context.Context, studentAppID string, date time.Time, status, source string) (string, error) {
 	tx, err := p.pool.Begin(ctx)
 	if err != nil {
@@ -178,7 +178,7 @@ func (p *Postgres) UpsertStudentAttendance(ctx context.Context, studentAppID str
 			SELECT a.id
 			FROM attendances a
 			JOIN students s ON s.id = a.student_id
-			WHERE s.app_id = $1 AND a.attendance_date = $2
+			WHERE s.app_id = $1 AND a.attendance_date = $2 AND a.schedule_id = ''
 			ORDER BY a.updated_at DESC
 			LIMIT 1
 		)
@@ -314,7 +314,8 @@ func (p *Postgres) DecideParentLeave(ctx context.Context, id, decision string) (
 			SET status = $3, verified_source = $4, updated_at = now()
 			FROM students s
 			WHERE s.id = a.student_id AND s.app_id = $1 AND a.attendance_date = $2::date
-		`, entry.StudentID, entry.LeaveDate, status, source)
+			  AND a.schedule_id = ''
+			`, entry.StudentID, entry.LeaveDate, status, source)
 		if err != nil {
 			return ParentLeaveRequest{}, err
 		}

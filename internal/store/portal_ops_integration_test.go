@@ -184,3 +184,108 @@ func TestPortalOperationsUseNormalizedData(t *testing.T) {
 		t.Fatalf("delete empty classroom: %v", err)
 	}
 }
+
+// A day-level write (parent leave, gate tap, teacher attendance) must not
+// overwrite a per-lesson attendance row for the same date: overwriting it would
+// erase the fact that the student attended a specific period.
+func TestDayLevelAttendanceKeepsLessonRows(t *testing.T) {
+	dsn := os.Getenv("WESMK_TEST_DATABASE_URL")
+	if dsn == "" {
+		t.Skip("WESMK_TEST_DATABASE_URL not set")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	pool, err := db.Open(ctx, dsn)
+	if err != nil {
+		t.Fatalf("open: %v", err)
+	}
+	t.Cleanup(func() { pool.Close() })
+	if err := db.Migrate(ctx, pool); err != nil {
+		t.Fatalf("migrate: %v", err)
+	}
+
+	service := NewPostgres(pool)
+	suffix := time.Now().UnixNano() % 1_000_000
+	userID := fmt.Sprintf("usr-izin-%d", suffix)
+	studentAppID := fmt.Sprintf("std-izin-%d", suffix)
+	lessonAppID := fmt.Sprintf("les-izin-%d", suffix)
+	nisn := fmt.Sprintf("%010d", suffix)
+	t.Cleanup(func() {
+		_, _ = pool.Exec(context.Background(), `DELETE FROM parent_leave_requests WHERE student_id IN (SELECT id FROM students WHERE app_id = $1)`, studentAppID)
+		_, _ = pool.Exec(context.Background(), `DELETE FROM attendances WHERE student_id IN (SELECT id FROM students WHERE app_id = $1)`, studentAppID)
+		_, _ = pool.Exec(context.Background(), `DELETE FROM students WHERE app_id = $1`, studentAppID)
+		_, _ = pool.Exec(context.Background(), `DELETE FROM users WHERE id = $1`, userID)
+	})
+
+	if _, err := pool.Exec(ctx, `
+		INSERT INTO users (id, identifier, full_name, role, password_hash, is_active)
+		VALUES ($1, $2, 'Siswa Izin', 'student', 'x', TRUE)
+	`, userID, nisn); err != nil {
+		t.Fatalf("insert student user: %v", err)
+	}
+	if _, err := pool.Exec(ctx, `
+		INSERT INTO students (app_id, user_id, nisn, full_name, classroom_name, major_code)
+		VALUES ($1, $2, $3, 'Siswa Izin', 'X Uji', 'TKJ')
+	`, studentAppID, userID, nisn); err != nil {
+		t.Fatalf("insert student: %v", err)
+	}
+
+	date := time.Date(2026, 11, 24, 0, 0, 0, 0, time.UTC)
+	if _, err := pool.Exec(ctx, `
+		INSERT INTO attendances (app_id, student_id, schedule_id, student_name, status, attendance_date, updated_at)
+		SELECT $2, id, 'SCH-1', full_name, 'HADIR', $3, now() FROM students WHERE app_id = $1
+	`, studentAppID, lessonAppID, date); err != nil {
+		t.Fatalf("insert lesson attendance: %v", err)
+	}
+
+	var leaveID string
+	if err := pool.QueryRow(ctx, `
+		INSERT INTO parent_leave_requests (student_id, leave_type, leave_date, note, status)
+		SELECT id, 'SAKIT', $2, 'surat dokter', 'MENUNGGU' FROM students WHERE app_id = $1
+		RETURNING id::text
+	`, studentAppID, date).Scan(&leaveID); err != nil {
+		t.Fatalf("insert leave: %v", err)
+	}
+	if _, err := service.DecideParentLeave(ctx, leaveID, "DISETUJUI"); err != nil {
+		t.Fatalf("approve leave: %v", err)
+	}
+
+	var lessonStatus string
+	if err := pool.QueryRow(ctx, `SELECT status FROM attendances WHERE app_id = $1`, lessonAppID).Scan(&lessonStatus); err != nil {
+		t.Fatalf("read lesson attendance: %v", err)
+	}
+	if lessonStatus != "HADIR" {
+		t.Fatalf("lesson attendance = %q, want HADIR untouched", lessonStatus)
+	}
+
+	readDay := func() string {
+		t.Helper()
+		var status string
+		if err := pool.QueryRow(ctx, `
+			SELECT status FROM attendances
+			WHERE student_id = (SELECT id FROM students WHERE app_id = $1)
+			  AND attendance_date = $2 AND schedule_id = ''
+		`, studentAppID, date).Scan(&status); err != nil {
+			t.Fatalf("day-level attendance missing: %v", err)
+		}
+		return status
+	}
+	if status := readDay(); status != "SAKIT_ORTU" {
+		t.Fatalf("day-level attendance = %q, want SAKIT_ORTU", status)
+	}
+
+	// A second day-level write on the same date must update that row instead of
+	// inserting a duplicate or touching the lesson row again.
+	if _, err := service.UpsertStudentAttendance(ctx, studentAppID, date, "IZIN_ORTU", "uji"); err != nil {
+		t.Fatalf("upsert day-level attendance: %v", err)
+	}
+	if status := readDay(); status != "IZIN_ORTU" {
+		t.Fatalf("day-level attendance after upsert = %q, want IZIN_ORTU", status)
+	}
+	if err := pool.QueryRow(ctx, `SELECT status FROM attendances WHERE app_id = $1`, lessonAppID).Scan(&lessonStatus); err != nil {
+		t.Fatalf("re-read lesson attendance: %v", err)
+	}
+	if lessonStatus != "HADIR" {
+		t.Fatalf("lesson attendance after upsert = %q, want HADIR", lessonStatus)
+	}
+}
