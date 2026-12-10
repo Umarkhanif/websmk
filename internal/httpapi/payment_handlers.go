@@ -15,6 +15,7 @@ import (
 
 	"wesmk/internal/payments"
 	"wesmk/internal/state"
+	"wesmk/internal/store"
 )
 
 type invoicePayload struct {
@@ -136,9 +137,36 @@ func (s *Server) handlePaymentCallback(w http.ResponseWriter, r *http.Request) {
 	}
 
 	now := time.Now()
-	s.updateState(w, r, func(doc map[string]any) (any, error) {
-		return state.SettlePaymentIntent(doc, intentID, providerRef, payload.Amount, s.cfg.ReceiptSecret, now)
+	audit := store.StateAudit{ActorID: "payment-gateway", Role: "system", Action: "POST /payments/callback"}
+	var result state.PaymentResult
+	updated, err := s.storeDB.UpdateStateAudited(r.Context(), audit, func(raw json.RawMessage) (json.RawMessage, error) {
+		doc, decodeErr := decodeState(raw)
+		if decodeErr != nil {
+			return nil, decodeErr
+		}
+		settled, settleErr := state.SettlePaymentIntent(doc, intentID, providerRef, payload.Amount, s.cfg.ReceiptSecret, now)
+		if settleErr != nil {
+			return nil, settleErr
+		}
+		result = settled
+		return json.Marshal(doc)
 	})
+	if err != nil {
+		// A rejected settlement still moves real money at the gateway, so it has
+		// to leave a trace even though the state row is rolled back.
+		detail, _ := json.Marshal(map[string]any{
+			"intentId": intentID, "providerRef": providerRef,
+			"amount": payload.Amount, "reason": err.Error(),
+		})
+		_ = s.storeDB.RecordStateAudit(r.Context(), store.StateAudit{
+			ActorID: "payment-gateway", Role: "system",
+			Action: "payment.callback.rejected", Detail: detail,
+		})
+		writeStateError(w, err)
+		return
+	}
+	s.syncDomainShadow(r.Context(), updated)
+	writeJSON(w, http.StatusOK, map[string]any{"result": result})
 }
 
 func validWebhookSignature(secret, timestamp string, body []byte, signature string) bool {

@@ -154,3 +154,8 @@ Verifikasi: `TestMergeOwnedRejectsEmptyState`, vet + test hijau.
 Masalah: `DecideParentLeave` meng-update semua baris presensi pada tanggal izin dan `UpsertStudentAttendance` memilih baris terbaru, keduanya tanpa memandang `schedule_id`, sehingga kehadiran nyata di satu jam pelajaran berubah jadi IZIN/SAKIT.
 Perbaikan: kedua jalur hanya menyentuh baris harian (`schedule_id = ''`); baris per-jadwal milik guru mapel tidak pernah ditimpa.
 Verifikasi: `TestDayLevelAttendanceKeepsLessonRows` di Postgres nyata (gagal saat filter dihapus, hijau setelah dipulihkan), seluruh `./internal/store` hijau.
+
+## 2026-12-10 — callback pembayaran ditolak tanpa jejak
+Masalah: `updateState` hanya mengaudit mutasi yang berhasil; settlement yang ditolak (intent tidak ada/kedaluwarsa) hilang tanpa catatan padahal uangnya sudah masuk di gateway.
+Perbaikan: callback menulis sendiri lewat `UpdateStateAudited`, dan kegagalan dicatat sebagai `payment.callback.rejected` berisi intent, referensi, nominal, dan alasan.
+Verifikasi: `TestPaymentCallbackRejectionIsAudited` + `TestPaymentCallbackSettlesPendingIntentOnce` (replay tidak menambah ledger) di Postgres nyata.
