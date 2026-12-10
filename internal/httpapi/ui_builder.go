@@ -2191,7 +2191,9 @@ func (s *Server) buildHeadmasterPortal(ctx context.Context, doc map[string]any, 
 	// FR-DSC-07: counseling notes are BK-only. The headmaster sees that a
 	// session exists (oversight) but not the sensitive issue summary.
 	for i := range disc.CounselingSessions {
+		// FR-DSC-07: issue summary and session notes are BK clinical content.
 		disc.CounselingSessions[i].IssueSummary = ""
+		disc.CounselingSessions[i].Notes = ""
 	}
 	// §21 row "Laporan bullying: R agregat": the headmaster sees that a case
 	// exists and its status, not the target identity, narrative, or BK thread.
