@@ -190,6 +190,12 @@ Masalah: `roleTabExists` tidak memuat `piket`/`headmaster` dan kedua handler men
 Perbaikan: kedua peran masuk peta prefix; handler memvalidasi tab dan memanggil `renderNotFoundUI`.
 Verifikasi: `TestRoleTabExistsCoversEveryPortal`, `go vet`, `go test ./...` hijau.
 
+## 2026-12-11 — beranda murid di ponsel
+Masalah: di HP foto sampul memakan hampir satu layar, meteran jatuh ke satu kolom panjang, dan ikon kartu validasi mengambang di tengah judul dua baris.
+Penyebab: breakpoint ≤560 menumpuk semua blok jadi satu kolom; `.leader-title` memakai `align-items: center`.
+Perbaikan: pita foto 180px dengan crop wajah, meteran tetap 2×2, fakta jadi baris label–nilai, aksi pengurus selebar kartu, ikon sejajar baris judul.
+Verifikasi: `templ generate`, `go vet ./...`, `go test ./...` hijau; 390px & 360px tanpa scroll horizontal.
+
 ## 2026-12-10 — kode pass gerbang memakai tanggal server
 Masalah: kode pass memakai `time.Now()` (UTC server) sementara log ditampilkan dalam `Asia/Jakarta`, jadi di sekitar tengah malam kode tidak cocok dengan tanggal yang terlihat.
 Perbaikan: derivasi memakai `schoolDate()` (tanggal sekolah) sehingga sejalan dengan tampilan log.
