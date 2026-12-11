@@ -7,6 +7,9 @@ templ Topbar(shell ui.RoleShell) {
 		<button class="icon-button mobile-only" type="button" data-drawer-toggle aria-controls="mobile-drawer" aria-expanded="false" aria-label="Buka menu navigasi">
 			@Icon("menu", "icon")
 		</button>
+		<button class="icon-button sidebar-toggle" type="button" data-sidebar-toggle aria-controls="app-sidebar" aria-expanded="true" aria-label="Sembunyikan menu samping" title="Sembunyikan menu samping">
+			@Icon("menu", "icon")
+		</button>
 
 		<div class="topbar-heading">
 			<span class="eyebrow">{ shell.AcademicYear } · { shell.RoleLabel }</span>

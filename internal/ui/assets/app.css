@@ -3859,6 +3859,22 @@ h3 { font-size: 1.05rem; }
   }
 }
 
+/* Desktop sidebar hide (portal): toggle in topbar, remembered per browser.
+   Mobile/tablet (<=960px) already hides .sidebar and uses drawer/mobile-nav. */
+.sidebar-toggle {
+  display: none;
+  flex-shrink: 0;
+}
+
+@media (min-width: 961px) {
+  .sidebar-toggle {
+    display: inline-flex;
+  }
+  body.sidebar-hidden .sidebar {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     scroll-behavior: auto !important;

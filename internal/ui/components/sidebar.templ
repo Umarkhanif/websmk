@@ -3,7 +3,7 @@ package components
 import "wesmk/internal/ui"
 
 templ Sidebar(shell ui.RoleShell) {
-	<aside class="sidebar" aria-label="Navigasi peran">
+	<aside class="sidebar" id="app-sidebar" aria-label="Navigasi peran">
 		<div class="sidebar-brand">
 			<a class="brand-link" href={ ui.RoleHome(shell.Role) } aria-label="Kembali ke beranda peran">
 				<span class="brand-mark" aria-hidden="true">W</span>

@@ -103,6 +103,34 @@
     );
   })();
 
+  // 1a. Desktop sidebar hide/show toggle (portal topbar). State is kept in
+  // localStorage so the choice survives page changes; the button is only
+  // rendered visible above 960px (see app.css), where .sidebar is sticky.
+  var SIDEBAR_KEY = "wesmk_sidebar_hidden";
+  function setSidebarHidden(hidden, save) {
+    document.body.classList.toggle("sidebar-hidden", hidden);
+    document.querySelectorAll("[data-sidebar-toggle]").forEach(function (btn) {
+      btn.setAttribute("aria-expanded", hidden ? "false" : "true");
+      var label = hidden ? "Tampilkan menu samping" : "Sembunyikan menu samping";
+      btn.setAttribute("aria-label", label);
+      btn.setAttribute("title", label);
+    });
+    if (save) {
+      try { localStorage.setItem(SIDEBAR_KEY, hidden ? "1" : "0"); } catch (e) {}
+    }
+  }
+  (function initSidebarToggle() {
+    if (!document.querySelector("[data-sidebar-toggle]")) return;
+    var saved = null;
+    try { saved = localStorage.getItem(SIDEBAR_KEY); } catch (e) {}
+    setSidebarHidden(saved === "1", false);
+    document.addEventListener("click", function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest("[data-sidebar-toggle]") : null;
+      if (!btn) return;
+      setSidebarHidden(!document.body.classList.contains("sidebar-hidden"), true);
+    });
+  })();
+
   // 1. Mobile drawer toggle & close
   function setDrawerOpen(open) {
     var drawer = document.getElementById("mobile-drawer");
