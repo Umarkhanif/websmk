@@ -205,3 +205,8 @@ Verifikasi: `TestGatePassCodeBindsDateTypeAndSecret`, vet + test hijau.
 Masalah: sisa SPP tampil tiga kali (chip hero, tautan kaki hero, kartu keuangan) sehingga hero yang seharusnya tentang belajar ikut terasa seperti kasir.
 Perbaikan: chip SPP dan baris bobot dihapus dari hero; kartu keuangan jadi satu-satunya sumber nominal (judul "Tagihan SPP {periode}", status Lunas); kartu presensi tanpa catatan tidak lagi menampilkan nilai besar kosong.
 Verifikasi: `templ generate`, `go vet ./...`, `go test ./...` hijau; dashboard siswa ter-render tanpa `portfolio-chip`/`Sisa SPP`.
+
+## 2026-12-11 — peran kelas bukan badge, ikon tanpa latar
+Masalah: Ketua Kelas/Sekretaris/Beasiswa tampil sebagai pill badge di badan hero; judul prestasi italic-serif berwarna amber dengan ikon award; ikon CTA dibungkus lingkaran latar.
+Perbaikan: peran kelas + beasiswa pindah ke teks biasa abu-abu (#5C6770) di bawah nama, digabung baris dengan julukan prestasi; ikon award, lingkaran CTA, latar kotak inisial dan tombol pojok dihapus; judul prestasi jadi sans biasa.
+Verifikasi: `templ generate`, `go vet ./...`, `go test ./...` hijau; dashboard siswa ter-render tanpa `portfolio-badges`/`portfolio-cta-dot`, "Ketua Kelas" muncul sebagai `.portfolio-title` di bawah nama.

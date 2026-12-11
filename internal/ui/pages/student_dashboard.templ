@@ -163,9 +163,19 @@ templ StudentProgressBoard(data ui.StudentDashboard) {
 			<div class="portfolio-cover-copy">
 				<h2 id="portfolio-name" class="portfolio-name">{ data.Student.FullName }</h2>
 				if data.Student.ActiveBadge != "" {
+					<p class="portfolio-title">{ data.Student.ActiveBadge }</p>
+				}
+				if data.Student.IsKetuaKelas || data.Student.IsSekretaris || (data.Student.ScholarshipType != "" && data.Student.ScholarshipType != "NONE") {
 					<p class="portfolio-title">
-						@components.Icon("award", "icon icon-xs")
-						<span>{ data.Student.ActiveBadge }</span>
+						if data.Student.IsKetuaKelas {
+							Ketua Kelas
+						}
+						if data.Student.IsSekretaris {
+							<span>Sekretaris Kelas</span>
+						}
+						if data.Student.ScholarshipType != "" && data.Student.ScholarshipType != "NONE" {
+							<span>Beasiswa { data.Student.ScholarshipType } · -{ strconv.Itoa(data.Student.DiscountPercent) }%</span>
+						}
 					</p>
 				}
 				<ul class="portfolio-stats">
@@ -187,22 +197,6 @@ templ StudentProgressBoard(data ui.StudentDashboard) {
 
 		<div class="portfolio-body">
 			<p class="portfolio-role">Rapor berjalan <span>· bukan rapor resmi</span></p>
-			if data.Student.IsKetuaKelas || data.Student.IsSekretaris || (data.Student.ScholarshipType != "" && data.Student.ScholarshipType != "NONE") {
-				<div class="portfolio-badges">
-					if data.Student.IsKetuaKelas {
-						<span class="badge badge-teal">
-							@components.Icon("shield-alert", "icon icon-xs")
-							Ketua Kelas
-						</span>
-					}
-					if data.Student.IsSekretaris {
-						<span class="badge badge-neutral">Sekretaris Kelas</span>
-					}
-					if data.Student.ScholarshipType != "" && data.Student.ScholarshipType != "NONE" {
-						<span class="badge badge-gold">Beasiswa { data.Student.ScholarshipType } · -{ strconv.Itoa(data.Student.DiscountPercent) }%</span>
-					}
-				</div>
-			}
 			if data.Student.ActiveBadgeReason != "" {
 				<p class="portfolio-achievement">
 					<span class="portfolio-achievement-note">{ data.Student.ActiveBadgeReason }</span>
@@ -245,10 +239,10 @@ templ StudentProgressBoard(data ui.StudentDashboard) {
 			<div class="portfolio-cta">
 				<a class="button button-primary" href={ templ.SafeURL("/student/academic") }>
 					<span>Rapor lengkap</span>
-					<span class="portfolio-cta-dot" aria-hidden="true">@components.Icon("arrow-right", "icon")</span>
+					@components.Icon("arrow-right", "icon")
 				</a>
 				<a class="button portfolio-cta-ghost" href={ templ.SafeURL("/student/documents") }>
-					<span class="portfolio-cta-ico" aria-hidden="true">@components.Icon("file-text", "icon")</span>
+					@components.Icon("file-text", "icon")
 					<span>Berkas</span>
 				</a>
 			</div>
