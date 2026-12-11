@@ -7,6 +7,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"sync"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -29,6 +31,21 @@ type Postgres struct {
 	pool      *pgxpool.Pool
 	mfaCipher *secure.Cipher
 	blobStore BlobStore
+
+	// stateCache holds the single app_state row between reads. Writes go
+	// through this same struct, so the cache is invalidated there and can
+	// never serve a snapshot older than the last write by this process.
+	stateMu     sync.RWMutex
+	stateData   []byte
+	stateLoaded bool
+	stateErr    error
+
+	// yearCache holds the active academic year between reads (see
+	// activeYearTTL in masterdata.go).
+	yearMu     sync.RWMutex
+	yearCached AcademicYear
+	yearOK     bool
+	yearAt     time.Time
 }
 
 type Option func(*Postgres)
@@ -161,15 +178,50 @@ func (p *Postgres) DeleteDemoUsers(ctx context.Context) error {
 }
 
 func (p *Postgres) GetState(ctx context.Context) (json.RawMessage, error) {
+	p.stateMu.RLock()
+	if p.stateLoaded {
+		data, err := p.stateData, p.stateErr
+		p.stateMu.RUnlock()
+		return cloneState(data), err
+	}
+	p.stateMu.RUnlock()
+
 	var data []byte
 	err := p.pool.QueryRow(ctx, `SELECT data FROM app_state WHERE id = 1`).Scan(&data)
 	if errors.Is(err, pgx.ErrNoRows) {
+		p.cacheState(nil, nil)
 		return nil, nil
 	}
 	if err != nil {
 		return nil, err
 	}
-	return json.RawMessage(data), nil
+	p.cacheState(data, nil)
+	return json.RawMessage(cloneState(data)), nil
+}
+
+func (p *Postgres) cacheState(data []byte, err error) {
+	p.stateMu.Lock()
+	defer p.stateMu.Unlock()
+	p.stateData = cloneState(data)
+	p.stateErr = err
+	p.stateLoaded = true
+}
+
+func (p *Postgres) invalidateStateCache() {
+	p.stateMu.Lock()
+	defer p.stateMu.Unlock()
+	p.stateData = nil
+	p.stateErr = nil
+	p.stateLoaded = false
+}
+
+func cloneState(data []byte) []byte {
+	if data == nil {
+		return nil
+	}
+	out := make([]byte, len(data))
+	copy(out, data)
+	return out
 }
 
 // StateAudit describes who performed a state mutation.
@@ -233,6 +285,7 @@ func (p *Postgres) UpdateStateAudited(ctx context.Context, audit StateAudit, mut
 	if err := tx.Commit(ctx); err != nil {
 		return nil, err
 	}
+	p.cacheState(updated, nil)
 	return updated, nil
 }
 
@@ -261,12 +314,20 @@ func (p *Postgres) PutState(ctx context.Context, data json.RawMessage) error {
 		INSERT INTO app_state (id, data) VALUES (1, $1::jsonb)
 		ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data, updated_at = now()
 	`, string(data))
-	return err
+	if err != nil {
+		return err
+	}
+	p.cacheState(data, nil)
+	return nil
 }
 
 func (p *Postgres) ResetState(ctx context.Context) error {
 	_, err := p.pool.Exec(ctx, `DELETE FROM app_state WHERE id = 1`)
-	return err
+	if err != nil {
+		return err
+	}
+	p.invalidateStateCache()
+	return nil
 }
 
 func (p *Postgres) HasState(ctx context.Context) (bool, error) {

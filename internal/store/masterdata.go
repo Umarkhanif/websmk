@@ -49,6 +49,19 @@ type Schedule struct {
 	RoomName    string
 }
 
+// activeYearTTL bounds how long the active-year lookup is served from memory.
+// Activation/rollover invalidates immediately; the TTL only guards against a
+// write made outside this process.
+const activeYearTTL = 30 * time.Second
+
+func (p *Postgres) invalidateActiveYearCache() {
+	p.yearMu.Lock()
+	defer p.yearMu.Unlock()
+	p.yearCached = AcademicYear{}
+	p.yearOK = false
+	p.yearAt = time.Time{}
+}
+
 func (p *Postgres) ListAcademicYears(ctx context.Context) ([]AcademicYear, error) {
 	rows, err := p.pool.Query(ctx, `
 		SELECT id::text, label, semester, start_date, end_date, is_active
@@ -71,6 +84,14 @@ func (p *Postgres) ListAcademicYears(ctx context.Context) ([]AcademicYear, error
 }
 
 func (p *Postgres) ActiveAcademicYear(ctx context.Context) (AcademicYear, bool) {
+	p.yearMu.RLock()
+	if p.yearOK && time.Since(p.yearAt) < activeYearTTL {
+		year := p.yearCached
+		p.yearMu.RUnlock()
+		return year, true
+	}
+	p.yearMu.RUnlock()
+
 	var year AcademicYear
 	err := p.pool.QueryRow(ctx, `
 		SELECT id::text, label, semester, start_date, end_date, is_active
@@ -79,6 +100,9 @@ func (p *Postgres) ActiveAcademicYear(ctx context.Context) (AcademicYear, bool) 
 	if err != nil {
 		return AcademicYear{}, false
 	}
+	p.yearMu.Lock()
+	p.yearCached, p.yearOK, p.yearAt = year, true, time.Now()
+	p.yearMu.Unlock()
 	return year, true
 }
 
@@ -118,7 +142,11 @@ func (p *Postgres) ActivateAcademicYear(ctx context.Context, id string) error {
 	if tag.RowsAffected() == 0 {
 		return errors.New("tahun ajaran tidak ditemukan")
 	}
-	return tx.Commit(ctx)
+	if err := tx.Commit(ctx); err != nil {
+		return err
+	}
+	p.invalidateActiveYearCache()
+	return nil
 }
 
 // Major is one vocational program (jurusan). Its code is what classrooms and
@@ -728,6 +756,7 @@ func (p *Postgres) RolloverStudents(ctx context.Context, targetYearID string, mo
 	if err := tx.Commit(ctx); err != nil {
 		return RolloverResult{}, err
 	}
+	p.invalidateActiveYearCache()
 	year.Active = true
 	result.TargetYear = year
 	return result, nil

@@ -236,9 +236,15 @@ func (s *Server) activeAcademicYearLabel(ctx context.Context) string {
 }
 
 func (s *Server) buildRoleShell(ctx context.Context, authVal requestAuth, activeTab, flash, flashKind string) ui.RoleShell {
+	return s.buildRoleShellWithDoc(ctx, authVal, activeTab, flash, flashKind, nil)
+}
+
+// buildRoleShellWithDoc is buildRoleShell for handlers that already loaded the
+// state document: the exam-schedule check reuses it instead of a second read.
+func (s *Server) buildRoleShellWithDoc(ctx context.Context, authVal requestAuth, activeTab, flash, flashKind string, doc map[string]any) ui.RoleShell {
 	nav := ui.NavFor(authVal.user.Role)
 	// FR-CBT-13: menu ujian siswa hanya tampil bila ada jadwal nyata; tanpa jadwal, sembunyikan.
-	if authVal.user.Role == "student" && !s.studentHasExamSchedule(ctx) {
+	if authVal.user.Role == "student" && !s.studentHasExamSchedule(ctx, doc) {
 		nav = dropStudentExamNav(nav)
 	}
 	academicYear := s.activeAcademicYearLabel(ctx)
@@ -262,10 +268,13 @@ func (s *Server) buildRoleShell(ctx context.Context, authVal requestAuth, active
 
 // studentHasExamSchedule reports whether the current student has any exam schedule
 // derived from school data. Used to hide the exam nav when there is nothing scheduled.
-func (s *Server) studentHasExamSchedule(ctx context.Context) bool {
-	doc, err := s.loadOrSeedState(ctx)
-	if err != nil {
-		return false
+func (s *Server) studentHasExamSchedule(ctx context.Context, doc map[string]any) bool {
+	if doc == nil {
+		loaded, err := s.loadOrSeedState(ctx)
+		if err != nil {
+			return false
+		}
+		doc = loaded
 	}
 	return len(buildExamSchedules(doc, nil)) > 0
 }

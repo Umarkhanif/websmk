@@ -87,3 +87,8 @@ Verifikasi: `go test ./internal/state` (7 test baru) + `go vet`/`go test ./...` 
 Masalah: insert siswa memakai `WHERE EXISTS (... users ...)`, jadi siswa demo/impor tanpa akun tidak pernah masuk tabel walau log melaporkan "4 siswa" (itu panjang list blob, bukan baris tertulis).
 Perbaikan: `students.user_id` boleh NULL (migrasi 033), `user_id` diisi hanya bila user-nya ada, log membaca count tabel sungguhan, dan `UpdateStudentProfile` tidak gagal saat akun belum ada.
 Verifikasi: `TestBackfillKeepsStudentsWithoutAccount` (termasuk edit profil siswa tanpa akun) di Postgres nyata; boot demo: 5 siswa, 4 tanpa akun.
+
+## 2026-12-11 — cache app_state di layer store
+Masalah: pindah halaman portal 3–6 detik karena satu render membaca ulang blob `app_state` berkali-kali ke Postgres jauh (Supabase pooler, ±0,6–1s/query), termasuk cek jadwal ujian kedua di shell.
+Perbaikan: cache in-memory satu baris `app_state` di `internal/store/postgres.go` (clone saat baca; update/invalidasi pada `PutState`, `UpdateStateAudited`, `ResetState`), cache tahun ajaran aktif TTL 30 detik di `masterdata.go` (invalidasi saat aktivasi/rollover), dan `buildRoleShellWithDoc` memakai doc yang sudah dimuat handler siswa.
+Pelajaran: cache blob harus di layer store (satu titik, semua jalur baca ikut) dengan invalidasi eksplisit di semua jalur tulis; tambah cache per-handler akan bocor di jalur lain. Sisa latensi query domain/sesi tidak ikut ter-cache.

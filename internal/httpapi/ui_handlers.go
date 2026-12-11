@@ -1404,7 +1404,7 @@ func (s *Server) handleStudentPage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	doc, _ := s.loadOrSeedState(r.Context())
-	shell := s.buildRoleShell(r.Context(), authVal, tab, r.URL.Query().Get("flash"), r.URL.Query().Get("kind"))
+	shell := s.buildRoleShellWithDoc(r.Context(), authVal, tab, r.URL.Query().Get("flash"), r.URL.Query().Get("kind"), doc)
 	if tab == "dashboard" {
 		data := s.buildStudentDashboard(r.Context(), doc, shell, authVal.user)
 		renderComponent(w, r, http.StatusOK, layout.Base(shell, pages.StudentDashboardPage(data)))
@@ -1434,7 +1434,7 @@ func (s *Server) handleStudentLeaderValidation(w http.ResponseWriter, r *http.Re
 	}
 	if r.Header.Get("HX-Request") == "true" {
 		doc, _ := s.loadOrSeedState(r.Context())
-		shell := s.buildRoleShell(r.Context(), authVal, "dashboard", "", "")
+		shell := s.buildRoleShellWithDoc(r.Context(), authVal, "dashboard", "", "", doc)
 		data := s.buildStudentDashboard(r.Context(), doc, shell, authVal.user)
 		data.LeaderFeedback = "Status validasi kelas berhasil diperbarui ke server (" + ui.StatusLabel(status) + ")."
 		renderComponent(w, r, http.StatusOK, pages.LeaderPanel(data))
