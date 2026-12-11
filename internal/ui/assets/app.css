@@ -7577,3 +7577,57 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
   .note-card { gap: 12px; padding: 18px 16px; }
   .note-card--quote p { font-size: 0.98rem; }
 }
+
+/* ------------------------------------------------------------------
+   Beranda murid sebagai satu layar penuh (2026-12-11).
+   Referensi bukan kartu yang duduk di atas latar abu, melainkan seluruh
+   layar ponsel: sampul menyentuh tepi, tanpa bingkai, tanpa sudut, dan
+   blok berikutnya menyambung sebagai pita dokumen bergaris rambut.
+   ------------------------------------------------------------------ */
+@media (max-width: 640px) {
+  /* Samakan dengan padding .page SFS (18px kiri-kanan, 34px atas) supaya
+     sampul benar-benar menyentuh tepi layar. */
+  .page-stack--student {
+    width: calc(100% + 36px);
+    max-width: none;
+    margin: -34px 0 0 -18px;
+    gap: 0;
+  }
+
+  .page-stack--student .portfolio-board {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .page-stack--student .portfolio-head { padding: 16px 18px 10px; }
+  .page-stack--student .portfolio-cover {
+    margin: 0;
+    min-height: 268px;
+    padding: 22px 18px 46px;
+    border-radius: 0;
+  }
+  .page-stack--student .portfolio-figure { width: 168px; height: 168px; }
+  .page-stack--student .portfolio-ring { border-width: 20px; }
+  .page-stack--student .portfolio-portrait { width: 128px; height: 128px; }
+  .page-stack--student .portfolio-chip { left: 18px; bottom: 12px; }
+  .page-stack--student .portfolio-body { gap: 10px; padding: 20px 20px 22px; }
+  .page-stack--student .portfolio-name { font-size: 1.95rem; }
+  .page-stack--student .portfolio-role { font-size: 0.7rem; }
+  .page-stack--student .portfolio-foot { padding: 14px 20px 16px; }
+
+  /* Pita dokumen: tiap blok hanya dipisah garis rambut, bukan kartu baru. */
+  .page-stack--student .dashboard-grid--split { gap: 0; }
+  .page-stack--student .dashboard-grid--split .stat-card,
+  .page-stack--student .dashboard-grid--split .stat-card--lead,
+  .page-stack--student .leader-card,
+  .page-stack--student .note-card {
+    border: 0;
+    border-top: 1px solid var(--border);
+    border-radius: 0;
+    box-shadow: none;
+    padding: 22px 20px;
+  }
+  .page-stack--student .dashboard-grid--split .stat-card--lead {
+    background: #FFFFFF;
+  }
+}
