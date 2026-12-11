@@ -7241,6 +7241,13 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 }
 .portfolio-icon-btn:hover { background: #FCE2BF; color: #7A4A05; }
 .portfolio-icon-btn .icon { width: 18px; height: 18px; }
+/* Di ponsel tombol pojok kanan kartu jadi pembuka menu "Lainnya"; tautan
+   rapor tetap dipakai di desktop. */
+.portfolio-icon-btn.mobile-only { display: none; }
+@media (max-width: 960px) {
+  .portfolio-icon-btn.mobile-only { display: grid; }
+  .portfolio-head > a.portfolio-icon-btn { display: none; }
+}
 
 /* Sampul: peach, cincin amber, potret bulat, angka mengambang. */
 .portfolio-cover {

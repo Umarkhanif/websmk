@@ -137,6 +137,9 @@ templ StudentProgressBoard(data ui.StudentDashboard) {
 					<span>NISN { data.Student.NISN }</span>
 				</span>
 			</div>
+			<button class="portfolio-icon-btn mobile-only" type="button" data-drawer-toggle aria-controls="mobile-drawer" aria-expanded="false" aria-label="Buka menu lainnya">
+				@components.Icon("menu", "icon")
+			</button>
 			<a class="portfolio-icon-btn" href={ templ.SafeURL("/student/academic") } aria-label="Buka rapor, PKL, dan karier">
 				@components.Icon("dashboard", "icon")
 			</a>
