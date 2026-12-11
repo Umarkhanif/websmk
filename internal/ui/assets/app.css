@@ -7175,65 +7175,142 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
   .field-actions .button { width: 100%; }
 }
 
-/* ── Beranda murid sebagai ruang pribadi / portofolio ─────────────────
-   Rancangan mengikuti kartu gelap referensi (2026-12-11): navy/charcoal
-   sebagai "sampul rapor", nama murid sebagai display type Poppins 900
-   tight warna putih, skor holistik angka amber raksasa, meteran CBT/kuis/
-   sikap/presensi di baris bawah, tiga fakta di baris paling bawah.
-   Foto setengah badan latar polos menyatu di kanan sampul dengan caption
-   katalog mono. Pencapaian aktif = satu baris PT Serif italic.
+/* ── Beranda murid: kartu profil (2026-12-11) ────────────────────────
+   Komposisi mengikuti kartu portofolio referensi: kepala kartu (lencana
+   + kelas + tombol grid), sampul peach dengan cincin amber dan potret
+   bulat, tiga angka mengambang, chip kuitansi di kaki sampul, lalu badan
+   kartu berisi label peran, nama besar, paragraf pengantar, meteran 2×2,
+   dan dua tombol pil. Palet tetap SFS (amber #FAA21B / soft #FDF1E0,
+   tinta navy, aksi crimson); sudut kartu tetap satu sisi sesuai aturan
+   visual SFS, bukan radius penuh seperti referensi.
 
-   Layout: .portfolio-board (grid 1 kolom: main + meters + facts)
-     .portfolio-main (summary | foto)
-     .progress-meters (2x2 meter) + .progress-facts (3 fakta) — gaya lama
-       di atas blok ini tetap dipakai, hanya warna teks disesuaikan. */
+   ≤899px satu kolom (urutan persis referensi); ≥900px sampul kiri,
+   badan kartu kanan lewat grid areas. */
+
 .portfolio-board {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 18px 0;
+  display: block;
   padding: 0;
-  overflow: hidden;
+  border: 1px solid var(--border);
   border-radius: 0 40px 0 0;
+  background: #FFFFFF;
+  color: var(--text);
+  box-shadow: var(--shadow);
+  overflow: hidden;
 }
-.portfolio-main {
+
+.portfolio-head { display: flex; align-items: center; gap: 12px; padding: 16px 18px 10px; }
+.portfolio-ident { display: flex; align-items: center; gap: 10px; min-width: 0; }
+
+.portfolio-mark {
+  flex: 0 0 auto;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(280px, 380px);
-  align-items: stretch;
-  gap: 0;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: #C60C46;
+  color: #FFFFFF;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
 }
-.portfolio-board .progress-board-summary {
+
+.portfolio-handle { display: flex; flex-direction: column; gap: 1px; min-width: 0; line-height: 1.25; }
+.portfolio-handle strong {
+  font-size: 0.92rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: #181818;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.portfolio-handle span { font-size: 0.66rem; color: var(--text-muted); }
+
+.portfolio-icon-btn {
+  margin-left: auto;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 12px;
+  background: #FDF1E0;
+  color: #7A4A05;
+}
+.portfolio-icon-btn:hover { background: #FCE2BF; color: #7A4A05; }
+.portfolio-icon-btn .icon { width: 18px; height: 18px; }
+
+/* Sampul: peach, cincin amber, potret bulat, angka mengambang. */
+.portfolio-cover {
+  position: relative;
   display: flex;
-  flex-direction: column;
-  gap: 10px;
-  min-width: 0;
-  padding: 28px 24px 22px 28px;
+  align-items: center;
+  gap: 14px;
+  margin: 0 16px;
+  padding: 16px 14px 34px;
+  border-radius: 0 22px 0 0;
+  background: #FDF1E0;
 }
-.portfolio-board .progress-board-summary .eyebrow {
-  color: var(--gold);
+
+.portfolio-figure { position: relative; flex: 0 0 auto; display: grid; place-items: center; width: 132px; height: 132px; }
+.portfolio-ring { position: absolute; inset: 0; border: 16px solid #FAA21B; border-radius: 50%; background: #FDF1E0; }
+.portfolio-portrait {
+  position: relative;
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 20%;
+  /* Foto berlatar krem: multiply membuat latarnya menyatu dengan sampul. */
+  mix-blend-mode: multiply;
+}
+
+.portfolio-stats { position: relative; display: grid; gap: 9px; margin: 0; padding: 0; list-style: none; min-width: 0; }
+.portfolio-stat { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.portfolio-stat strong {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: #373E43;
 }
+.portfolio-stat span { font-size: 0.6rem; line-height: 1.25; color: #7A4A05; }
+
+.portfolio-chip {
+  position: absolute;
+  left: 14px;
+  bottom: 9px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 11px 4px 4px;
+  border-radius: 100px;
+  background: #FFFFFF;
+  color: #373E43;
+  font-size: 0.64rem;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(55, 62, 67, 0.14);
+}
+.portfolio-chip-ico { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #C60C46; color: #FFFFFF; }
+.portfolio-chip-ico .icon { width: 12px; height: 12px; }
+
+.portfolio-body { display: flex; flex-direction: column; gap: 9px; padding: 16px 18px 18px; }
+.portfolio-role { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #7A4A05; }
 .portfolio-name {
   font-family: "Poppins", var(--font-sans);
-  font-size: clamp(1.9rem, 1.4rem + 2vw, 3.1rem);
+  font-size: clamp(1.55rem, 1.25rem + 1.5vw, 2.15rem);
   font-weight: 900;
-  line-height: 0.98;
-  letter-spacing: -0.035em;
-  text-transform: uppercase;
-  color: #FFFFFF;
+  line-height: 1.03;
+  letter-spacing: -0.03em;
+  color: #181818;
   overflow-wrap: anywhere;
 }
-.portfolio-index {
-  color: rgba(248, 249, 250, 0.62);
-  font-size: 0.75rem;
-  letter-spacing: 0.06em;
-}
-.portfolio-badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
+.portfolio-pitch { max-width: 48ch; font-size: 0.78rem; line-height: 1.6; color: var(--text-muted); }
+.portfolio-badges { display: flex; flex-wrap: wrap; gap: 6px; }
 .portfolio-achievement {
   display: flex;
   align-items: baseline;
@@ -7241,131 +7318,76 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
   gap: 4px 8px;
   font-family: "PT Serif", var(--font-serif);
   font-style: italic;
-  font-size: 1.05rem;
-  line-height: 1.35;
-  /* Amber terang di atas navy agar terbaca tanpa mengotori palet SFS. */
-  color: #FDD18D;
-}
-.portfolio-achievement .icon { align-self: center; color: var(--gold); }
-.portfolio-achievement-note {
-  color: rgba(248, 249, 250, 0.68);
   font-size: 0.95rem;
+  line-height: 1.4;
+  color: #7A4A05;
 }
-.portfolio-board .progress-score {
-  margin-top: 6px;
-  padding-top: 14px;
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
+.portfolio-achievement .icon { align-self: center; color: #FAA21B; }
+.portfolio-achievement-note { color: var(--text-muted); font-size: 0.86rem; }
+
+/* Meteran di atas kertas putih: track peach, isi amber. */
+.portfolio-body .progress-meters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; margin-top: 2px; padding: 0; }
+.portfolio-body .progress-meter-head { font-size: 0.7rem; color: var(--text-muted); }
+.portfolio-body .progress-meter-head strong { font-size: 0.84rem; color: #181818; }
+.portfolio-body .progress-track { height: 6px; margin: 5px 0 3px; background: #F5E6D5; }
+.portfolio-body .progress-track span { background: linear-gradient(90deg, #FBBF62, #FAA21B); }
+.portfolio-body .progress-hint { font-size: 0.6rem; line-height: 1.3; color: var(--text-soft); }
+
+/* Dua pil aksi: utama crimson dengan bulatan panah, kedua putih berbingkai. */
+.portfolio-cta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.portfolio-cta .button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 8px 6px 18px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
 }
-.portfolio-board .progress-score .progress-score-label {
-  color: rgba(248, 249, 250, 0.5);
-  font-size: 0.7rem;
-  letter-spacing: 0.1em;
-}
-.portfolio-board .progress-score .progress-score-note {
-  font-family: "PT Serif", var(--font-serif);
-  font-style: italic;
-  font-size: 0.95rem;
-  color: rgba(253, 209, 141, 0.95);
-}
-.portfolio-board .progress-score strong {
-  color: var(--gold);
-  font-size: clamp(3rem, 2.2rem + 3vw, 4.4rem);
-  font-weight: 800;
-  letter-spacing: -0.04em;
-  line-height: 0.95;
-}
-.portfolio-board .progress-note { max-width: 46ch; }
-/* Foto menyatu ke sampul gelap: tanpa batas kartu putih. */
-.portfolio-board .portfolio-photo {
-  position: relative;
+.portfolio-cta-dot { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: rgba(255, 255, 255, 0.24); color: #FFFFFF; }
+.portfolio-cta-dot .icon { width: 15px; height: 15px; }
+.portfolio-cta .portfolio-cta-ghost { padding: 6px 16px 6px 6px; background: #FFFFFF; border-color: #FDD18D; color: #7A4A05; }
+.portfolio-cta .portfolio-cta-ghost:hover { background: #FDF1E0; border-color: #FAA21B; color: #7A4A05; }
+.portfolio-cta-ico { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #FDF1E0; color: #C60C46; }
+.portfolio-cta-ico .icon { width: 14px; height: 14px; }
+
+/* Kaki kartu: catatan kecil, bukan kotak fakta lagi. */
+.portfolio-foot {
   display: flex;
-  flex-direction: column;
-  margin: 0;
-  background: #EFE7DA;
-  border-inline-start: 1px solid rgba(255, 255, 255, 0.18);
-}
-.portfolio-board .portfolio-photo img {
-  display: block;
-  flex: 1 1 auto;
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  object-fit: cover;
-  object-position: 50% 18%;
-}
-.portfolio-board .portfolio-photo-tag {
-  padding: 10px 14px;
-  background: rgba(255, 255, 255, 0.94);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+  margin-top: 2px;
+  padding: 12px 18px 14px;
+  border-top: 1px solid var(--border);
+  font-size: 0.68rem;
   color: var(--text-muted);
-  font-size: 0.7rem;
-  line-height: 1.45;
-  overflow-wrap: anywhere;
 }
-/* Meteran + fakta turun ke baris bawah sampul, lebar penuh. */
-.portfolio-board .progress-meters { padding: 0 28px; }
-/* Fakta jadi kaki laporan: satu baris berderet bergaris, bukan kotak
-   kecil di dalam kotak gelap. */
-.portfolio-board .progress-facts {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0;
-  margin: 0 28px;
-  padding: 16px 0 22px;
-  border-top: 1px solid rgba(255, 255, 255, 0.16);
-}
-.portfolio-board .progress-fact {
-  display: block;
-  flex: initial;
-  padding: 0 18px;
-  border: 0;
-  border-inline-start: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 0;
-  background: transparent;
-}
-.portfolio-board .progress-fact:first-child {
-  padding-inline-start: 0;
-  border-inline-start: 0;
-}
-.portfolio-board .progress-fact-label {
-  color: rgba(248, 249, 250, 0.5);
-  font-size: 0.64rem;
-  letter-spacing: 0.12em;
-}
-.portfolio-board .progress-fact strong {
-  margin-top: 6px;
-  font-size: 1.5rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-.portfolio-board a.progress-fact:hover { background: transparent; }
-.portfolio-board a.progress-fact:hover .progress-fact-label { color: #FDD18D; }
-@media (max-width: 1020px) {
-  .portfolio-main { grid-template-columns: minmax(0, 1fr) minmax(240px, 320px); }
-}
-@media (max-width: 900px) {
-  .portfolio-main { grid-template-columns: 1fr; }
-  .portfolio-board .progress-board-summary { padding: 24px 20px 16px; }
-  .portfolio-board .portfolio-photo { border-inline-start: 0; border-top: 1px solid rgba(255, 255, 255, 0.18); }
-  .portfolio-board .portfolio-photo img { max-height: 320px; }
-  .portfolio-board .progress-meters { padding-inline: 20px; }
-  .portfolio-board .progress-facts { margin-inline: 20px; padding-bottom: 20px; }
-}
-@media (max-width: 560px) {
-  .portfolio-board .progress-board-summary { padding: 20px 16px 12px; }
-  .portfolio-board .progress-meters { padding-inline: 16px; grid-template-columns: 1fr; }
-  .portfolio-board .progress-facts {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-    margin-inline: 16px;
-    padding-bottom: 16px;
+.portfolio-foot a { display: inline-flex; align-items: center; gap: 6px; color: #373E43; font-weight: 600; text-decoration: none; }
+.portfolio-foot a:hover { color: #C60C46; }
+.portfolio-foot a:hover strong { color: #C60C46; }
+.portfolio-foot strong { color: #181818; font-size: 0.78rem; }
+.portfolio-foot .icon { width: 14px; height: 14px; color: #FAA21B; }
+
+@media (min-width: 900px) {
+  .portfolio-board {
+    display: grid;
+    grid-template-columns: minmax(300px, 36%) minmax(0, 1fr);
+    grid-template-areas: "head head" "cover body" "foot foot";
+    align-items: stretch;
   }
-  .portfolio-board .progress-fact {
-    padding: 12px 0 0;
-    border-inline-start: 0;
-    border-top: 1px solid rgba(255, 255, 255, 0.14);
-  }
-  .portfolio-board .progress-fact:first-child { padding-top: 0; border-top: 0; }
-  .portfolio-name { font-size: 1.75rem; }
+  .portfolio-head { grid-area: head; padding: 20px 24px 6px; }
+  .portfolio-cover { grid-area: cover; margin: 0 0 20px 24px; padding: 26px 22px 42px; min-height: 290px; border-radius: 0 32px 0 0; }
+  .portfolio-figure { width: 200px; height: 200px; }
+  .portfolio-ring { border-width: 22px; }
+  .portfolio-portrait { width: 156px; height: 156px; }
+  .portfolio-stat strong { font-size: 1.1rem; }
+  .portfolio-stat span { font-size: 0.66rem; }
+  .portfolio-body { grid-area: body; justify-content: center; gap: 10px; padding: 20px 26px 22px; }
+  .portfolio-body .portfolio-pitch { font-size: 0.84rem; }
+  .portfolio-foot { grid-area: foot; padding: 14px 24px; }
 }
 
 /* ------------------------------------------------------------------
@@ -7514,77 +7536,31 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
   color: var(--navy);
 }
 
-/* Label sampul: garis amber kecil sebelum "Rapor berjalan". */
-.portfolio-board .progress-board-summary .eyebrow::before {
-  content: "";
-  display: inline-block;
-  width: 20px;
-  height: 2px;
-  margin-right: 9px;
-  vertical-align: middle;
-  background: var(--gold);
-}
-
 /* ------------------------------------------------------------------
    Beranda murid di ponsel (2026-12-11).
-   Susunan sampul tetap sama dengan desktop, hanya dipadatkan untuk
-   layar ≤640px: foto jadi pita 190px (bukan poster setinggi layar),
-   meteran tetap 2×2 supaya angka masih sebanding tanpa scroll panjang,
-   tiga fakta jadi baris buku besar label–nilai, dan aksi pengurus kelas
-   ditumpuk selebar kartu agar masuk jangkauan jempol.
+   Komposisi referensi dipertahankan apa adanya; hanya padding, cincin,
+   dan tipografi yang dipadatkan agar kartu masuk layar 360px tanpa
+   geser samping.
    ------------------------------------------------------------------ */
 @media (max-width: 640px) {
   .page-stack { gap: 16px; }
 
   .portfolio-board { border-radius: 0 28px 0 0; }
-  /* Pita foto 180px: wajah & bahu masuk frame, bukan terpotong di dagu. */
-  .portfolio-board .portfolio-photo img {
-    height: 180px;
-    max-height: 180px;
-    object-position: 50% 52%;
-  }
-  /* Caption menduplikasi nama/kelas yang sudah ada di atas foto. */
-  .portfolio-board .portfolio-photo-tag { display: none; }
+  .portfolio-head { padding: 14px 14px 8px; }
+  .portfolio-handle strong { font-size: 0.88rem; }
+  .portfolio-cover { margin: 0 12px; padding: 14px 12px 32px; gap: 10px; }
+  .portfolio-figure { width: 124px; height: 124px; }
+  .portfolio-ring { border-width: 14px; }
+  .portfolio-portrait { width: 96px; height: 96px; }
+  .portfolio-stat strong { font-size: 0.92rem; }
+  .portfolio-stat span { font-size: 0.57rem; }
+  .portfolio-chip { left: 10px; bottom: 7px; font-size: 0.6rem; }
 
-  .portfolio-board .progress-board-summary { gap: 8px; padding: 20px 18px 14px; }
-  .portfolio-board .progress-board-summary .eyebrow { font-size: 0.62rem; }
-  .portfolio-name { font-size: 1.6rem; line-height: 1; }
-  .portfolio-index { font-size: 0.68rem; }
-  .portfolio-achievement { font-size: 0.95rem; }
-  .portfolio-board .progress-score { padding-top: 10px; }
-  .portfolio-board .progress-score strong { font-size: 2.9rem; }
-  .portfolio-board .progress-note { font-size: 0.7rem; line-height: 1.5; }
-
-  /* Dua kolom, bukan tumpukan empat meter: tinggi sampul turun separuh
-     dan angka masih bisa dibandingkan sekali lihat. */
-  .portfolio-board .progress-meters {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px 16px;
-    padding: 4px 18px 0;
-  }
-  .portfolio-board .progress-meter-head { font-size: 0.72rem; }
-  .portfolio-board .progress-meter-head strong { font-size: 0.86rem; }
-  .portfolio-board .progress-track { height: 5px; margin: 5px 0 4px; }
-  .portfolio-board .progress-hint { font-size: 0.62rem; line-height: 1.3; }
-
-  .portfolio-board .progress-facts {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-    margin: 12px 18px 0;
-    padding: 0 0 16px;
-  }
-  .portfolio-board .progress-fact {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 10px 0;
-    border-top: 1px solid rgba(255, 255, 255, 0.12);
-    border-inline-start: 0;
-  }
-  .portfolio-board .progress-fact:first-child { padding-top: 10px; border-top: 0; }
-  .portfolio-board .progress-fact-label { font-size: 0.62rem; letter-spacing: 0.1em; }
-  .portfolio-board .progress-fact strong { margin: 0; font-size: 1.05rem; }
+  .portfolio-body { padding: 14px 14px 16px; gap: 8px; }
+  .portfolio-name { font-size: 1.7rem; }
+  .portfolio-body .progress-meters { gap: 9px 12px; }
+  .portfolio-cta .button { padding-inline: 16px 6px; min-height: 42px; font-size: 0.74rem; }
+  .portfolio-foot { padding: 10px 14px 12px; }
 
   .dashboard-grid--split { gap: 16px; }
   .dashboard-grid--split .stat-card { padding: 18px 16px; border-radius: 0 16px 0 0; }

@@ -123,108 +123,138 @@ templ FinanceCard(data ui.StudentDashboard) {
 	</article>
 }
 
-// StudentProgressBoard is the student's running report card. It pulls together
-// numbers that already exist elsewhere in the portal so the home page answers
-// "how am I doing?" at a glance.
+// StudentProgressBoard is the student's running report card, laid out as a
+// portfolio card (reference 2026-12-11): identity head, peach cover with a
+// ringed portrait and three floating numbers, then the display name, meters
+// and two pill actions.
 templ StudentProgressBoard(data ui.StudentDashboard) {
 	<section class="progress-board portfolio-board" aria-labelledby="portfolio-name">
-		<div class="portfolio-main">
-			<div class="progress-board-summary">
-			<span class="eyebrow">Rapor berjalan</span>
-			<h2 id="portfolio-name" class="portfolio-name">{ data.Student.FullName }</h2>
-				<p class="portfolio-index mono">{ data.Student.ClassroomName } · NISN { data.Student.NISN }</p>
-				if data.Student.IsKetuaKelas || data.Student.IsSekretaris || (data.Student.ScholarshipType != "" && data.Student.ScholarshipType != "NONE") {
-					<div class="portfolio-badges">
-						if data.Student.IsKetuaKelas {
-							<span class="badge badge-teal">
-								@components.Icon("shield-alert", "icon icon-xs")
-								Ketua Kelas
-							</span>
-						}
-						if data.Student.IsSekretaris {
-							<span class="badge badge-neutral">Sekretaris Kelas</span>
-						}
-						if data.Student.ScholarshipType != "" && data.Student.ScholarshipType != "NONE" {
-							<span class="badge badge-gold">Beasiswa { data.Student.ScholarshipType } · -{ strconv.Itoa(data.Student.DiscountPercent) }%</span>
-						}
-					</div>
-				}
-				if data.Student.ActiveBadge != "" {
-					<p class="portfolio-achievement">
-						@components.Icon("award", "icon icon-xs")
-						<span>{ data.Student.ActiveBadge }</span>
-						if data.Student.ActiveBadgeReason != "" {
-							<span class="portfolio-achievement-note">— { data.Student.ActiveBadgeReason }</span>
-						}
-					</p>
-				}
-			<p class="progress-score">
-				<strong class="mono">{ data.Progress.HolisticScore }</strong>
-				<span class="progress-score-label mono">/100</span>
-				<em class="progress-score-note">skor holistik</em>
-			</p>
-			<p class="progress-note">Gabungan CBT { strconv.Itoa(data.Progress.Weights.CBT) }%, kuis { strconv.Itoa(data.Progress.Weights.Quiz) }%, sikap { strconv.Itoa(data.Progress.Weights.Attitude) }%, presensi { strconv.Itoa(data.Progress.Weights.Attendance) }%. Bukan nilai rapor resmi — rapor resmi tetap dari wali kelas.</p>
+		<div class="portfolio-head">
+			<div class="portfolio-ident">
+				<span class="portfolio-mark" aria-hidden="true">{ ui.Initials(data.Student.FullName) }</span>
+				<span class="portfolio-handle">
+					<strong>{ data.Student.ClassroomName }</strong>
+					<span>NISN { data.Student.NISN }</span>
+				</span>
 			</div>
-			<figure class="portfolio-photo">
-				<img src="/ui-assets/images/student-portrait.jpg" alt="Foto portofolio murid setengah badan dengan latar polos" width="900" height="754" loading="lazy" decoding="async"/>
-				<figcaption class="portfolio-photo-tag mono">No. { data.Student.NISN } — { data.Student.FullName }, { data.Student.ClassroomName } · foto contoh</figcaption>
-			</figure>
+			<a class="portfolio-icon-btn" href={ templ.SafeURL("/student/academic") } aria-label="Buka rapor, PKL, dan karier">
+				@components.Icon("dashboard", "icon")
+			</a>
 		</div>
-		<div class="progress-meters">
-			<div class="progress-meter">
-				<div class="progress-meter-head">
+
+		<div class="portfolio-cover">
+			<div class="portfolio-figure">
+				<span class="portfolio-ring" aria-hidden="true"></span>
+				<img class="portfolio-portrait" src="/ui-assets/images/student-portrait.jpg" alt={ "Potret " + data.Student.FullName } width="900" height="754" loading="lazy" decoding="async"/>
+			</div>
+			<ul class="portfolio-stats">
+				<li class="portfolio-stat">
+					<strong class="mono">{ data.Progress.HolisticScore }</strong>
+					<span>Skor holistik</span>
+				</li>
+				<li class="portfolio-stat">
+					<strong class="mono">{ strconv.Itoa(data.Progress.CompletedExams) }/{ strconv.Itoa(data.Progress.TotalExams) }</strong>
 					<span>Ujian CBT</span>
-					<strong class="mono">{ strconv.Itoa(data.Progress.ExamAverage) }</strong>
+				</li>
+				<li class="portfolio-stat">
+					<strong class="mono">{ strconv.Itoa(data.Progress.PendingTasks) }</strong>
+					<span>Tugas tertunda</span>
+				</li>
+			</ul>
+			<span class="portfolio-chip">
+				<span class="portfolio-chip-ico" aria-hidden="true">@components.Icon("wallet", "icon")</span>
+				if data.HasInvoice {
+					<span>Sisa SPP { ui.FormatRupiah(data.Progress.SppRemaining) }</span>
+				} else {
+					<span>Tidak ada tagihan</span>
+				}
+			</span>
+		</div>
+
+		<div class="portfolio-body">
+			<p class="portfolio-role">Rapor berjalan</p>
+			<h2 id="portfolio-name" class="portfolio-name">{ data.Student.FullName }</h2>
+			<p class="portfolio-pitch">Gabungan CBT { strconv.Itoa(data.Progress.Weights.CBT) }%, kuis { strconv.Itoa(data.Progress.Weights.Quiz) }%, sikap { strconv.Itoa(data.Progress.Weights.Attitude) }%, dan presensi { strconv.Itoa(data.Progress.Weights.Attendance) }%. Bukan nilai rapor resmi — rapor resmi tetap dari wali kelas.</p>
+			if data.Student.IsKetuaKelas || data.Student.IsSekretaris || (data.Student.ScholarshipType != "" && data.Student.ScholarshipType != "NONE") {
+				<div class="portfolio-badges">
+					if data.Student.IsKetuaKelas {
+						<span class="badge badge-teal">
+							@components.Icon("shield-alert", "icon icon-xs")
+							Ketua Kelas
+						</span>
+					}
+					if data.Student.IsSekretaris {
+						<span class="badge badge-neutral">Sekretaris Kelas</span>
+					}
+					if data.Student.ScholarshipType != "" && data.Student.ScholarshipType != "NONE" {
+						<span class="badge badge-gold">Beasiswa { data.Student.ScholarshipType } · -{ strconv.Itoa(data.Student.DiscountPercent) }%</span>
+					}
 				</div>
-				<div class="progress-track"><span style={ meterWidth(data.Progress.ExamAverage) }></span></div>
-				<span class="progress-hint">{ strconv.Itoa(data.Progress.CompletedExams) } dari { strconv.Itoa(data.Progress.TotalExams) } ujian selesai</span>
+			}
+			if data.Student.ActiveBadge != "" {
+				<p class="portfolio-achievement">
+					@components.Icon("award", "icon icon-xs")
+					<span>{ data.Student.ActiveBadge }</span>
+					if data.Student.ActiveBadgeReason != "" {
+						<span class="portfolio-achievement-note">— { data.Student.ActiveBadgeReason }</span>
+					}
+				</p>
+			}
+			<div class="progress-meters">
+				<div class="progress-meter">
+					<div class="progress-meter-head">
+						<span>Ujian CBT</span>
+						<strong class="mono">{ strconv.Itoa(data.Progress.ExamAverage) }</strong>
+					</div>
+					<div class="progress-track"><span style={ meterWidth(data.Progress.ExamAverage) }></span></div>
+					<span class="progress-hint">{ strconv.Itoa(data.Progress.CompletedExams) } dari { strconv.Itoa(data.Progress.TotalExams) } ujian selesai</span>
+				</div>
+				<div class="progress-meter">
+					<div class="progress-meter-head">
+						<span>Kuis harian</span>
+						<strong class="mono">{ strconv.Itoa(data.Progress.QuizAverage) }</strong>
+					</div>
+					<div class="progress-track"><span style={ meterWidth(data.Progress.QuizAverage) }></span></div>
+					<span class="progress-hint">Rata-rata kuis yang sudah dikerjakan</span>
+				</div>
+				<div class="progress-meter">
+					<div class="progress-meter-head">
+						<span>Sikap &amp; etika</span>
+						<strong class="mono">{ strconv.Itoa(data.Progress.AttitudeScore) }</strong>
+					</div>
+					<div class="progress-track"><span style={ meterWidth(data.Progress.AttitudeScore) }></span></div>
+					<span class="progress-hint">Poin karakter dari kesiswaan</span>
+				</div>
+				<div class="progress-meter">
+					<div class="progress-meter-head">
+						<span>Presensi</span>
+						<strong class="mono">{ strconv.Itoa(data.Progress.Attendance) }</strong>
+					</div>
+					<div class="progress-track"><span style={ meterWidth(data.Progress.Attendance) }></span></div>
+					<span class="progress-hint">Kehadiran tepat waktu di gerbang</span>
+				</div>
 			</div>
-			<div class="progress-meter">
-				<div class="progress-meter-head">
-					<span>Kuis harian</span>
-					<strong class="mono">{ strconv.Itoa(data.Progress.QuizAverage) }</strong>
-				</div>
-				<div class="progress-track"><span style={ meterWidth(data.Progress.QuizAverage) }></span></div>
-				<span class="progress-hint">Rata-rata kuis yang sudah dikerjakan</span>
-			</div>
-			<div class="progress-meter">
-				<div class="progress-meter-head">
-					<span>Sikap &amp; etika</span>
-					<strong class="mono">{ strconv.Itoa(data.Progress.AttitudeScore) }</strong>
-				</div>
-				<div class="progress-track"><span style={ meterWidth(data.Progress.AttitudeScore) }></span></div>
-				<span class="progress-hint">Poin karakter dari kesiswaan</span>
-			</div>
-			<div class="progress-meter">
-				<div class="progress-meter-head">
-					<span>Presensi</span>
-					<strong class="mono">{ strconv.Itoa(data.Progress.Attendance) }</strong>
-				</div>
-				<div class="progress-track"><span style={ meterWidth(data.Progress.Attendance) }></span></div>
-				<span class="progress-hint">Kehadiran tepat waktu di gerbang</span>
+			<div class="portfolio-cta">
+				<a class="button button-primary" href={ templ.SafeURL("/student/academic") }>
+					<span>Rapor lengkap</span>
+					<span class="portfolio-cta-dot" aria-hidden="true">@components.Icon("arrow-right", "icon")</span>
+				</a>
+				<a class="button portfolio-cta-ghost" href={ templ.SafeURL("/student/documents") }>
+					<span class="portfolio-cta-ico" aria-hidden="true">@components.Icon("file-text", "icon")</span>
+					<span>Berkas</span>
+				</a>
 			</div>
 		</div>
 
-		<div class="progress-facts">
-			<a class="progress-fact" href={ templ.SafeURL("/student/documents") }>
-				<span class="progress-fact-label">Tugas belum dikumpulkan</span>
-				<strong class="mono">{ strconv.Itoa(data.Progress.PendingTasks) }</strong>
+		<div class="portfolio-foot">
+			<a href={ templ.SafeURL("/student/academic") }>
+				@components.Icon("book", "icon")
+				<span>Jurnal PKL <strong class="mono">{ strconv.Itoa(data.Progress.PklJournals) }</strong></span>
 			</a>
-			<a class="progress-fact" href={ templ.SafeURL("/student/academic") }>
-				<span class="progress-fact-label">Jurnal PKL tercatat</span>
-				<strong class="mono">{ strconv.Itoa(data.Progress.PklJournals) }</strong>
+			<a href="#finance-card">
+				@components.Icon("wallet", "icon")
+				<span>Tagihan SPP</span>
 			</a>
-			if data.HasInvoice {
-				<a class="progress-fact" href={ templ.SafeURL("/student/dashboard") }>
-					<span class="progress-fact-label">Sisa SPP</span>
-					<strong class="mono">{ ui.FormatRupiah(data.Progress.SppRemaining) }</strong>
-				</a>
-			} else {
-				<div class="progress-fact">
-					<span class="progress-fact-label">Sisa SPP</span>
-					<strong class="mono">Tidak ada tagihan</strong>
-				</div>
-			}
 		</div>
 	</section>
 }
