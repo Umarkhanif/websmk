@@ -132,6 +132,10 @@ templ StudentProgressBoard(data ui.StudentDashboard) {
 		<div class="portfolio-head">
 			<div class="portfolio-ident">
 				<span class="portfolio-mark" aria-hidden="true">{ ui.Initials(data.Student.FullName) }</span>
+				<span class="portfolio-handle">
+					<strong>{ data.Student.ClassroomName }</strong>
+					<span>NISN { data.Student.NISN }</span>
+				</span>
 			</div>
 			<button class="portfolio-icon-btn mobile-only" type="button" data-drawer-toggle aria-controls="mobile-drawer" aria-expanded="false" aria-label="Buka menu lainnya">
 				@components.Icon("menu", "icon")
@@ -148,7 +152,12 @@ templ StudentProgressBoard(data ui.StudentDashboard) {
 			</div>
 			<div class="portfolio-cover-copy">
 				<h2 id="portfolio-name" class="portfolio-name">{ data.Student.FullName }</h2>
-				<p class="portfolio-subtitle">{ data.Student.ClassroomName } · NISN <span class="mono">{ data.Student.NISN }</span></p>
+				if data.Student.ActiveBadge != "" {
+					<p class="portfolio-title">
+						@components.Icon("award", "icon icon-xs")
+						<span>{ data.Student.ActiveBadge }</span>
+					</p>
+				}
 				<ul class="portfolio-stats">
 					<li class="portfolio-stat">
 						<strong class="mono">{ data.Progress.HolisticScore }</strong>
@@ -198,13 +207,9 @@ templ StudentProgressBoard(data ui.StudentDashboard) {
 					}
 				</div>
 			}
-			if data.Student.ActiveBadge != "" {
+			if data.Student.ActiveBadgeReason != "" {
 				<p class="portfolio-achievement">
-					@components.Icon("award", "icon icon-xs")
-					<span>{ data.Student.ActiveBadge }</span>
-					if data.Student.ActiveBadgeReason != "" {
-						<span class="portfolio-achievement-note">— { data.Student.ActiveBadgeReason }</span>
-					}
+					<span class="portfolio-achievement-note">{ data.Student.ActiveBadgeReason }</span>
 				</p>
 			}
 			<div class="progress-meters">
