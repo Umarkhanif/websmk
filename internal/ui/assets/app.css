@@ -7647,4 +7647,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
    ------------------------------------------------------------------ */
 @media (max-width: 960px) {
   body:has(.page-stack--student) .topbar { display: none; }
+  /* Tombol "Lainnya" sudah ada di pojok kartu identitas, jadi bottom nav
+     tidak mengulanginya; empat menu utama melebar merata. */
+  body:has(.page-stack--student) .mobile-nav [data-drawer-toggle] { display: none; }
 }
