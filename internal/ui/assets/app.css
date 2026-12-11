@@ -7307,6 +7307,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 
 .portfolio-body { display: flex; flex-direction: column; gap: 9px; padding: 16px 18px 18px; }
 .portfolio-role { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #7A4A05; }
+.portfolio-role span { font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--text-soft); }
 .portfolio-name {
   font-family: "Poppins", var(--font-sans);
   font-size: clamp(1.55rem, 1.25rem + 1.5vw, 2.15rem);
@@ -7316,7 +7317,10 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
   color: #181818;
   overflow-wrap: anywhere;
 }
-.portfolio-pitch { max-width: 48ch; font-size: 0.78rem; line-height: 1.6; color: var(--text-muted); }
+/* Bobot penilaian diringkas jadi satu baris, bukan paragraf. */
+.portfolio-weights { display: flex; flex-wrap: wrap; gap: 3px 12px; margin: 0; padding: 0; list-style: none; font-size: 0.66rem; line-height: 1.4; color: var(--text-muted); }
+.portfolio-weights li { display: inline-flex; align-items: baseline; gap: 4px; }
+.portfolio-weights strong { font-size: 0.7rem; color: #373E43; }
 .portfolio-badges { display: flex; flex-wrap: wrap; gap: 6px; }
 .portfolio-achievement {
   display: flex;
@@ -7393,7 +7397,6 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
   .portfolio-stat strong { font-size: 1.1rem; }
   .portfolio-stat span { font-size: 0.66rem; }
   .portfolio-body { grid-area: body; justify-content: center; gap: 10px; padding: 20px 26px 22px; }
-  .portfolio-body .portfolio-pitch { font-size: 0.84rem; }
   .portfolio-foot { grid-area: foot; padding: 14px 24px; }
 }
 
@@ -7566,6 +7569,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
   .portfolio-body { padding: 14px 14px 16px; gap: 8px; }
   .portfolio-name { font-size: 1.7rem; }
   .portfolio-body .progress-meters { gap: 9px 12px; }
+  .portfolio-achievement-note { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .portfolio-cta .button { padding-inline: 16px 6px; min-height: 42px; font-size: 0.74rem; }
   .portfolio-foot { padding: 10px 14px 12px; }
 

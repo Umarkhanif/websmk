@@ -27,7 +27,7 @@ templ StudentDashboardPage(data ui.StudentDashboard) {
 				<p class="stat-note">{ data.Attendance.Source }</p>
 				<div class="info-strip info-strip-note">
 					<span class="info-strip-label">Portal Orang Tua</span>
-					<span>Presensi dan nilai dipantau wali lewat portal orang tua, bukan pesan otomatis.</span>
+					<span>Dipantau wali lewat portal orang tua.</span>
 				</div>
 				<div class="stat-card-foot">
 					<span>Poin Sikap</span>
@@ -114,7 +114,7 @@ templ FinanceCard(data ui.StudentDashboard) {
 			@components.VAPaymentPanel(data.Invoice, data.Shell.CSRFToken)
 		} else {
 			<p class="stat-title">Belum ada tagihan</p>
-			<p class="stat-note">Tagihan SPP akan muncul di sini setelah diterbitkan bendahara.</p>
+			<p class="stat-note">Menunggu penerbitan bendahara.</p>
 		}
 		<div class="stat-card-foot">
 			<span>Total dibayar</span>
@@ -175,9 +175,14 @@ templ StudentProgressBoard(data ui.StudentDashboard) {
 		</div>
 
 		<div class="portfolio-body">
-			<p class="portfolio-role">Rapor berjalan</p>
+			<p class="portfolio-role">Rapor berjalan <span>· bukan rapor resmi</span></p>
 			<h2 id="portfolio-name" class="portfolio-name">{ data.Student.FullName }</h2>
-			<p class="portfolio-pitch">Gabungan CBT { strconv.Itoa(data.Progress.Weights.CBT) }%, kuis { strconv.Itoa(data.Progress.Weights.Quiz) }%, sikap { strconv.Itoa(data.Progress.Weights.Attitude) }%, dan presensi { strconv.Itoa(data.Progress.Weights.Attendance) }%. Bukan nilai rapor resmi — rapor resmi tetap dari wali kelas.</p>
+			<ul class="portfolio-weights" aria-label="Bobot rapor berjalan">
+				<li><strong class="mono">{ strconv.Itoa(data.Progress.Weights.CBT) }%</strong> CBT</li>
+				<li><strong class="mono">{ strconv.Itoa(data.Progress.Weights.Quiz) }%</strong> Kuis</li>
+				<li><strong class="mono">{ strconv.Itoa(data.Progress.Weights.Attitude) }%</strong> Sikap</li>
+				<li><strong class="mono">{ strconv.Itoa(data.Progress.Weights.Attendance) }%</strong> Presensi</li>
+			</ul>
 			if data.Student.IsKetuaKelas || data.Student.IsSekretaris || (data.Student.ScholarshipType != "" && data.Student.ScholarshipType != "NONE") {
 				<div class="portfolio-badges">
 					if data.Student.IsKetuaKelas {
@@ -210,7 +215,7 @@ templ StudentProgressBoard(data ui.StudentDashboard) {
 						<strong class="mono">{ strconv.Itoa(data.Progress.ExamAverage) }</strong>
 					</div>
 					<div class="progress-track"><span style={ meterWidth(data.Progress.ExamAverage) }></span></div>
-					<span class="progress-hint">{ strconv.Itoa(data.Progress.CompletedExams) } dari { strconv.Itoa(data.Progress.TotalExams) } ujian selesai</span>
+					<span class="progress-hint">{ strconv.Itoa(data.Progress.CompletedExams) }/{ strconv.Itoa(data.Progress.TotalExams) } selesai</span>
 				</div>
 				<div class="progress-meter">
 					<div class="progress-meter-head">
@@ -218,7 +223,7 @@ templ StudentProgressBoard(data ui.StudentDashboard) {
 						<strong class="mono">{ strconv.Itoa(data.Progress.QuizAverage) }</strong>
 					</div>
 					<div class="progress-track"><span style={ meterWidth(data.Progress.QuizAverage) }></span></div>
-					<span class="progress-hint">Rata-rata kuis yang sudah dikerjakan</span>
+					<span class="progress-hint">Rata-rata kuis</span>
 				</div>
 				<div class="progress-meter">
 					<div class="progress-meter-head">
@@ -226,7 +231,7 @@ templ StudentProgressBoard(data ui.StudentDashboard) {
 						<strong class="mono">{ strconv.Itoa(data.Progress.AttitudeScore) }</strong>
 					</div>
 					<div class="progress-track"><span style={ meterWidth(data.Progress.AttitudeScore) }></span></div>
-					<span class="progress-hint">Poin karakter dari kesiswaan</span>
+					<span class="progress-hint">Poin karakter</span>
 				</div>
 				<div class="progress-meter">
 					<div class="progress-meter-head">
@@ -234,7 +239,7 @@ templ StudentProgressBoard(data ui.StudentDashboard) {
 						<strong class="mono">{ strconv.Itoa(data.Progress.Attendance) }</strong>
 					</div>
 					<div class="progress-track"><span style={ meterWidth(data.Progress.Attendance) }></span></div>
-					<span class="progress-hint">Kehadiran tepat waktu di gerbang</span>
+					<span class="progress-hint">Tepat waktu</span>
 				</div>
 			</div>
 			<div class="portfolio-cta">
