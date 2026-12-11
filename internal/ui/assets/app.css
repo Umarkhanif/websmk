@@ -6780,10 +6780,9 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 }
 
 .topbar-heading h1 {
-  font-size: 1.18rem;
+  font-size: 1.28rem;
   font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
+  letter-spacing: -0.015em;
   color: var(--navy);
 }
 
@@ -6874,11 +6873,10 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 .stat-card { border-radius: 0 24px 0 0; }
 
 .stat-title {
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-  font-size: 0.8rem;
+  font-size: 0.98rem;
   font-weight: 700;
-  color: var(--text-muted);
+  letter-spacing: -0.005em;
+  color: var(--navy);
 }
 
 .stat-value {
@@ -7250,7 +7248,22 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
   color: rgba(248, 249, 250, 0.68);
   font-size: 0.95rem;
 }
-.portfolio-board .progress-score { margin-top: 4px; }
+.portfolio-board .progress-score {
+  margin-top: 6px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+.portfolio-board .progress-score .progress-score-label {
+  color: rgba(248, 249, 250, 0.5);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+}
+.portfolio-board .progress-score .progress-score-note {
+  font-family: "PT Serif", var(--font-serif);
+  font-style: italic;
+  font-size: 0.95rem;
+  color: rgba(253, 209, 141, 0.95);
+}
 .portfolio-board .progress-score strong {
   color: var(--gold);
   font-size: clamp(3rem, 2.2rem + 3vw, 4.4rem);
@@ -7287,7 +7300,42 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 }
 /* Meteran + fakta turun ke baris bawah sampul, lebar penuh. */
 .portfolio-board .progress-meters { padding: 0 28px; }
-.portfolio-board .progress-facts { padding: 0 28px 24px; }
+/* Fakta jadi kaki laporan: satu baris berderet bergaris, bukan kotak
+   kecil di dalam kotak gelap. */
+.portfolio-board .progress-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  margin: 0 28px;
+  padding: 16px 0 22px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+}
+.portfolio-board .progress-fact {
+  display: block;
+  flex: initial;
+  padding: 0 18px;
+  border: 0;
+  border-inline-start: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 0;
+  background: transparent;
+}
+.portfolio-board .progress-fact:first-child {
+  padding-inline-start: 0;
+  border-inline-start: 0;
+}
+.portfolio-board .progress-fact-label {
+  color: rgba(248, 249, 250, 0.5);
+  font-size: 0.64rem;
+  letter-spacing: 0.12em;
+}
+.portfolio-board .progress-fact strong {
+  margin-top: 6px;
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.portfolio-board a.progress-fact:hover { background: transparent; }
+.portfolio-board a.progress-fact:hover .progress-fact-label { color: #FDD18D; }
 @media (max-width: 1020px) {
   .portfolio-main { grid-template-columns: minmax(0, 1fr) minmax(240px, 320px); }
 }
@@ -7296,14 +7344,24 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
   .portfolio-board .progress-board-summary { padding: 24px 20px 16px; }
   .portfolio-board .portfolio-photo { border-inline-start: 0; border-top: 1px solid rgba(255, 255, 255, 0.18); }
   .portfolio-board .portfolio-photo img { max-height: 320px; }
-  .portfolio-board .progress-meters, .portfolio-board .progress-facts { padding-inline: 20px; }
-  .portfolio-board .progress-facts { padding-bottom: 20px; }
+  .portfolio-board .progress-meters { padding-inline: 20px; }
+  .portfolio-board .progress-facts { margin-inline: 20px; padding-bottom: 20px; }
 }
 @media (max-width: 560px) {
   .portfolio-board .progress-board-summary { padding: 20px 16px 12px; }
-  .portfolio-board .progress-meters, .portfolio-board .progress-facts { padding-inline: 16px; }
-  .portfolio-board .progress-facts { padding-bottom: 16px; }
-  .portfolio-board .progress-meters { grid-template-columns: 1fr; }
+  .portfolio-board .progress-meters { padding-inline: 16px; grid-template-columns: 1fr; }
+  .portfolio-board .progress-facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    margin-inline: 16px;
+    padding-bottom: 16px;
+  }
+  .portfolio-board .progress-fact {
+    padding: 12px 0 0;
+    border-inline-start: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .portfolio-board .progress-fact:first-child { padding-top: 0; border-top: 0; }
   .portfolio-name { font-size: 1.75rem; }
 }
 
@@ -7322,4 +7380,144 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
   /* Card mode has no horizontal scroll, so the "swipe to see more" hint is
      misleading — hide it once app.js promotes the table to cards. */
   .table-wrap.has-mobile-cards.table-scroll-hint::before { display: none; }
+}
+
+/* ------------------------------------------------------------------
+   Beranda murid: ritme editorial untuk baris kartu (2026-12-11).
+   Sampul gelap di atas sudah berperan sebagai judul halaman, jadi baris
+   kartu di bawahnya dibuat asimetris: satu kartu utama tinggi untuk
+   keuangan + dua kartu pendamping bertumpuk. Kepala kartu memakai nomor
+   urut mono + garis rambut, bukan tiga kotak identik berlabel kapital.
+   ------------------------------------------------------------------ */
+.dashboard-grid--split {
+  grid-template-columns: minmax(0, 1.34fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px 22px;
+  align-items: stretch;
+}
+
+.dashboard-grid--split .stat-card {
+  border-radius: 0 18px 0 0;
+  padding: 22px;
+}
+
+.dashboard-grid--split .stat-card--lead {
+  padding: 26px;
+  border-radius: 0 40px 0 0;
+  background:
+    linear-gradient(155deg, rgba(198, 12, 70, 0.05), transparent 44%),
+    var(--surface);
+}
+
+.dashboard-grid--split .stat-card-head {
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.dashboard-grid--split .stat-card-head .badge { white-space: nowrap; }
+
+.dashboard-grid--split .stat-card-head .eyebrow {
+  order: 2;
+  margin-right: auto;
+  color: var(--text-muted);
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+}
+
+.dashboard-grid--split .stat-card-head .badge { order: 3; }
+
+.card-index {
+  order: 1;
+  color: #C60C46;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.card-index::after {
+  content: "\00B7";
+  margin-left: 8px;
+  color: var(--border-strong);
+}
+
+.dashboard-grid--split .stat-card--lead .stat-title { font-size: 1.1rem; }
+
+.dashboard-grid--split .stat-card--lead .stat-value {
+  font-size: clamp(2.1rem, 1.7rem + 1.1vw, 2.8rem);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+/* Teks penjelas di dalam kartu: garis rambut, bukan kotak kedua. */
+.dashboard-grid--split .stat-card .info-strip {
+  padding: 11px 0 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+}
+
+.dashboard-grid--split .stat-card .info-strip-label {
+  color: var(--text-soft);
+  font-size: 0.66rem;
+  letter-spacing: 0.12em;
+}
+
+/* Satu kalimat manusia di kartu presensi: serif italic, seperti catatan rapor. */
+.dashboard-grid--split .info-strip-note > span:last-child {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+.dashboard-grid--split .stat-card-foot {
+  padding-top: 14px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.dashboard-grid--split .stat-card-foot strong {
+  color: var(--navy);
+  font-size: 0.95rem;
+}
+
+@media (max-width: 1180px) {
+  .dashboard-grid--split { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dashboard-grid--split .stat-card--lead { grid-column: 1 / -1; padding: 24px; }
+}
+
+@media (max-width: 780px) {
+  .dashboard-grid--split { grid-template-columns: minmax(0, 1fr); }
+  .dashboard-grid--split .stat-card--lead { grid-column: auto; }
+}
+
+@media (max-width: 560px) {
+  .dashboard-grid--split .stat-card { padding: 18px; }
+  .dashboard-grid--split .stat-card--lead { padding: 20px; border-radius: 0 24px 0 0; }
+}
+
+/* Catatan wali kelas = satu paragraf manuskrip, bukan kotak info lagi. */
+.note-card--quote .eyebrow { color: var(--gold-text); }
+
+.note-card--quote p {
+  margin-top: 4px;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.02rem;
+  line-height: 1.6;
+  color: var(--navy);
+}
+
+/* Label sampul: garis amber kecil sebelum "Rapor berjalan". */
+.portfolio-board .progress-board-summary .eyebrow::before {
+  content: "";
+  display: inline-block;
+  width: 20px;
+  height: 2px;
+  margin-right: 9px;
+  vertical-align: middle;
+  background: var(--gold);
 }

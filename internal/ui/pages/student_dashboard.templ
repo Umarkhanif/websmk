@@ -11,11 +11,12 @@ templ StudentDashboardPage(data ui.StudentDashboard) {
 	<div class="page-stack">
 		@StudentProgressBoard(data)
 
-		<div class="dashboard-grid">
+		<div class="dashboard-grid dashboard-grid--split">
 			@FinanceCard(data)
 
 			<article class="card stat-card">
 				<div class="stat-card-head">
+					<span class="card-index mono">02</span>
 					<span class="eyebrow">{ data.Attendance.Label }</span>
 					<span class={ "badge " + attendanceBadgeClass(data.Attendance.Status) }>
 						@components.Icon(attendanceIcon(data.Attendance.Status), "icon icon-xs")
@@ -24,7 +25,7 @@ templ StudentDashboardPage(data ui.StudentDashboard) {
 				</div>
 				<p class="stat-value mono">{ data.Attendance.Time }</p>
 				<p class="stat-note">{ data.Attendance.Source }</p>
-				<div class="info-strip">
+				<div class="info-strip info-strip-note">
 					<span class="info-strip-label">Portal Orang Tua</span>
 					<span>Presensi dan nilai dipantau wali lewat portal orang tua, bukan pesan otomatis.</span>
 				</div>
@@ -36,6 +37,7 @@ templ StudentDashboardPage(data ui.StudentDashboard) {
 
 			<article class="card stat-card">
 				<div class="stat-card-head">
+					<span class="card-index mono">03</span>
 					<span class="eyebrow">Kuis Harian</span>
 					<span class="badge badge-neutral">
 						@components.Icon("flame", "icon icon-xs")
@@ -71,7 +73,7 @@ templ StudentDashboardPage(data ui.StudentDashboard) {
 		}
 
 		if data.Student.HomeroomNote != "" {
-			<section class="note-card">
+			<section class="note-card note-card--quote">
 				<div class="note-icon">@components.Icon("heart", "icon")</div>
 				<div>
 					<span class="eyebrow">Catatan Wali Kelas</span>
@@ -85,8 +87,9 @@ templ StudentDashboardPage(data ui.StudentDashboard) {
 }
 
 templ FinanceCard(data ui.StudentDashboard) {
-	<article id="finance-card" class="card stat-card">
+	<article id="finance-card" class="card stat-card stat-card--lead">
 		<div class="stat-card-head">
+			<span class="card-index mono">01</span>
 			<span class="eyebrow">Status SPP &amp; Ujian</span>
 			if data.IsCleared {
 				<span class="badge badge-success">
@@ -157,7 +160,8 @@ templ StudentProgressBoard(data ui.StudentDashboard) {
 				}
 			<p class="progress-score">
 				<strong class="mono">{ data.Progress.HolisticScore }</strong>
-				<span>/100 skor holistik</span>
+				<span class="progress-score-label mono">/100</span>
+				<em class="progress-score-note">skor holistik</em>
 			</p>
 			<p class="progress-note">Gabungan CBT { strconv.Itoa(data.Progress.Weights.CBT) }%, kuis { strconv.Itoa(data.Progress.Weights.Quiz) }%, sikap { strconv.Itoa(data.Progress.Weights.Attitude) }%, presensi { strconv.Itoa(data.Progress.Weights.Attendance) }%. Bukan nilai rapor resmi — rapor resmi tetap dari wali kelas.</p>
 			</div>
