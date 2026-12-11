@@ -7631,3 +7631,13 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
     background: #FFFFFF;
   }
 }
+
+/* ------------------------------------------------------------------
+   Beranda murid: kartu identitas sudah berperan sebagai kepala halaman,
+   jadi topbar aplikasi disembunyikan di layar seluler (≤960px, batas
+   chrome seluler) supaya tidak ada dua header bertumpuk. Navigasi tetap
+   lewat bottom nav dan drawer "Lainnya" yang juga memuat tombol keluar.
+   ------------------------------------------------------------------ */
+@media (max-width: 960px) {
+  body:has(.page-stack--student) .topbar { display: none; }
+}
