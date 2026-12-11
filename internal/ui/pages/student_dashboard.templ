@@ -150,20 +150,23 @@ templ StudentProgressBoard(data ui.StudentDashboard) {
 				<span class="portfolio-ring" aria-hidden="true"></span>
 				<img class="portfolio-portrait" src="/ui-assets/images/student-portrait.jpg" alt={ "Potret " + data.Student.FullName } width="900" height="754" loading="lazy" decoding="async"/>
 			</div>
-			<ul class="portfolio-stats">
-				<li class="portfolio-stat">
-					<strong class="mono">{ data.Progress.HolisticScore }</strong>
-					<span>Skor holistik</span>
-				</li>
-				<li class="portfolio-stat">
-					<strong class="mono">{ strconv.Itoa(data.Progress.CompletedExams) }/{ strconv.Itoa(data.Progress.TotalExams) }</strong>
-					<span>Ujian CBT</span>
-				</li>
-				<li class="portfolio-stat">
-					<strong class="mono">{ strconv.Itoa(data.Progress.PendingTasks) }</strong>
-					<span>Tugas tertunda</span>
-				</li>
-			</ul>
+			<div class="portfolio-cover-copy">
+				<h2 id="portfolio-name" class="portfolio-name">{ data.Student.FullName }</h2>
+				<ul class="portfolio-stats">
+					<li class="portfolio-stat">
+						<strong class="mono">{ data.Progress.HolisticScore }</strong>
+						<span>Skor holistik</span>
+					</li>
+					<li class="portfolio-stat">
+						<strong class="mono">{ strconv.Itoa(data.Progress.CompletedExams) }/{ strconv.Itoa(data.Progress.TotalExams) }</strong>
+						<span>Ujian CBT</span>
+					</li>
+					<li class="portfolio-stat">
+						<strong class="mono">{ strconv.Itoa(data.Progress.PendingTasks) }</strong>
+						<span>Tugas tertunda</span>
+					</li>
+				</ul>
+			</div>
 			<span class="portfolio-chip">
 				<span class="portfolio-chip-ico" aria-hidden="true">@components.Icon("wallet", "icon")</span>
 				if data.HasInvoice {
@@ -176,7 +179,6 @@ templ StudentProgressBoard(data ui.StudentDashboard) {
 
 		<div class="portfolio-body">
 			<p class="portfolio-role">Rapor berjalan <span>· bukan rapor resmi</span></p>
-			<h2 id="portfolio-name" class="portfolio-name">{ data.Student.FullName }</h2>
 			<ul class="portfolio-weights" aria-label="Bobot rapor berjalan">
 				<li><strong class="mono">{ strconv.Itoa(data.Progress.Weights.CBT) }%</strong> CBT</li>
 				<li><strong class="mono">{ strconv.Itoa(data.Progress.Weights.Quiz) }%</strong> Kuis</li>
