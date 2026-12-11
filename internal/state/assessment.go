@@ -1,6 +1,7 @@
 package state
 
 import (
+	"crypto/sha256"
 	"errors"
 	"fmt"
 	"math"
@@ -322,12 +323,24 @@ func SubmitExamForSubject(doc map[string]any, studentID, subjectID, subjectName 
 		// One answer per number: duplicates must not inflate the score.
 		seenNumbers[answer.QuestionNumber] = true
 		questionType := text(question["questionType"])
+		// The paper shown to this student may have reordered and relabelled the
+		// options, so the clicked label is mapped back to the stored key here.
+		answerKey := textAnswer
+		if shuffleSeed := text(student["examShuffleSeed"]); shuffleSeed != "" {
+			optionKeys := make([]string, 0, 5)
+			for _, opt := range asList(question["options"]) {
+				if key := text(asMap(opt)["key"]); key != "" {
+					optionKeys = append(optionKeys, key)
+				}
+			}
+			answerKey = MapShuffledAnswer(shuffleSeed, text(question["id"]), optionKeys, textAnswer)
+		}
 		correct := false
 		if questionType == "ESSAY" {
 			essayCount++
 		} else {
 			mcqTotal++
-			correct = strings.EqualFold(textAnswer, text(question["correctKey"]))
+			correct = strings.EqualFold(answerKey, text(question["correctKey"]))
 			if correct {
 				mcqCorrect++
 			}
@@ -555,6 +568,64 @@ func intValue(value any) int {
 	return 0
 }
 
+// ExamSeed returns the per-student permutation seed assigned when the exam
+// started. An empty seed means the stored order is used (legacy sessions).
+func ExamSeed(doc map[string]any, studentID string) string {
+	student := findStudent(doc, studentID)
+	if student == nil {
+		return ""
+	}
+	return text(student["examShuffleSeed"])
+}
+
+// Permutation returns a deterministic 0..n-1 order derived from the seed and
+// salt, so a refresh keeps the same paper while two students get different ones.
+func Permutation(seed, salt string, n int) []int {
+	order := make([]int, n)
+	for i := range order {
+		order[i] = i
+	}
+	if seed == "" || n < 2 {
+		return order
+	}
+	sum := sha256.Sum256([]byte(seed + "|" + salt))
+	for i := n - 1; i > 0; i-- {
+		j := int(sum[i%len(sum)]) % (i + 1)
+		order[i], order[j] = order[j], order[i]
+	}
+	return order
+}
+
+// ShuffledOptionKeys returns the stored option keys in the order the student
+// sees them; the displayed labels are A, B, C, ... in that order.
+func ShuffledOptionKeys(seed, questionID string, keys []string) []string {
+	out := append([]string(nil), keys...)
+	if seed == "" || len(out) < 2 {
+		return out
+	}
+	sum := sha256.Sum256([]byte(seed + "|" + questionID + "|opsi"))
+	for i := len(out) - 1; i > 0; i-- {
+		j := int(sum[i%len(sum)]) % (i + 1)
+		out[i], out[j] = out[j], out[i]
+	}
+	return out
+}
+
+// MapShuffledAnswer maps the label the student clicked back to the stored key,
+// so the answer key never has to travel to the browser.
+func MapShuffledAnswer(seed, questionID string, keys []string, answer string) string {
+	answer = strings.ToUpper(strings.TrimSpace(answer))
+	if seed == "" || answer == "" || len(keys) == 0 {
+		return answer
+	}
+	index := int(answer[0] - 'A')
+	shuffled := ShuffledOptionKeys(seed, questionID, keys)
+	if index < 0 || index >= len(shuffled) {
+		return answer
+	}
+	return shuffled[index]
+}
+
 // ensureProctorSession binds a started exam to a live proctor row, creating an
 // ACTIVE one when the student has never had a kiosk session.
 func ensureProctorSession(doc map[string]any, student map[string]any, now time.Time) {
@@ -594,6 +665,9 @@ func StartExam(doc map[string]any, studentID string, now time.Time, duration tim
 	// A started exam always has a live proctor session, so the heartbeat rule
 	// below has something to check from the first second.
 	ensureProctorSession(doc, student, now)
+	if text(student["examShuffleSeed"]) == "" {
+		student["examShuffleSeed"] = strings.ToLower(randomHex(8))
+	}
 	if existing := text(student["examDeadlineAt"]); existing != "" {
 		if parsed, err := time.Parse(time.RFC3339, existing); err == nil {
 			return parsed, nil

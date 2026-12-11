@@ -485,9 +485,9 @@ templ StudentPortal(data ui.StudentPortalPage) {
 						</div>
 						<div class="cbt-num-grid cbt-num-grid-modal">
 							for idx, q := range data.ExamQuestions {
-								<button type="button" class="cbt-num-btn" data-cbt-goto={ strconv.Itoa(idx) } title={ "Menuju Soal #" + strconv.Itoa(q.QuestionNumber) }>
+								<button type="button" class="cbt-num-btn" data-cbt-goto={ strconv.Itoa(idx) } title={ "Menuju Soal #" + strconv.Itoa(q.DisplayNumber) }>
 									<span class="cbt-num-ans" data-cbt-ans-badge="-">-</span>
-									<span class="cbt-num-val">{ strconv.Itoa(q.QuestionNumber) }</span>
+									<span class="cbt-num-val">{ strconv.Itoa(q.DisplayNumber) }</span>
 								</button>
 							}
 						</div>
@@ -535,7 +535,7 @@ templ StudentPortal(data ui.StudentPortalPage) {
 								<div class="card cbt-question-card" data-cbt-question data-index={ strconv.Itoa(idx) }>
 									<div class="stat-card-head cbt-q-header">
 										<div class="cbt-badges">
-											<span class="badge badge-teal font-bold">Soal { strconv.Itoa(q.QuestionNumber) } dari { strconv.Itoa(len(data.ExamQuestions)) }</span>
+											<span class="badge badge-teal font-bold">Soal { strconv.Itoa(q.DisplayNumber) } dari { strconv.Itoa(len(data.ExamQuestions)) }</span>
 											if q.KdCode != "" {
 												<span class="badge badge-neutral">{ q.KdCode }</span>
 											}
@@ -603,9 +603,9 @@ templ StudentPortal(data ui.StudentPortalPage) {
 							</div>
 							<div class="cbt-num-grid">
 								for idx, q := range data.ExamQuestions {
-									<button type="button" class="cbt-num-btn" data-cbt-goto={ strconv.Itoa(idx) } title={ "Menuju Soal #" + strconv.Itoa(q.QuestionNumber) }>
+									<button type="button" class="cbt-num-btn" data-cbt-goto={ strconv.Itoa(idx) } title={ "Menuju Soal #" + strconv.Itoa(q.DisplayNumber) }>
 										<span class="cbt-num-ans" data-cbt-ans-badge="-">-</span>
-										<span class="cbt-num-val">{ strconv.Itoa(q.QuestionNumber) }</span>
+										<span class="cbt-num-val">{ strconv.Itoa(q.DisplayNumber) }</span>
 									</button>
 								}
 							</div>

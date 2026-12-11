@@ -165,13 +165,15 @@ type StudentExpenseView struct {
 type ExamQuestionView struct {
 	ID             string
 	QuestionNumber int
-	QuestionType   string
-	SubjectName    string
-	KdCode         string
-	QuestionText   string
-	Options        []QuizOptionView
-	CorrectKey     string
-	EssayRubric    string
+	// DisplayNumber is the position shown to this student (per-student order).
+	DisplayNumber int
+	QuestionType  string
+	SubjectName   string
+	KdCode        string
+	QuestionText  string
+	Options       []QuizOptionView
+	CorrectKey    string
+	EssayRubric   string
 }
 
 type ExamScheduleView struct {

@@ -91,3 +91,36 @@ func TestDropStudentExamNavRemovesExamItems(t *testing.T) {
 		t.Fatalf("got %d nav items, want %d after dropping two exam items", len(filtered), len(nav)-2)
 	}
 }
+
+func TestApplyExamShuffleKeepsOrderStableAndRelabelsOptions(t *testing.T) {
+	questions := []ui.ExamQuestionView{
+		{ID: "q1", QuestionNumber: 7, QuestionType: "MCQ", Options: []ui.QuizOptionView{
+			{Key: "A", Text: "satu"}, {Key: "B", Text: "dua"}, {Key: "C", Text: "tiga"}, {Key: "D", Text: "empat"},
+		}},
+		{ID: "q2", QuestionNumber: 3, QuestionType: "MCQ", Options: []ui.QuizOptionView{
+			{Key: "A", Text: "x"}, {Key: "B", Text: "y"},
+		}},
+	}
+	shuffled := applyExamShuffle("seed-uji", questions)
+	if len(shuffled) != 2 {
+		t.Fatalf("questions = %d, want 2", len(shuffled))
+	}
+	for index, question := range shuffled {
+		if question.DisplayNumber != index+1 {
+			t.Fatalf("question %d display number = %d", index, question.DisplayNumber)
+		}
+		for position, option := range question.Options {
+			want := string(rune('A' + position))
+			if option.Key != want {
+				t.Fatalf("option %d key = %q, want %q", position, option.Key, want)
+			}
+		}
+	}
+	again := applyExamShuffle("seed-uji", questions)
+	if again[0].ID != shuffled[0].ID || again[0].Options[0].Text != shuffled[0].Options[0].Text {
+		t.Fatal("same seed must render the same paper on refresh")
+	}
+	if questions[0].DisplayNumber != 0 {
+		t.Fatal("shuffle must not mutate the stored question list")
+	}
+}

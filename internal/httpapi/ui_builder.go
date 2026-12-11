@@ -720,6 +720,7 @@ func (s *Server) buildStudentPortal(ctx context.Context, doc map[string]any, she
 	if questions, ok := s.domainStudentExamQuestions(ctx, user, dash.Student.ID); ok && len(questions) >= len(examQs) {
 		examQs = examQuestionViewsFromDomain(questions)
 	}
+	examQs = applyExamShuffle(state.ExamSeed(doc, dash.Student.ID), examQs)
 
 	proctor := ui.ProctorSessionView{
 		StudentID: dash.Student.ID,
@@ -2650,6 +2651,42 @@ func (s *Server) buildContactPage(shell ui.RoleShell, reporterName, reporterEmai
 		SuccessMsg:    successMsg,
 		ErrorMsg:      errorMsg,
 	}
+}
+
+// applyExamShuffle gives each student their own question order and relabels the
+// options A.. so a shared screenshot ("nomor 5 = B") does not transfer. Scoring
+// maps the clicked label back with state.MapShuffledAnswer.
+func applyExamShuffle(seed string, questions []ui.ExamQuestionView) []ui.ExamQuestionView {
+	if len(questions) == 0 {
+		return questions
+	}
+	order := state.Permutation(seed, "soal", len(questions))
+	out := make([]ui.ExamQuestionView, 0, len(questions))
+	for _, index := range order {
+		question := questions[index]
+		if seed != "" && len(question.Options) > 1 {
+			keys := make([]string, 0, len(question.Options))
+			textByKey := make(map[string]string, len(question.Options))
+			for _, option := range question.Options {
+				keys = append(keys, option.Key)
+				textByKey[option.Key] = option.Text
+			}
+			shuffled := state.ShuffledOptionKeys(seed, question.ID, keys)
+			options := make([]ui.QuizOptionView, 0, len(shuffled))
+			for position, key := range shuffled {
+				options = append(options, ui.QuizOptionView{
+					Key:  string(rune('A' + position)),
+					Text: textByKey[key],
+				})
+			}
+			question.Options = options
+		}
+		out = append(out, question)
+	}
+	for position := range out {
+		out[position].DisplayNumber = position + 1
+	}
+	return out
 }
 
 // buildExamSchedules renders the school's exam schedule rows for the student

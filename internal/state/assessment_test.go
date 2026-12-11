@@ -2,6 +2,7 @@ package state
 
 import (
 	"errors"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -351,4 +352,60 @@ func TestStartExamBindsLiveKioskSession(t *testing.T) {
 	if ExamHeartbeatStale(doc, "std-1", now, 60*time.Second) {
 		t.Fatal("a fresh start must not look stale")
 	}
+}
+
+func TestShuffledAnswerMapsBackToStoredKey(t *testing.T) {
+	doc := mustDoc(t, `{
+		"students": [{"id": "std-1", "fullName": "Budi", "examDeadlineAt": "2099-01-01T00:00:00Z",
+			"examShuffleSeed": "seed-uji"}],
+		"proctorStudents": [{"id": "ps-1", "studentId": "std-1", "status": "ACTIVE"}],
+		"examQuestions": [{
+			"id": "e1", "examId": "exam-1", "questionNumber": 1, "questionType": "MCQ", "correctKey": "C",
+			"options": [
+				{"key": "A", "text": "satu"}, {"key": "B", "text": "dua"},
+				{"key": "C", "text": "tiga"}, {"key": "D", "text": "empat"}
+			]
+		}],
+		"examSubmissions": []
+	}`)
+	now := time.Date(2026, 12, 10, 9, 0, 0, 0, time.UTC)
+	RecordExamHeartbeat(doc, "std-1", now)
+
+	keys := []string{"A", "B", "C", "D"}
+	display := ""
+	for _, label := range keys {
+		if MapShuffledAnswer("seed-uji", "e1", keys, label) == "C" {
+			display = label
+			break
+		}
+	}
+	if display == "" || display == "C" {
+		t.Fatalf("display label for the correct option = %q, want a shuffled position", display)
+	}
+	result, err := SubmitExam(doc, "std-1", []ExamAnswer{{QuestionNumber: 1, Answer: display}}, now)
+	if err != nil {
+		t.Fatalf("submit: %v", err)
+	}
+	if result.McqScore != 100 || result.McqCorrect != 1 {
+		t.Fatalf("result = %+v, want the clicked label mapped to the stored key", result)
+	}
+
+	// Same paper for the same seed, different paper for another student.
+	first := Permutation("seed-uji", "soal", 6)
+	again := Permutation("seed-uji", "soal", 6)
+	other := Permutation("seed-lain", "soal", 6)
+	if strings.Join(intsToStrings(first), ",") != strings.Join(intsToStrings(again), ",") {
+		t.Fatal("permutation must be stable for one seed")
+	}
+	if strings.Join(intsToStrings(first), ",") == strings.Join(intsToStrings(other), ",") {
+		t.Fatal("two seeds must not produce the same order")
+	}
+}
+
+func intsToStrings(values []int) []string {
+	out := make([]string, len(values))
+	for i, v := range values {
+		out[i] = strconv.Itoa(v)
+	}
+	return out
 }
