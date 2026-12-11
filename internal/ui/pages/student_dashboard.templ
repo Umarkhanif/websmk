@@ -9,56 +9,6 @@ import (
 
 templ StudentDashboardPage(data ui.StudentDashboard) {
 	<div class="page-stack">
-		<section class="identity-card portfolio-hero" aria-labelledby="portfolio-name">
-			<div class="portfolio-copy">
-				<div class="identity-title-row">
-					<h2 id="portfolio-name">{ data.Student.FullName }</h2>
-					if data.Student.IsKetuaKelas {
-						<span class="badge badge-teal">
-							@components.Icon("shield-alert", "icon icon-xs")
-							Ketua Kelas
-						</span>
-					}
-					if data.Student.IsSekretaris {
-						<span class="badge badge-neutral">Sekretaris Kelas</span>
-					}
-					if data.Student.ScholarshipType != "" && data.Student.ScholarshipType != "NONE" {
-						<span class="badge badge-gold">Beasiswa { data.Student.ScholarshipType } · -{ strconv.Itoa(data.Student.DiscountPercent) }%</span>
-					}
-				</div>
-				<p class="portfolio-index mono">{ data.Student.ClassroomName } · NISN { data.Student.NISN }</p>
-				if data.Student.ActiveBadge != "" {
-					<p class="portfolio-achievement">
-						@components.Icon("award", "icon icon-xs")
-						<span>{ data.Student.ActiveBadge }</span>
-						if data.Student.ActiveBadgeReason != "" {
-							<span class="portfolio-achievement-note">— { data.Student.ActiveBadgeReason }</span>
-						}
-					</p>
-				}
-				<div class="portfolio-highlights" aria-label="Sorotan capaian">
-					<div class="portfolio-highlight">
-						<strong class="mono">{ data.Progress.HolisticScore }</strong>
-						<span>holistik</span>
-					</div>
-					<div class="portfolio-highlight">
-						<strong class="mono">{ strconv.Itoa(data.Student.AttitudeScore) }</strong>
-						<span>sikap</span>
-					</div>
-					<div class="portfolio-highlight">
-						<strong class="mono">{ strconv.Itoa(data.Progress.CompletedExams) }<small>/{ strconv.Itoa(data.Progress.TotalExams) }</small></strong>
-						<span>ujian</span>
-					</div>
-				</div>
-			</div>
-			<figure class="portfolio-photo">
-				<img src="/ui-assets/images/student-portrait.jpg" alt="Foto portofolio murid setengah badan dengan latar polos" width="900" height="754" loading="lazy" decoding="async"/>
-				<figcaption class="portfolio-photo-tag mono">No. { data.Student.NISN } — { data.Student.FullName }, { data.Student.ClassroomName } · foto contoh</figcaption>
-			</figure>
-		</section>
-
-		@components.RoleBrief(data.Shell.Role)
-
 		@StudentProgressBoard(data)
 
 		<div class="dashboard-grid">
@@ -174,17 +124,48 @@ templ FinanceCard(data ui.StudentDashboard) {
 // numbers that already exist elsewhere in the portal so the home page answers
 // "how am I doing?" at a glance.
 templ StudentProgressBoard(data ui.StudentDashboard) {
-	<section class="progress-board" aria-labelledby="progress-board-title">
-		<div class="progress-board-summary">
+	<section class="progress-board portfolio-board" aria-labelledby="portfolio-name">
+		<div class="portfolio-main">
+			<div class="progress-board-summary">
 			<span class="eyebrow">Rapor berjalan</span>
-			<h2 id="progress-board-title">Potret perkembanganmu</h2>
+			<h2 id="portfolio-name" class="portfolio-name">{ data.Student.FullName }</h2>
+				<p class="portfolio-index mono">{ data.Student.ClassroomName } · NISN { data.Student.NISN }</p>
+				if data.Student.IsKetuaKelas || data.Student.IsSekretaris || (data.Student.ScholarshipType != "" && data.Student.ScholarshipType != "NONE") {
+					<div class="portfolio-badges">
+						if data.Student.IsKetuaKelas {
+							<span class="badge badge-teal">
+								@components.Icon("shield-alert", "icon icon-xs")
+								Ketua Kelas
+							</span>
+						}
+						if data.Student.IsSekretaris {
+							<span class="badge badge-neutral">Sekretaris Kelas</span>
+						}
+						if data.Student.ScholarshipType != "" && data.Student.ScholarshipType != "NONE" {
+							<span class="badge badge-gold">Beasiswa { data.Student.ScholarshipType } · -{ strconv.Itoa(data.Student.DiscountPercent) }%</span>
+						}
+					</div>
+				}
+				if data.Student.ActiveBadge != "" {
+					<p class="portfolio-achievement">
+						@components.Icon("award", "icon icon-xs")
+						<span>{ data.Student.ActiveBadge }</span>
+						if data.Student.ActiveBadgeReason != "" {
+							<span class="portfolio-achievement-note">— { data.Student.ActiveBadgeReason }</span>
+						}
+					</p>
+				}
 			<p class="progress-score">
 				<strong class="mono">{ data.Progress.HolisticScore }</strong>
 				<span>/100 skor holistik</span>
 			</p>
 			<p class="progress-note">Gabungan CBT { strconv.Itoa(data.Progress.Weights.CBT) }%, kuis { strconv.Itoa(data.Progress.Weights.Quiz) }%, sikap { strconv.Itoa(data.Progress.Weights.Attitude) }%, presensi { strconv.Itoa(data.Progress.Weights.Attendance) }%. Bukan nilai rapor resmi — rapor resmi tetap dari wali kelas.</p>
+			</div>
+			<figure class="portfolio-photo">
+				<img src="/ui-assets/images/student-portrait.jpg" alt="Foto portofolio murid setengah badan dengan latar polos" width="900" height="754" loading="lazy" decoding="async"/>
+				<figcaption class="portfolio-photo-tag mono">No. { data.Student.NISN } — { data.Student.FullName }, { data.Student.ClassroomName } · foto contoh</figcaption>
+			</figure>
 		</div>
-
 		<div class="progress-meters">
 			<div class="progress-meter">
 				<div class="progress-meter-head">
