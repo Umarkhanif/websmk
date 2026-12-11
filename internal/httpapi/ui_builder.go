@@ -545,7 +545,7 @@ func (s *Server) buildStudentDashboard(ctx context.Context, doc map[string]any, 
 		Journal:         journal,
 		ShowLeaderPanel: student.IsKetuaKelas || student.IsSekretaris,
 		LeaderStatus:    leaderStatus,
-		Progress:        s.buildStudentProgress(doc, student, invoice, hasInvoice),
+		Progress:        s.buildStudentProgress(doc, student),
 	}
 }
 
@@ -556,7 +556,7 @@ func raporWeightsView(weights state.RaporWeights) ui.RaporWeightsView {
 	return ui.RaporWeightsView{CBT: weights.CBT, Quiz: weights.Quiz, Attitude: weights.Attitude, Attendance: weights.Attendance}
 }
 
-func (s *Server) buildStudentProgress(doc map[string]any, student ui.StudentView, invoice ui.InvoiceView, hasInvoice bool) ui.StudentProgressView {
+func (s *Server) buildStudentProgress(doc map[string]any, student ui.StudentView) ui.StudentProgressView {
 	stdMap := findStudentMap(doc, student.ID)
 	attendance := intVal(stdMap, "attendanceConductScore")
 	weights := state.RaporWeightsForYear(doc, strVal(doc, "academicYear"))
@@ -569,10 +569,6 @@ func (s *Server) buildStudentProgress(doc map[string]any, student ui.StudentView
 		HolisticScore: fmt.Sprintf("%.1f", state.CalculateHolisticScoreWeighted(float64(intVal(stdMap, "cbtScore")), float64(student.DailyQuizAvg), float64(student.AttitudeScore), float64(attendance), weights)),
 		Weights:       raporWeightsView(weights),
 	}
-	if hasInvoice {
-		progress.SppRemaining = invoice.Remaining
-	}
-
 	examTotal, examSum := 0, 0
 	for _, sub := range asMapSlice(doc["examSubmissions"]) {
 		if strVal(sub, "studentId") != student.ID {

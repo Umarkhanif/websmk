@@ -63,7 +63,6 @@ type StudentProgressView struct {
 	QuizAverage    int
 	AttitudeScore  int
 	Attendance     int
-	SppRemaining   int
 	PendingTasks   int
 	PklJournals    int
 	Weights        RaporWeightsView

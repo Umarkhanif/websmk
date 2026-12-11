@@ -7287,24 +7287,6 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 }
 .portfolio-stat span { font-size: 0.6rem; line-height: 1.25; color: #7A4A05; }
 
-.portfolio-chip {
-  position: absolute;
-  left: 14px;
-  bottom: 9px;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 4px 11px 4px 4px;
-  border-radius: 100px;
-  background: #FFFFFF;
-  color: #373E43;
-  font-size: 0.64rem;
-  font-weight: 600;
-  white-space: nowrap;
-  box-shadow: 0 2px 8px rgba(55, 62, 67, 0.14);
-}
-.portfolio-chip-ico { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #C60C46; color: #FFFFFF; }
-.portfolio-chip-ico .icon { width: 12px; height: 12px; }
 
 .portfolio-body { display: flex; flex-direction: column; gap: 9px; padding: 16px 18px 18px; }
 .portfolio-role { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #7A4A05; }
@@ -7321,10 +7303,6 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
   color: #181818;
   overflow-wrap: anywhere;
 }
-/* Bobot penilaian diringkas jadi satu baris, bukan paragraf. */
-.portfolio-weights { display: flex; flex-wrap: wrap; gap: 3px 12px; margin: 0; padding: 0; list-style: none; font-size: 0.66rem; line-height: 1.4; color: var(--text-muted); }
-.portfolio-weights li { display: inline-flex; align-items: baseline; gap: 4px; }
-.portfolio-weights strong { font-size: 0.7rem; color: #373E43; }
 .portfolio-badges { display: flex; flex-wrap: wrap; gap: 6px; }
 .portfolio-achievement {
   display: flex;
@@ -7570,7 +7548,6 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
   .portfolio-portrait { width: 96px; height: 96px; }
   .portfolio-stat strong { font-size: 0.92rem; }
   .portfolio-stat span { font-size: 0.57rem; }
-  .portfolio-chip { left: 10px; bottom: 7px; font-size: 0.6rem; }
 
   .portfolio-body { padding: 14px 14px 16px; gap: 8px; }
     .portfolio-name {
@@ -7625,13 +7602,12 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
   .page-stack--student .portfolio-cover {
     margin: 0;
     min-height: 268px;
-    padding: 22px 18px 46px;
+    padding: 22px 18px 34px;
     border-radius: 0;
   }
   .page-stack--student .portfolio-figure { width: 168px; height: 168px; }
   .page-stack--student .portfolio-ring { border-width: 20px; }
   .page-stack--student .portfolio-portrait { width: 128px; height: 128px; }
-  .page-stack--student .portfolio-chip { left: 18px; bottom: 12px; }
   .page-stack--student .portfolio-body { gap: 10px; padding: 20px 20px 22px; }
   .page-stack--student .portfolio-name { font-size: 1.3rem; }
   .page-stack--student .portfolio-role { font-size: 0.7rem; }

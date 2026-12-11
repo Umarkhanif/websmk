@@ -23,8 +23,13 @@ templ StudentDashboardPage(data ui.StudentDashboard) {
 						{ data.Attendance.StatusLabel }
 					</span>
 				</div>
-				<p class="stat-value mono">{ data.Attendance.Time }</p>
-				<p class="stat-note">{ data.Attendance.Source }</p>
+				if data.Attendance.Time != "" {
+					<p class="stat-value mono">{ data.Attendance.Time }</p>
+					<p class="stat-note">{ data.Attendance.Source }</p>
+				} else {
+					<p class="stat-title">Belum tercatat hari ini</p>
+					<p class="stat-note">Presensi muncul setelah tap di gerbang sekolah.</p>
+				}
 				<div class="info-strip info-strip-note">
 					<span class="info-strip-label">Portal Orang Tua</span>
 					<span>Dipantau wali lewat portal orang tua.</span>
@@ -108,9 +113,14 @@ templ FinanceCard(data ui.StudentDashboard) {
 			}
 		</div>
 		if data.HasInvoice {
-			<p class="stat-title">SPP { data.Invoice.Period }</p>
-			<p class="stat-value mono">{ ui.FormatRupiah(data.Invoice.Remaining) }</p>
-			<p class="stat-note">Sisa tagihan · { data.Invoice.StatusLabel }</p>
+			<p class="stat-title">Tagihan SPP { data.Invoice.Period }</p>
+			if data.Invoice.IsPaid {
+				<p class="stat-value">Lunas</p>
+				<p class="stat-note">Tidak ada sisa tagihan bulan ini.</p>
+			} else {
+				<p class="stat-value mono">{ ui.FormatRupiah(data.Invoice.Remaining) }</p>
+				<p class="stat-note">Sisa yang harus dibayar · { data.Invoice.StatusLabel }</p>
+			}
 			@components.VAPaymentPanel(data.Invoice, data.Shell.CSRFToken)
 		} else {
 			<p class="stat-title">Belum ada tagihan</p>
@@ -173,24 +183,10 @@ templ StudentProgressBoard(data ui.StudentDashboard) {
 					</li>
 				</ul>
 			</div>
-			<span class="portfolio-chip">
-				<span class="portfolio-chip-ico" aria-hidden="true">@components.Icon("wallet", "icon")</span>
-				if data.HasInvoice {
-					<span>Sisa SPP { ui.FormatRupiah(data.Progress.SppRemaining) }</span>
-				} else {
-					<span>Tidak ada tagihan</span>
-				}
-			</span>
 		</div>
 
 		<div class="portfolio-body">
 			<p class="portfolio-role">Rapor berjalan <span>· bukan rapor resmi</span></p>
-			<ul class="portfolio-weights" aria-label="Bobot rapor berjalan">
-				<li><strong class="mono">{ strconv.Itoa(data.Progress.Weights.CBT) }%</strong> CBT</li>
-				<li><strong class="mono">{ strconv.Itoa(data.Progress.Weights.Quiz) }%</strong> Kuis</li>
-				<li><strong class="mono">{ strconv.Itoa(data.Progress.Weights.Attitude) }%</strong> Sikap</li>
-				<li><strong class="mono">{ strconv.Itoa(data.Progress.Weights.Attendance) }%</strong> Presensi</li>
-			</ul>
 			if data.Student.IsKetuaKelas || data.Student.IsSekretaris || (data.Student.ScholarshipType != "" && data.Student.ScholarshipType != "NONE") {
 				<div class="portfolio-badges">
 					if data.Student.IsKetuaKelas {

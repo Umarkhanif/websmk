@@ -200,3 +200,8 @@ Verifikasi: `templ generate`, `go vet ./...`, `go test ./...` hijau; 390px & 360
 Masalah: kode pass memakai `time.Now()` (UTC server) sementara log ditampilkan dalam `Asia/Jakarta`, jadi di sekitar tengah malam kode tidak cocok dengan tanggal yang terlihat.
 Perbaikan: derivasi memakai `schoolDate()` (tanggal sekolah) sehingga sejalan dengan tampilan log.
 Verifikasi: `TestGatePassCodeBindsDateTypeAndSecret`, vet + test hijau.
+
+## 2026-12-11 — SPP tidak di hero beranda murid
+Masalah: sisa SPP tampil tiga kali (chip hero, tautan kaki hero, kartu keuangan) sehingga hero yang seharusnya tentang belajar ikut terasa seperti kasir.
+Perbaikan: chip SPP dan baris bobot dihapus dari hero; kartu keuangan jadi satu-satunya sumber nominal (judul "Tagihan SPP {periode}", status Lunas); kartu presensi tanpa catatan tidak lagi menampilkan nilai besar kosong.
+Verifikasi: `templ generate`, `go vet ./...`, `go test ./...` hijau; dashboard siswa ter-render tanpa `portfolio-chip`/`Sisa SPP`.
