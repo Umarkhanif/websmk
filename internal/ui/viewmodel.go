@@ -157,6 +157,9 @@ type HomePage struct {
 	Majors       []HomeMajor
 	Partners     []HomePartner
 	Headmaster   string
+	Address      string
+	Phone        string
+	Email        string
 	SiteURL      string // absolute origin, no trailing slash, for canonical/OG
 	JSONLD       string // schema.org EducationalOrganization, raw JSON
 }

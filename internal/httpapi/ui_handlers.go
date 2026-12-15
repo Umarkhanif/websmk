@@ -425,6 +425,43 @@ func (s *Server) renderHomePage(w http.ResponseWriter, r *http.Request) {
 	// The state document carries the details classrooms cannot: workshop rooms,
 	// heads of programme, and the industry partners that already host PKL.
 	// Read-only: a public page must never seed demo data as a side effect.
+	// This deployment serves SMKS Texar Karawang only (docs/PROFIL-SMKS-TEXAR.md
+	// S3): the landing shows its five official concentrations. State entries
+	// outside the catalogue (TKJ/AKL demo data) are never published.
+	type texarMajor struct{ name, room string }
+	texarCatalogue := map[string]texarMajor{
+		"TKRO": {"Teknik Kendaraan Ringan Otomotif", "Bengkel Teknik Kendaraan Ringan"},
+		"TBO":  {"Teknik Bodi Otomotif", "Bengkel Teknik Bodi Otomotif"},
+		"RPL":  {"Rekayasa Perangkat Lunak", "Lab. Komputer"},
+		"TMI":  {"Teknik Mekanik Industri", "Bengkel Teknik Mesin"},
+		"TM":   {"Mekatronika", "Lab. Mekatronika"},
+	}
+	catalogueOrder := []string{"TKRO", "TBO", "RPL", "TMI", "TM"}
+	classCounts := make(map[string]struct{ classes, students int })
+	for _, major := range page.Majors {
+		if _, ok := texarCatalogue[major.Code]; ok {
+			classCounts[major.Code] = struct{ classes, students int }{major.Classes, major.Students}
+		}
+	}
+	filtered := make([]ui.HomeMajor, 0, len(classCounts))
+	for _, code := range catalogueOrder {
+		if count, ok := classCounts[code]; ok {
+			filtered = append(filtered, ui.HomeMajor{
+				Code: code, Name: texarCatalogue[code].name, Detail: texarCatalogue[code].room,
+				Classes: count.classes, Students: count.students,
+			})
+		}
+	}
+	page.Majors = filtered
+	// The five official concentrations are published even before Admin TU
+	// creates classrooms: names/rooms come from docs/PROFIL-SMKS-TEXAR.md S4,
+	// never from demo state. Class/student counts stay zero until real data.
+	if len(page.Majors) == 0 {
+		for _, code := range catalogueOrder {
+			entry := texarCatalogue[code]
+			page.Majors = append(page.Majors, ui.HomeMajor{Code: code, Name: entry.name, Detail: entry.room})
+		}
+	}
 	if s.storeDB != nil {
 		if raw, err := s.storeDB.GetState(ctx); err == nil && len(raw) > 0 {
 			if doc, err := decodeState(raw); err == nil {
@@ -449,7 +486,7 @@ func (s *Server) renderHomePage(w http.ResponseWriter, r *http.Request) {
 						page.Majors[i].Partners = partners
 						continue
 					}
-					if len(page.Majors) >= 6 {
+					if _, ok := texarCatalogue[code]; !ok {
 						continue
 					}
 					index[code] = len(page.Majors)
@@ -497,6 +534,9 @@ func (s *Server) renderHomePage(w http.ResponseWriter, r *http.Request) {
 
 	// The head of school is a real account, not a stock photo caption. Skip the
 	// role suffix some accounts carry so the page does not read twice.
+	// When the active headmaster account differs from the official letterhead
+	// (school_profiles, migration 034), the letterhead wins: it is the name
+	// Admin TU maintains and the school officially publishes.
 	if s.storeDB != nil {
 		if users, err := s.storeDB.ListUsers(ctx); err == nil {
 			for _, user := range users {
@@ -507,6 +547,17 @@ func (s *Server) renderHomePage(w http.ResponseWriter, r *http.Request) {
 					strings.TrimSpace(user.FullName), "(Kepala Sekolah)"))
 				break
 			}
+		}
+	}
+
+	if s.storeDB != nil {
+		if profile, err := s.storeDB.SchoolProfile(ctx); err == nil {
+			if name := strings.TrimSpace(profile.HeadmasterName); name != "" {
+				page.Headmaster = name
+			}
+			page.Address = strings.TrimSpace(profile.Address + " " + profile.City)
+			page.Phone = strings.TrimSpace(profile.Phone)
+			page.Email = strings.TrimSpace(profile.Email)
 		}
 	}
 

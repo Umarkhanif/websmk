@@ -210,3 +210,8 @@ Verifikasi: `templ generate`, `go vet ./...`, `go test ./...` hijau; dashboard s
 Masalah: Ketua Kelas/Sekretaris/Beasiswa tampil sebagai pill badge di badan hero; judul prestasi italic-serif berwarna amber dengan ikon award; ikon CTA dibungkus lingkaran latar.
 Perbaikan: peran kelas + beasiswa pindah ke teks biasa abu-abu (#5C6770) di bawah nama, digabung baris dengan julukan prestasi; ikon award, lingkaran CTA, latar kotak inisial dan tombol pojok dihapus; judul prestasi jadi sans biasa.
 Verifikasi: `templ generate`, `go vet ./...`, `go test ./...` hijau; dashboard siswa ter-render tanpa `portfolio-badges`/`portfolio-cta-dot`, "Ketua Kelas" muncul sebagai `.portfolio-title` di bawah nama.
+
+## 2026-12-15 — landing Texar tidak boleh tampilkan data demo state
+Masalah: `renderHomePage` menerbitkan majors/mitra fiksi dari `app_state` (TKJ/AKL, Telkom Akses) dan kepsek dari akun role; publik melihat data bukan Texar.
+Perbaikan: handler saring katalog 5 konsentrasi Texar (TKRO/TBO/RPL/TMI/TM), fallback 5 kartu dari `PROFIL-SMKS-TEXAR.md` bila rombel kosong; kepsek+alamat/kontak dari `school_profiles`; `app_state.majors/pklPlacements` di DB dikosongkan.
+Verifikasi: `go vet` + `go test` hijau; curl `/` 200: 5 kartu tampil, TKJ/AKL/mitra fiksi hilang, kepsek "Drs. Nurhayat Arif, M.T".
