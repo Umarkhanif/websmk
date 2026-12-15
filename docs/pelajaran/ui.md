@@ -215,3 +215,8 @@ Verifikasi: `templ generate`, `go vet ./...`, `go test ./...` hijau; dashboard s
 Masalah: `renderHomePage` menerbitkan majors/mitra fiksi dari `app_state` (TKJ/AKL, Telkom Akses) dan kepsek dari akun role; publik melihat data bukan Texar.
 Perbaikan: handler saring katalog 5 konsentrasi Texar (TKRO/TBO/RPL/TMI/TM), fallback 5 kartu dari `PROFIL-SMKS-TEXAR.md` bila rombel kosong; kepsek+alamat/kontak dari `school_profiles`; `app_state.majors/pklPlacements` di DB dikosongkan.
 Verifikasi: `go vet` + `go test` hijau; curl `/` 200: 5 kartu tampil, TKJ/AKL/mitra fiksi hilang, kepsek "Drs. Nurhayat Arif, M.T".
+
+## 2026-12-16 — beranda murid terlalu putih dan padat teks
+Masalah: kartu beranda murid hanya latar putih dengan paragraf dan meteran tipis, terasa polos di HP.
+Perbaikan: sampul peach diberi pola lingkaran, angka jadi ubin, meteran jadi ubin berikon, kartu keuangan/presensi/kuis berpanel warna lembut, tautan kaki jadi dua kartu pintasan.
+Verifikasi: `templ generate`, `go vet ./...`, `go test ./...` hijau; Chromium 390/360/1440 tanpa scroll samping.

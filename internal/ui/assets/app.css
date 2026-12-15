@@ -7635,3 +7635,231 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
      tidak mengulanginya; empat menu utama melebar merata. */
   body:has(.page-stack--student) .mobile-nav [data-drawer-toggle] { display: none; }
 }
+
+/* ------------------------------------------------------------------
+   Beranda murid: papan visual (2026-12-16).
+   Kartu diisi blok warna lembut, ikon besar, dan ubin angka supaya layar
+   tidak lagi terasa seperti dinding teks putih. Palet tetap SFS.
+   ------------------------------------------------------------------ */
+.portfolio-cover {
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 88% 16%, rgba(250, 162, 27, 0.3), transparent 44%),
+    radial-gradient(circle at 6% 94%, rgba(255, 255, 255, 0.7), transparent 42%),
+    linear-gradient(135deg, #FDF1E0 0%, #FBE4C6 100%);
+}
+.portfolio-cover::before,
+.portfolio-cover::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.portfolio-cover::before {
+  width: 190px;
+  height: 190px;
+  right: -76px;
+  top: -84px;
+  border: 28px solid rgba(255, 255, 255, 0.38);
+}
+.portfolio-cover::after {
+  width: 92px;
+  height: 92px;
+  left: 34%;
+  bottom: -52px;
+  background: rgba(250, 162, 27, 0.18);
+}
+.portfolio-cover > * { position: relative; z-index: 1; }
+
+.portfolio-stats { gap: 6px; }
+.portfolio-stat {
+  padding: 6px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  border-radius: 0 12px 0 0;
+  background: rgba(255, 255, 255, 0.64);
+}
+.portfolio-stat strong { color: #181818; }
+@media (min-width: 900px) {
+  .portfolio-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.portfolio-achievement {
+  padding: 9px 11px;
+  border: 1px solid #F5DDB7;
+  border-radius: 0 14px 0 0;
+  background: #FFF8EC;
+}
+.portfolio-achievement .icon { color: #C67C0A; }
+
+.portfolio-body .progress-meter {
+  padding: 9px 10px 10px;
+  border: 1px solid #EBEDEF;
+  border-radius: 0 14px 0 0;
+  background: #FBFCFC;
+}
+.portfolio-body .progress-meter--exam { border-top: 3px solid #1A2B4C; }
+.portfolio-body .progress-meter--quiz { border-top: 3px solid #FAA21B; }
+.portfolio-body .progress-meter--attitude { border-top: 3px solid #0A807A; }
+.portfolio-body .progress-meter--attendance { border-top: 3px solid #00AFA9; }
+.portfolio-body .progress-meter-head { align-items: center; }
+.portfolio-body .progress-meter-head > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+.portfolio-body .progress-meter-head .icon { width: 13px; height: 13px; flex: 0 0 auto; }
+.progress-meter--exam .icon { color: #1A2B4C; }
+.progress-meter--quiz .icon { color: #C67C0A; }
+.progress-meter--attitude .icon { color: #0A807A; }
+.progress-meter--attendance .icon { color: #00AFA9; }
+
+.portfolio-foot {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  background: #FBFBFC;
+}
+.portfolio-foot .portfolio-shortcut {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 10px 11px;
+  border: 1px solid var(--border);
+  border-radius: 0 14px 0 0;
+  background: #FFFFFF;
+  color: var(--navy);
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.portfolio-foot .portfolio-shortcut:hover {
+  border-color: #FAA21B;
+  background: #FFFBF4;
+  color: #181818;
+}
+.portfolio-shortcut-icon {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 0 10px 0 0;
+  background: #FDF1E0;
+  color: #7A4A05;
+}
+.portfolio-shortcut-icon .icon { width: 16px; height: 16px; color: #7A4A05; }
+.portfolio-shortcut-copy { display: flex; flex-direction: column; gap: 1px; min-width: 0; line-height: 1.15; }
+.portfolio-shortcut-copy small {
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #5C6770;
+}
+.portfolio-shortcut-copy strong { font-size: 0.8rem; color: #181818; }
+.portfolio-foot .portfolio-shortcut-arrow { margin-left: auto; flex: 0 0 auto; width: 14px; height: 14px; color: #9AA2A9; }
+
+/* Kartu pendamping: blok ikon besar + latar warna lembut. */
+.stat-visual {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 0 18px 0 0;
+  background: var(--surface-subtle);
+}
+.stat-visual-icon {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 0 15px 0 0;
+  background: #FDF1E0;
+  color: #7A4A05;
+}
+.stat-visual-icon .icon { width: 23px; height: 23px; }
+.stat-visual--attendance .stat-visual-icon { background: #E9F7F6; color: #0A807A; }
+.stat-visual--quiz .stat-visual-icon { background: #E3EEFA; color: #1A2B4C; }
+.stat-visual-copy { display: grid; gap: 2px; min-width: 0; }
+.stat-visual-copy .stat-value { font-size: 1.55rem; line-height: 1.05; }
+.stat-visual-title { font-size: 1.05rem; }
+.dashboard-grid--split .stat-card--attendance {
+  background:
+    linear-gradient(155deg, rgba(10, 128, 122, 0.07), transparent 46%),
+    var(--surface);
+}
+.dashboard-grid--split .stat-card--quiz {
+  background:
+    linear-gradient(155deg, rgba(26, 43, 76, 0.06), transparent 46%),
+    var(--surface);
+}
+
+/* Kartu keuangan: panel status berwarna + ikon besar. */
+.finance-card.is-cleared {
+  background:
+    linear-gradient(150deg, rgba(10, 128, 122, 0.1), transparent 52%),
+    var(--surface);
+}
+.finance-card.is-due {
+  background:
+    linear-gradient(150deg, rgba(179, 38, 30, 0.08), transparent 52%),
+    var(--surface);
+}
+.finance-hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  border: 1px solid #D8EFEA;
+  border-radius: 0 22px 0 0;
+  background: #FFFFFF;
+}
+.finance-card.is-due .finance-hero { border-color: #F2D6CC; background: #FFFCFA; }
+.finance-hero-icon {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 0 18px 0 0;
+  background: #E9F7F6;
+  color: #0A807A;
+}
+.finance-hero-icon .icon { width: 27px; height: 27px; }
+.finance-card.is-due .finance-hero-icon { background: #FDE8DC; color: #B3261E; }
+.finance-hero-copy { display: grid; gap: 2px; min-width: 0; }
+.finance-hero-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #5C6770;
+}
+.finance-hero-value {
+  font-size: clamp(1.8rem, 1.4rem + 1.2vw, 2.5rem);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: #181818;
+}
+.finance-card.is-cleared .finance-hero-value { color: #0A807A; }
+.finance-card.is-due .finance-hero-value { color: #B3261E; }
+
+@media (max-width: 640px) {
+  .page-stack--student .dashboard-grid--split .stat-card--lead.finance-card {
+    background: linear-gradient(160deg, #F2FBFA 0%, #FFFFFF 55%);
+  }
+  .page-stack--student .dashboard-grid--split .stat-card--lead.finance-card.is-due {
+    background: linear-gradient(160deg, #FFF3EC 0%, #FFFFFF 55%);
+  }
+  .page-stack--student .dashboard-grid--split .stat-card--attendance {
+    background: linear-gradient(165deg, #F2FBFA 0%, #FFFFFF 48%);
+  }
+  .page-stack--student .dashboard-grid--split .stat-card--quiz {
+    background: linear-gradient(165deg, #FFF9F0 0%, #FFFFFF 48%);
+  }
+}
