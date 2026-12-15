@@ -90,7 +90,7 @@ Catatan: situs resmi juga menulis kode lama "TM" untuk Mekatronika. Jangan pakai
 - Jumlah siswa, rombel per jurusan, dan daftar guru lengkap: ada di situs resmi tetapi berubah tiap semester; ambil dari Dapodik/Admin TU, bukan dari dokumen ini.
 - Daftar mitra IDUKA/DUDI: landing WESMK membacanya dari data PKL; jangan tulis nama perusahaan tanpa data nyata.
 - Biaya SPP dan tarif per jurusan: belum ada di sumber publik; diisi Admin TU/Bendahara lewat master data.
-- Logo resmi: badge pentagon biru dari LinkedIn resmi sekolah (100×100, di-upscale), sudut luar dibuat transparan di `logo-emblem.png`; ikon app + favicon diturunkan darinya. File asli resolusi tinggi belum ada di repo — minta master file ke TU bila perlu cetak besar. Foto kampus masih fiktif (`fiction-*.jpg`); ganti dengan foto asli sekolah bila sekolah menyediakannya, jangan klaim foto fiktif sebagai Texar.
+- Logo resmi: badge pentagon biru dari LinkedIn resmi sekolah (100×100, di-upscale), sudut luar dibuat transparan di `logo-emblem.png`; ikon app + favicon diturunkan darinya. File asli resolusi tinggi belum ada di repo — minta master file ke TU bila perlu cetak besar. Landing sudah memakai foto asli Texar (`texar-*.jpg`: gedung dari galeri Dapodik, kegiatan siswa dari kanal YouTube resmi); foto fiktif `fiction-*.jpg` hanya tersisa untuk halaman lain. Jangan klaim foto fiktif sebagai Texar.
 - Visi/misi di atas adalah teks situs resmi per 15 Des 2026; bila sekolah memperbaruinya, perbarui dokumen ini.
 
 ## 8. Aturan pakai dokumen ini

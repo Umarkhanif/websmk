@@ -13,3 +13,22 @@ tanpa atribut wajib). Sumber:
 | `fiction-community.jpg` | https://unsplash.com/photos/1509062522246-3755977927d7 |
 
 Foto tidak menampilkan identitas sekolah nyata dan bukan milik sfschool.org.
+
+## Foto asli SMKS Texar Karawang (landing)
+
+Diambil dari galeri publik Dapodik (NPSN 20267937) dan kanal YouTube resmi
+sekolah "Official SMK Texar Karawang" (thumbnail video). Sumber:
+
+| File | Sumber |
+|---|---|
+| `texar-gedung.jpg` | https://file.data.kemendikdasmen.go.id/sekolahkita/20/2026/20267937-1.jpg |
+| `texar-halaman.jpg` | https://file.data.kemendikdasmen.go.id/sekolahkita/20/2026/20267937-2.jpg |
+| `texar-lapangan.jpg` | https://file.data.kemendikdasmen.go.id/sekolahkita/20/2026/20267937-3.jpg |
+| `texar-kompleks.jpg` | https://file.data.kemendikdasmen.go.id/sekolahkita/20/2026/20267937-4.jpg |
+| `texar-gerbang.jpg` | https://file.data.kemendikdasmen.go.id/sekolahkita/20/2026/20267937-5.jpg |
+| `texar-upacara.jpg` | https://www.youtube.com/watch?v=B7sZfEPwi_E |
+| `texar-mpls.jpg` | https://www.youtube.com/watch?v=huEYMhbDNhc |
+| `texar-paskibra.jpg` | https://www.youtube.com/watch?v=w3UjOPmhcmc |
+| `texar-paskibraka.jpg` | https://www.youtube.com/watch?v=zuIDBL9kYPI |
+| `texar-pmr.jpg` | https://www.youtube.com/watch?v=8LR9KdhH2Cc |
+| `texar-tari.jpg` | https://www.youtube.com/watch?v=WzLSOmelpno |
