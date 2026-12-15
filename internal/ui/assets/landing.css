@@ -15,7 +15,7 @@ html { scroll-behavior: smooth; }
 
 /* ===========================================================================
    Public landing ("/") — SFS-style shell for WESMK. Scoped to .sf-body.
-   Warna mengikuti referensi: crimson #C60C46, teal #00AFA9, amber #FAA21B,
+   Warna brand Texar: navy #1A2B4C, teal #00AFA9, amber #FAA21B,
    slate #5C6770. Login, peran, dan stylesheet aplikasi tidak diubah.
    =========================================================================== */
 
@@ -27,7 +27,7 @@ html { scroll-behavior: smooth; }
   --sf-text: #5c6770;
   --sf-ink: #181818;
   --sf-muted: #667078;
-  --sf-primary: #c60c46;
+  --sf-primary: #1a2b4c;
   --sf-secondary: #faa21b;
   --sf-third: #00afa9;
   --sf-fourth: #5c6770;
@@ -46,7 +46,7 @@ html { scroll-behavior: smooth; }
 .sf-body *, .sf-body *::before, .sf-body *::after { box-sizing: border-box; }
 .sf-body h1, .sf-body h2, .sf-body h3, .sf-body h4 { font-family: var(--sf-sans); font-weight: 800; color: var(--sf-ink); line-height: 1.2; margin: 0; }
 .sf-body a { color: var(--sf-primary); text-decoration: none; }
-.sf-body a:hover { color: #9e0a38; }
+.sf-body a:hover { color: #111f38; }
 .sf-body img { display: block; max-width: 100%; }
 .sf-body [id] { scroll-margin-top: 160px; }
 .sf-body a:focus-visible, .sf-body summary:focus-visible { outline: 2px solid var(--sf-third); outline-offset: 3px; }
@@ -68,9 +68,9 @@ html { scroll-behavior: smooth; }
 .sf-btn-sm { min-height: 36px; padding: 8px 20px; font-size: 0.82rem; }
 .sf-btn-round { border-radius: 100px; }
 .sf-body .sf-btn-primary, .sf-btn-primary { background: var(--sf-primary); color: #fff; border-color: var(--sf-primary); }
-.sf-btn-primary:hover { background: #9e0a38; border-color: #9e0a38; color: #fff; }
+.sf-btn-primary:hover { background: #111f38; border-color: #111f38; color: #fff; }
 .sf-btn-white { background: #fff; color: var(--sf-ink); border-color: #fff; border-radius: 100px; }
-.sf-btn-white:hover { background: #f4ceda; color: var(--sf-ink); }
+.sf-btn-white:hover { background: #cfe0f5; color: var(--sf-ink); }
 .sf-btn-outline { background: transparent; color: var(--sf-primary); border-color: var(--sf-primary); }
 .sf-btn-outline:hover { background: var(--sf-primary); color: #fff; }
 .sf-btn-outline-light { background: transparent; color: #fff; border-color: rgba(255,255,255,0.5); border-radius: 100px; }

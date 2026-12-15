@@ -100,9 +100,9 @@
   --border-strong: #C9CDD0;
   --navy: #373E43;
   --navy-soft: #2E353A;
-  --teal: #C60C46;
-  --teal-hover: #9E0A38;
-  --teal-soft: #EAF7F5;
+  --teal: #1A2B4C;
+  --teal-hover: #111F38;
+  --teal-soft: #E3EEFA;
   --gold: #FAA21B;
   --gold-soft: #FDF1E0;
   --gold-text: #7A4A05;
@@ -920,15 +920,15 @@ a:hover {
 }
 
 .button-primary {
-  background: linear-gradient(180deg, #9E0A38 0%, #C60C46 100%);
+  background: linear-gradient(180deg, #111F38 0%, #1A2B4C 100%);
   color: #FFFFFF;
-  border-color: #9E0A38;
-  box-shadow: 0 1px 2px rgba(198, 12, 70, 0.2), 0 2px 4px rgba(198, 12, 70, 0.12);
+  border-color: #111F38;
+  box-shadow: 0 1px 2px rgba(26, 43, 76, 0.2), 0 2px 4px rgba(26, 43, 76, 0.12);
 }
 
 .button-primary:hover {
-  background: linear-gradient(180deg, #008C87 0%, #0A807A 100%);
-  box-shadow: 0 3px 8px rgba(198, 12, 70, 0.25);
+  background: linear-gradient(180deg, #2A4A73 0%, #1A2B4C 100%);
+  box-shadow: 0 3px 8px rgba(26, 43, 76, 0.25);
 }
 
 .button-secondary {
@@ -1108,7 +1108,7 @@ a:hover {
 .info-bubble[open] .info-bubble-trigger {
   background: none;
   border: none;
-  color: #C60C46;
+  color: #1A2B4C;
   transform: none;
   box-shadow: none;
 }
@@ -1192,8 +1192,8 @@ a:hover {
 
 .input:focus, select.input:focus, textarea.input:focus {
   outline: none;
-  border-color: #C60C46;
-  box-shadow: 0 0 0 3px rgba(198, 12, 70, 0.14), 0 1px 2px rgba(24, 24, 24, 0.04);
+  border-color: #1A2B4C;
+  box-shadow: 0 0 0 3px rgba(26, 43, 76, 0.14), 0 1px 2px rgba(24, 24, 24, 0.04);
   background-color: #FFFFFF;
 }
 
@@ -1262,7 +1262,7 @@ textarea.input {
 
 /* The wrapper is focusable so keyboard users can scroll a wide table. */
 .table-wrap:focus-visible {
-  outline: 2px solid var(--accent, #C60C46);
+  outline: 2px solid var(--accent, #1A2B4C);
   outline-offset: 2px;
 }
 
@@ -1322,7 +1322,7 @@ textarea.input {
   align-items: center;
   padding: clamp(20px, 5vw, 64px);
   background:
-    radial-gradient(1100px 560px at 12% 0%, rgba(198, 12, 70, 0.10), transparent 60%),
+    radial-gradient(1100px 560px at 12% 0%, rgba(26, 43, 76, 0.10), transparent 60%),
     radial-gradient(900px 520px at 100% 100%, rgba(250, 162, 27, 0.14), transparent 55%),
     #F8F9FA;
 }
@@ -1973,7 +1973,7 @@ dialog.modal::backdrop {
   padding: 11px 14px;
   background: #F8F9FA;
   border: 1px solid #E8ECEF;
-  border-left: 3px solid #C60C46;
+  border-left: 3px solid #1A2B4C;
   border-radius: 8px;
 }
 
@@ -2540,8 +2540,8 @@ dialog.modal::backdrop {
 }
 
 .cbt-sidebar-item-ready {
-  border-left: 4px solid #C60C46;
-  border-color: #C60C46;
+  border-left: 4px solid #1A2B4C;
+  border-color: #1A2B4C;
   background: #EAF7F5;
 }
 
@@ -2551,7 +2551,7 @@ dialog.modal::backdrop {
 }
 
 .cbt-sidebar-item-submitted {
-  border-left: 4px solid #9E0A38;
+  border-left: 4px solid #111F38;
   background: #F8F9FA;
 }
 
@@ -2681,7 +2681,7 @@ body.is-cbt-active .app-main {
   padding: 10px 24px;
   background: #373E43;
   color: #FFFFFF;
-  border-bottom: 3px solid #C60C46;
+  border-bottom: 3px solid #1A2B4C;
   position: sticky;
   top: 0;
   z-index: 100;
@@ -2698,7 +2698,7 @@ body.is-cbt-active .app-main {
 }
 
 .cbt-badge-kiosk {
-  background: #C60C46;
+  background: #1A2B4C;
   color: #FFFFFF;
   font-size: 11px;
   font-weight: 800;
@@ -2804,7 +2804,7 @@ body.is-cbt-active .app-main {
   margin: 16px 0 24px 0;
   padding: 18px 22px;
   background: #F8F9FA;
-  border-left: 4px solid #C60C46;
+  border-left: 4px solid #1A2B4C;
   border-radius: 6px 12px 12px 6px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
   -webkit-touch-callout: none !important;
@@ -2833,8 +2833,8 @@ body.is-cbt-active .app-main {
 
 .cbt-essay-input:focus {
   outline: none;
-  border-color: #C60C46;
-  box-shadow: 0 0 0 3px rgba(198, 12, 70, 0.12);
+  border-color: #1A2B4C;
+  box-shadow: 0 0 0 3px rgba(26, 43, 76, 0.12);
 }
 
 /* Options Styling */
@@ -2864,7 +2864,7 @@ body.is-cbt-active .app-main {
 }
 
 .quiz-option:hover {
-  border-color: #C60C46;
+  border-color: #1A2B4C;
   background: #EAF7F5;
 }
 
@@ -2873,9 +2873,9 @@ body.is-cbt-active .app-main {
 }
 
 .quiz-option:has(input[type="radio"]:checked) {
-  border-color: #C60C46;
+  border-color: #1A2B4C;
   background: #EAF7F5;
-  box-shadow: 0 0 0 1px #C60C46, 0 3px 10px rgba(198, 12, 70, 0.08);
+  box-shadow: 0 0 0 1px #1A2B4C, 0 3px 10px rgba(26, 43, 76, 0.08);
 }
 
 .quiz-option-key {
@@ -2896,9 +2896,9 @@ body.is-cbt-active .app-main {
 }
 
 .quiz-option:has(input[type="radio"]:checked) .quiz-option-key {
-  background: #C60C46;
+  background: #1A2B4C;
   color: #FFFFFF;
-  border-color: #C60C46;
+  border-color: #1A2B4C;
 }
 
 .quiz-option-text {
@@ -2960,7 +2960,7 @@ body.is-cbt-active .app-main {
 }
 
 .cbt-num-btn:hover {
-  border-color: #C60C46;
+  border-color: #1A2B4C;
   transform: translateY(-1px);
 }
 
@@ -2998,15 +2998,15 @@ body.is-cbt-active .app-main {
 
 .cbt-num-btn.is-answered:not(.is-current) {
   background: #E0F2F0;
-  border-color: #C60C46;
+  border-color: #1A2B4C;
 }
 
 .cbt-num-btn.is-answered:not(.is-current) .cbt-num-val {
-  color: #C60C46;
+  color: #1A2B4C;
 }
 
 .cbt-num-btn.is-answered:not(.is-current) .cbt-num-ans {
-  color: #C60C46;
+  color: #1A2B4C;
   font-weight: 800;
 }
 
@@ -3039,7 +3039,7 @@ body.is-cbt-active .app-main {
 
 .cbt-legend-dot.is-answered {
   background: #E0F2F0;
-  border-color: #C60C46;
+  border-color: #1A2B4C;
 }
 
 .cbt-legend-dot.is-current {
@@ -3494,7 +3494,7 @@ body.is-cbt-active .app-main {
    ------------------------------------------------------------------ */
 
 ::selection {
-  background: rgba(198, 12, 70, 0.16);
+  background: rgba(26, 43, 76, 0.16);
 }
 
 html {
@@ -3503,7 +3503,7 @@ html {
 
 body {
   background:
-    radial-gradient(1100px 500px at 100% -10%, rgba(198, 12, 70, 0.05), transparent 60%),
+    radial-gradient(1100px 500px at 100% -10%, rgba(26, 43, 76, 0.05), transparent 60%),
     var(--bg);
   font-size: 14.5px;
   line-height: 1.6;
@@ -3539,8 +3539,8 @@ h3 { font-size: 1.05rem; }
 
 .brand-mark {
   border-radius: 12px;
-  background: linear-gradient(135deg, #9E0A38 0%, #C60C46 100%);
-  box-shadow: 0 4px 14px rgba(198, 12, 70, 0.28);
+  background: linear-gradient(135deg, #111F38 0%, #1A2B4C 100%);
+  box-shadow: 0 4px 14px rgba(26, 43, 76, 0.28);
 }
 
 .brand-copy strong {
@@ -3684,7 +3684,7 @@ h3 { font-size: 1.05rem; }
 
 .identity-card {
   background:
-    linear-gradient(120deg, rgba(198, 12, 70, 0.045), transparent 46%),
+    linear-gradient(120deg, rgba(26, 43, 76, 0.045), transparent 46%),
     var(--surface);
 }
 
@@ -3720,12 +3720,12 @@ h3 { font-size: 1.05rem; }
 .button-primary {
   background: var(--teal);
   border-color: var(--teal);
-  box-shadow: 0 1px 2px rgba(198, 12, 70, 0.18);
+  box-shadow: 0 1px 2px rgba(26, 43, 76, 0.18);
 }
 
 .button-primary:hover {
   background: var(--teal-hover);
-  box-shadow: 0 4px 12px rgba(198, 12, 70, 0.18);
+  box-shadow: 0 4px 12px rgba(26, 43, 76, 0.18);
 }
 
 .button-secondary {
@@ -3769,7 +3769,7 @@ h3 { font-size: 1.05rem; }
 
 .input:focus, select.input:focus, textarea.input:focus {
   border-color: var(--teal);
-  box-shadow: 0 0 0 3px rgba(198, 12, 70, 0.12);
+  box-shadow: 0 0 0 3px rgba(26, 43, 76, 0.12);
   background: #FFFFFF;
 }
 
@@ -3837,7 +3837,7 @@ h3 { font-size: 1.05rem; }
   }
   .mobile-nav-item.is-active {
     color: var(--teal);
-    background: rgba(198, 12, 70, 0.08);
+    background: rgba(26, 43, 76, 0.08);
   }
   .page {
     padding: 18px 16px 36px;
@@ -3986,7 +3986,7 @@ h3 { font-size: 1.05rem; }
 .section-tab.is-active {
   color: var(--teal);
   background: var(--teal-soft);
-  border-color: rgba(198, 12, 70, 0.18);
+  border-color: rgba(26, 43, 76, 0.18);
 }
 .pagination {
   display: flex;
@@ -4759,7 +4759,7 @@ h3 { font-size: 1.05rem; }
   background-image: repeating-linear-gradient(
     to bottom,
     transparent 0 33px,
-    rgba(198, 12, 70, 0.075) 33px 34px
+    rgba(26, 43, 76, 0.075) 33px 34px
   );
   border: 1px solid var(--border-strong);
   border-left: 5px solid var(--gold);
@@ -6601,7 +6601,7 @@ html:has(.home-body) {
 
 /* ===========================================================================
    SFS skin (2026) — menyamakan seluruh portal dengan referensi sfschool.org:
-   Poppins/PT Serif, crimson #C60C46, amber #FAA21B, teal #00AFA9, slate
+   Poppins/PT Serif, navy #1A2B4C, amber #FAA21B, teal #00AFA9, slate
    #373E43, permukaan putih dengan sudut membulat satu sisi. Lapisan ini hanya
    mengubah tampilan; struktur, rute, dan peran tidak berubah.
    =========================================================================== */
@@ -6625,9 +6625,9 @@ html:has(.home-body) {
   --border-strong: #C9CDD0;
   --navy: #373E43;
   --navy-soft: #2E353A;
-  --teal: #C60C46;
-  --teal-hover: #9E0A38;
-  --teal-soft: #FBE9EF;
+  --teal: #1A2B4C;
+  --teal-hover: #111F38;
+  --teal-soft: #E3EEFA;
   --gold: #FAA21B;
   --gold-soft: #FDF1E0;
   --gold-text: #7A4A05;
@@ -6665,7 +6665,7 @@ h1, h2, h3, h4 {
 h2 { font-size: 1.5rem; }
 h3 { font-size: 1.12rem; }
 
-::selection { background: #C60C46; color: #fff; }
+::selection { background: #1A2B4C; color: #fff; }
 
 a:focus-visible, button:focus-visible, summary:focus-visible,
 .input:focus-visible, [tabindex]:focus-visible {
@@ -6692,7 +6692,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 .brand-mark,
 .brand-mark-lg {
   border-radius: 0 12px 0 0;
-  background: #C60C46;
+  background: #1A2B4C;
   color: #FFFFFF;
   box-shadow: none;
 }
@@ -6740,7 +6740,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 .nav-link:hover .icon { color: #FFFFFF; }
 
 .nav-link.is-active {
-  background: #C60C46;
+  background: #1A2B4C;
   color: #FFFFFF;
 }
 
@@ -6790,7 +6790,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 }
 
 .eyebrow {
-  color: #C60C46;
+  color: #1A2B4C;
   font-weight: 700;
   letter-spacing: 0.13em;
 }
@@ -6807,7 +6807,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 
 .topbar-link:hover {
   background: transparent;
-  color: #C60C46;
+  color: #1A2B4C;
 }
 
 .session-note {
@@ -6839,7 +6839,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 
 .avatar {
   border-radius: 100px;
-  background: #C60C46;
+  background: #1A2B4C;
   color: #FFFFFF;
 }
 
@@ -6863,7 +6863,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 .identity-card {
   border-radius: 0 40px 0 0;
   background:
-    linear-gradient(120deg, rgba(198, 12, 70, 0.05), transparent 46%),
+    linear-gradient(120deg, rgba(26, 43, 76, 0.05), transparent 46%),
     #FFFFFF;
   padding: 28px;
 }
@@ -6871,7 +6871,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 .identity-title-row h2 { font-size: 1.4rem; text-transform: uppercase; letter-spacing: 0.015em; }
 
 .note-card { background: var(--surface-subtle); }
-.note-icon { color: #C60C46; }
+.note-icon { color: #1A2B4C; }
 
 .stat-card { border-radius: 0 24px 0 0; }
 
@@ -6885,7 +6885,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 .stat-value {
   font-size: 1.95rem;
   font-weight: 900;
-  color: #C60C46;
+  color: #1A2B4C;
   letter-spacing: -0.02em;
 }
 
@@ -6911,12 +6911,12 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 .appreciation-icon { color: #7A4A05; }
 
 .leader-feedback {
-  background: #FBE9EF;
-  color: #9E0A38;
+  background: #E3EEFA;
+  color: #111F38;
   border-radius: 0 12px 0 0;
 }
 
-/* ---- tombol: pil crimson / putih, huruf kapital ---- */
+/* ---- tombol: pil navy / putih, huruf kapital ---- */
 .button {
   border-radius: 100px;
   text-transform: uppercase;
@@ -6929,15 +6929,15 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 }
 
 .button-primary {
-  background: #C60C46;
-  border-color: #C60C46;
+  background: #1A2B4C;
+  border-color: #1A2B4C;
   color: #FFFFFF;
   box-shadow: none;
 }
 
 .button-primary:hover {
-  background: #9E0A38;
-  border-color: #9E0A38;
+  background: #111F38;
+  border-color: #111F38;
   color: #FFFFFF;
   box-shadow: none;
 }
@@ -6974,7 +6974,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
   color: #373E43;
 }
 
-.text-link { color: #C60C46; }
+.text-link { color: #1A2B4C; }
 
 /* ---- form ---- */
 .input, select.input, textarea.input {
@@ -6987,8 +6987,8 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 .input:hover, select.input:hover, textarea.input:hover { border-color: #9AA2A9; }
 
 .input:focus, select.input:focus, textarea.input:focus {
-  border-color: #C60C46;
-  box-shadow: 0 0 0 3px rgba(198, 12, 70, 0.12);
+  border-color: #1A2B4C;
+  box-shadow: 0 0 0 3px rgba(26, 43, 76, 0.12);
   background: #FFFFFF;
 }
 
@@ -7036,11 +7036,11 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 
 /* ---- tab, chip, navigasi bawah ---- */
 .section-tab { border-radius: 100px; }
-.section-tab.is-active { background: #C60C46; color: #FFFFFF; }
+.section-tab.is-active { background: #1A2B4C; color: #FFFFFF; }
 
 .mobile-nav { background: #FFFFFF; border-top-color: var(--border); }
 .mobile-nav-item { border-radius: 100px; }
-.mobile-nav-item.is-active { color: #C60C46; background: #FBE9EF; }
+.mobile-nav-item.is-active { color: #1A2B4C; background: #E3EEFA; }
 
 .quiz-timer {
   background: #FDF1E0;
@@ -7051,7 +7051,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
   font-size: 0.76rem;
 }
 
-.quiz-progress-track span { background: #C60C46; }
+.quiz-progress-track span { background: #1A2B4C; }
 
 /* ---- login: foto penuh + panel putih, judul kapital ---- */
 .login-body {
@@ -7067,7 +7067,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 .login-visual {
   border-bottom-left-radius: 0;
   background-image:
-    linear-gradient(180deg, rgba(198, 12, 70, 0.22) 0%, rgba(24, 24, 24, 0.18) 34%, rgba(24, 24, 24, 0.5) 66%, rgba(24, 24, 24, 0.9) 100%),
+    linear-gradient(180deg, rgba(26, 43, 76, 0.22) 0%, rgba(24, 24, 24, 0.18) 34%, rgba(24, 24, 24, 0.5) 66%, rgba(24, 24, 24, 0.9) 100%),
     linear-gradient(90deg, rgba(24, 24, 24, 0.45) 0%, rgba(24, 24, 24, 0.02) 70%),
     url("/ui-assets/images/login-hero.jpg");
 }
@@ -7095,7 +7095,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 .login-panel { background: #FFFFFF; }
 
 .login-panel-head .eyebrow {
-  color: #C60C46;
+  color: #1A2B4C;
   letter-spacing: 0.16em;
 }
 
@@ -7115,15 +7115,15 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 .login-body .input { border-radius: 4px; }
 
 .login-body .button-primary {
-  background: #C60C46;
-  border-color: #C60C46;
+  background: #1A2B4C;
+  border-color: #1A2B4C;
   color: #FFFFFF;
   box-shadow: none;
 }
 
 .login-body .button-primary:hover {
-  background: #9E0A38;
-  border-color: #9E0A38;
+  background: #111F38;
+  border-color: #111F38;
 }
 
 .login-body .alert { border-radius: 0 14px 0 0; }
@@ -7153,13 +7153,13 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 .public-brand small { font-size: 0.62rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
 .public-topbar-nav { margin-left: auto; display: flex; align-items: center; gap: 18px; }
 .public-topbar-nav a { font-size: 0.82rem; font-weight: 600; color: #373E43; text-decoration: none; }
-.public-topbar-nav a:hover { color: #C60C46; }
+.public-topbar-nav a:hover { color: #1A2B4C; }
 .public-topbar-nav .button { color: #FFFFFF; }
 .public-main { max-width: 960px; margin: 0 auto; }
 .public-foot { border-top: 1px solid var(--border); background: #FFFFFF; }
 .public-foot-inner { max-width: 1100px; margin: 0 auto; padding: 18px clamp(16px, 4vw, 32px); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 0.78rem; color: var(--text-muted); }
 .public-foot-inner a { color: #373E43; text-decoration: none; }
-.public-foot-inner a:hover { color: #C60C46; }
+.public-foot-inner a:hover { color: #1A2B4C; }
 
 @media (max-width: 560px) {
   .public-topbar-inner { gap: 12px; }
@@ -7181,7 +7181,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
    bulat, tiga angka mengambang, chip kuitansi di kaki sampul, lalu badan
    kartu berisi label peran, nama besar, paragraf pengantar, meteran 2×2,
    dan dua tombol pil. Palet tetap SFS (amber #FAA21B / soft #FDF1E0,
-   tinta navy, aksi crimson); sudut kartu tetap satu sisi sesuai aturan
+   tinta navy, aksi navy); sudut kartu tetap satu sisi sesuai aturan
    visual SFS, bukan radius penuh seperti referensi.
 
    ≤899px satu kolom (urutan persis referensi); ≥900px sampul kiri,
@@ -7207,7 +7207,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
   place-items: center;
   width: 38px;
   height: 38px;
-  color: #C60C46;
+  color: #1A2B4C;
   font-size: 0.76rem;
   font-weight: 800;
   letter-spacing: 0.04em;
@@ -7350,8 +7350,8 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
   color: var(--text-muted);
 }
 .portfolio-foot a { display: inline-flex; align-items: center; gap: 6px; color: #373E43; font-weight: 600; text-decoration: none; }
-.portfolio-foot a:hover { color: #C60C46; }
-.portfolio-foot a:hover strong { color: #C60C46; }
+.portfolio-foot a:hover { color: #1A2B4C; }
+.portfolio-foot a:hover strong { color: #1A2B4C; }
 .portfolio-foot strong { color: #181818; font-size: 0.78rem; }
 .portfolio-foot .icon { width: 14px; height: 14px; color: #FAA21B; }
 
@@ -7414,7 +7414,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
   padding: 26px;
   border-radius: 0 40px 0 0;
   background:
-    linear-gradient(155deg, rgba(198, 12, 70, 0.05), transparent 44%),
+    linear-gradient(155deg, rgba(26, 43, 76, 0.05), transparent 44%),
     var(--surface);
 }
 
@@ -7439,7 +7439,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 
 .card-index {
   order: 1;
-  color: #C60C46;
+  color: #1A2B4C;
   font-size: 0.68rem;
   font-weight: 600;
   letter-spacing: 0.08em;

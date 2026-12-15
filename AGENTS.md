@@ -79,7 +79,7 @@ Referensi visual: **https://sfschool.org/About-Us**. Semua UI baru (landing & po
 
 ### Token wajib (lihat `internal/ui/assets/app.css` `:root` & `landing.css` `.sf-body`)
 
-- Primary/crimson: `#C60C46` (hover `#9E0A38`, soft `#FBE9EF`)
+- Primary/navy Texar: `#1A2B4C` (hover `#111F38`, soft `#E3EEFA`); crimson hanya untuk error/danger
 - Secondary/amber: `#FAA21B` (soft `#FDF1E0`, text `#7A4A05`)
 - Third/teal: `#00AFA9`
 - Slate/navy: `#373E43` (soft `#2E353A`), muted `#5C6770`/`#6C757C`
