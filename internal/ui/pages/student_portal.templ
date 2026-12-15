@@ -43,24 +43,40 @@ templ StudentPortal(data ui.StudentPortalPage) {
 						</div>
 					} else {
 						<p class="muted">Kerjakan kuis singkat harian untuk menguji pemahaman materi hari ini.</p>
-						<form method="post" action="/student/quiz" class="form-stack">
+						<form method="post" action="/student/quiz" class="form-stack quiz-form">
 							<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
+							<div class="quiz-progress-row">
+								<span class="eyebrow" data-quiz-progress>Soal 1 dari { strconv.Itoa(len(data.QuizQuestions)) }</span>
+								<span class="quiz-timer mono" data-quiz-timer>45s</span>
+							</div>
+							<div class="quiz-progress-track"><span data-quiz-progress-bar style="width:100%"></span></div>
 							for idx, q := range data.QuizQuestions {
-								<div class="info-strip">
-									<strong>{ strconv.Itoa(idx+1) }. { q.Text }</strong>
-									for _, opt := range q.Options {
-										<label class="quiz-option">
-											<input type="radio" name={ "q_" + q.ID } value={ opt.Key } required/>
-											<span class="quiz-option-key">{ opt.Key }</span>
-											<span>{ opt.Text }</span>
-										</label>
-									}
-								</div>
+								<fieldset class={ quizStepClass(idx) } data-quiz-step data-index={ strconv.Itoa(idx) }>
+									<legend class="sr-only">Soal { strconv.Itoa(idx + 1) }</legend>
+									<p class="quiz-question">{ strconv.Itoa(idx+1) }. { q.Text }</p>
+									<div class="quiz-options">
+										for _, opt := range q.Options {
+											<label class="quiz-option">
+												<input type="radio" name={ "q_" + q.ID } value={ opt.Key }/>
+												<span class="quiz-option-key">{ opt.Key }</span>
+												<span>{ opt.Text }</span>
+											</label>
+										}
+									</div>
+								</fieldset>
 							}
-							<button type="submit" class="button button-primary">
-								@components.Icon("check", "icon")
-								<span>Kirim Jawaban Kuis Harian</span>
-							</button>
+							<div class="quiz-actions">
+								<span class="quiz-hint">Navigasi satu arah untuk objektivitas pengerjaan.</span>
+								<div class="quiz-actions-right">
+									<button type="button" class="button button-primary button-small" data-quiz-next>
+										<span>Soal berikutnya</span>
+									</button>
+									<button type="submit" class="button button-primary button-small" data-quiz-submit hidden>
+										@components.Icon("check", "icon")
+										<span>Kirim Jawaban Kuis Harian</span>
+									</button>
+								</div>
+							</div>
 						</form>
 					}
 				</section>

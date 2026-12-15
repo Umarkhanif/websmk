@@ -190,7 +190,7 @@
 
   // 3. Daily Quiz one-way step wizard + 45s timer per question
   function initQuizWizard(root) {
-    var form = root.querySelector(".quiz-form");
+    var form = root.matches && root.matches(".quiz-form") ? root : root.querySelector(".quiz-form");
     if (!form) return;
     var steps = Array.prototype.slice.call(form.querySelectorAll("[data-quiz-step]"));
     if (!steps.length) return;
@@ -1464,6 +1464,9 @@
       dialog.addEventListener("close", function () { stopModalTimers(dialog); });
     });
     focusFormError();
+    document.querySelectorAll(".quiz-form").forEach(function (form) {
+      if (!form.closest("dialog.modal")) initQuizWizard(form);
+    });
     initCbtKiosk();
     initPklCheckin();
     
@@ -1483,6 +1486,9 @@
 
   document.addEventListener("htmx:afterSwap", function () {
     focusFormError();
+    document.querySelectorAll(".quiz-form").forEach(function (form) {
+      if (!form.closest("dialog.modal")) initQuizWizard(form);
+    });
     initCbtKiosk();
     initPklCheckin();
     
