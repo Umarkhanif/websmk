@@ -75,7 +75,7 @@ func PublicVerify(data ui.PublicVerifyPage) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "\"><img src=\"/ui-assets/images/logo-emblem.png\" alt=\"\" width=\"120\" height=\"108\"> <span><strong>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "\"><img src=\"/ui-assets/images/logo-emblem.png?v=texar20261215\" alt=\"\" width=\"120\" height=\"108\"> <span><strong>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
