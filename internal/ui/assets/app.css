@@ -7355,15 +7355,71 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 .portfolio-foot strong { color: #181818; font-size: 0.78rem; }
 .portfolio-foot .icon { width: 14px; height: 14px; color: #FAA21B; }
 
+/* Catatan wali kelas di dalam hero, tepat di bawah sampul/potret. */
+.portfolio-note {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 16px 4px;
+  padding: 12px 14px;
+  border: 1px solid #F3E1C6;
+  border-radius: 0 18px 0 0;
+  background: linear-gradient(135deg, #FFF8EC 0%, #FFFFFF 74%);
+  overflow: hidden;
+}
+.portfolio-note::after {
+  content: "\201C";
+  position: absolute;
+  right: 12px;
+  top: -12px;
+  font-family: var(--font-serif);
+  font-size: 3.6rem;
+  line-height: 1;
+  color: rgba(250, 162, 27, 0.22);
+  pointer-events: none;
+}
+.portfolio-note > * { position: relative; z-index: 1; }
+.portfolio-note-icon {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 0 11px 0 0;
+  background: #FDF1E0;
+  color: #C67C0A;
+}
+.portfolio-note-icon .icon { width: 17px; height: 17px; }
+.portfolio-note-copy { display: grid; gap: 3px; min-width: 0; }
+.portfolio-note-label {
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #7A4A05;
+}
+.portfolio-note p {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: #1A2B4C;
+  overflow-wrap: anywhere;
+}
+
 @media (min-width: 900px) {
   .portfolio-board {
     display: grid;
     grid-template-columns: minmax(320px, 40%) minmax(0, 1fr);
-    grid-template-areas: "head head" "cover body" "foot foot";
+    grid-template-areas: "head head" "cover body" "note body" "foot foot";
+    grid-template-rows: auto auto 1fr auto;
     align-items: stretch;
   }
   .portfolio-head { grid-area: head; padding: 20px 24px 6px; }
-  .portfolio-cover { grid-area: cover; margin: 0 0 20px 24px; padding: 26px 22px 42px; min-height: 290px; border-radius: 0 32px 0 0; }
+  .portfolio-cover { grid-area: cover; margin: 0 0 0 24px; padding: 26px 22px 42px; min-height: 290px; border-radius: 0 32px 0 0; }
+  .portfolio-note { grid-area: note; align-self: start; margin: 12px 0 20px 24px; }
   .portfolio-figure { width: 168px; height: 168px; }
   .portfolio-ring { border-width: 18px; }
   .portfolio-portrait { width: 132px; height: 132px; }
@@ -7597,6 +7653,9 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
     min-height: 268px;
     padding: 22px 18px 34px;
     border-radius: 0;
+  }
+  .page-stack--student .portfolio-note {
+    margin: 14px 18px 0;
   }
   .page-stack--student .portfolio-figure { width: 168px; height: 168px; }
   .page-stack--student .portfolio-ring { border-width: 20px; }

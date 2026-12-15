@@ -92,8 +92,6 @@ templ StudentDashboardPage(data ui.StudentDashboard) {
 
 		if data.ShowLeaderPanel {
 			@LeaderPanel(data)
-		} else if data.Student.HomeroomNote != "" {
-			@HomeroomQuote(data.Student.HomeroomNote)
 		}
 	</div>
 
@@ -214,6 +212,16 @@ templ StudentProgressBoard(data ui.StudentDashboard) {
 				</ul>
 			</div>
 		</div>
+
+		if data.Student.HomeroomNote != "" {
+			<figure class="portfolio-note">
+				<span class="portfolio-note-icon">@components.Icon("heart", "icon")</span>
+				<figcaption class="portfolio-note-copy">
+					<span class="portfolio-note-label">Catatan Wali Kelas</span>
+					<p>{ data.Student.HomeroomNote }</p>
+				</figcaption>
+			</figure>
+		}
 
 		<div class="portfolio-body">
 			<p class="portfolio-role">Rapor berjalan <span>· bukan rapor resmi</span></p>
@@ -337,20 +345,6 @@ templ LeaderPanel(data ui.StudentDashboard) {
 		if data.LeaderFeedback != "" {
 			<div class="leader-feedback" role="status">{ data.LeaderFeedback }</div>
 		}
-
-		if data.Student.HomeroomNote != "" {
-			@HomeroomQuote(data.Student.HomeroomNote)
-		}
-	</section>
-}
-
-templ HomeroomQuote(note string) {
-	<section class="note-card note-card--quote mentor-quote">
-		<div class="note-icon">@components.Icon("heart", "icon")</div>
-		<div>
-			<span class="eyebrow">Catatan Wali Kelas</span>
-			<p>{ note }</p>
-		</div>
 	</section>
 }
 
