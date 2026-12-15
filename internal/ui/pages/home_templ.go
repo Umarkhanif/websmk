@@ -326,7 +326,7 @@ func Home(page ui.HomePage) templ.Component {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 26, "<div class=\"sf-divider sf-divider-pink\" aria-hidden=\"true\"><span class=\"sf-divider-mark\"></span></div><section class=\"sf-section\" id=\"program\"><div class=\"sf-wrap\"><div class=\"sf-head-center\"><h2>Program keahlian</h2><p>Baik siswa bergabung di TKJ, RPL, TKR, atau AKL, mereka disambut dalam program keahlian yang membangkitkan semangat belajar.</p></div>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 26, "<div class=\"sf-divider sf-divider-pink\" aria-hidden=\"true\"><span class=\"sf-divider-mark\"></span></div><section class=\"sf-section\" id=\"program\"><div class=\"sf-wrap\"><div class=\"sf-head-center\"><h2>Program keahlian</h2><p>Lima konsentrasi keahlian: Teknik Kendaraan Ringan Otomotif, Teknik Bodi Otomotif, Rekayasa Perangkat Lunak, Teknik Mekanik Industri, dan Mekatronika. Tiap program belajar di bengkel atau lab sendiri.</p></div>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

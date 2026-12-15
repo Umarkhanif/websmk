@@ -13,6 +13,8 @@ jangan dibaca dulu, lihat bagian 14.
 
 1. WESMK adalah **ERP sekolah** (sistem operasional), bukan website profil sekolah.
    Halaman publiknya cuma login, verifikasi dokumen, dan approval PKL.
+   Deployment ini khusus satu sekolah: **SMKS TEXAR Karawang** — identitas,
+   visi-misi, dan 5 konsentrasi keahliannya ada di [`docs/PROFIL-SMKS-TEXAR.md`](PROFIL-SMKS-TEXAR.md).
 2. Satu **binary Go** menyajikan UI server-rendered (templ + HTMX + Alpine) **dan** API JSON
    di port yang sama.
 3. Data utama masih **satu dokumen JSON raksasa** (`app_state`) di Postgres. Tabel domain
@@ -438,6 +440,7 @@ Aturan repo yang tetap berlaku:
 | Dokumen | Status | Pakai untuk |
 |---|---|---|
 | `docs/PETA-PROYEK.md` (ini) | **aktif** | pintu masuk, status, arah |
+| `docs/PROFIL-SMKS-TEXAR.md` | **aktif** | identitas resmi SMKS Texar Karawang (NPSN, visi-misi, konsentrasi keahlian); acuan semua penyesuaian khusus sekolah ini |
 | `docs/PRD.md` | **aktif** | produk + jalur eksekusi: definisi beres, kebutuhan, aturan bisnis, milestone M0–M6, gate, backlog |
 | `docs/review-2026-12-05.md` | **aktif** | temuan review kode (P0–P2) + penilaian blueprint V3 |
 | `docs/production-readiness.md` | **aktif** | detail blocker teknis + checklist deploy |

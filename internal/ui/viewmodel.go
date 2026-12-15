@@ -426,12 +426,13 @@ func RoleLabel(role string) string {
 }
 
 // SchoolName returns the school display name. WESMK_SCHOOL_NAME overrides it
-// so a sales-preview instance can show a fictional school.
+// so a sales-preview instance can show a fictional school. The default is the
+// one school this deployment serves: see docs/PROFIL-SMKS-TEXAR.md.
 func SchoolName() string {
 	if name := strings.TrimSpace(os.Getenv("WESMK_SCHOOL_NAME")); name != "" {
 		return name
 	}
-	return "SMK Negeri 1 Rekayasa"
+	return "SMKS Texar Karawang"
 }
 
 // SchoolLines splits the school name into the stacked wordmark used on the

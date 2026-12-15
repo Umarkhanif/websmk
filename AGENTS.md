@@ -1,6 +1,6 @@
 # Aturan Kerja Repository — WESMK (WAJIB DIBACA AI)
 
-Project: **WESMK** — ERP SMK (Go + templ/HTMX + PostgreSQL 16 + Redis 7).
+Project: **WESMK** — ERP SMK (Go + templ/HTMX + PostgreSQL 16 + Redis 7). Deployment ini khusus satu sekolah: **SMKS TEXAR Karawang** — identitas resmi (NPSN, visi-misi, konsentrasi keahlian) di `docs/PROFIL-SMKS-TEXAR.md`; jangan pakai nama/jurusan sekolah fiksi lama untuk data nyata.
 Stack terkunci: Go 1.26+, Go templ, HTMX 2.x, Alpine.js, pgx/v5, sqlc-style manual. CSS ditulis tangan di `internal/ui/assets/` (app.css, landing.css) — **tidak ada Tailwind/PostCSS/build step**. **React/Vite sudah dihapus; jangan reintroduce.**
 
 Urutan baca untuk agent baru: `AGENTS.md` (satu-satunya aturan kerja + style visual) → `docs/PETA-PROYEK.md` (apa proyek ini, status, arsitektur).

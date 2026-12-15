@@ -1,5 +1,8 @@
 # WESMK — Ekosistem ERP SMK Terpadu
 
+Deployment ini khusus untuk **SMKS Texar Karawang** (NPSN 20267937, Klari) —
+profil resmi, visi-misi, dan konsentrasi keahliannya di [`docs/PROFIL-SMKS-TEXAR.md`](docs/PROFIL-SMKS-TEXAR.md).
+
 UI server-rendered dengan **Go + templ + HTMX + Alpine.js** dan CSS tulisan tangan di `internal/ui/assets/` (tanpa React, tanpa build step), backend **Go + PostgreSQL 16 + Redis 7**.
 Kontrak JSON (`/api/auth/*`, `/api/state`, `/api/ai/analyze`) dipertahankan untuk integrasi lama.
 
