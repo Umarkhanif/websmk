@@ -41,9 +41,14 @@ templ StudentPortal(data ui.StudentPortalPage) {
 							<span>Kuis Selesai · Skor: <strong class="mono">{ strconv.Itoa(data.Quiz.Score) }/100</strong></span>
 						</div>
 					} else {
-						<p class="muted">Kerjakan kuis singkat harian untuk menguji pemahaman materi hari ini.</p>
-						<form method="post" action="/student/quiz" class="form-stack quiz-form">
+						<p class="muted">Pelajari catatan guru di atas. Jika sudah siap, mulai kuis di sini.</p>
+						<form method="post" action="/student/quiz" class="form-stack quiz-form" data-quiz-gated>
 							<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
+							<button type="button" class="button button-primary" data-quiz-start>
+								@components.Icon("arrow-right", "icon")
+								<span>Mulai Kuis Harian</span>
+							</button>
+							<div class="form-stack" data-quiz-body hidden>
 							<div class="quiz-progress-row">
 								<span class="eyebrow" data-quiz-progress>Soal 1 dari { strconv.Itoa(len(data.QuizQuestions)) }</span>
 								<span class="quiz-timer mono" data-quiz-timer>45s</span>
@@ -75,6 +80,7 @@ templ StudentPortal(data ui.StudentPortalPage) {
 										<span>Kirim Jawaban Kuis Harian</span>
 									</button>
 								</div>
+							</div>
 							</div>
 						</form>
 					}

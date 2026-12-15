@@ -202,6 +202,10 @@
     var timerEl = form.querySelector("[data-quiz-timer]");
     var nextBtn = form.querySelector("[data-quiz-next]");
     var submitBtn = form.querySelector("[data-quiz-submit]");
+    var startBtn = form.querySelector("[data-quiz-start]");
+    var body = form.querySelector("[data-quiz-body]");
+    var gated = form.hasAttribute("data-quiz-gated") && startBtn && body;
+    var started = !gated;
 
     function renderStep() {
       steps.forEach(function (step, idx) {
@@ -233,25 +237,36 @@
       if (timerEl) timerEl.textContent = remaining + "s";
     }
 
-    if (root._quizTimer) clearInterval(root._quizTimer);
-    root._quizTimer = setInterval(function () {
-      if (root.hasAttribute("hidden") || !document.body.contains(form)) {
-        clearInterval(root._quizTimer);
-        return;
-      }
-      remaining -= 1;
-      if (timerEl) timerEl.textContent = Math.max(0, remaining) + "s";
-      if (remaining <= 0) {
-        if (current < steps.length - 1) {
-          current += 1;
-          renderStep();
-        } else {
+    function startTimer() {
+      if (root._quizTimer) clearInterval(root._quizTimer);
+      root._quizTimer = setInterval(function () {
+        if (root.hasAttribute("hidden") || !document.body.contains(form)) {
           clearInterval(root._quizTimer);
-          if (form.requestSubmit) form.requestSubmit();
-          else form.submit();
+          return;
         }
-      }
-    }, 1000);
+        remaining -= 1;
+        if (timerEl) timerEl.textContent = Math.max(0, remaining) + "s";
+        if (remaining <= 0) {
+          if (current < steps.length - 1) {
+            current += 1;
+            renderStep();
+          } else {
+            clearInterval(root._quizTimer);
+            if (form.requestSubmit) form.requestSubmit();
+            else form.submit();
+          }
+        }
+      }, 1000);
+    }
+
+    function reveal() {
+      if (started) return;
+      started = true;
+      if (startBtn) startBtn.setAttribute("hidden", "");
+      if (body) body.removeAttribute("hidden");
+      renderStep();
+      startTimer();
+    }
 
     if (nextBtn && !nextBtn._bound) {
       nextBtn._bound = true;
@@ -263,7 +278,17 @@
       });
     }
 
-    renderStep();
+    if (gated) {
+      if (startBtn && !startBtn._bound) {
+        startBtn._bound = true;
+        startBtn.addEventListener("click", reveal);
+      }
+      if (form._quizStarted) reveal();
+    } else {
+      renderStep();
+      startTimer();
+    }
+    form._quizStarted = form._quizStarted || started;
   }
 
   // 4. CBT Exam Kiosk question navigator + cross-platform anti-cheat (HP, Tablet, Laptop)
