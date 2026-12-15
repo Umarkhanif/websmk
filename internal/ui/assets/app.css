@@ -8303,3 +8303,123 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
   .page-stack--student .today-tile { padding: 14px; border-radius: 0 18px 0 0; }
   .today-tile-foot .button { width: auto; max-width: 100%; }
 }
+
+/* ------------------------------------------------------------------
+   Portal siswa lain (Kelas/Persiapan/Berkas/Rapor): pola Beranda murid.
+   Kartu beraksen warna per blok, tabel jadi kartu di HP, tombol sentuh nyaman.
+   ------------------------------------------------------------------ */
+.page-stack--portal { position: relative; isolation: isolate; }
+.page-stack--portal::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 0 40px 0 0;
+  background:
+    radial-gradient(circle at 94% 2%, rgba(250, 162, 27, 0.16), transparent 20%),
+    radial-gradient(circle at 2% 34%, rgba(0, 175, 169, 0.12), transparent 18%),
+    radial-gradient(circle at 88% 78%, rgba(26, 43, 76, 0.07), transparent 20%),
+    radial-gradient(rgba(55, 62, 67, 0.09) 1px, transparent 1.4px);
+  background-size: auto, auto, auto, 22px 22px;
+  pointer-events: none;
+}
+
+.portal-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0 20px 0 0;
+  border-left: 4px solid var(--portal-accent, #1A2B4C);
+}
+.portal-card > * { position: relative; z-index: 1; }
+.portal-accent--teal { --portal-accent: #0A807A; border-color: #D7ECEA; background: linear-gradient(150deg, rgba(0, 175, 169, 0.08), transparent 48%), #FFFFFF; }
+.portal-accent--amber { --portal-accent: #FAA21B; border-color: #F3E1C6; background: linear-gradient(150deg, #FFF7EA 0%, #FFFFFF 64%); }
+.portal-accent--navy { --portal-accent: #1A2B4C; border-color: #D9DEE6; background: linear-gradient(150deg, rgba(26, 43, 76, 0.07), transparent 48%), #FFFFFF; }
+.portal-card .stat-card-head { border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+
+.portal-hero {
+  --portal-accent: #0A807A;
+  border-color: #F3E1C6;
+  background:
+    radial-gradient(circle at 88% 16%, rgba(250, 162, 27, 0.3), transparent 44%),
+    radial-gradient(circle at 6% 94%, rgba(255, 255, 255, 0.7), transparent 42%),
+    linear-gradient(135deg, #FDF1E0 0%, #FBE4C6 100%);
+  border-left: 4px solid #FAA21B;
+}
+.portal-hero-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.portal-hero-actions .button { min-height: 44px; padding: 10px 18px; }
+
+.portal-progress {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--neutral-bg);
+  overflow: hidden;
+}
+.portal-progress span { display: block; height: 100%; border-radius: inherit; background: #0A807A; }
+
+/* Tabel jadi kartu di HP: tanpa geser samping, target sentuh nyaman. */
+@media (max-width: 640px) {
+  .page-stack--portal { gap: 14px; }
+  .page-stack--portal .card { padding: 18px 16px; }
+  .page-stack--portal .button:not(.button-small) { min-height: 48px; }
+  .page-stack--portal .quiz-option { min-height: 52px; padding: 13px 14px; }
+
+  .table-wrap--stack { overflow: visible; border: 0; }
+  .table-wrap--stack:focus-visible { outline: none; }
+  .data-table--stack { display: block; }
+  .data-table--stack thead { display: none; }
+  .data-table--stack tbody { display: grid; gap: 12px; }
+  .data-table--stack tr {
+    display: grid;
+    gap: 8px;
+    padding: 14px 15px;
+    border: 1px solid var(--border);
+    border-radius: 0 16px 0 0;
+    background: #FFFFFF;
+  }
+  .data-table--stack td { display: block; border-bottom: 0; padding: 0; overflow-wrap: anywhere; }
+  .data-table--stack td:empty { display: none; }
+  .data-table--stack tr > td:first-child { font-weight: 700; }
+  .data-table--stack .leader-actions { flex-direction: column; align-items: stretch; gap: 8px; }
+  .data-table--stack .leader-actions .button { width: auto; max-width: 100%; min-height: 44px; }
+
+  /* Peran tiap kolom jadi label kecil di atas isinya (baris ke-2 dst.). */
+  .data-table--stack.stack-nilai td:nth-child(2)::before,
+  .data-table--stack.stack-nilai td:nth-child(3)::before,
+  .data-table--stack.stack-jadwal td:nth-child(2)::before,
+  .data-table--stack.stack-jadwal td:nth-child(3)::before,
+  .data-table--stack.stack-jadwal td:nth-child(4)::before,
+  .data-table--stack.stack-jadwal td:nth-child(5)::before,
+  .data-table--stack.stack-dokumen td:nth-child(2)::before,
+  .data-table--stack.stack-dokumen td:nth-child(3)::before,
+  .data-table--stack.stack-dokumen td:nth-child(4)::before,
+  .data-table--stack.stack-dokumen td:nth-child(5)::before,
+  .data-table--stack.stack-tugas td:nth-child(2)::before,
+  .data-table--stack.stack-tugas td:nth-child(3)::before,
+  .data-table--stack.stack-tugas td:nth-child(4)::before,
+  .data-table--stack.stack-tugas td:nth-child(5)::before,
+  .data-table--stack.stack-kirim td:nth-child(1)::before,
+  .data-table--stack.stack-kirim td:nth-child(2)::before,
+  .data-table--stack.stack-kirim td:nth-child(3)::before,
+  .data-table--stack.stack-kirim td:nth-child(4)::before,
+  .data-table--stack.stack-kirim td:nth-child(5)::before,
+  .data-table--stack.stack-kirim td:nth-child(6)::before,
+  .data-table--stack.stack-jurnal td:nth-child(1)::before,
+  .data-table--stack.stack-jurnal td:nth-child(2)::before,
+  .data-table--stack.stack-jurnal td:nth-child(3)::before,
+  .data-table--stack.stack-jurnal td:nth-child(4)::before,
+  .data-table--stack.stack-jurnal td:nth-child(5)::before,
+  .data-table--stack.stack-jurnal td:nth-child(6)::before,
+  .data-table--stack.stack-presensi td:nth-child(1)::before,
+  .data-table--stack.stack-presensi td:nth-child(2)::before,
+  .data-table--stack.stack-presensi td:nth-child(3)::before,
+  .data-table--stack.stack-presensi td:nth-child(4)::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 2px;
+  }
+}
