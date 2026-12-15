@@ -301,6 +301,7 @@
     var everFullscreen = false;
     var examStarted = false;
     var lastViolationAt = 0;
+    var suppressBlurCheck = false;
 
     var examId = kiosk.getAttribute("data-cbt-exam-id") || "exam-sch-01";
     var storageKey = "wesmk_strikes_" + examId;
@@ -444,7 +445,10 @@
     // Modal submit button triggers exam submission
     if (modalSubmitBtn && examForm) {
       modalSubmitBtn.addEventListener("click", function () {
-        if (confirm("Yakin ingin mengumpulkan seluruh jawaban ujian sekarang?")) {
+        suppressBlurCheck = true;
+        var okToSubmit = confirm("Yakin ingin mengumpulkan seluruh jawaban ujian sekarang?");
+        suppressBlurCheck = false;
+        if (okToSubmit) {
           violationTriggered = true;
           try { sessionStorage.removeItem(storageKey); } catch (e) {}
           if (examForm.requestSubmit) examForm.requestSubmit();
@@ -673,7 +677,7 @@
         lockKioskView();
         if (fsGate) fsGate.removeAttribute("hidden");
         if (everFullscreen || examStarted) {
-          handleViolation("Keluar dari mode Layar Penuh tanpa izin pengawas", false);
+          handleViolation("Keluar dari mode Layar Penuh tanpa izin pengawas", true);
         }
       }
     }
@@ -681,24 +685,25 @@
     document.addEventListener("webkitfullscreenchange", onFullscreenChange);
     document.addEventListener("mozfullscreenchange", onFullscreenChange);
 
-    // Cross-Platform Anti-Cheat: Visibility & App-Switch Detection (HP, Tablet, Laptop)
+    // Cross-Platform Anti-Cheat: visibility & app-switch detection (HP, Tablet, Laptop).
+    // Any switch away from the exam window is critical and locks the session at once.
     var hideStartTime = null;
     document.addEventListener("visibilitychange", function () {
       if (document.hidden) {
         hideStartTime = Date.now();
         lockKioskView();
       } else {
+        if (!everFullscreen && !examStarted) {
+          hideStartTime = null;
+          return;
+        }
         if (hideStartTime) {
           var elapsedSec = (Date.now() - hideStartTime) / 1000;
           hideStartTime = null;
-          if (elapsedSec > 3.0) {
-            handleViolation(
-              "Meninggalkan aplikasi ujian selama " + Math.round(elapsedSec) + " detik (berpindah aplikasi/tab)",
-              true
-            );
-          } else {
-            handleViolation("Terdeteksi beralih aplikasi / tab peramban", false);
-          }
+          handleViolation(
+            "Meninggalkan aplikasi ujian selama " + Math.max(1, Math.round(elapsedSec)) + " detik (berpindah aplikasi/tab)",
+            true
+          );
         }
       }
     });
@@ -708,7 +713,8 @@
     window.addEventListener("blur", function () {
       if (!everFullscreen && !examStarted && !isFullscreen()) return;
       blurTimer = setTimeout(function () {
-        handleViolation("Pindah jendela / aplikasi lain (Window Blur) terdeteksi", false);
+        if (suppressBlurCheck || violationTriggered) return;
+        handleViolation("Pindah jendela / aplikasi lain (Window Blur) terdeteksi", true);
       }, 600);
     });
     window.addEventListener("focus", function () {
@@ -718,18 +724,25 @@
       }
     });
 
-    // Mobile / Tablet Split-Screen Detection on Resize
+    // Mobile / Tablet Split-Screen Detection on Resize (height or width).
+    // Debounced so fullscreen transitions settle before the check runs.
+    var resizeTimer = null;
     window.addEventListener("resize", function () {
-      var activeEl = document.activeElement;
-      var isInput = activeEl && (activeEl.tagName === "INPUT" || activeEl.tagName === "TEXTAREA");
-      if (!isInput && window.innerHeight > 0) {
-        if (window.screen && window.screen.availHeight > 500) {
-          var ratio = window.innerHeight / window.screen.availHeight;
-          if (ratio < 0.55 && window.innerHeight < 380) {
-            handleViolation("Mode Layar Terbagi (Split-Screen / Floating Window) terdeteksi", false);
-          }
+      if (!everFullscreen && !examStarted) return;
+      if (resizeTimer) clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function () {
+        var activeEl = document.activeElement;
+        var isInput = activeEl && (activeEl.tagName === "INPUT" || activeEl.tagName === "TEXTAREA");
+        if (isInput || !window.screen || !window.screen.availHeight || !window.screen.availWidth) return;
+        if (window.innerHeight <= 0 || window.innerWidth <= 0) return;
+        var heightRatio = window.innerHeight / window.screen.availHeight;
+        var widthRatio = window.innerWidth / window.screen.availWidth;
+        var tooShort = heightRatio < 0.55 && window.innerHeight < 380;
+        var tooNarrow = widthRatio < 0.6;
+        if (tooShort || tooNarrow) {
+          handleViolation("Mode Layar Terbagi (Split-Screen / Floating Window) terdeteksi", true);
         }
-      }
+      }, 450);
     });
 
     // Mobile & Touch Gesture Trap: Prevent back gesture navigation

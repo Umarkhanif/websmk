@@ -1,6 +1,7 @@
 package config
 
 import (
+	"encoding/hex"
 	"errors"
 	"os"
 	"strconv"
@@ -67,6 +68,11 @@ type Config struct {
 	// DomainViolations reads discipline violations from tables. Default off until
 	// the dual-read slice is verified; the shadow copy is always written.
 	DomainViolations bool
+	// ExamSEBRequired blocks the exam kiosk and exam endpoints for clients that
+	// do not send a valid Safe Exam Browser Config Key hash header.
+	ExamSEBRequired bool
+	// ExamSEBConfigKey is the 64-char hex Config Key printed by SEB Config Tool.
+	ExamSEBConfigKey string
 
 	SessionTTL time.Duration
 
@@ -159,6 +165,9 @@ func Load() Config {
 		demoRole = "teacher"
 	}
 
+	examSEBRequired := parseBool(os.Getenv("WESMK_EXAM_SEB_REQUIRED"), false)
+	examSEBConfigKey := strings.ToLower(strings.TrimSpace(os.Getenv("WESMK_EXAM_SEB_CONFIG_KEY")))
+
 	return Config{
 		Env:                  env,
 		Port:                 envOrDefault("PORT", "3000"),
@@ -189,6 +198,8 @@ func Load() Config {
 		DomainPklBkk:         domainPklBkk,
 		DomainTasks:          domainTasks,
 		DomainViolations:     domainViolations,
+		ExamSEBRequired:      examSEBRequired,
+		ExamSEBConfigKey:     examSEBConfigKey,
 		SessionTTL:           8 * time.Hour,
 		DemoNoAuth:           demoNoAuth,
 		DemoRole:             demoRole,
@@ -198,6 +209,15 @@ func Load() Config {
 // Validate refuses production boots that would silently fall back to the local
 // development database or Redis.
 func (c Config) Validate() error {
+	if c.ExamSEBRequired {
+		key := strings.ToLower(strings.TrimSpace(c.ExamSEBConfigKey))
+		if len(key) != 64 {
+			return errors.New("WESMK_EXAM_SEB_CONFIG_KEY (64 karakter hex dari SEB Config Tool) wajib diisi bila WESMK_EXAM_SEB_REQUIRED=true")
+		}
+		if _, err := hex.DecodeString(key); err != nil {
+			return errors.New("WESMK_EXAM_SEB_CONFIG_KEY harus berupa 64 karakter hex")
+		}
+	}
 	if c.Env != "production" {
 		return nil
 	}

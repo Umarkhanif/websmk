@@ -1456,6 +1456,10 @@ func (s *Server) handleStudentPage(w http.ResponseWriter, r *http.Request) {
 	}
 	doc, _ := s.loadOrSeedState(r.Context())
 	shell := s.buildRoleShellWithDoc(r.Context(), authVal, tab, r.URL.Query().Get("flash"), r.URL.Query().Get("kind"), doc)
+	if tab == "exam-kiosk" && s.cfg.ExamSEBRequired && !s.examSEBRequestValid(r) {
+		renderComponent(w, r, http.StatusForbidden, layout.Base(shell, pages.ExamSEBRequired()))
+		return
+	}
 	if tab == "dashboard" {
 		data := s.buildStudentDashboard(r.Context(), doc, shell, authVal.user)
 		renderComponent(w, r, http.StatusOK, layout.Base(shell, pages.StudentDashboardPage(data)))
@@ -1521,6 +1525,9 @@ func (s *Server) handleStudentExamDraftForm(w http.ResponseWriter, r *http.Reque
 	if !ok {
 		return
 	}
+	if !s.requireExamSEB(w, r) {
+		return
+	}
 	_ = r.ParseForm()
 	studentID := authVal.user.StudentProfileID
 	if studentID == "" {
@@ -1551,6 +1558,9 @@ func (s *Server) handleStudentExamDraftForm(w http.ResponseWriter, r *http.Reque
 func (s *Server) handleStudentExamHeartbeatForm(w http.ResponseWriter, r *http.Request) {
 	authVal, ok := requireWebRole(w, r, "student")
 	if !ok {
+		return
+	}
+	if !s.requireExamSEB(w, r) {
 		return
 	}
 	studentID := authVal.user.StudentProfileID
@@ -1668,6 +1678,9 @@ func (s *Server) handleStudentProctorStatusForm(w http.ResponseWriter, r *http.R
 	if !ok {
 		return
 	}
+	if !s.requireExamSEB(w, r) {
+		return
+	}
 	_ = r.ParseForm()
 	studentID := authVal.user.StudentProfileID
 	if studentID == "" {
@@ -1693,6 +1706,9 @@ func (s *Server) handleStudentProctorStatusForm(w http.ResponseWriter, r *http.R
 func (s *Server) handleStudentExamForm(w http.ResponseWriter, r *http.Request) {
 	authVal, ok := requireWebRole(w, r, "student")
 	if !ok {
+		return
+	}
+	if !s.requireExamSEB(w, r) {
 		return
 	}
 	_ = r.ParseForm()

@@ -104,6 +104,9 @@ func (s *Server) handleSaveExamDraft(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	if !s.requireExamSEB(w, r) {
+		return
+	}
 	var payload examDraftPayload
 	if !decodeJSON(w, r, &payload) {
 		return
@@ -130,6 +133,9 @@ func (s *Server) handleGetExamDraft(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	if !s.requireExamSEB(w, r) {
+		return
+	}
 	subjectID := r.URL.Query().Get("subjectId")
 	draft := []state.ExamAnswer{}
 	if doc, err := s.loadStateForRole(r.Context(), "student"); err == nil {
@@ -143,6 +149,9 @@ func (s *Server) handleGetExamDraft(w http.ResponseWriter, r *http.Request) {
 func (s *Server) handleSubmitExam(w http.ResponseWriter, r *http.Request) {
 	studentID, ok := studentScopedID(w, r, "student")
 	if !ok {
+		return
+	}
+	if !s.requireExamSEB(w, r) {
 		return
 	}
 
@@ -175,6 +184,9 @@ func (s *Server) handleSubmitExam(w http.ResponseWriter, r *http.Request) {
 func (s *Server) handleStartExam(w http.ResponseWriter, r *http.Request) {
 	studentID, ok := studentScopedID(w, r, "student")
 	if !ok {
+		return
+	}
+	if !s.requireExamSEB(w, r) {
 		return
 	}
 	if !s.allowDomainWrite(w, r, "exam") {

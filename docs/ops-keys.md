@@ -62,6 +62,19 @@ dan tidak pernah memindahkan uang. Produksi menolak `fake`/kosong saat boot;
 pasang adapter provider nyata di `internal/payments` lalu daftarkan namanya di
 `payments.ForName` sebelum mengisi nilai ini.
 
+## Kiosk ujian (Safe Exam Browser)
+
+Set `WESMK_EXAM_SEB_REQUIRED=true` dan `WESMK_EXAM_SEB_CONFIG_KEY=<64 hex>` untuk
+menolak halaman kiosk dan endpoint ujian dari browser biasa. Ambil Config Key
+dari SEB Config Tool setelah opsi "Use Browser & Config Keys (send in HTTP
+header)" aktif. `APP_URL` harus sama dengan origin yang dipakai siswa (mis.
+`https://sekolah.example`) karena SEB menandatangani URL lengkap + Config Key.
+
+- Laptop Windows: Safe Exam Browser, Start URL `/student/exam-kiosk`.
+- HP Android: Fully Exam Kiosk (mendukung protokol SEB).
+- Bila `WESMK_EXAM_SEB_REQUIRED=true` tetapi Config Key kosong/bukan 64 hex,
+  server menolak start.
+
 ## Pemeriksaan sebelum deploy
 
 ```bash
