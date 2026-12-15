@@ -220,3 +220,8 @@ Verifikasi: `go vet` + `go test` hijau; curl `/` 200: 5 kartu tampil, TKJ/AKL/mi
 Masalah: kartu beranda murid hanya latar putih dengan paragraf dan meteran tipis, terasa polos di HP.
 Perbaikan: sampul peach diberi pola lingkaran, angka jadi ubin, meteran jadi ubin berikon, kartu keuangan/presensi/kuis berpanel warna lembut, tautan kaki jadi dua kartu pintasan.
 Verifikasi: `templ generate`, `go vet ./...`, `go test ./...` hijau; Chromium 390/360/1440 tanpa scroll samping.
+
+## 2026-12-16 — prioritas beranda murid dan tombol HP
+Masalah: urutan kartu menaruh keuangan di atas aksi harian, dan tombol aksi melebar penuh di HP.
+Perbaikan: urutan jadi identitas → Hari Ini (kuis, presensi) → Keuangan → Kelas → Catatan; tombol mengikuti lebar teks.
+Verifikasi: `templ generate`, `go vet ./...`, `go test ./...` hijau; Chromium 360/390/1440 tanpa scroll samping.

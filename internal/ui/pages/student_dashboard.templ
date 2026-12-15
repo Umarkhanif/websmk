@@ -11,8 +11,59 @@ templ StudentDashboardPage(data ui.StudentDashboard) {
 	<div class="page-stack page-stack--student">
 		@StudentProgressBoard(data)
 
-		<div class="dashboard-grid dashboard-grid--split">
-			@FinanceCard(data)
+		if !data.IsCleared {
+			<a class="student-alert" href="#finance-card">
+				<span class="student-alert-icon">@components.Icon("lock", "icon")</span>
+				<span class="student-alert-copy">
+					<strong>Akses ujian tertahan</strong>
+					<span>Cek status administrasi di Keuangan.</span>
+				</span>
+				@components.Icon("arrow-right", "icon")
+			</a>
+		}
+
+		<div class="student-section-head">
+			<span class="student-section-title"><span class="student-section-dot"></span>Hari Ini</span>
+			<span class="student-section-line"></span>
+		</div>
+
+		<div class="dashboard-grid dashboard-grid--split student-focus">
+			<article class="card stat-card stat-card--quiz">
+				<div class="stat-card-head">
+					<span class="card-index mono">01</span>
+					<span class="eyebrow">Kuis Harian</span>
+					<span class="badge badge-neutral">
+						@components.Icon("flame", "icon icon-xs")
+						Rata-rata { strconv.Itoa(data.Quiz.Average) }
+					</span>
+				</div>
+				<div class="stat-visual stat-visual--quiz">
+					<span class="stat-visual-icon">@components.Icon("book", "icon")</span>
+					<div class="stat-visual-copy">
+						<p class="stat-title">{ data.Quiz.Subject }</p>
+						<p class="stat-note">Topik: { data.Quiz.Topic }</p>
+					</div>
+				</div>
+				<div class="info-strip">
+					@components.Icon("clock", "icon icon-xs")
+					<span>{ strconv.Itoa(data.Quiz.QuestionCount) } soal · 45 detik/soal</span>
+				</div>
+				<div class="stat-card-foot stat-card-foot-action">
+					if data.Quiz.Attempted {
+						<span class="success-inline">
+							@components.Icon("check", "icon icon-xs")
+							Selesai · skor { strconv.Itoa(data.Quiz.Score) }/100
+						</span>
+					} else if data.Quiz.QuestionCount > 0 {
+						<button type="button" class="button button-primary" data-modal-open="#quiz-modal">
+							@components.Icon("arrow-right", "icon")
+							<span>Mulai Kuis</span>
+						</button>
+					} else {
+						<span class="muted">Belum ada kuis untuk hari ini.</span>
+					}
+				</div>
+			</article>
 
 			<article class="card stat-card stat-card--attendance">
 				<div class="stat-card-head">
@@ -40,46 +91,22 @@ templ StudentDashboardPage(data ui.StudentDashboard) {
 					<strong class="mono">{ strconv.Itoa(data.Student.AttitudeScore) }/100</strong>
 				</div>
 			</article>
+		</div>
 
-			<article class="card stat-card stat-card--quiz">
-				<div class="stat-card-head">
-					<span class="card-index mono">03</span>
-					<span class="eyebrow">Kuis Harian</span>
-					<span class="badge badge-neutral">
-						@components.Icon("flame", "icon icon-xs")
-						Rata-rata { strconv.Itoa(data.Quiz.Average) }
-					</span>
-				</div>
-				<div class="stat-visual stat-visual--quiz">
-					<span class="stat-visual-icon">@components.Icon("book", "icon")</span>
-					<div class="stat-visual-copy">
-						<p class="stat-title">{ data.Quiz.Subject }</p>
-						<p class="stat-note">Topik: { data.Quiz.Topic }</p>
-					</div>
-				</div>
-				<div class="info-strip">
-					@components.Icon("clock", "icon icon-xs")
-					<span>{ strconv.Itoa(data.Quiz.QuestionCount) } soal · 45 detik/soal</span>
-				</div>
-				<div class="stat-card-foot stat-card-foot-action">
-					if data.Quiz.Attempted {
-						<span class="success-inline">
-							@components.Icon("check", "icon icon-xs")
-							Selesai · skor { strconv.Itoa(data.Quiz.Score) }/100
-						</span>
-					} else if data.Quiz.QuestionCount > 0 {
-						<button type="button" class="button button-primary button-block" data-modal-open="#quiz-modal">
-							@components.Icon("arrow-right", "icon")
-							<span>Mulai Kuis</span>
-						</button>
-					} else {
-						<span class="muted">Belum ada kuis untuk hari ini.</span>
-					}
-				</div>
-			</article>
+		<div class="student-section-head">
+			<span class="student-section-title"><span class="student-section-dot student-section-dot--gold"></span>Keuangan</span>
+			<span class="student-section-line"></span>
+		</div>
+
+		<div class="dashboard-grid dashboard-grid--split student-finance">
+			@FinanceCard(data)
 		</div>
 
 		if data.ShowLeaderPanel {
+			<div class="student-section-head">
+				<span class="student-section-title"><span class="student-section-dot student-section-dot--teal"></span>Kelas</span>
+				<span class="student-section-line"></span>
+			</div>
 			@LeaderPanel(data)
 		}
 
@@ -100,7 +127,7 @@ templ StudentDashboardPage(data ui.StudentDashboard) {
 templ FinanceCard(data ui.StudentDashboard) {
 	<article id="finance-card" class={ "card stat-card stat-card--lead finance-card", templ.KV("is-cleared", data.IsCleared), templ.KV("is-due", !data.IsCleared) }>
 		<div class="stat-card-head">
-			<span class="card-index mono">01</span>
+			<span class="card-index mono">03</span>
 			<span class="eyebrow">Status SPP &amp; Ujian</span>
 			if data.IsCleared {
 				<span class="badge badge-success">

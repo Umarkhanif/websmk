@@ -7863,3 +7863,158 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
     background: linear-gradient(165deg, #FFF9F0 0%, #FFFFFF 48%);
   }
 }
+
+/* ------------------------------------------------------------------
+   Beranda murid: urutan prioritas + polesan (2026-12-16).
+   Alur dari atas: identitas/rapor -> aksi hari ini (kuis, presensi) ->
+   keuangan -> kelas -> catatan. Tombol di HP tidak lagi melebar penuh.
+   ------------------------------------------------------------------ */
+.student-alert {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid #F2C9C4;
+  border-radius: 0 20px 0 0;
+  background: linear-gradient(135deg, #FDEBE7 0%, #FFF7F5 100%);
+  color: #7A1C14;
+  text-decoration: none;
+}
+.student-alert:hover { color: #5F150F; border-color: #E7ACA4; }
+.student-alert-icon {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 0 12px 0 0;
+  background: #B3261E;
+  color: #FFFFFF;
+}
+.student-alert-icon .icon { width: 20px; height: 20px; }
+.student-alert-copy { display: grid; gap: 1px; min-width: 0; line-height: 1.25; }
+.student-alert-copy strong { font-size: 0.86rem; color: #7A1C14; }
+.student-alert-copy span { font-size: 0.74rem; color: #9B4A42; }
+.student-alert > .icon { margin-left: auto; flex: 0 0 auto; width: 16px; height: 16px; color: #B3261E; }
+
+.student-section-head { display: flex; align-items: center; gap: 12px; padding: 2px 2px 0; }
+.student-section-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: #373E43;
+  white-space: nowrap;
+}
+.student-section-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: #FAA21B;
+  transform: rotate(45deg);
+}
+.student-section-dot--gold { background: #FAA21B; }
+.student-section-dot--teal { background: #00AFA9; }
+.student-section-line { flex: 1; height: 1px; background: linear-gradient(90deg, var(--border), transparent); }
+
+.dashboard-grid--split.student-focus { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); }
+.dashboard-grid--split.student-finance { grid-template-columns: minmax(0, 1fr); }
+
+.student-focus .stat-card { position: relative; overflow: hidden; }
+.student-focus .stat-card > * { position: relative; z-index: 1; }
+.student-focus .stat-card::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  right: -42px;
+  top: -42px;
+  width: 118px;
+  height: 118px;
+  border-radius: 50%;
+  background: rgba(250, 162, 27, 0.1);
+  pointer-events: none;
+}
+.student-focus .stat-card--attendance::before { background: rgba(0, 175, 169, 0.1); }
+
+.student-finance .finance-card {
+  position: relative;
+  overflow: hidden;
+}
+.student-finance .finance-card > * { position: relative; z-index: 1; }
+.student-finance .finance-card::after {
+  content: "";
+  position: absolute;
+  right: -64px;
+  bottom: -84px;
+  width: 190px;
+  height: 190px;
+  border: 30px solid rgba(10, 128, 122, 0.06);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.page-stack--student .leader-card {
+  background:
+    linear-gradient(150deg, rgba(0, 175, 169, 0.08), transparent 48%),
+    var(--surface);
+  border-color: #D7ECEA;
+}
+.page-stack--student .leader-title > .icon {
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  padding: 8px;
+  margin-top: 0;
+  border-radius: 0 12px 0 0;
+  background: #E9F7F6;
+  color: #0A807A;
+}
+
+.page-stack--student .note-card--quote {
+  position: relative;
+  overflow: hidden;
+  border-color: #F3E1C6;
+  background: linear-gradient(135deg, #FFF8EE 0%, #FFFFFF 66%);
+}
+.page-stack--student .note-card--quote::after {
+  content: "\201C";
+  position: absolute;
+  right: 16px;
+  top: -14px;
+  font-family: var(--font-serif);
+  font-size: 5.4rem;
+  line-height: 1;
+  color: rgba(250, 162, 27, 0.2);
+  pointer-events: none;
+}
+.page-stack--student .note-card--quote > * { position: relative; z-index: 1; }
+
+@media (max-width: 780px) {
+  .dashboard-grid--split.student-focus { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 640px) {
+  .page-stack--student .student-alert { margin: 16px 20px 0; }
+  .page-stack--student .student-section-head { padding: 20px 20px 8px; }
+  .page-stack--student .student-section-title { font-size: 0.66rem; }
+
+  /* Tombol aksi di HP mengikuti lebar isi, bukan melebar ujung ke ujung. */
+  .page-stack--student .leader-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .page-stack--student .leader-actions form { width: auto; max-width: 100%; }
+  .page-stack--student .leader-actions .button,
+  .page-stack--student .stat-card-foot-action .button,
+  .page-stack--student .button-block {
+    width: auto;
+    max-width: 100%;
+    white-space: normal;
+    text-align: left;
+  }
+  .page-stack--student .va-payment .button-block { align-self: flex-start; }
+}
