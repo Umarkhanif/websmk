@@ -1637,7 +1637,7 @@ func (s *Server) handleStudentReflectionForm(w http.ResponseWriter, r *http.Requ
 		redirectWithFlash(w, r, "/student/classroom", "Perubahan gagal disimpan: "+err.Error(), "danger")
 		return
 	}
-	redirectWithFlash(w, r, "/student/classroom", "Umpan balik Radar Pemahaman berhasil disimpan secara anonim.", "success")
+	redirectWithFlash(w, r, "/student/voice", "Umpan balik Radar Pemahaman berhasil disimpan secara anonim.", "success")
 }
 
 func (s *Server) handleStudentPeerReportForm(w http.ResponseWriter, r *http.Request) {
@@ -1662,7 +1662,7 @@ func (s *Server) handleStudentPeerReportForm(w http.ResponseWriter, r *http.Requ
 		reportID, trackingCode, err = state.SubmitPeerReport(doc, r.FormValue("category"), r.FormValue("location"), r.FormValue("target_name"), r.FormValue("description"), reporterHash, r.FormValue("evidence_blob_id"), time.Now())
 		return err
 	}); err != nil {
-		redirectWithFlash(w, r, "/student/classroom", "Perubahan gagal disimpan: "+err.Error(), "danger")
+		redirectWithFlash(w, r, "/student/voice", "Perubahan gagal disimpan: "+err.Error(), "danger")
 		return
 	}
 	if identityEnc != "" && reportID != "" && s.storeDB != nil {

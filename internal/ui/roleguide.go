@@ -37,7 +37,8 @@ func RoleGuideFor(role string) RoleGuide {
 				{Title: "Siapkan ujian CBT", Detail: "Ujian terbuka hanya jika administrasi sudah beres atau ada dispensasi."},
 			},
 			Steps: []RoleStep{
-				{Title: "Kelas & Kuis", Detail: "Agenda guru, kuis, umpan balik", Href: "/student/classroom"},
+				{Title: "Kelas & Kuis", Detail: "Agenda guru dan kuis harian", Href: "/student/classroom"},
+				{Title: "Suara Siswa", Detail: "Radar pemahaman dan laporan BK", Href: "/student/voice"},
 				{Title: "Berkas & Tugas", Detail: "Dokumen, unggahan praktik", Href: "/student/documents"},
 				{Title: "Ruang Ujian", Detail: "CBT dengan pengawasan", Href: "/student/exam-lobby"},
 				{Title: "Rapor & PKL", Detail: "Nilai, jurnal magang, BKK", Href: "/student/academic"},

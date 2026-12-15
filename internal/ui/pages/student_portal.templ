@@ -29,8 +29,7 @@ templ StudentPortal(data ui.StudentPortalPage) {
 				</div>
 			</section>
 
-			<div class="grid-2">
-				<section class="card form-stack portal-card portal-accent--amber">
+			<section class="card form-stack portal-card portal-accent--amber">
 					<div class="stat-card-head">
 						<span class="eyebrow">Kuis Harian</span>
 						<span class="badge badge-neutral">{ strconv.Itoa(data.Quiz.QuestionCount) } Soal · 45 dtk/soal</span>
@@ -79,157 +78,6 @@ templ StudentPortal(data ui.StudentPortalPage) {
 							</div>
 						</form>
 					}
-				</section>
-
-				<section class="card form-stack portal-card portal-accent--teal">
-					<div class="stat-card-head">
-						<span class="eyebrow">Radar Pemahaman Siswa</span>
-						@components.InfoBubble("Umpan balik materi dikirim secara anonim untuk membantu guru mengevaluasi pemahaman kelas.")
-					</div>
-					<h3>Tingkat Pemahaman: "{ data.Journal.Topic }"</h3>
-					<form method="post" action="/student/reflection" class="form-stack">
-						<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
-						<div class="field">
-							<div class="field-head">
-								<label class="field-label">Tingkat Pemahaman</label>
-							</div>
-							<select class="input" name="level">
-								<option value="UNDERSTOOD">Paham &amp; Siap Praktik Mandiri</option>
-								<option value="CONFUSED">Masih Bingung / Butuh Penjelasan Ulang</option>
-							</select>
-						</div>
-						<div class="field">
-							<div class="field-head">
-								<label class="field-label">Catatan Kendala (Opsional)</label>
-							</div>
-							<textarea class="input" name="complaint" placeholder="Tuliskan bagian materi yang belum jelas...">{ data.ReflectionComplaint }</textarea>
-						</div>
-						<button type="submit" class="button button-primary">Kirim Umpan Balik</button>
-					</form>
-				</section>
-			</div>
-
-			if len(data.NilaiRows) > 0 {
-				<section class="card form-stack portal-card portal-accent--navy">
-					<div class="stat-card-head">
-						<div>
-							<span class="eyebrow">Rekap Nilai Reproducible</span>
-							<h3>Riwayat Ujian &amp; Kuis</h3>
-						</div>
-						<span class="badge badge-teal mono" title="Hash reproduksi">{ data.NilaiHash }</span>
-					</div>
-					<div class="table-wrap table-wrap--stack" tabindex="0" role="region" aria-label="Rekap nilai">
-						<table class="data-table data-table--stack stack-nilai">
-							<thead><tr><th>Jenis</th><th>Nilai</th><th>Waktu</th></tr></thead>
-							<tbody>
-								for _, n := range data.NilaiRows {
-									<tr>
-										<td><span class="badge badge-neutral">{ n.Kind }</span></td>
-										<td data-label="Nilai" class="mono">{ strconv.Itoa(n.Score) }</td>
-										<td data-label="Waktu" class="mono">{ n.Date }</td>
-									</tr>
-								}
-							</tbody>
-						</table>
-					</div>
-				</section>
-			}
-			if len(data.WeeklySchedule) > 0 {
-				<section class="card form-stack portal-card portal-accent--navy">
-					<div class="stat-card-head">
-						<div>
-							<span class="eyebrow">Jadwal Mingguan</span>
-							<h3>{ data.Student.ClassroomName }</h3>
-						</div>
-					</div>
-					<div class="table-wrap table-wrap--stack" tabindex="0" role="region" aria-label="Jadwal mingguan">
-						<table class="data-table data-table--stack stack-jadwal">
-							<thead><tr><th>Hari</th><th>Jam</th><th>Mapel</th><th>Guru</th><th>Ruangan</th></tr></thead>
-							<tbody>
-								for _, s := range data.WeeklySchedule {
-									<tr>
-										<td><strong>{ s.DayName }</strong></td>
-										<td data-label="Jam" class="mono">{ s.StartTime }–{ s.EndTime }</td>
-										<td data-label="Mapel">{ s.SubjectID }</td>
-										<td data-label="Guru">{ s.TeacherName }</td>
-										<td data-label="Ruangan">{ s.RoomName }</td>
-									</tr>
-								}
-							</tbody>
-						</table>
-					</div>
-				</section>
-			}
-			<section class="card form-stack portal-card portal-accent--amber">
-				<div class="stat-card-head">
-					<div>
-						<span class="eyebrow">Bekal Ilmu</span>
-						<h3>Materi Pendukung Belajar</h3>
-					</div>
-					@components.InfoBubble("Materi umum untuk persiapan, bukan soal ujian. Soal ujian tidak pernah ditampilkan di sini.")
-				</div>
-				<div class="dashboard-grid">
-					<div class="info-strip">
-						<span class="info-strip-label">Sebelum Belajar</span>
-						<p class="muted">Baca tujuan pembelajaran, pahami konsep dasar, dan siapkan catatan. Jangan menghafal tanpa memahami.</p>
-					</div>
-					<div class="info-strip">
-						<span class="info-strip-label">Saat Latihan</span>
-						<p class="muted">Kerjakan contoh soal dari buku teks, coba tanpa melihat jawaban, lalu koreksi. Fokus pada langkah, bukan sekadar hasil.</p>
-					</div>
-					<div class="info-strip">
-						<span class="info-strip-label">Menjelang Ujian</span>
-						<p class="muted">Tidur cukup, datang tepat waktu, dan baca soal dengan teliti. Jika ada kendala, hubungi guru atau BK.</p>
-					</div>
-				</div>
-			</section>
-			<section class="card form-stack portal-card portal-accent--navy">
-				<div class="stat-card-head">
-					<div>
-						<span class="eyebrow">Laporan Sebaya</span>
-						<h3>Laporan Perundungan &amp; Ketertiban</h3>
-					</div>
-					@components.InfoBubble("Laporan diteruskan ke BK. Portal tidak menampilkan identitas pelapor.")
-				</div>
-				<form method="post" action="/student/peer-report" class="form-stack">
-					<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
-					<div class="form-row">
-						<div class="field">
-							<div class="field-head">
-								<label class="field-label">Kategori</label>
-							</div>
-							<input class="input" type="text" name="category" value="Perundungan / Intimidasi Area Bengkel" required/>
-						</div>
-						<div class="field">
-							<div class="field-head">
-								<label class="field-label">Lokasi</label>
-							</div>
-							<input class="input" type="text" name="location" value="Area Bengkel TKJ" required/>
-						</div>
-						<div class="field">
-							<div class="field-head">
-								<label class="field-label" for="target-name">Nama Terlapor</label>
-							</div>
-							<input class="input" id="target-name" type="text" name="target_name" list="student-suggestions" placeholder="Pilih/​ketik nama, atau 'tidak diketahui'" required/>
-							<datalist id="student-suggestions">
-								for _, n := range data.StudentNames {
-									<option value={ n }></option>
-								}
-							</datalist>
-						</div>
-					</div>
-					<div class="field">
-						<div class="field-head">
-							<label class="field-label">Kronologi</label>
-						</div>
-						<textarea class="input" name="description" placeholder="Jelaskan waktu dan kronologi kejadian..." required></textarea>
-					</div>
-					<div class="field">
-						<label class="field-label" for="evidence-blob">ID Bukti (opsional, dari unggahan aman)</label>
-						<input class="input" id="evidence-blob" type="text" name="evidence_blob_id" placeholder="blob-..."/>
-					</div>
-					<button type="submit" class="button button-secondary">Kirim Laporan</button>
-				</form>
 			</section>
 		} else if data.Tab == "exam-lobby" {
 			<div class="cbt-lobby-layout">
@@ -383,6 +231,30 @@ templ StudentPortal(data ui.StudentPortalPage) {
 					</div>
 				</aside>
 			</div>
+
+			<section class="card form-stack portal-card portal-accent--amber">
+				<div class="stat-card-head">
+					<div>
+						<span class="eyebrow">Bekal Ilmu</span>
+						<h3>Materi Pendukung Belajar</h3>
+					</div>
+					@components.InfoBubble("Materi umum untuk persiapan, bukan soal ujian. Soal ujian tidak pernah ditampilkan di sini.")
+				</div>
+				<div class="dashboard-grid">
+					<div class="info-strip">
+						<span class="info-strip-label">Sebelum Belajar</span>
+						<p class="muted">Baca tujuan pembelajaran, pahami konsep dasar, dan siapkan catatan. Jangan menghafal tanpa memahami.</p>
+					</div>
+					<div class="info-strip">
+						<span class="info-strip-label">Saat Latihan</span>
+						<p class="muted">Kerjakan contoh soal dari buku teks, coba tanpa melihat jawaban, lalu koreksi. Fokus pada langkah, bukan sekadar hasil.</p>
+					</div>
+					<div class="info-strip">
+						<span class="info-strip-label">Menjelang Ujian</span>
+						<p class="muted">Tidur cukup, datang tepat waktu, dan baca soal dengan teliti. Jika ada kendala, hubungi guru atau BK.</p>
+					</div>
+				</div>
+			</section>
 		} else if data.Tab == "exam-kiosk" {
 			if !data.IsCleared {
 				<section class="card form-stack">
@@ -1125,6 +997,136 @@ templ StudentPortal(data ui.StudentPortalPage) {
 						</div>
 					}
 				</section>
+			</div>
+
+			if len(data.NilaiRows) > 0 {
+				<section class="card form-stack portal-card portal-accent--navy">
+					<div class="stat-card-head">
+						<div>
+							<span class="eyebrow">Rekap Nilai Reproducible</span>
+							<h3>Riwayat Ujian &amp; Kuis</h3>
+						</div>
+						<span class="badge badge-teal mono" title="Hash reproduksi">{ data.NilaiHash }</span>
+					</div>
+					<div class="table-wrap table-wrap--stack" tabindex="0" role="region" aria-label="Rekap nilai">
+						<table class="data-table data-table--stack stack-nilai">
+							<thead><tr><th>Jenis</th><th>Nilai</th><th>Waktu</th></tr></thead>
+							<tbody>
+								for _, n := range data.NilaiRows {
+									<tr>
+										<td><span class="badge badge-neutral">{ n.Kind }</span></td>
+										<td data-label="Nilai" class="mono">{ strconv.Itoa(n.Score) }</td>
+										<td data-label="Waktu" class="mono">{ n.Date }</td>
+									</tr>
+								}
+							</tbody>
+						</table>
+					</div>
+				</section>
+			}
+			if len(data.WeeklySchedule) > 0 {
+				<section class="card form-stack portal-card portal-accent--navy">
+					<div class="stat-card-head">
+						<div>
+							<span class="eyebrow">Jadwal Mingguan</span>
+							<h3>{ data.Student.ClassroomName }</h3>
+						</div>
+					</div>
+					<div class="table-wrap table-wrap--stack" tabindex="0" role="region" aria-label="Jadwal mingguan">
+						<table class="data-table data-table--stack stack-jadwal">
+							<thead><tr><th>Hari</th><th>Jam</th><th>Mapel</th><th>Guru</th><th>Ruangan</th></tr></thead>
+							<tbody>
+								for _, s := range data.WeeklySchedule {
+									<tr>
+										<td><strong>{ s.DayName }</strong></td>
+										<td data-label="Jam" class="mono">{ s.StartTime }–{ s.EndTime }</td>
+										<td data-label="Mapel">{ s.SubjectID }</td>
+										<td data-label="Guru">{ s.TeacherName }</td>
+										<td data-label="Ruangan">{ s.RoomName }</td>
+									</tr>
+								}
+							</tbody>
+						</table>
+					</div>
+				</section>
+			}
+		} else if data.Tab == "voice" {
+			<div class="grid-2">
+				<section class="card form-stack portal-card portal-accent--teal">
+					<div class="stat-card-head">
+						<span class="eyebrow">Radar Pemahaman Siswa</span>
+						@components.InfoBubble("Umpan balik materi dikirim secara anonim untuk membantu guru mengevaluasi pemahaman kelas.")
+					</div>
+					<h3>Tingkat Pemahaman: "{ data.Journal.Topic }"</h3>
+					<form method="post" action="/student/reflection" class="form-stack">
+						<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
+						<div class="field">
+							<div class="field-head">
+								<label class="field-label">Tingkat Pemahaman</label>
+							</div>
+							<select class="input" name="level">
+								<option value="UNDERSTOOD">Paham &amp; Siap Praktik Mandiri</option>
+								<option value="CONFUSED">Masih Bingung / Butuh Penjelasan Ulang</option>
+							</select>
+						</div>
+						<div class="field">
+							<div class="field-head">
+								<label class="field-label">Catatan Kendala (Opsional)</label>
+							</div>
+							<textarea class="input" name="complaint" placeholder="Tuliskan bagian materi yang belum jelas...">{ data.ReflectionComplaint }</textarea>
+						</div>
+						<button type="submit" class="button button-primary">Kirim Umpan Balik</button>
+					</form>
+				</section>
+
+			<section class="card form-stack portal-card portal-accent--navy">
+				<div class="stat-card-head">
+					<div>
+						<span class="eyebrow">Laporan Sebaya</span>
+						<h3>Laporan Perundungan &amp; Ketertiban</h3>
+					</div>
+					@components.InfoBubble("Laporan diteruskan ke BK. Portal tidak menampilkan identitas pelapor.")
+				</div>
+				<form method="post" action="/student/peer-report" class="form-stack">
+					<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
+					<div class="form-row">
+						<div class="field">
+							<div class="field-head">
+								<label class="field-label">Kategori</label>
+							</div>
+							<input class="input" type="text" name="category" value="Perundungan / Intimidasi Area Bengkel" required/>
+						</div>
+						<div class="field">
+							<div class="field-head">
+								<label class="field-label">Lokasi</label>
+							</div>
+							<input class="input" type="text" name="location" value="Area Bengkel TKJ" required/>
+						</div>
+						<div class="field">
+							<div class="field-head">
+								<label class="field-label" for="target-name">Nama Terlapor</label>
+							</div>
+							<input class="input" id="target-name" type="text" name="target_name" list="student-suggestions" placeholder="Pilih/​ketik nama, atau 'tidak diketahui'" required/>
+							<datalist id="student-suggestions">
+								for _, n := range data.StudentNames {
+									<option value={ n }></option>
+								}
+							</datalist>
+						</div>
+					</div>
+					<div class="field">
+						<div class="field-head">
+							<label class="field-label">Kronologi</label>
+						</div>
+						<textarea class="input" name="description" placeholder="Jelaskan waktu dan kronologi kejadian..." required></textarea>
+					</div>
+					<div class="field">
+						<label class="field-label" for="evidence-blob">ID Bukti (opsional, dari unggahan aman)</label>
+						<input class="input" id="evidence-blob" type="text" name="evidence_blob_id" placeholder="blob-..."/>
+					</div>
+					<button type="submit" class="button button-secondary">Kirim Laporan</button>
+				</form>
+			</section>
 			</div>
 		}
 	</div>
