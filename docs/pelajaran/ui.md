@@ -225,3 +225,10 @@ Verifikasi: `templ generate`, `go vet ./...`, `go test ./...` hijau; Chromium 39
 Masalah: urutan kartu menaruh keuangan di atas aksi harian, dan tombol aksi melebar penuh di HP.
 Perbaikan: urutan jadi identitas → Hari Ini (kuis, presensi) → Keuangan → Kelas → Catatan; tombol mengikuti lebar teks.
 Verifikasi: `templ generate`, `go vet ./...`, `go test ./...` hijau; Chromium 360/390/1440 tanpa scroll samping.
+
+## 2026-12-16 — beranda murid ringkas dan berpola
+Masalah: kartu kuis, presensi, validasi kelas, dan catatan wali berdiri sendiri sehingga beranda panjang dan putih polos.
+Perbaikan: gabung kuis+presensi jadi kartu "Hari Ini", gabung validasi+catatan jadi "Kelas & Wali", tambah latar titik dan lingkaran lembut.
+Verifikasi: `templ generate`, `go vet ./...`, `go test ./...` hijau; Chromium 360/390/1440 tanpa scroll samping.
+
+
