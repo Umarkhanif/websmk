@@ -261,7 +261,8 @@ func NavFor(role string) []NavItem {
 	case "student":
 		return []NavItem{
 			{ID: "dashboard", Label: "Beranda Murid", ShortLabel: "Beranda", Icon: "dashboard", Href: "/student/dashboard"},
-			{ID: "classroom", Label: "Kelas & Kuis", ShortLabel: "Kelas", Badge: "Kuis", Icon: "book", Href: "/student/classroom"},
+			{ID: "classroom", Label: "Kelas", ShortLabel: "Kelas", Icon: "book", Href: "/student/classroom"},
+			{ID: "quiz", Label: "Kuis Harian", ShortLabel: "Kuis", Icon: "check", Href: "/student/quiz"},
 			{ID: "exam-lobby", Label: "Persiapan Ujian", ShortLabel: "Persiapan", Icon: "file-check", Href: "/student/exam-lobby"},
 			{ID: "exam-kiosk", Label: "Ujian CBT", ShortLabel: "Ujian", Icon: "monitor", Href: "/student/exam-kiosk"},
 			{ID: "documents", Label: "Berkas & Tugas", ShortLabel: "Berkas", Icon: "file-text", Href: "/student/documents"},

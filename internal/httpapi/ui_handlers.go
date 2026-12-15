@@ -1604,7 +1604,7 @@ func (s *Server) handleStudentQuizForm(w http.ResponseWriter, r *http.Request) {
 		res, err = state.SubmitQuiz(doc, studentID, answers, time.Now())
 		return err
 	}); err != nil {
-		redirectWithFlash(w, r, "/student/classroom", "Perubahan gagal disimpan: "+err.Error(), "danger")
+		redirectWithFlash(w, r, "/student/quiz", "Perubahan gagal disimpan: "+err.Error(), "danger")
 		return
 	}
 	if r.Header.Get("HX-Request") == "true" {
@@ -1617,7 +1617,7 @@ func (s *Server) handleStudentQuizForm(w http.ResponseWriter, r *http.Request) {
 		renderComponent(w, r, http.StatusOK, pages.QuizResult(view))
 		return
 	}
-	redirectWithFlash(w, r, "/student/classroom", fmt.Sprintf("Kuis harian selesai dinilai di server. Skor Anda: %d/100.", res.Score), "success")
+	redirectWithFlash(w, r, "/student/quiz", fmt.Sprintf("Kuis harian selesai dinilai di server. Skor Anda: %d/100.", res.Score), "success")
 }
 
 func (s *Server) handleStudentReflectionForm(w http.ResponseWriter, r *http.Request) {

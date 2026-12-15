@@ -47,10 +47,10 @@ templ StudentDashboardPage(data ui.StudentDashboard) {
 								{ strconv.Itoa(data.Quiz.Score) }/100
 							</span>
 						} else if data.Quiz.QuestionCount > 0 {
-							<button type="button" class="button button-primary button-small" data-modal-open="#quiz-modal">
+							<a href="/student/quiz" class="button button-primary button-small">
 								@components.Icon("arrow-right", "icon icon-xs")
 								<span>Mulai</span>
-							</button>
+							</a>
 						} else {
 							<span class="muted">Belum ada kuis.</span>
 						}
