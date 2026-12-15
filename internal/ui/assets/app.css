@@ -1973,7 +1973,6 @@ dialog.modal::backdrop {
   padding: 11px 14px;
   background: #F8F9FA;
   border: 1px solid #E8ECEF;
-  border-left: 3px solid #1A2B4C;
   border-radius: 8px;
 }
 
@@ -2540,23 +2539,21 @@ dialog.modal::backdrop {
 }
 
 .cbt-sidebar-item-ready {
-  border-left: 4px solid #1A2B4C;
   border-color: #1A2B4C;
   background: #EAF7F5;
 }
 
 .cbt-sidebar-item-waiting {
-  border-left: 4px solid #FAA21B;
-  background: #FFFFFF;
+  border-color: #F0C98A;
+  background: #FFF7EA;
 }
 
 .cbt-sidebar-item-submitted {
-  border-left: 4px solid #111F38;
+  border-color: #111F38;
   background: #F8F9FA;
 }
 
 .cbt-sidebar-item-upcoming {
-  border-left: 4px solid #D6DBDF;
   background: #F8F9FA;
   opacity: 0.85;
 }
@@ -2681,7 +2678,6 @@ body.is-cbt-active .app-main {
   padding: 10px 24px;
   background: #373E43;
   color: #FFFFFF;
-  border-bottom: 3px solid #1A2B4C;
   position: sticky;
   top: 0;
   z-index: 100;
@@ -2804,7 +2800,6 @@ body.is-cbt-active .app-main {
   margin: 16px 0 24px 0;
   padding: 18px 22px;
   background: #F8F9FA;
-  border-left: 4px solid #1A2B4C;
   border-radius: 6px 12px 12px 6px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
   -webkit-touch-callout: none !important;
@@ -4762,8 +4757,7 @@ h3 { font-size: 1.05rem; }
     rgba(26, 43, 76, 0.075) 33px 34px
   );
   border: 1px solid var(--border-strong);
-  border-left: 5px solid var(--gold);
-  border-radius: 3px var(--radius) var(--radius) 3px;
+  border-radius: var(--radius);
   box-shadow: 5px 5px 0 rgba(201, 205, 208, 0.32);
   overflow: hidden;
 }
@@ -7011,7 +7005,6 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 
 .alert, .flash {
   border-radius: 0 14px 0 0;
-  border-left: 4px solid currentColor;
   font-weight: 600;
 }
 
@@ -7756,10 +7749,6 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
   border-radius: 0 14px 0 0;
   background: #FBFCFC;
 }
-.portfolio-body .progress-meter--exam { border-top: 3px solid #1A2B4C; }
-.portfolio-body .progress-meter--quiz { border-top: 3px solid #FAA21B; }
-.portfolio-body .progress-meter--attitude { border-top: 3px solid #0A807A; }
-.portfolio-body .progress-meter--attendance { border-top: 3px solid #00AFA9; }
 .portfolio-body .progress-meter-head { align-items: center; }
 .portfolio-body .progress-meter-head > span {
   display: inline-flex;
@@ -8328,7 +8317,6 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
   position: relative;
   overflow: hidden;
   border-radius: 0 20px 0 0;
-  border-left: 4px solid var(--portal-accent, #1A2B4C);
 }
 .portal-card > * { position: relative; z-index: 1; }
 .portal-accent--teal { --portal-accent: #0A807A; border-color: #D7ECEA; background: linear-gradient(150deg, rgba(0, 175, 169, 0.08), transparent 48%), #FFFFFF; }
@@ -8343,7 +8331,6 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
     radial-gradient(circle at 88% 16%, rgba(250, 162, 27, 0.3), transparent 44%),
     radial-gradient(circle at 6% 94%, rgba(255, 255, 255, 0.7), transparent 42%),
     linear-gradient(135deg, #FDF1E0 0%, #FBE4C6 100%);
-  border-left: 4px solid #FAA21B;
 }
 .portal-hero-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .portal-hero-actions .button { min-height: 44px; padding: 10px 18px; }
