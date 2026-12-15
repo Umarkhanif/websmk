@@ -8423,3 +8423,34 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
     margin-bottom: 2px;
   }
 }
+
+/* ------------------------------------------------------------------
+   Portal siswa lain di ponsel (Kelas/Persiapan/Berkas/Rapor):
+   layar penuh seperti Beranda murid — kartu menyentuh tepi, tanpa
+   bingkai/sudut, dan blok berikutnya dipisah garis rambut.
+   ------------------------------------------------------------------ */
+@media (max-width: 640px) {
+  .page-stack--portal {
+    width: calc(100% + 36px);
+    max-width: none;
+    margin: -34px 0 0 -18px;
+    gap: 0;
+  }
+  .page-stack--portal::before { border-radius: 0; }
+
+  .page-stack--portal > .grid-2,
+  .page-stack--portal > .rapor-top-grid,
+  .page-stack--portal > .cbt-lobby-layout,
+  .page-stack--portal > .dashboard-grid { gap: 0; }
+
+  .page-stack--portal .card,
+  .page-stack--portal .portal-card {
+    border: 0;
+    border-top: 1px solid var(--border);
+    border-radius: 0;
+    box-shadow: none;
+    padding: 20px 18px;
+  }
+  .page-stack--portal .portal-card + .portal-card { border-top: 1px solid var(--border); }
+  .page-stack--portal .stat-card-head { padding-bottom: 12px; }
+}
