@@ -136,7 +136,7 @@ templ Program(page ui.MajorPage) {
 						<div class="sf-wrap">
 							<div class="sf-head-center">
 								<h2>Program keahlian lain</h2>
-								<p>
+								<p style="display:flex; flex-wrap:wrap; gap:12px; justify-content:center;">
 									for _, other := range page.Others {
 										<a class="sf-btn sf-btn-outline sf-btn-round" href={ "/program/" + strings.ToLower(other.Code) }>{ other.Code } — { other.Name }</a>
 									}

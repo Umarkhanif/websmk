@@ -436,7 +436,7 @@ func Program(page ui.MajorPage) templ.Component {
 			return templ_7745c5c3_Err
 		}
 		if len(page.Others) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 40, "<section class=\"sf-section\"><div class=\"sf-wrap\"><div class=\"sf-head-center\"><h2>Program keahlian lain</h2><p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 40, "<section class=\"sf-section\"><div class=\"sf-wrap\"><div class=\"sf-head-center\"><h2>Program keahlian lain</h2><p style=\"display:flex; flex-wrap:wrap; gap:12px; justify-content:center;\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
