@@ -534,62 +534,7 @@ templ StudentPortal(data ui.StudentPortalPage) {
 					</form>
 				</div>
 			}
-		} else if data.Tab == "documents" {
-			<section class="card form-stack portal-card portal-hero" id="dokumen-tu">
-				<div>
-					<span class="eyebrow">Validasi Dokumen TU</span>
-					<h2>Arsip Dokumen Resmi Siswa</h2>
-					<p class="muted">Unggah berkas yang diminta TU, lalu tunggu centang disetujui. Tugas guru dan unggahan praktik ada di bawahnya.</p>
-					<div class="portal-hero-actions">
-						<a class="button button-primary button-small" href="#unggah-tugas">Unggah Tugas Praktik</a>
-						<a class="button button-secondary button-small" href="#tugas-guru">Lihat Tugas Guru</a>
-					</div>
-				</div>
-
-				<div class="table-wrap table-wrap--stack" tabindex="0" role="region" aria-label="Tabel data">
-					<table class="data-table data-table--stack stack-dokumen">
-						<thead>
-							<tr>
-								<th>Nama Dokumen</th>
-								<th>File Terunggah</th>
-								<th>Ukuran</th>
-								<th>Status TU</th>
-								<th>Aksi</th>
-							</tr>
-						</thead>
-						<tbody>
-							for _, d := range data.Documents {
-								<tr>
-									<td><strong>{ d.DocName }</strong><br/><span class="muted">{ d.DocType }</span></td>
-									<td data-label="File Terunggah" class="mono">{ d.FileName }</td>
-									<td data-label="Ukuran" class="mono">{ strconv.Itoa(d.FileSizeKB) } KB</td>
-									<td data-label="Status TU">
-										if d.Status == "VALID_DISETUJUI" {
-											<span class="badge badge-success">Disetujui TU</span>
-										} else if d.Status == "DITOLAK" {
-											<span class="badge badge-danger">Ditolak: { d.RejectReason }</span>
-										} else {
-											<span class="badge badge-warning">Menunggu Cek</span>
-										}
-									</td>
-									<td data-label="Aksi">
-										<form method="post" action="/student/document/upload" enctype="multipart/form-data" class="leader-actions">
-											<input type="hidden" name="_csrf" value={ data.Shell.CSRFToken }/>
-											<input type="hidden" name="doc_id" value={ d.ID }/>
-											<input class="input" type="file" name="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" required/>
-											<button type="submit" class="button button-secondary button-small">Unggah</button>
-										</form>
-										if d.BlobID != "" {
-											<a class="button button-ghost button-small" href={ "/document/" + d.BlobID } target="_blank" rel="noopener">Lihat berkas</a>
-										}
-									</td>
-								</tr>
-							}
-						</tbody>
-					</table>
-				</div>
-			</section>
-
+		} else if data.Tab == "tasks" {
 			<section class="card form-stack portal-card portal-accent--teal" id="tugas-guru">
 				<div class="stat-card-head">
 					<div>

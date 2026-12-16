@@ -247,4 +247,9 @@ Masalah: setelah topbar dihapus, baris kepala kartu portofolio Beranda murid (in
 Perbaikan: ≤960px `.portfolio-head` disembunyikan dan aturan penyembunyi `[data-drawer-toggle]` bottom nav dicabut — drawer kini dibuka dari "Lainnya"; desktop tidak berubah (nama lengkap tetap di sampul).
 Verifikasi: `templ generate`, `go vet`/`go test` hijau; server restart, CSS terlayani memuat aturan baru (`app.css?v=20261216k`).
 
+## 2026-12-16 — berkas TU dihapus dari halaman siswa, tab menjadi Tugas
+Masalah: menu "Berkas & Tugas" siswa memuat unggah dokumen TU yang tidak lagi dipakai, padahal daftar tugas guru dan unggah tugas praktik di halaman yang sama masih berfungsi.
+Perbaikan: blok arsip dokumen TU dihapus dari `student_portal.templ`; tab `documents` diganti `tasks` di nav, CTA dashboard, roleguide, dan redirect handler tugas; handler+route `POST /student/document/upload` dihapus. Backend dokumen (verifikasi TU, surat, kwitansi, unduh tugas) tidak disentuh.
+Verifikasi: `templ generate`, `go vet`/`go test` hijau; server restart, POST upload lama 404, `/student/tasks` ter-gate login.
+
 

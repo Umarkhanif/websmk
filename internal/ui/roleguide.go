@@ -40,7 +40,7 @@ func RoleGuideFor(role string) RoleGuide {
 				{Title: "Kelas", Detail: "Agenda guru dan catatan belajar", Href: "/student/classroom"},
 				{Title: "Kuis Harian", Detail: "Kuis singkat satu soal per langkah", Href: "/student/quiz"},
 				{Title: "Suara Siswa", Detail: "Radar pemahaman dan laporan BK", Href: "/student/voice"},
-				{Title: "Berkas & Tugas", Detail: "Dokumen, unggahan praktik", Href: "/student/documents"},
+				{Title: "Tugas", Detail: "Tugas guru & unggahan praktik", Href: "/student/tasks"},
 				{Title: "Ruang Ujian", Detail: "CBT dengan pengawasan", Href: "/student/exam-lobby"},
 				{Title: "Rapor & PKL", Detail: "Nilai, jurnal magang, BKK", Href: "/student/academic"},
 			},

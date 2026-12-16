@@ -78,7 +78,6 @@ func (s *Server) registerUIRoutes() {
 	s.mux.HandleFunc("POST /student/peer-report", s.handleStudentPeerReportForm)
 	s.mux.HandleFunc("POST /student/proctor-status", s.handleStudentProctorStatusForm)
 	s.mux.HandleFunc("POST /student/exam", s.handleStudentExamForm)
-	s.mux.HandleFunc("POST /student/document/upload", s.handleStudentDocUploadForm)
 	s.mux.HandleFunc("GET /document/{blobID}", s.handleDocumentFile)
 	s.mux.HandleFunc("GET /receipts/{id}/pdf", s.handleReceiptPDF)
 	s.mux.HandleFunc("GET /letters/{id}/pdf", s.handleLetterPDF)
@@ -1750,85 +1749,6 @@ func (s *Server) handleStudentExamForm(w http.ResponseWriter, r *http.Request) {
 	redirectWithFlash(w, r, "/student/exam-lobby", "Jawaban ujian berhasil dikumpulkan dan tersimpan di server.", "success")
 }
 
-const maxDocumentBytes = 500 << 10
-
-func (s *Server) handleStudentDocUploadForm(w http.ResponseWriter, r *http.Request) {
-	authVal, ok := requireWebRole(w, r, "student")
-	if !ok {
-		return
-	}
-	studentID := authVal.user.StudentProfileID
-	if studentID == "" {
-		redirectWithFlash(w, r, "/", "Akun ini belum terhubung ke profil siswa. Hubungi Admin TU.", "danger")
-		return
-	}
-	fail := func(message string) {
-		redirectWithFlash(w, r, "/student/documents", message, "danger")
-	}
-	if err := r.ParseMultipartForm(maxDocumentBytes); err != nil {
-		fail("Berkas terlalu besar atau tidak dapat dibaca (maksimal 500 KB).")
-		return
-	}
-	file, header, err := r.FormFile("file")
-	if err != nil {
-		fail("Pilih berkas terlebih dahulu.")
-		return
-	}
-	defer file.Close()
-
-	data, err := io.ReadAll(io.LimitReader(file, maxDocumentBytes+1))
-	if err != nil {
-		fail("Gagal membaca berkas.")
-		return
-	}
-	if len(data) == 0 || len(data) > maxDocumentBytes {
-		fail("Ukuran berkas harus antara 1 byte dan 500 KB.")
-		return
-	}
-	sample := data
-	if len(sample) > 512 {
-		sample = sample[:512]
-	}
-	mimeType := http.DetectContentType(sample)
-	if !map[string]bool{"application/pdf": true, "image/jpeg": true, "image/png": true}[mimeType] {
-		fail("Jenis berkas harus PDF, JPG, atau PNG.")
-		return
-	}
-
-	blobID, err := s.storeDB.PutDocumentBlob(r.Context(), mimeType, data)
-	if err != nil {
-		fail("Gagal menyimpan berkas di server.")
-		return
-	}
-	fileName := filepath.Base(header.Filename)
-	if fileName == "" || fileName == "." {
-		fail("Nama berkas tidak terbaca. Silakan pilih ulang berkas.")
-		return
-	}
-	magic := data
-	if len(magic) > 4 {
-		magic = magic[:4]
-	}
-	upload := state.DocumentUpload{
-		FileName:  fileName,
-		MimeType:  mimeType,
-		BlobID:    blobID,
-		SizeBytes: len(data),
-		MagicHex:  hex.EncodeToString(magic),
-	}
-	if err := s.mutateStateDoc(r.Context(), func(doc map[string]any) error {
-		return state.UploadStudentDocument(doc, studentID, r.FormValue("doc_id"), upload, time.Now())
-	}); err != nil {
-		// Do not leave an unreferenced blob behind when the metadata write fails.
-		if deleteErr := s.storeDB.DeleteDocumentBlob(r.Context(), blobID); deleteErr != nil {
-			log.Printf("delete orphan document blob failed: %v", deleteErr)
-		}
-		fail("Berkas tersimpan tetapi gagal dicatat: " + err.Error())
-		return
-	}
-	redirectWithFlash(w, r, "/student/documents", "Berkas siswa berhasil diunggah dan masuk ke antrean verifikasi Admin TU.", "success")
-}
-
 // handleDocumentFile serves a stored upload only to Admin TU, the headmaster,
 // or the student/parent who owns the document record.
 func (s *Server) handleDocumentFile(w http.ResponseWriter, r *http.Request) {
@@ -1902,7 +1822,7 @@ func (s *Server) handleStudentTaskSubmitForm(w http.ResponseWriter, r *http.Requ
 		return
 	}
 	fail := func(message string) {
-		redirectWithFlash(w, r, "/student/documents", message, "danger")
+		redirectWithFlash(w, r, "/student/tasks", message, "danger")
 	}
 	if err := r.ParseMultipartForm(maxTaskBytes); err != nil {
 		fail("Berkas terlalu besar atau tidak dapat dibaca (maksimal 10 MB).")
@@ -1958,7 +1878,7 @@ func (s *Server) handleStudentTaskSubmitForm(w http.ResponseWriter, r *http.Requ
 		fail("Berkas tersimpan tetapi gagal dicatat: " + err.Error())
 		return
 	}
-	redirectWithFlash(w, r, "/student/documents", "Tugas praktik berhasil diunggah dan dikirim ke Guru Mapel.", "success")
+	redirectWithFlash(w, r, "/student/tasks", "Tugas praktik berhasil diunggah dan dikirim ke Guru Mapel.", "success")
 }
 
 func (s *Server) handleStudentPklCheckinForm(w http.ResponseWriter, r *http.Request) {
