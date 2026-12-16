@@ -400,6 +400,7 @@ var texarMajorPhotos = map[string]struct{ src, alt string }{
 var texarMajorPages = map[string]ui.MajorPage{
 	"TKRO": {
 		Code: "TKRO", Name: "Teknik Kendaraan Ringan Otomotif", Room: "Bengkel Teknik Kendaraan Ringan",
+		Photo: "/ui-assets/images/texar-tkro-wide.jpg", PhotoAlt: "Siswa Teknik Kendaraan Ringan Otomotif melakukan scanning mobil dengan diagnostic tool di bengkel SMKS Texar Karawang",
 		Description: "Belajar perawatan dan perbaikan kendaraan ringan: mesin, sistem pemindahan tenaga, kelistrikan bodi, dan diagnosa kerusakan dengan alat ukur serta diagnostic tool, dikerjakan langsung pada kendaraan di bengkel sekolah.",
 		Syllabus: []ui.MajorLevel{
 			{Title: "Kelas X — Dasar otomotif", Items: []string{"Dasar otomotif dan keselamatan kerja bengkel", "Perawatan mesin berkala", "Sistem kelistrikan dasar kendaraan", "Kerja bangku dan penggunaan alat ukur"}},
@@ -410,6 +411,7 @@ var texarMajorPages = map[string]ui.MajorPage{
 	},
 	"TBO": {
 		Code: "TBO", Name: "Teknik Bodi Otomotif", Room: "Bengkel Teknik Bodi Otomotif",
+		Photo: "/ui-assets/images/texar-tbo-wide.jpg", PhotoAlt: "Tangan siswa Teknik Bodi Otomotif mengaduk bahan dempul bodi mobil di bengkel SMKS Texar Karawang",
 		Description: "Belajar perbaikan bodi dan rangka kendaraan: kerja plat dan pengelasan bodi, pendempulan, pengamplasan, sampai pengecatan ulang hingga panel siap pakai.",
 		Syllabus: []ui.MajorLevel{
 			{Title: "Kelas X — Dasar bodi", Items: []string{"Dasar bodi otomotif dan keselamatan kerja", "Kerja plat dan pengelasan dasar", "Pengenalan peralatan bodi", "Persiapan permukaan bodi"}},
@@ -420,6 +422,7 @@ var texarMajorPages = map[string]ui.MajorPage{
 	},
 	"RPL": {
 		Code: "RPL", Name: "Rekayasa Perangkat Lunak", Room: "Lab. Komputer",
+		Photo: "/ui-assets/images/texar-rpl-wide.jpg", PhotoAlt: "Layar komputer berisi kode program dan keyboard di laboratorium Rekayasa Perangkat Lunak SMKS Texar Karawang",
 		Description: "Belajar merancang dan membuat perangkat lunak: pemrograman web dan mobile, basis data, pengujian aplikasi, dan kerja proyek perangkat lunak di laboratorium komputer.",
 		Syllabus: []ui.MajorLevel{
 			{Title: "Kelas X — Dasar pemrograman", Items: []string{"Dasar pemrograman", "Algoritma dan struktur data", "Perakitan komputer dan sistem operasi", "Dasar jaringan komputer"}},
@@ -430,6 +433,7 @@ var texarMajorPages = map[string]ui.MajorPage{
 	},
 	"TMI": {
 		Code: "TMI", Name: "Teknik Mekanik Industri", Room: "Bengkel Teknik Mesin",
+		Photo: "/ui-assets/images/texar-tmi-wide.jpg", PhotoAlt: "Siswa Teknik Mekanik Industri mengelas di bengkel mesin SMKS Texar Karawang",
 		Description: "Belajar pemesinan dan manufaktur: pembubutan, pengefraisan, pengelasan, dan pemesinan CNC untuk membuat komponen mesin sesuai gambar teknik.",
 		Syllabus: []ui.MajorLevel{
 			{Title: "Kelas X — Dasar pemesinan", Items: []string{"Gambar teknik dan metrologi", "Kerja bangku", "Bubut dan frais dasar", "Keselamatan kerja bengkel mesin"}},
@@ -440,6 +444,7 @@ var texarMajorPages = map[string]ui.MajorPage{
 	},
 	"TM": {
 		Code: "TM", Name: "Mekatronika", Room: "Lab. Mekatronika",
+		Photo: "/ui-assets/images/texar-mekatronika-wide.jpg", PhotoAlt: "Lengan robot pada trainer laboratorium Mekatronika SMKS Texar Karawang",
 		Description: "Belajar otomasi produksi: menggabungkan mekanik, elektronika, pneumatik, pemrograman PLC, dan robotik pada trainer laboratorium mekatronika.",
 		Syllabus: []ui.MajorLevel{
 			{Title: "Kelas X — Dasar otomasi", Items: []string{"Dasar elektronika dan mekanika", "Sensor dan aktuator", "Pneumatik dasar", "Pemrograman komputer dasar"}},
@@ -458,8 +463,10 @@ func (s *Server) handleProgramPage(w http.ResponseWriter, r *http.Request) {
 		s.renderNotFoundUI(w, r)
 		return
 	}
-	if photo, ok := texarMajorPhotos[page.Code]; ok {
-		page.Photo, page.PhotoAlt = photo.src, photo.alt
+	if page.Photo == "" {
+		if photo, ok := texarMajorPhotos[page.Code]; ok {
+			page.Photo, page.PhotoAlt = photo.src, photo.alt
+		}
 	}
 	if s.storeDB != nil {
 		ctx := r.Context()
