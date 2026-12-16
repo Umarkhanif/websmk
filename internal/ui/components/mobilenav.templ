@@ -10,12 +10,10 @@ templ MobileNav(shell ui.RoleShell) {
 				<span>{ item.ShortLabel }</span>
 			</a>
 		}
-		if ui.HasMore(shell.Nav) {
-			<button type="button" class={ mobileMoreClass(ui.MoreItems(shell.Nav), shell.ActiveTab) } data-drawer-toggle aria-controls="mobile-drawer" aria-expanded="false">
-				@Icon("menu", "icon")
-				<span>Lainnya</span>
-			</button>
-		}
+		<button type="button" class={ mobileMoreClass(ui.MoreItems(shell.Nav), shell.ActiveTab) } data-drawer-toggle aria-controls="mobile-drawer" aria-expanded="false">
+			@Icon("menu", "icon")
+			<span>Lainnya</span>
+		</button>
 	</nav>
 
 	<div id="mobile-drawer-backdrop" class="drawer-backdrop" hidden data-drawer-close></div>
@@ -42,6 +40,10 @@ templ MobileNav(shell ui.RoleShell) {
 			<a href="/contact" class="nav-link" data-drawer-close>
 				@Icon("help", "icon")
 				<span class="nav-copy">Bantuan &amp; Laporan</span>
+			</a>
+			<a href="/security" class="nav-link" data-drawer-close>
+				@Icon("lock", "icon")
+				<span class="nav-copy">Keamanan Akun &amp; Sandi</span>
 			</a>
 		</div>
 		<form method="post" action="/logout" class="drawer-logout">

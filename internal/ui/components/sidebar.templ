@@ -37,6 +37,32 @@ templ Sidebar(shell ui.RoleShell) {
 		</nav>
 
 		<div class="sidebar-footer">
+			<nav class="sidebar-account" aria-label="Akun">
+				<a href="/security" class="nav-link">
+					@Icon("lock", "icon")
+					<span class="nav-copy">Keamanan Akun &amp; Sandi</span>
+				</a>
+				<a href="/verify" class="nav-link">
+					@Icon("file-check", "icon")
+					<span class="nav-copy">Verifikasi publik</span>
+				</a>
+				if shell.AllowDemoReset && (shell.Role == "admin_tu" || shell.Role == "headmaster") {
+					<form method="post" action="/state/reset">
+						<input type="hidden" name="_csrf" value={ shell.CSRFToken }/>
+						<button type="submit" class="nav-link sidebar-account-btn">
+							@Icon("sliders", "icon")
+							<span class="nav-copy">Reset data ke awal demo</span>
+						</button>
+					</form>
+				}
+				<form method="post" action="/logout">
+					<input type="hidden" name="_csrf" value={ shell.CSRFToken }/>
+					<button type="submit" class="nav-link sidebar-account-btn">
+						@Icon("logout", "icon")
+						<span class="nav-copy">Keluar dari portal</span>
+					</button>
+				</form>
+			</nav>
 			<div class="school-card">
 				<span class="school-card-mark" aria-hidden="true">SMK</span>
 				<div>

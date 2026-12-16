@@ -237,4 +237,9 @@ Penyebab: `?subject=` (ID jadwal) tak pernah dibaca builder (selalu READY pertam
 Perbaikan: `selectActiveExam` honori ID hanya bila READY (WAITING/SUBMITTED jatuh ke READY pertama); header jadi `geolocation=(self)`, kamera/mikrofon tetap `()`.
 Verifikasi: `go vet ./...`, `go test ./...` hijau (2 test baru); server restart, `curl -I /login` → `geolocation=(self)`.
 
+## 2026-12-16 — topbar dihapus, isi uniknya pindah ke nav
+Masalah: header/topbar portal duplikat nav (bantuan, logout mobile) dan memakan ruang; tapi keamanan akun, logout desktop, reset demo hanya ada di topbar.
+Perbaikan: komponen Topbar dihapus dari `layout.Base`; Keamanan Akun, Verifikasi publik, reset demo, logout pindah ke footer sidebar; Keamanan Akun masuk drawer mobile; tombol "Lainnya" kini selalu tampil agar peran bermenu ≤4 (piket/disiplin/kepsek/developer) tetap bisa membuka drawer.
+Verifikasi: `templ generate`, `go vet`/`go test` hijau; server restart, `/login` 200, generated sidebar/drawer memuat tautan akun dan base tanpa `topbar`.
+
 

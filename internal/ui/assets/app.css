@@ -8441,3 +8441,14 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
   .page-stack--portal .portal-card + .portal-card { border-top: 1px solid var(--border); }
   .page-stack--portal .stat-card-head { padding-bottom: 12px; }
 }
+
+/* ---- akun di footer sidebar (pengganti menu akun topbar) ---- */
+.sidebar-account { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+.sidebar-account-btn {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
