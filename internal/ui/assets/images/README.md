@@ -18,6 +18,7 @@ URL stok. Tiga foto login gratis untuk penggunaan komersial di bawah
 | `texar-mekatronika.jpg` | Frame video yang sama (t≈382s: lengan robot trainer), crop portrait 446×720 | Kanal resmi SMKS Texar Karawang |
 | `texar-bengkel.jpg` | Frame video yang sama (t≈126s: mobil trainer cutaway di bengkel otomotif), landscape 1280×720; dipakai hero slide "Praktik Nyata" dan section ruang praktik | Kanal resmi SMKS Texar Karawang |
 | `texar-lab.jpg` | Frame video yang sama (t≈223s: deretan komputer lab), landscape 1280×720; dipakai kartu "Belajar lewat praktik" | Kanal resmi SMKS Texar Karawang |
+| `texar-gapura.jpg` | Frame video yang sama (t≈435s: gapura "SMK TEXAR KLARI KARAWANG"), landscape 1280×720; dipakai section kontak. Menggantikan `texar-gerbang.jpg` yang memuat papan selamat datang gabungan Texar–SMK IT Assalam | Kanal resmi SMKS Texar Karawang |
 
 ## Mengganti dengan foto sekolah sendiri
 
