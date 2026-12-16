@@ -388,11 +388,11 @@ func (s *Server) renderNotFoundUI(w http.ResponseWriter, r *http.Request) {
 // texarMajorPhotos maps each concentration to its landing/detail workshop
 // photo (frame of the official profile video, ?v= busts the image cache).
 var texarMajorPhotos = map[string]struct{ src, alt string }{
-	"TKRO": {"/ui-assets/images/texar-tkro.jpg?v=20261216q", "Siswa Teknik Kendaraan Ringan Otomotif melakukan scanning mobil dengan diagnostic tool di bengkel SMKS Texar Karawang"},
-	"TBO":  {"/ui-assets/images/texar-tbo.jpg?v=20261216q", "Tangan siswa Teknik Bodi Otomotif mengaduk bahan dempul bodi mobil di bengkel SMKS Texar Karawang"},
-	"RPL":  {"/ui-assets/images/texar-rpl.jpg?v=20261216q", "Layar komputer berisi kode program dan keyboard di laboratorium Rekayasa Perangkat Lunak SMKS Texar Karawang"},
-	"TMI":  {"/ui-assets/images/texar-tmi.jpg?v=20261216q", "Siswa Teknik Mekanik Industri mengelas di bengkel mesin SMKS Texar Karawang"},
-	"TM":   {"/ui-assets/images/texar-mekatronika.jpg?v=20261216q", "Lengan robot pada trainer laboratorium Mekatronika SMKS Texar Karawang"},
+	"TKRO": {"/ui-assets/images/texar-tkro-card.jpg?v=20261216r", "Siswa Teknik Kendaraan Ringan Otomotif melakukan scanning mobil dengan diagnostic tool di bengkel SMKS Texar Karawang"},
+	"TBO":  {"/ui-assets/images/texar-tbo-card.jpg?v=20261216r", "Tangan siswa Teknik Bodi Otomotif mengaduk bahan dempul bodi mobil di bengkel SMKS Texar Karawang"},
+	"RPL":  {"/ui-assets/images/texar-rpl-card.jpg?v=20261216r", "Layar komputer berisi kode program dan keyboard di laboratorium Rekayasa Perangkat Lunak SMKS Texar Karawang"},
+	"TMI":  {"/ui-assets/images/texar-tmi-card.jpg?v=20261216r", "Siswa Teknik Mekanik Industri mengelas di bengkel mesin SMKS Texar Karawang"},
+	"TM":   {"/ui-assets/images/texar-mekatronika-card.jpg?v=20261216r", "Lengan robot pada trainer laboratorium Mekatronika SMKS Texar Karawang"},
 }
 
 // texarMajorPages is the public catalogue behind /program/{code}: what the

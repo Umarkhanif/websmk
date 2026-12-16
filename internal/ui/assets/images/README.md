@@ -55,3 +55,26 @@ gedung, atau kegiatan tanpa wajah yang jelas lebih aman untuk template yang
 dijual ke banyak sekolah. `home-hero.jpg` dan `home-workshop.jpg` wajib diganti
 sebelum dipakai publik: keduanya hanya pengisi tata letak, bukan dokumentasi
 sekolah.
+
+## Varian kecil untuk mobile (turunan, bukan foto baru)
+
+Dibuat dengan ImageMagick dari file asli di atas; isinya sama, hanya diperkecil
+agar HP tidak mengunduh gambar besar.
+
+| File | Asal | Ukuran | Dipakai di |
+|---|---|---|---|
+| `texar-olahraga-720.jpg` | `texar-olahraga.jpg` | 720×405 | Hero landing ≤991px (CSS) |
+| `texar-bengkel-720.jpg` | `texar-bengkel.jpg` | 720×405 | `srcset` figur ruang praktik |
+| `texar-gapura-720.jpg` | `texar-gapura.jpg` | 720×405 | `srcset` figur kontak |
+| `texar-{tkro,tbo,rpl,tmi,mekatronika}-card.jpg` | file portrait masing-masing | 440×275 (crop tengah 16:10) | kartu program di landing |
+
+Bila foto aslinya diganti, varian turunan ini **wajib dibuat ulang**:
+
+```bash
+magick texar-olahraga.jpg -resize 720x -quality 82 texar-olahraga-720.jpg
+magick texar-bengkel.jpg  -resize 720x -quality 82 texar-bengkel-720.jpg
+magick texar-gapura.jpg   -resize 720x -quality 82 texar-gapura-720.jpg
+for f in texar-tkro texar-tbo texar-rpl texar-tmi texar-mekatronika; do
+  magick "$f.jpg" -gravity center -crop 446x279+0+0 +repage -resize 440x -quality 82 "$f-card.jpg"
+done
+```

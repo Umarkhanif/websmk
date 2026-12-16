@@ -488,3 +488,9 @@ body.sf-popup-open { overflow: hidden; }
   .sf-divider { height: 36px; }
   .sf-footer-cols { gap: 18px; }
 }
+
+/* Di layar kecil hanya slide pertama yang tampil; pakai versi 720px agar HP
+   tidak mengunduh gambar 1920px (inline style butuh !important untuk kalah). */
+@media (max-width: 991px) {
+  .sf-hero-track .sf-slide:first-child { background-image: url('/ui-assets/images/texar-olahraga-720.jpg') !important; }
+}
