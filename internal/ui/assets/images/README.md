@@ -17,9 +17,12 @@ URL stok. Tiga foto login gratis untuk penggunaan komersial di bawah
 | `texar-tmi.jpg` | Frame video yang sama (t≈197s: pengelasan bengkel mesin), crop portrait 446×720 | Kanal resmi SMKS Texar Karawang |
 | `texar-mekatronika.jpg` | Frame video yang sama (t≈382s: lengan robot trainer), crop portrait 446×720 | Kanal resmi SMKS Texar Karawang |
 | `texar-bengkel.jpg` | Frame video yang sama (t≈126s: mobil trainer cutaway di bengkel otomotif), landscape 1280×720; dipakai hero slide "Praktik Nyata" dan section ruang praktik | Kanal resmi SMKS Texar Karawang |
-| `texar-lab.jpg` | Frame video yang sama (t≈223s: deretan komputer lab), landscape 1280×720; dipakai kartu "Belajar lewat praktik" | Kanal resmi SMKS Texar Karawang |
+| `texar-lab.jpg` | Frame video yang sama (t≈223s: deretan komputer lab kosong), landscape 1280×720; tidak lagi dipakai di landing (digantikan `texar-praktik.jpg`) | Kanal resmi SMKS Texar Karawang |
 | `texar-gapura.jpg` | Frame video yang sama (t≈435s: gapura "SMK TEXAR KLARI KARAWANG"), landscape 1280×720; dipakai section kontak. Menggantikan `texar-gerbang.jpg` yang memuat papan selamat datang gabungan Texar–SMK IT Assalam | Kanal resmi SMKS Texar Karawang |
-| `texar-kesiswaan.jpg` | Frame video yang sama (t≈412s: latihan PMR memakai tandu di halaman sekolah), landscape 1280×720; dipakai kartu "Kesiswaan aktif". Menggantikan `texar-paskibra.jpg` yang merupakan foto lomba Paskibra tingkat kecamatan di GOR, bukan kegiatan sekolah | Kanal resmi SMKS Texar Karawang |
+| `texar-kesiswaan.jpg` | Frame video yang sama (t≈412s: latihan PMR memakai tandu di halaman sekolah), landscape 1280×720; tidak lagi dipakai di landing (digantikan `texar-ekskul.jpg` karena adegan tandu dinilai ambigu). Menggantikan `texar-paskibra.jpg` yang merupakan foto lomba Paskibra tingkat kecamatan di GOR, bukan kegiatan sekolah | Kanal resmi SMKS Texar Karawang |
+| `texar-praktik.jpg` | Frame video yang sama (t≈300s: tangan siswa merakit motherboard di lab perakitan), landscape 1280×720; dipakai kartu "Belajar lewat praktik" | Kanal resmi SMKS Texar Karawang |
+| `texar-olahraga.jpg` | Frame video yang sama (t≈418s: siswa bermain voli di lapangan sekolah), landscape 1280×720; dipakai kartu "Pendukung belajar" menggantikan foto gedung sekolah | Kanal resmi SMKS Texar Karawang |
+| `texar-ekskul.jpg` | Frame video yang sama (t≈428s: siswa mengoperasikan kamera video pada kegiatan sekolah), landscape 1280×720; dipakai kartu "Kesiswaan aktif" | Kanal resmi SMKS Texar Karawang |
 | `texar-karakter.jpg` | Frame video yang sama (t≈408s: siswa bersalaman dengan guru di gerbang sekolah), landscape 1280×720; dipakai kartu "Karakter & IMTAQ" dan slide hero ke-4. Menggantikan `texar-upacara.jpg` (pengibaran bendera di lapangan besar) yang bukan kegiatan rutin sekolah | Kanal resmi SMKS Texar Karawang |
 
 ## Mengganti dengan foto sekolah sendiri
