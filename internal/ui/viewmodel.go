@@ -440,18 +440,20 @@ func SchoolName() string {
 	return "SMKS Texar Karawang"
 }
 
-// SchoolLines splits the school name into the stacked wordmark used on the
-// landing page header, so the header follows WESMK_SCHOOL_NAME instead of a
-// hardcoded name.
+// SchoolLines splits the school name into the two-line stacked wordmark used
+// on the landing page header/footer, so the wordmark follows
+// WESMK_SCHOOL_NAME instead of a hardcoded name. The last word (the city,
+// e.g. "Karawang") always sits on its own line so the first line stays short:
+// "SMKS TEXAR" over "KARAWANG".
 func SchoolLines() []string {
 	words := strings.Fields(SchoolName())
 	switch len(words) {
 	case 0:
 		return []string{"WESMK"}
-	case 1, 2:
+	case 1:
 		return words
 	default:
-		return []string{words[0], strings.Join(words[1:len(words)-1], " "), words[len(words)-1]}
+		return []string{strings.Join(words[:len(words)-1], " "), words[len(words)-1]}
 	}
 }
 
