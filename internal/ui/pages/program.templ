@@ -40,10 +40,10 @@ templ Program(page ui.MajorPage) {
 		</head>
 		<body class="sf-body">
 			<a class="skip-link" href="#main-content">Lewati ke konten utama</a>
-			<header id="header-area">
+			<header id="header-area" class="sf-logo-top-header">
 				<div class="sf-header-main">
 					<div class="sf-header-inner">
-						<a class="sf-logo sf-logo-hidden" href="/" aria-label={ ui.SchoolName() + " beranda" }>
+						<a class="sf-logo sf-logo-top" href="/" aria-label={ ui.SchoolName() + " beranda" }>
 							<img class="sf-logo-emblem" src="/ui-assets/images/logo-emblem.png?v=texar20261215" alt="" width="154" height="139"/>
 							<span class="sf-logo-text"><strong>for i, line := range ui.SchoolLines() {
 								if i > 0 {
