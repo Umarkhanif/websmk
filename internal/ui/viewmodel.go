@@ -206,6 +206,34 @@ type MajorLevel struct {
 	Items []string
 }
 
+// NilaiPage is the public detail page behind a landing value card (Karakter
+// & IMTAQ, Belajar lewat praktik, Pendukung belajar, Kesiswaan aktif): the
+// routines behind the card title and how each routine is actually carried out.
+type NilaiPage struct {
+	Slug     string
+	Title    string
+	Eyebrow  string
+	Intro    string
+	Photo    string
+	PhotoAlt string
+	Sections []NilaiSection
+	Others   []NilaiLink
+	Address  string
+	Phone    string
+	Email    string
+}
+
+type NilaiSection struct {
+	Heading string
+	Body    string
+	Items   []string
+}
+
+type NilaiLink struct {
+	Slug  string
+	Title string
+}
+
 // HomePartner is an industry partner that already hosts PKL placements. Only
 // the company name and sector are published; supervisor contacts stay private.
 type HomePartner struct {

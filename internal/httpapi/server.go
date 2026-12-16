@@ -366,7 +366,7 @@ func (s *Server) csrfGuard(next http.Handler) http.Handler {
 func guestFacingPath(path string) bool {
 	switch {
 	case path == "/", path == "/contact", path == "/privacy", path == "/terms", path == "/forgot-password", path == "/reset-password", path == "/verify",
-		strings.HasPrefix(path, "/verify/"), strings.HasPrefix(path, "/program/"):
+		strings.HasPrefix(path, "/verify/"), strings.HasPrefix(path, "/program/"), strings.HasPrefix(path, "/nilai/"):
 		return true
 	}
 	return false

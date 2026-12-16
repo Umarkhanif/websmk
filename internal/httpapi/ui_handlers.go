@@ -212,6 +212,7 @@ func (s *Server) registerUIRoutes() {
 	s.mux.HandleFunc("GET /terms", s.handleTermsPage)
 	s.mux.HandleFunc("GET /contact", s.handleContactPage)
 	s.mux.HandleFunc("GET /program/{code}", s.handleProgramPage)
+	s.mux.HandleFunc("GET /nilai/{slug}", s.handleNilaiPage)
 	s.mux.HandleFunc("POST /contact/report-bug", s.handleContactReportBugForm)
 
 	// Root entrypoint
@@ -490,6 +491,97 @@ func (s *Server) handleProgramPage(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	renderComponent(w, r, http.StatusOK, pages.Program(page))
+}
+
+// texarNilaiPages is the public catalogue behind /nilai/{slug}: the routines
+// behind each landing value card and how each routine is carried out (when,
+// by whom, in what steps). Outlines describe the school's routines, not a
+// timetable.
+var texarNilaiPages = map[string]ui.NilaiPage{
+	"karakter-imtaq": {
+		Slug: "karakter-imtaq", Title: "Karakter & IMTAQ", Eyebrow: "Pembiasaan sekolah",
+		Intro: "Karakter unggul, cerdas, berprestasi dalam IPTEK, dan peduli lingkungan tidak diajarkan sebagai teori saja — ia dibentuk lewat rutinitas pagi, ibadah bersama, disiplin, dan keteladanan guru setiap hari.",
+		Photo: "/ui-assets/images/texar-karakter.jpg", PhotoAlt: "Siswa SMKS Texar Karawang bersalaman dengan guru saat tiba di gerbang sekolah",
+		Sections: []ui.NilaiSection{
+			{Heading: "Salam dan sapa di gerbang sekolah", Body: "Rutinitas pagi sebelum pelajaran dimulai: siswa disambut guru di gerbang sekolah.", Items: []string{
+				"Siswa tiba, mengucapkan salam, dan bersalaman dengan guru yang menyambut di gerbang", "Sapa sopan dan senyuman sebagai pembuka hari", "Kerapian seragam dan ketertiban antre masuk diperhatikan sebelum masuk kelas"}},
+			{Heading: "Ibadah dan pembinaan rohani", Body: "Musholla sekolah dipakai untuk pembinaan keimanan secara berjamaah.", Items: []string{
+				"Sholat berjamaah dan kegiatan keagamaan di musholla sekolah", "Doa dan pembinaan rohani bersama sebelum kegiatan belajar", "Nasihat dan motivasi dari guru dan pembina keagamaan"}},
+			{Heading: "Disiplin dan tanggung jawab", Body: "Keteraturan dibangun lewat rutinitas resmi dan tugas bersama.", Items: []string{
+				"Upacara bendera sebagai latihan kedisiplinan dan nasionalisme", "Piket kelas, kebersihan lingkungan sekolah, dan perawatan fasilitas bersama", "Datang tepat waktu dan menyelesaikan tugas sesuai tenggat"}},
+			{Heading: "Keteladanan dan pembinaan guru", Body: "Guru menjadi teladan sikap, lalu membina siswa lewat wali kelas dan pembinaan rutin.", Items: []string{
+				"Guru memberi teladan disiplin, sopan, dan peduli lingkungan", "Wali kelas memantau perkembangan sikap dan karakter siswa", "Siswa dibiasakan berprestasi dalam IPTEK sekaligus peduli lingkungan dan berwirausaha"}},
+		},
+	},
+	"belajar-praktik": {
+		Slug: "belajar-praktik", Title: "Belajar lewat Praktik", Eyebrow: "Cara belajar di Texar",
+		Intro: "Di SMKS Texar Karawang, materi tidak berhenti di papan tulis: siswa mengerjakan pekerjaan nyata dengan alat dan bahan di laboratorium dan bengkel keahlian, didampingi guru sesuai langkah kerja industri.",
+		Photo: "/ui-assets/images/texar-praktik.jpg", PhotoAlt: "Siswa merakit motherboard komputer pada praktik perakitan di lab SMKS Texar Karawang",
+		Sections: []ui.NilaiSection{
+			{Heading: "Satu sesi praktik, dari briefing sampai pemeriksaan", Body: "Setiap sesi praktik mengikuti alur kerja yang sama agar siswa terbiasa dengan budaya industri.", Items: []string{
+				"Briefing tujuan pembelajaran dan keselamatan kerja (K3) sebelum alat dinyalakan", "Demonstrasi guru memakai alat trainer dan bahan praktik", "Siswa praktik berkelompok mengikuti langkah kerja/job sheet", "Guru memeriksa hasil kerja dan memberi umpan balik langsung"}},
+			{Heading: "Ruang praktik yang dipakai setiap hari", Body: "Tiap jurusan belajar di ruangnya sendiri:", Items: []string{
+				"Lab. Komputer dan Lab. Perakitan serta Lab. AutoCAD", "Lab. Bahasa Inggris dan Lab. Mekatronika", "Bengkel Teknik Kendaraan Ringan, Bengkel Teknik Mesin, dan Bengkel Teknik Bodi Otomotif"}},
+			{Heading: "Belajar berbasis pekerjaan nyata", Body: "Hasil praktik dinilai dari proses dan produk, bukan hanya jawaban di atas kertas.", Items: []string{
+				"Tugas praktik berbasis produk atau layanan yang bisa diperiksa hasilnya", "Penilaian kinerja: ketepatan proses, keselamatan kerja, dan mutu hasil", "Presentasi dan refleksi kelompok setelah pekerjaan selesai"}},
+			{Heading: "Menghubungkan sekolah dengan industri", Body: "Kurikulum dikembangkan bersama IDUKA (industri, dunia usaha, dan dunia kerja).", Items: []string{
+				"Budaya kerja dan standar industri dibiasakan sejak di bengkel sekolah", "Kelas industri dan pengembangan kurikulum bersama mitra", "PKL di perusahaan mitra menguji keterampilan di tempat kerja nyata"}},
+		},
+	},
+	"pendukung-belajar": {
+		Slug: "pendukung-belajar", Title: "Pendukung Belajar", Eyebrow: "Fasilitas sekolah",
+		Intro: "Belajar juga ditopang fasilitas di luar kelas: tempat ibadah, membaca, bertransaksi, berolahraga, mengakses informasi, berobat ringan, dan makan — semuanya berada di dalam kompleks sekolah.",
+		Photo: "/ui-assets/images/texar-kelas.jpg", PhotoAlt: "Ruang kelas SMKS Texar Karawang saat pelajaran berlangsung",
+		Sections: []ui.NilaiSection{
+			{Heading: "Musholla dan perpustakaan", Body: "Dua ruang pembiasaan dan literasi yang dipakai bergantian sepanjang hari.", Items: []string{
+				"Musholla untuk sholat berjamaah dan kegiatan keagamaan siswa", "Perpustakaan untuk membaca, meminjam buku, dan mencari referensi tugas"}},
+			{Heading: "Koperasi siswa dan kantin", Body: "Tempat siswa belajar bertransaksi dan memenuhi kebutuhan istirahat.", Items: []string{
+				"Koperasi siswa dikelola sebagai latihan wirausaha dan pelayanan siswa", "Kantin sekolah untuk makan dan minum saat istirahat"}},
+			{Heading: "Lapangan olahraga dan aula", Body: "Ruang gerak dan berkumpul untuk kegiatan jasmani dan acara sekolah.", Items: []string{
+				"Lapangan olahraga untuk pembelajaran olahraga dan ekstrakurikuler", "Aula sekolah untuk upacara, pertemuan, dan kegiatan bersama"}},
+			{Heading: "Hotspot area dan poliklinik", Body: "Fasilitas pendukung kesehatan dan akses informasi di lingkungan sekolah.", Items: []string{
+				"Hotspot area untuk mengakses materi dan informasi belajar secara digital", "Poliklinik sekolah untuk pertolongan pertama dan siswa yang sakit saat di sekolah"}},
+		},
+	},
+	"kesiswaan-aktif": {
+		Slug: "kesiswaan-aktif", Title: "Kesiswaan Aktif", Eyebrow: "Kehidupan siswa",
+		Intro: "Di luar jam pelajaran, siswa menyalurkan bakat dan tanggung jawab lewat organisasi dan ekstrakurikuler — ruang siswa untuk berprestasi dan peduli lingkungan di bawah pembinaan guru pembina.",
+		Photo: "/ui-assets/images/texar-ekskul.jpg", PhotoAlt: "Siswa mengoperasikan kamera video pada kegiatan ekstrakurikuler SMKS Texar Karawang",
+		Sections: []ui.NilaiSection{
+			{Heading: "OSIS", Body: "Organisasi siswa yang melatih kepemimpinan dan tanggung jawab.", Items: []string{
+				"Musyawarah dan penyusunan program kerja organisasi siswa", "Menggerakkan dan membantu pelaksanaan kegiatan sekolah", "Belajar memimpin, bekerja sama, dan bertanggung jawab atas amanah"}},
+			{Heading: "Paskibra dan PMP", Body: "Pasukan siswa yang dilatih disiplin, kekompakan, dan ketertiban.", Items: []string{
+				"Latihan baris-berbaris dan keteraturan sebagai pasukan", "Bertugas pada upacara dan kegiatan resmi sekolah", "Menjaga sikap disiplin dan ketertiban di lingkungan sekolah"}},
+			{Heading: "Pramuka", Body: "Kegiatan kepramukaan melatih kemandirian dan gotong royong.", Items: []string{
+				"Latihan keterampilan kepramukaan dan kegiatan luar ruang", "Kedisiplinan, kemandirian, dan kerja sama tim", "Kepedulian terhadap lingkungan dan sesama"}},
+			{Heading: "Olahraga dan ekstrakurikuler lain", Body: "Latihan rutin di luar jam pelajaran bersama guru pembina.", Items: []string{
+				"Latihan olahraga dan ekstrakurikuler secara rutin di lapangan dan ruang sekolah", "Mengikuti pertandingan dan kegiatan antar-sekolah", "Melatih sportivitas, kerja sama, dan prestasi"}},
+		},
+	},
+}
+
+// handleNilaiPage serves the public detail page behind a landing value card
+// (/nilai/karakter-imtaq etc.): routines behind the card and how they run.
+func (s *Server) handleNilaiPage(w http.ResponseWriter, r *http.Request) {
+	page, ok := texarNilaiPages[r.PathValue("slug")]
+	if !ok {
+		s.renderNotFoundUI(w, r)
+		return
+	}
+	if s.storeDB != nil {
+		ctx := r.Context()
+		if profile, err := s.storeDB.SchoolProfile(ctx); err == nil {
+			page.Address = strings.TrimSpace(profile.Address + " " + profile.City)
+			page.Phone = strings.TrimSpace(profile.Phone)
+			page.Email = strings.TrimSpace(profile.Email)
+		}
+	}
+	for _, slug := range []string{"karakter-imtaq", "belajar-praktik", "pendukung-belajar", "kesiswaan-aktif"} {
+		if other, ok := texarNilaiPages[slug]; ok && slug != page.Slug {
+			page.Others = append(page.Others, ui.NilaiLink{Slug: other.Slug, Title: other.Title})
+		}
+	}
+	renderComponent(w, r, http.StatusOK, pages.Nilai(page))
 }
 
 // renderHomePage builds the public landing page from normalized master data.
