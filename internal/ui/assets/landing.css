@@ -508,3 +508,9 @@ body.sf-popup-open { overflow: hidden; }
   .sf-program-wide { display: none; }
   .sf-program-compact { display: grid; }
 }
+
+/* Di laptop bingkai foto program dibuat persegi supaya foto portrait tampil
+   lebih besar (contain); di HP tetap pita pendek 16:7. */
+@media (min-width: 561px) {
+  #program .sf-media-thumb { aspect-ratio: 1 / 1; }
+}
