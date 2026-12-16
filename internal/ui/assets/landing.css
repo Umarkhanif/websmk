@@ -500,3 +500,6 @@ body.sf-popup-open { overflow: hidden; }
 @media (max-width: 560px) {
   #program .sf-media-thumb { aspect-ratio: 16 / 7; }
 }
+
+/* Foto program: tampilkan utuh di dalam bingkai (bukan di-crop penuh). */
+#program .sf-media-thumb img { object-fit: contain; }
