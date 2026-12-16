@@ -151,6 +151,14 @@ templ Home(page ui.HomePage) {
 						</div>
 					</div>
 				</section>
+				if page.Headmaster != "" {
+					<section class="sf-section" id="kepsek">
+						<div class="sf-wrap sf-narrow">
+							<div class="sf-head-center"><h2>Sambutan kepala sekolah</h2></div>
+							<div class="sf-lead"><span class="sf-lead-avatar" aria-hidden="true">{ ui.Initials(page.Headmaster) }</span><div><p class="sf-eyebrow">Kepala sekolah</p><p class="sf-lead-name">{ page.Headmaster }</p><p>Menandatangani dokumen resmi secara elektronik dan memantau mutu akademik lewat portal yang sama.</p></div></div>
+						</div>
+					</section>
+				}
 				<div class="sf-divider sf-divider-yellow" aria-hidden="true"><span class="sf-divider-mark"></span></div>
 				<section class="sf-section sf-section-alt" id="magic">
 					<div class="sf-wrap">
@@ -253,9 +261,6 @@ templ Home(page ui.HomePage) {
 									</li>
 								}
 							</ul>
-							if page.Headmaster != "" {
-								<div class="sf-lead"><span class="sf-lead-avatar" aria-hidden="true">{ ui.Initials(page.Headmaster) }</span><div><p class="sf-eyebrow">Kepala sekolah</p><p class="sf-lead-name">{ page.Headmaster }</p><p>Menandatangani dokumen resmi secara elektronik dan memantau mutu akademik lewat portal yang sama.</p></div></div>
-							}
 						</div>
 					</section>
 				if len(page.Eskuls) > 0 {
