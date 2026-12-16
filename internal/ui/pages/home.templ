@@ -1,24 +1,10 @@
 package pages
 
 import (
-	"strconv"
 	"strings"
 
 	"wesmk/internal/ui"
 )
-
-func majorCardColor(i int) string {
-	switch i % 4 {
-	case 1:
-		return "sf-color-secondary"
-	case 2:
-		return "sf-color-third"
-	case 3:
-		return "sf-color-fourth"
-	default:
-		return "sf-color-primary"
-	}
-}
 
 // Home: public shell bergaya sfschool.org. Login, peran, dan rute aplikasi
 // tidak berubah. Semua tautan mengarah ke rute nyata atau anchor di halaman ini.
@@ -166,27 +152,23 @@ templ Home(page ui.HomePage) {
 							<h2>Belajar di { ui.SchoolName() }</h2>
 							<p>Misi kami: mewujudkan karakter yang unggul, cerdas, dengan IMTAQ dan berprestasi dalam IPTEK; peduli terhadap lingkungan hidup; menyiapkan tamatan yang kompeten dengan berlatih sesuai perkembangan teknologi; menjalin kerja sama dengan IDUKA dan alumni; serta melaksanakan pendidikan karakter wirausaha yang relevan dengan kebutuhan IDUKA dan masyarakat.</p>
 						</div>
-						<div class="sf-cards">
-							<article class="sf-card sf-color-primary">
-								<div class="sf-card-media"><img src="/ui-assets/images/texar-karakter.jpg" alt="Siswa SMKS Texar Karawang bersalaman dengan guru saat tiba di gerbang sekolah" width="1280" height="720" loading="lazy" decoding="async"/></div>
-								<div class="sf-card-base"><h3>Karakter &amp; IMTAQ</h3></div>
-								<div class="sf-card-hover"><h3>Karakter &amp; IMTAQ</h3><p>Karakter unggul, cerdas, berprestasi dalam IPTEK, dan peduli lingkungan.</p><a class="sf-btn sf-btn-white sf-btn-sm" href="/nilai/karakter-imtaq">Pelajari</a></div>
-							</article>
-							<article class="sf-card sf-color-secondary">
-								<div class="sf-card-media"><img src="/ui-assets/images/texar-perakitan.jpg" alt="Tangan siswa menghubungkan kabel pada motherboard saat praktik perakitan komputer" width="446" height="720" loading="lazy" decoding="async"/></div>
-								<div class="sf-card-base"><h3>Belajar lewat praktik</h3></div>
-								<div class="sf-card-hover"><h3>Belajar lewat praktik</h3><p>Lab. Komputer, Lab. Perakitan, Lab. AutoCAD, Lab. Bahasa Inggris, Lab. Mekatronika, dan tiga bengkel keahlian dipakai setiap hari.</p><a class="sf-btn sf-btn-white sf-btn-sm" href="/nilai/belajar-praktik">Pelajari</a></div>
-							</article>
-							<article class="sf-card sf-color-third">
-								<div class="sf-card-media"><img src="/ui-assets/images/texar-kelas.jpg" alt="Ruang kelas SMKS Texar Karawang saat pelajaran berlangsung" width="1280" height="720" loading="lazy" decoding="async"/></div>
-								<div class="sf-card-base"><h3>Pendukung belajar</h3></div>
-								<div class="sf-card-hover"><h3>Pendukung belajar</h3><p>Musholla, perpustakaan, koperasi siswa, lapangan olahraga dan aula, hotspot area, poliklinik, dan kantin.</p><a class="sf-btn sf-btn-white sf-btn-sm" href="/nilai/pendukung-belajar">Pelajari</a></div>
-							</article>
-							<article class="sf-card sf-color-fourth">
-								<div class="sf-card-media"><img src="/ui-assets/images/texar-ekskul.jpg" alt="Siswa mengoperasikan kamera video pada kegiatan ekstrakurikuler SMKS Texar Karawang" width="1280" height="720" loading="lazy" decoding="async"/></div>
-								<div class="sf-card-base"><h3>Kesiswaan aktif</h3></div>
-								<div class="sf-card-hover"><h3>Kesiswaan aktif</h3><p>OSIS, Paskibra, Pramuka, PMP, dan Olahraga — ruang siswa untuk berprestasi dan peduli lingkungan.</p><a class="sf-btn sf-btn-white sf-btn-sm" href="/nilai/kesiswaan-aktif">Pelajari</a></div>
-							</article>
+						<div class="sf-media-grid">
+							<a class="sf-media-card" href="/nilai/karakter-imtaq">
+								<div class="sf-media-thumb sf-media-thumb-navy" aria-hidden="true">@landingIcon("faith")</div>
+								<div class="sf-media-body"><strong>Karakter &amp; IMTAQ</strong><span>Pembinaan karakter harian</span></div>
+							</a>
+							<a class="sf-media-card" href="/nilai/belajar-praktik">
+								<div class="sf-media-thumb sf-media-thumb-amber" aria-hidden="true">@landingIcon("tech")</div>
+								<div class="sf-media-body"><strong>Belajar lewat praktik</strong><span>Lab dan bengkel keahlian</span></div>
+							</a>
+							<a class="sf-media-card" href="/nilai/pendukung-belajar">
+								<div class="sf-media-thumb sf-media-thumb-navy" aria-hidden="true">@landingIcon("art")</div>
+								<div class="sf-media-body"><strong>Pendukung belajar</strong><span>Musholla, perpustakaan, kantin</span></div>
+							</a>
+							<a class="sf-media-card" href="/nilai/kesiswaan-aktif">
+								<div class="sf-media-thumb sf-media-thumb-amber" aria-hidden="true">@landingIcon("group")</div>
+								<div class="sf-media-body"><strong>Kesiswaan aktif</strong><span>OSIS, Paskibra, Pramuka, PMP</span></div>
+							</a>
 						</div>
 					</div>
 				</section>
@@ -205,33 +187,21 @@ templ Home(page ui.HomePage) {
 					<div class="sf-wrap">
 						<div class="sf-head-center"><h2>Program keahlian</h2><p>Lima konsentrasi keahlian: Teknik Kendaraan Ringan Otomotif, Teknik Bodi Otomotif, Rekayasa Perangkat Lunak, Teknik Mekanik Industri, dan Mekatronika. Tiap program belajar di bengkel atau lab sendiri.</p></div>
 						if len(page.Majors) > 0 {
-							<div class="sf-cards sf-cards-3">
-								for idx, major := range page.Majors {
-									<article class={ "sf-card " + majorCardColor(idx) }>
-										if major.Photo != "" {
-											<div class="sf-card-media"><img src={ major.Photo } alt={ major.PhotoAlt } width="446" height="720" loading="lazy" decoding="async"/></div>
-										} else {
-											<div class="sf-card-media sf-card-photo"></div>
-										}
-										<div class="sf-card-base"><h3>{ major.Name }</h3></div>
-										<div class="sf-card-hover">
-											<h3>{ major.Name }</h3>
-											<p class="sf-code">{ major.Code }</p>
-											if major.Detail != "" {
-												<p>{ major.Detail }</p>
+							<div class="sf-media-grid">
+								for _, major := range page.Majors {
+									<a class="sf-media-card" href={ "/program/" + strings.ToLower(major.Code) }>
+										<div class="sf-media-thumb sf-media-thumb-navy" aria-hidden="true">
+											if major.Photo != "" {
+												<img src={ major.Photo } alt="" width="446" height="720" loading="lazy" decoding="async"/>
+											} else {
+												@landingIcon("tech")
 											}
-											if major.Head != "" {
-												<p class="sf-muted">Ka. program: { major.Head }</p>
-											}
-											if major.Classes > 0 {
-												<p class="sf-muted">{ strconv.Itoa(major.Classes) } rombel</p>
-											}
-											if major.Students > 0 {
-												<p class="sf-muted">{ strconv.Itoa(major.Students) } siswa</p>
-											}
-											<a class="sf-btn sf-btn-white sf-btn-sm" href={ "/program/" + strings.ToLower(major.Code) }>Lihat jurusan</a>
 										</div>
-									</article>
+										<div class="sf-media-body">
+											<strong>{ major.Name }</strong>
+											<span>{ major.Code }</span>
+										</div>
+									</a>
 								}
 							</div>
 						}
@@ -251,38 +221,36 @@ templ Home(page ui.HomePage) {
 				<section class="sf-section sf-section-alt" id="mitra">
 					<div class="sf-wrap">
 						<div class="sf-head-center"><h2>Tempat siswa belajar bekerja</h2><p>Perusahaan yang sudah menerima siswa PKL. Nama pembimbing dan nomor kontak tetap di dalam portal.</p></div>
-							<div class="sf-media-grid">
+							<ul class="sf-chip-grid">
 								for _, partner := range page.Partners {
-									<article class="sf-media-card">
-										<div class="sf-media-thumb sf-media-thumb-navy" aria-hidden="true">@landingIcon("building")</div>
-										<div class="sf-media-body">
-											<strong>{ partner.Name }</strong>
+									<li class="sf-chip">
+										<span class="sf-chip-icon sf-chip-icon-navy" aria-hidden="true">@landingIcon("building")</span>
+										<span><strong>{ partner.Name }</strong>
 											if partner.Sector != "" {
-												<span>{ partner.Sector }</span>
+												<small>{ partner.Sector }</small>
 											}
-										</div>
-									</article>
+										</span>
+									</li>
 								}
-							</div>
+							</ul>
 						</div>
 					</section>
 				if len(page.Eskuls) > 0 {
 					<section class="sf-section" id="eskul">
 						<div class="sf-wrap">
 							<div class="sf-head-center"><h2>Ekstrakurikuler</h2><p>Kegiatan pengembangan diri di luar jam pelajaran.</p></div>
-							<div class="sf-media-grid">
+							<ul class="sf-chip-grid">
 								for _, eskul := range page.Eskuls {
-									<article class="sf-media-card">
-										<div class="sf-media-thumb sf-media-thumb-amber" aria-hidden="true">@landingIcon(eskul.Icon)</div>
-										<div class="sf-media-body">
-											<strong>{ eskul.Name }</strong>
+									<li class="sf-chip">
+										<span class="sf-chip-icon" aria-hidden="true">@landingIcon(eskul.Icon)</span>
+										<span><strong>{ eskul.Name }</strong>
 											if eskul.Field != "" {
-												<span>{ eskul.Field }</span>
+												<small>{ eskul.Field }</small>
 											}
-										</div>
-									</article>
+										</span>
+									</li>
 								}
-							</div>
+							</ul>
 						</div>
 					</section>
 				}
