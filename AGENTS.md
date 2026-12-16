@@ -95,7 +95,7 @@ Header `/` meniru `header-style-1` sfschool.org — anatomi yang harus dipertaha
 
 1. **Utility bar** tipis di paling atas: latar `#373E43`, tinggi ±40px, tautan putih 14px rata kanan (`.sf-header-utility`, `.sf-utility-nav`).
 2. **Baris utama** putih tinggi 100px dengan `box-shadow: 0 3px 6px rgba(0,0,0,.16)` dan bayangan lebih tebal saat `.is-scrolled` (`.sf-header-main`).
-3. **Logo di kiri**: lambang + wordmark dua baris (nama sekolah + "Portal Layanan Sekolah").
+3. **Logo di kiri**: lambang + wordmark dua baris (nama sekolah terpecah — kota di baris bawah, tanpa subjudul "Portal Layanan Sekolah"; perubahan disetujui user 2026-12-16).
 4. **Nav di kanan**: tautan uppercase 0.82rem setinggi baris (`align-self: stretch`), garis hover/aktif 5px warna `--sf-secondary` di tepi bawah.
 5. **Dropdown** (`<details class="sf-drop">`) = blok warna solid `--sf-primary` dengan tautan putih; bukan panel putih berbingkai.
 6. **Aksi kanan**: tombol utama pill (`--sf-primary`) + burger `.sf-menu` di mobile.

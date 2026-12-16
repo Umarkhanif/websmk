@@ -257,4 +257,9 @@ Masalah: portal memakai 86 hex unik + gradasi latar di mana-mana sehingga terasa
 Perbaikan: konversi 185 hex non-token ke 24 token kanonis SFS secara sadar-properti (teks/border/background berbeda target demi kontras, teks gelap-latar tetap terang), normalisasi 38 rgba, lalu cabut semua gradasi dekoratif: portal-accent jadi putih, sampul/tile/finance datar token, meter & bar jadi amber solid, tombol/sidebar/drawer navy/slate solid, orb tier datar (biru kembali navy, glow merah stellar jadi teal). Tersisa hanya scrim foto + hairline. Warna status badge (sukses/warning/danger) dipertahankan sebagai semantik.
 Verifikasi: dry-run script (0 unmapped) → terapkan; brace/parens seimbang, baris 8452→8339; `go vet`/`go test` hijau; server restart, CSS tersaji 24 hex unik dan `.button-primary` datar `#1A2B4C`.
 
+## 2026-12-16 — wordmark landing dua baris tanpa subjudul; hero kurang tajam
+Masalah: wordmark header satu baris panjang ("SMKS TEXAR KARAWANG" + subjudul "Portal Layanan Sekolah") dan foto hero gedung hanya 1024×768 sehingga tampak lunak selebar layar.
+Perbaikan: `SchoolLines()` kini memecah nama jadi dua baris (kata terakhir sendiri: "SMKS Texar" / "Karawang"), dipakai logo header+footer landing; elemen `<small>` subjudul dan 6 aturan CSS-nya dihapus. Slide hero diberi `filter: contrast(1.06) saturate(1.08)` untuk persepsi tajam — sumber asli tetap terbatas 1024–1280px, ketajaman sejati butuh file asli resolusi lebih besar dari sekolah.
+Verifikasi: `templ generate`, `go vet`/`go test` hijau; server restart, HTML landing memuat `SMKS Texar<br> Karawang` ×2 dan nol `<small>Portal Layanan Sekolah</small>`; CSS tersaji memuat filter slide.
+
 
