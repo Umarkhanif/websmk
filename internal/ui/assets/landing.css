@@ -495,10 +495,8 @@ body.sf-popup-open { overflow: hidden; }
   .sf-hero-track .sf-slide:first-child { background-image: url('/ui-assets/images/texar-olahraga-720.jpg') !important; }
 }
 
-/* Program keahlian di HP: gambar kecil (64px) di kiri, teks di kanan. */
+/* Program keahlian di HP: tetap kartu (gambar di atas, teks di bawah) seperti
+   sebelumnya, hanya pita gambarnya dipendekkan agar hemat ruang. */
 @media (max-width: 560px) {
-  #program .sf-media-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-  #program .sf-media-card { flex-direction: row; align-items: center; }
-  #program .sf-media-thumb { width: 64px; height: 64px; aspect-ratio: auto; flex-shrink: 0; }
-  #program .sf-media-body { padding: 10px 12px; }
+  #program .sf-media-thumb { aspect-ratio: 16 / 7; }
 }
