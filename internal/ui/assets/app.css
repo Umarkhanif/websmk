@@ -7676,16 +7676,14 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 }
 
 /* ------------------------------------------------------------------
-   Beranda murid: kartu identitas sudah berperan sebagai kepala halaman,
-   jadi topbar aplikasi disembunyikan di layar seluler (≤960px, batas
-   chrome seluler) supaya tidak ada dua header bertumpuk. Navigasi tetap
-   lewat bottom nav dan drawer "Lainnya" yang juga memuat tombol keluar.
+   Beranda murid ≤960px: baris kepala kartu portofolio (inisial, kelas,
+   NISN, tombol menu) disembunyikan — di ponsel baris itu tampil seperti
+   header aplikasi kedua. Drawer tetap terjangkau lewat tombol
+   "Lainnya" bottom nav (aturan lama yang menyembunyikan tombol itu di
+   halaman siswa dicabut bersamaan).
    ------------------------------------------------------------------ */
 @media (max-width: 960px) {
-  body:has(.page-stack--student) .topbar { display: none; }
-  /* Tombol "Lainnya" sudah ada di pojok kartu identitas, jadi bottom nav
-     tidak mengulanginya; empat menu utama melebar merata. */
-  body:has(.page-stack--student) .mobile-nav [data-drawer-toggle] { display: none; }
+  .page-stack--student .portfolio-head { display: none; }
 }
 
 /* ------------------------------------------------------------------

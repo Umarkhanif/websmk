@@ -242,4 +242,9 @@ Masalah: header/topbar portal duplikat nav (bantuan, logout mobile) dan memakan 
 Perbaikan: komponen Topbar dihapus dari `layout.Base`; Keamanan Akun, Verifikasi publik, reset demo, logout pindah ke footer sidebar; Keamanan Akun masuk drawer mobile; tombol "Lainnya" kini selalu tampil agar peran bermenu ≤4 (piket/disiplin/kepsek/developer) tetap bisa membuka drawer.
 Verifikasi: `templ generate`, `go vet`/`go test` hijau; server restart, `/login` 200, generated sidebar/drawer memuat tautan akun dan base tanpa `topbar`.
 
+## 2026-12-16 — kepala kartu portofolio terasa header di mobile
+Masalah: setelah topbar dihapus, baris kepala kartu portofolio Beranda murid (inisial, kelas, NISN, tombol menu) tetap tampil seperti header aplikasi kedua di ponsel; tombol "Lainnya" bottom nav khusus siswa juga disembunyikan CSS lama sehingga pembuka drawer hanya ada di baris itu.
+Perbaikan: ≤960px `.portfolio-head` disembunyikan dan aturan penyembunyi `[data-drawer-toggle]` bottom nav dicabut — drawer kini dibuka dari "Lainnya"; desktop tidak berubah (nama lengkap tetap di sampul).
+Verifikasi: `templ generate`, `go vet`/`go test` hijau; server restart, CSS terlayani memuat aturan baru (`app.css?v=20261216k`).
+
 
