@@ -11,7 +11,51 @@ templ Contact(data ui.ContactPage) {
 			<div class="stat-card-head">
 				<div>
 					<span class="eyebrow">Bantuan Pengguna</span>
-					<h2>Hubungi Sekolah &amp; Laporkan Kendala</h2>
+					<h2>Hubungi Sekolah</h2>
+				</div>
+				@components.InfoBubble("Pilih kanal yang paling pas: tanya umum, pendaftaran, atau laporan kendala teknis.")
+			</div>
+
+			<div class="grid-2">
+				<article class="note-card">
+					<h4>@components.Icon("phone", "icon-xs") Tanya-tanya</h4>
+					<p class="muted">Info jurusan, biaya, jadwal, atau pertanyaan umum lainnya.</p>
+					if data.WhatsAppAsk != "" {
+						<a class="button button-primary button-block" href={ templ.SafeURL(data.WhatsAppAsk) }>Chat WhatsApp</a>
+					} else if data.SchoolPhone != "" {
+						<a class="button button-primary button-block" href={ templ.SafeURL("tel:" + data.SchoolPhone) }>Telepon { data.SchoolPhone }</a>
+					}
+					if data.SchoolEmail != "" {
+						<a class="button button-secondary button-block" href={ templ.SafeURL("mailto:" + data.SchoolEmail) }>Email sekolah</a>
+					}
+				</article>
+
+				<article class="note-card">
+					<h4>@components.Icon("graduation", "icon-xs") Pendaftaran siswa baru</h4>
+					<p class="muted">Mau daftar jadi siswa? Tanyakan syarat, jadwal, dan biaya PPDB.</p>
+					if data.WhatsAppRegister != "" {
+						<a class="button button-primary button-block" href={ templ.SafeURL(data.WhatsAppRegister) }>Tanya pendaftaran via WA</a>
+					} else if data.SchoolPhone != "" {
+						<a class="button button-primary button-block" href={ templ.SafeURL("tel:" + data.SchoolPhone) }>Telepon { data.SchoolPhone }</a>
+					}
+					if data.SchoolAddress != "" {
+						<p class="muted">{ data.SchoolAddress }</p>
+					}
+				</article>
+
+				<article class="note-card">
+					<h4>@components.Icon("bug", "icon-xs") Laporkan kendala</h4>
+					<p class="muted">Masalah masuk, presensi, ujian, pembayaran, atau tampilan aplikasi.</p>
+					<a class="button button-primary button-block" href="#lapor">Buka form laporan</a>
+				</article>
+			</div>
+		</section>
+
+		<section class="card form-stack" id="lapor">
+			<div class="stat-card-head">
+				<div>
+					<span class="eyebrow">Laporan teknis</span>
+					<h2>Laporkan Kendala</h2>
 				</div>
 				@components.InfoBubble("Laporan diteruskan ke tim teknis sekolah untuk ditelusuri dan ditindaklanjuti.")
 			</div>

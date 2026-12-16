@@ -4950,6 +4950,25 @@ func (s *Server) handleContactPage(w http.ResponseWriter, r *http.Request) {
 
 	referer := r.Header.Get("Referer")
 	data := s.buildContactPage(shell, reporterName, reporterEmail, reporterRole, referer, r.URL.Query().Get("success"), r.URL.Query().Get("error"))
+	if s.storeDB != nil {
+		if profile, err := s.storeDB.SchoolProfile(r.Context()); err == nil {
+			data.SchoolPhone = strings.TrimSpace(profile.Phone)
+			data.SchoolEmail = strings.TrimSpace(profile.Email)
+			address := strings.TrimSpace(profile.Address)
+			if city := strings.TrimSpace(profile.City); city != "" {
+				if address != "" {
+					address += ", "
+				}
+				address += city
+			}
+			data.SchoolAddress = address
+		}
+	}
+	if wa := ui.SchoolWANumber(); wa != "" {
+		school := ui.SchoolName()
+		data.WhatsAppAsk = "https://wa.me/" + wa + "?text=" + url.QueryEscape("Halo, saya mau tanya-tanya tentang "+school+".")
+		data.WhatsAppRegister = "https://wa.me/" + wa + "?text=" + url.QueryEscape("Halo, saya mau tanya pendaftaran siswa baru di "+school+".")
+	}
 	renderComponent(w, r, http.StatusOK, layout.Base(shell, pages.Contact(data)))
 }
 

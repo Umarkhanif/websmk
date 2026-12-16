@@ -503,6 +503,25 @@ func SchoolName() string {
 	return "SMKS Texar Karawang"
 }
 
+// SchoolWANumber returns the school WhatsApp number from WESMK_SCHOOL_WA,
+// normalized to international digits (e.g. 0812... -> 62812...). Empty when
+// the school has not published one, so the UI can fall back to phone/email.
+func SchoolWANumber() string {
+	digits := strings.Map(func(r rune) rune {
+		if r >= '0' && r <= '9' {
+			return r
+		}
+		return -1
+	}, os.Getenv("WESMK_SCHOOL_WA"))
+	switch {
+	case strings.HasPrefix(digits, "0"):
+		return "62" + digits[1:]
+	case strings.HasPrefix(digits, "8"):
+		return "62" + digits
+	}
+	return digits
+}
+
 // SchoolLines splits the school name into the two-line stacked wordmark used
 // on the landing page header/footer, so the wordmark follows
 // WESMK_SCHOOL_NAME instead of a hardcoded name. The last word (the city,

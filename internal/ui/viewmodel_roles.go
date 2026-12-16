@@ -863,11 +863,16 @@ type DeveloperPortalPage struct {
 }
 
 type ContactPage struct {
-	Shell         RoleShell
-	ReporterName  string
-	ReporterEmail string
-	ReporterRole  string
-	RefererURL    string
-	SuccessMsg    string
-	ErrorMsg      string
+	Shell            RoleShell
+	ReporterName     string
+	ReporterEmail    string
+	ReporterRole     string
+	RefererURL       string
+	SuccessMsg       string
+	ErrorMsg         string
+	SchoolPhone      string
+	SchoolEmail      string
+	SchoolAddress    string
+	WhatsAppAsk      string
+	WhatsAppRegister string
 }
