@@ -73,6 +73,46 @@ func TestBuildExamSchedulesInviteOnlyWhenReady(t *testing.T) {
 	}
 }
 
+func TestSelectActiveExamHonoursRequestedReadySchedule(t *testing.T) {
+	schedules := []ui.ExamScheduleView{
+		{ID: "jadwal-1", SubjectName: "Jaringan", Status: "READY"},
+		{ID: "jadwal-2", SubjectName: "Matematika", Status: "READY"},
+		{ID: "jadwal-3", SubjectName: "Inggris", Status: "SUBMITTED"},
+	}
+	active, hasReady, completed := selectActiveExam(schedules, "jadwal-2")
+	if !hasReady || active.ID != "jadwal-2" || active.SubjectName != "Matematika" {
+		t.Fatalf("clicked schedule must open, got %+v hasReady=%v", active, hasReady)
+	}
+	if completed != 1 {
+		t.Fatalf("completed = %d, want 1", completed)
+	}
+	// No request (nav link) still opens the first READY schedule.
+	active, hasReady, _ = selectActiveExam(schedules, "")
+	if !hasReady || active.ID != "jadwal-1" {
+		t.Fatalf("empty request must fall back to first READY, got %+v hasReady=%v", active, hasReady)
+	}
+}
+
+func TestSelectActiveExamNeverOpensWaitingOrSubmitted(t *testing.T) {
+	schedules := []ui.ExamScheduleView{
+		{ID: "jadwal-1", SubjectName: "Jaringan", Status: "READY"},
+		{ID: "jadwal-2", SubjectName: "Matematika", Status: "WAITING"},
+		{ID: "jadwal-3", SubjectName: "Inggris", Status: "SUBMITTED"},
+	}
+	for _, requested := range []string{"jadwal-2", "jadwal-3", "jadwal-asing"} {
+		active, hasReady, completed := selectActiveExam(schedules, requested)
+		if !hasReady || active.ID != "jadwal-1" {
+			t.Fatalf("requested %q must fall back to the READY schedule, got %+v hasReady=%v", requested, active, hasReady)
+		}
+		if completed != 1 {
+			t.Fatalf("completed = %d, want 1", completed)
+		}
+	}
+	if _, hasReady, _ := selectActiveExam(schedules[1:], "jadwal-2"); hasReady {
+		t.Fatal("no READY schedule must report hasReady=false")
+	}
+}
+
 func TestBuildExamSchedulesInventsNothingWithoutData(t *testing.T) {
 	if got := buildExamSchedules(map[string]any{}, nil); len(got) != 0 {
 		t.Fatalf("got %d fabricated schedules, want none", len(got))

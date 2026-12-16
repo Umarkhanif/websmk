@@ -236,7 +236,9 @@ func (s *Server) securityHeaders(next http.Handler) http.Handler {
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("X-Frame-Options", "DENY")
 		w.Header().Set("Referrer-Policy", "same-origin")
-		w.Header().Set("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+		// geolocation=(self): PKL check-in needs the student's own-origin GPS
+		// (browser still prompts); camera/microphone stay denied everywhere.
+		w.Header().Set("Permissions-Policy", "camera=(), microphone=(), geolocation=(self)")
 		w.Header().Set("Cross-Origin-Opener-Policy", "same-origin")
 		w.Header().Set("X-Permitted-Cross-Domain-Policies", "none")
 		if s.cfg.Env == "production" {

@@ -25,4 +25,12 @@ func TestSecurityHeadersAllowAlpineButBlockInlineScript(t *testing.T) {
 	if strings.Contains(csp, "script-src 'self' 'unsafe-inline'") {
 		t.Fatalf("CSP must not allow inline scripts, got %q", csp)
 	}
+
+	permissions := recorder.Header().Get("Permissions-Policy")
+	if !strings.Contains(permissions, "geolocation=(self)") {
+		t.Fatalf("PKL check-in needs own-origin geolocation, got %q", permissions)
+	}
+	if !strings.Contains(permissions, "camera=()") || !strings.Contains(permissions, "microphone=()") {
+		t.Fatalf("camera/microphone must stay denied, got %q", permissions)
+	}
 }

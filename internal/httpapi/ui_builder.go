@@ -660,7 +660,7 @@ func applyDomainStudentProfile(view *ui.StudentView, profile *identity.StudentPr
 	view.AttitudeScore = profile.AttitudeScore
 }
 
-func (s *Server) buildStudentPortal(ctx context.Context, doc map[string]any, shell ui.RoleShell, user *model.User, tab string) ui.StudentPortalPage {
+func (s *Server) buildStudentPortal(ctx context.Context, doc map[string]any, shell ui.RoleShell, user *model.User, tab string, requestedExamID string) ui.StudentPortalPage {
 	dash := s.buildStudentDashboard(ctx, doc, shell, user)
 	stdMap := findStudentMap(doc, dash.Student.ID)
 	cbtScore := intVal(stdMap, "cbtScore")
@@ -783,27 +783,13 @@ func (s *Server) buildStudentPortal(ctx context.Context, doc map[string]any, she
 	// Jadwal ujian dibaca dari data sekolah, bukan daftar mapel karangan.
 	schedules := buildExamSchedules(doc, submittedScores)
 
-	activeExamID := ""
-	activeExamDuration := 0
-	activeSubjectName := ""
-	activeSubjectTeacher := ""
-	activeSubjectRoom := ""
-	activeSubjectTime := ""
-	hasReadyExam := false
-	completedExamsCount := 0
-	for _, sc := range schedules {
-		if sc.Status == "SUBMITTED" {
-			completedExamsCount++
-		} else if sc.Status == "READY" && !hasReadyExam {
-			hasReadyExam = true
-			activeExamID = sc.ID
-			activeExamDuration = sc.DurationMin
-			activeSubjectName = sc.SubjectName
-			activeSubjectTeacher = sc.TeacherName
-			activeSubjectRoom = sc.Room
-			activeSubjectTime = sc.TimeSlot
-		}
-	}
+	selectedExam, hasReadyExam, completedExamsCount := selectActiveExam(schedules, requestedExamID)
+	activeExamID := selectedExam.ID
+	activeExamDuration := selectedExam.DurationMin
+	activeSubjectName := selectedExam.SubjectName
+	activeSubjectTeacher := selectedExam.TeacherName
+	activeSubjectRoom := selectedExam.Room
+	activeSubjectTime := selectedExam.TimeSlot
 
 	if activeExamDuration <= 0 {
 		activeExamDuration = 90
@@ -1036,7 +1022,7 @@ func (s *Server) buildStudentPortal(ctx context.Context, doc map[string]any, she
 }
 
 func (s *Server) buildParentPortal(ctx context.Context, doc map[string]any, shell ui.RoleShell, user *model.User, tab string) ui.ParentPortalPage {
-	sp := s.buildStudentPortal(ctx, doc, shell, user, "dashboard")
+	sp := s.buildStudentPortal(ctx, doc, shell, user, "dashboard", "")
 	dash := s.buildStudentDashboard(ctx, doc, shell, user)
 
 	leaves := make([]ui.ParentLeaveView, 0)
@@ -2692,6 +2678,30 @@ func applyExamShuffle(seed string, questions []ui.ExamQuestionView) []ui.ExamQue
 		out[position].DisplayNumber = position + 1
 	}
 	return out
+}
+
+// selectActiveExam picks the exam shown in the kiosk. An explicit ?subject=
+// (the schedule ID in the lobby link) wins, but only while that schedule is
+// READY; a WAITING or SUBMITTED id must never open a paper, so anything else
+// falls back to the first READY schedule.
+func selectActiveExam(schedules []ui.ExamScheduleView, requestedID string) (active ui.ExamScheduleView, hasReady bool, completed int) {
+	for _, sc := range schedules {
+		if sc.Status == "SUBMITTED" {
+			completed++
+		}
+	}
+	for _, sc := range schedules {
+		if sc.Status != "READY" {
+			continue
+		}
+		if !hasReady {
+			active, hasReady = sc, true
+		}
+		if requestedID != "" && sc.ID == requestedID {
+			return sc, true, completed
+		}
+	}
+	return active, hasReady, completed
 }
 
 // buildExamSchedules renders the school's exam schedule rows for the student

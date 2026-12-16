@@ -1465,7 +1465,7 @@ func (s *Server) handleStudentPage(w http.ResponseWriter, r *http.Request) {
 		renderComponent(w, r, http.StatusOK, layout.Base(shell, pages.StudentDashboardPage(data)))
 		return
 	}
-	data := s.buildStudentPortal(r.Context(), doc, shell, authVal.user, tab)
+	data := s.buildStudentPortal(r.Context(), doc, shell, authVal.user, tab, r.URL.Query().Get("subject"))
 	renderComponent(w, r, http.StatusOK, layout.Base(shell, pages.StudentPortal(data)))
 }
 

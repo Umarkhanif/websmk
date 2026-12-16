@@ -231,4 +231,10 @@ Masalah: kartu kuis, presensi, validasi kelas, dan catatan wali berdiri sendiri 
 Perbaikan: gabung kuis+presensi jadi kartu "Hari Ini", gabung validasi+catatan jadi "Kelas & Wali", tambah latar titik dan lingkaran lembut.
 Verifikasi: `templ generate`, `go vet ./...`, `go test ./...` hijau; Chromium 360/390/1440 tanpa scroll samping.
 
+## 2026-12-16 — kiosk ujian selalu mapel pertama & GPS PKL mati
+Masalah: klik "Kerjakan" mapel ke-2 membuka mapel ke-1; check-in PKL tak pernah dapat GPS.
+Penyebab: `?subject=` (ID jadwal) tak pernah dibaca builder (selalu READY pertama); `Permissions-Policy: geolocation=()` memblokir GPS origin sendiri.
+Perbaikan: `selectActiveExam` honori ID hanya bila READY (WAITING/SUBMITTED jatuh ke READY pertama); header jadi `geolocation=(self)`, kamera/mikrofon tetap `()`.
+Verifikasi: `go vet ./...`, `go test ./...` hijau (2 test baru); server restart, `curl -I /login` → `geolocation=(self)`.
+
 
