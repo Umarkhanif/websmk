@@ -496,13 +496,11 @@ body.sf-popup-open { overflow: hidden; }
 }
 
 /* Program keahlian di HP: tetap kartu (gambar di atas, teks di bawah) seperti
-   sebelumnya, hanya pita gambarnya dipendekkan agar hemat ruang. */
+   sebelumnya. Foto aslinya portrait, jadi bingkai dibuat persegi: crop-nya
+   minimal dan tidak "ngezoom" seperti pita 16:7. */
 @media (max-width: 560px) {
-  #program .sf-media-thumb { aspect-ratio: 16 / 7; }
+  #program .sf-media-thumb { aspect-ratio: 1 / 1; }
 }
-
-/* Foto program: tampilkan utuh di dalam bingkai (bukan di-crop penuh). */
-#program .sf-media-thumb img { object-fit: contain; }
 
 /* Program keahlian: kartu besar tetap di desktop, versi kotak ringkas hanya di HP. */
 .sf-program-compact { display: none; }
