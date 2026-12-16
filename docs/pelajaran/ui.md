@@ -262,4 +262,9 @@ Masalah: wordmark header satu baris panjang ("SMKS TEXAR KARAWANG" + subjudul "P
 Perbaikan: `SchoolLines()` kini memecah nama jadi dua baris (kata terakhir sendiri: "SMKS Texar" / "Karawang"), dipakai logo header+footer landing; elemen `<small>` subjudul dan 6 aturan CSS-nya dihapus. Slide hero diberi `filter: contrast(1.06) saturate(1.08)` untuk persepsi tajam — sumber asli tetap terbatas 1024–1280px, ketajaman sejati butuh file asli resolusi lebih besar dari sekolah.
 Verifikasi: `templ generate`, `go vet`/`go test` hijau; server restart, HTML landing memuat `SMKS Texar<br> Karawang` ×2 dan nol `<small>Portal Layanan Sekolah</small>`; CSS tersaji memuat filter slide.
 
+## 2026-12-16 — lengkungan landing ditajamkan (radius diperkecil)
+Masalah: swoosh besar (panel logo 140px, hero/footer 200px) terbaca lunak/meleleh di atas foto, tepi lengkungnya tidak tegas.
+Perbaikan: radius diperkecil — panel logo 140→72px plus hairline `var(--sf-rule-soft)` di tepi bawah/kanan agar batas kurva terhadap foto terbaca; hero & footer 200→100px (mobile 150→80px, footer mobile 100→56px). Token radius di `AGENTS.md` diperbarui sesuai permintaan user.
+Verifikasi: `templ generate`, `go vet`/`go test` hijau; server restart, CSS tersaji (`?v=20261216n`) memuat radius baru di kelima titik.
+
 

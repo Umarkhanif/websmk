@@ -87,7 +87,7 @@ Referensi visual: **https://sfschool.org/About-Us**. Semua UI baru (landing & po
 - Surface: `#FFFFFF`, paper `#F8F9FA`, border `#E1E3E5`
 - Font sans: `"Poppins"` (heading weight 800/900)
 - Font serif: `"PT Serif"` (quote/intro)
-- Radius: satu-sisi membulat (`0 76px 0 0`, `0 200px 0 0`, `0 12px 0 0`); tombol utama pill (`100px`); panel `6px`/`4px`
+- Radius: satu-sisi membulat (`0 76px 0 0`, `0 100px 0 0`, `0 12px 0 0` — swoosh 200px lama ditajamkan ke 100px atas permintaan user 2026-12-16); tombol utama pill (`100px`); panel `6px`/`4px`
 
 ### Header landing (WAJIB mirip referensi)
 
