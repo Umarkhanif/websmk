@@ -436,3 +436,37 @@ body.sf-popup-open { overflow: hidden; }
 .sf-popup-close:hover { background: var(--sf-primary); color: #fff; }
 @media (max-width: 560px) { .sf-footer { border-radius: 0 56px 0 0; } }
 @media (prefers-reduced-motion: reduce) { .sf-popup-dialog { transition: none; } }
+
+/* ---- mobile density: rapatkan seksi, kartu 2 kolom, teks kartu lebih kecil ---- */
+@media (max-width: 560px) {
+  .sf-section, .sf-intro, .sf-reach { padding: 36px 0 24px; }
+  .sf-head-center { margin-bottom: 26px; }
+  .sf-head-center h2 { font-size: 32px; margin-bottom: 12px; }
+  .sf-head-center p { font-size: 16px; }
+  .sf-hero { height: 320px; }
+  .sf-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .sf-grid-2 { gap: 22px; }
+  .sf-cards, .sf-cards-3 { gap: 18px; }
+  .sf-media-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .sf-media-thumb svg { width: 34px; height: 34px; }
+  .sf-media-body { padding: 10px 12px 14px; }
+  .sf-media-body strong { font-size: 0.8rem; }
+  .sf-media-body span { font-size: 0.62rem; letter-spacing: 0.04em; }
+  .sf-card-media { aspect-ratio: 16 / 9; }
+  .sf-card-hover { padding: 16px 18px; }
+  .sf-card-hover h3, .sf-cards-3 .sf-card-hover h3 { font-size: 20px; margin-bottom: 6px; }
+  .sf-card-hover p, .sf-cards-3 .sf-card-hover p { font-size: 14px; line-height: 1.4; margin-bottom: 6px; }
+  .sf-lead { padding: 16px; gap: 12px; }
+  .sf-footer { padding: 48px 0 28px; }
+  .sf-footer-main { gap: 28px; }
+}
+
+@media (max-width: 560px) {
+  /* Kartu nilai & program jadi kartu horizontal: gambar kiri, teks kanan. */
+  .sf-card { flex-direction: row; }
+  .sf-card-media { width: 38%; flex-shrink: 0; aspect-ratio: auto; min-height: 170px; }
+  .sf-card-hover { flex: 1; align-items: flex-start; text-align: left; }
+  .sf-card-hover h3 { text-align: left; }
+  .sf-divider { height: 36px; }
+  .sf-footer-cols { gap: 18px; }
+}

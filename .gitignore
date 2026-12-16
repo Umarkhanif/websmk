@@ -23,3 +23,6 @@ skills-lock.json
 
 # backups lokal
 /backups/
+
+# artefak browser MCP lokal
+.playwright-mcp/
