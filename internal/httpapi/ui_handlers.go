@@ -211,6 +211,7 @@ func (s *Server) registerUIRoutes() {
 	s.mux.HandleFunc("GET /privacy", s.handlePrivacyPage)
 	s.mux.HandleFunc("GET /terms", s.handleTermsPage)
 	s.mux.HandleFunc("GET /contact", s.handleContactPage)
+	s.mux.HandleFunc("GET /program/{code}", s.handleProgramPage)
 	s.mux.HandleFunc("POST /contact/report-bug", s.handleContactReportBugForm)
 
 	// Root entrypoint
@@ -383,6 +384,107 @@ func (s *Server) renderNotFoundUI(w http.ResponseWriter, r *http.Request) {
 	}))
 }
 
+// texarMajorPhotos maps each concentration to its landing/detail workshop
+// photo (frame of the official profile video, ?v= busts the image cache).
+var texarMajorPhotos = map[string]struct{ src, alt string }{
+	"TKRO": {"/ui-assets/images/texar-tkro.jpg?v=20261216q", "Siswa Teknik Kendaraan Ringan Otomotif melakukan scanning mobil dengan diagnostic tool di bengkel SMKS Texar Karawang"},
+	"TBO":  {"/ui-assets/images/texar-tbo.jpg?v=20261216q", "Tangan siswa Teknik Bodi Otomotif mengaduk bahan dempul bodi mobil di bengkel SMKS Texar Karawang"},
+	"RPL":  {"/ui-assets/images/texar-rpl.jpg?v=20261216q", "Layar komputer berisi kode program dan keyboard di laboratorium Rekayasa Perangkat Lunak SMKS Texar Karawang"},
+	"TMI":  {"/ui-assets/images/texar-tmi.jpg?v=20261216q", "Siswa Teknik Mekanik Industri mengelas di bengkel mesin SMKS Texar Karawang"},
+	"TM":   {"/ui-assets/images/texar-mekatronika.jpg?v=20261216q", "Lengan robot pada trainer laboratorium Mekatronika SMKS Texar Karawang"},
+}
+
+// texarMajorPages is the public catalogue behind /program/{code}: what the
+// concentration teaches, its per-level syllabus outline, and example career
+// fields. Syllabus/careers are programme-level outlines, not a timetable.
+var texarMajorPages = map[string]ui.MajorPage{
+	"TKRO": {
+		Code: "TKRO", Name: "Teknik Kendaraan Ringan Otomotif", Room: "Bengkel Teknik Kendaraan Ringan",
+		Description: "Belajar perawatan dan perbaikan kendaraan ringan: mesin, sistem pemindahan tenaga, kelistrikan bodi, dan diagnosa kerusakan dengan alat ukur serta diagnostic tool, dikerjakan langsung pada kendaraan di bengkel sekolah.",
+		Syllabus: []ui.MajorLevel{
+			{Title: "Kelas X — Dasar otomotif", Items: []string{"Dasar otomotif dan keselamatan kerja bengkel", "Perawatan mesin berkala", "Sistem kelistrikan dasar kendaraan", "Kerja bangku dan penggunaan alat ukur"}},
+			{Title: "Kelas XI — Spesialisasi", Items: []string{"Tune-up dan diagnosa injeksi elektronik dengan scanner", "Sistem rem, suspensi, dan kemudi", "Transmisi manual dan otomatis", "Perawatan AC kendaraan"}},
+			{Title: "Kelas XII — Industri", Items: []string{"Perbaikan mesin dan overhaul", "Diagnosa kerusakan lanjutan", "PKL di bengkel dan industri otomotif", "Uji kompetensi keahlian"}},
+		},
+		Careers: []string{"Teknisi kendaraan di bengkel resmi dan umum", "Teknisi diagnostik dan tune-up", "Teknisi kelistrikan kendaraan", "Montir industri otomotif", "Wirausaha jasa bengkel dan perawatan kendaraan"},
+	},
+	"TBO": {
+		Code: "TBO", Name: "Teknik Bodi Otomotif", Room: "Bengkel Teknik Bodi Otomotif",
+		Description: "Belajar perbaikan bodi dan rangka kendaraan: kerja plat dan pengelasan bodi, pendempulan, pengamplasan, sampai pengecatan ulang hingga panel siap pakai.",
+		Syllabus: []ui.MajorLevel{
+			{Title: "Kelas X — Dasar bodi", Items: []string{"Dasar bodi otomotif dan keselamatan kerja", "Kerja plat dan pengelasan dasar", "Pengenalan peralatan bodi", "Persiapan permukaan bodi"}},
+			{Title: "Kelas XI — Perbaikan dan cat", Items: []string{"Perbaikan kerusakan bodi ringan sampai sedang", "Pendempulan dan pengamplasan", "Masking dan pengecatan dasar", "Perakitan panel bodi"}},
+			{Title: "Kelas XII — Industri", Items: []string{"Perbaikan dan pengecatan lanjutan", "Restorasi panel bodi", "PKL di bengkel bodi dan karoseri", "Uji kompetensi keahlian"}},
+		},
+		Careers: []string{"Teknisi bodi dan cat di bengkel karoseri", "Painter otomotif", "Teknisi perbaikan bodi untuk dealer dan asuransi", "Staff produksi karoseri", "Wirausaha bengkel bodi dan cat"},
+	},
+	"RPL": {
+		Code: "RPL", Name: "Rekayasa Perangkat Lunak", Room: "Lab. Komputer",
+		Description: "Belajar merancang dan membuat perangkat lunak: pemrograman web dan mobile, basis data, pengujian aplikasi, dan kerja proyek perangkat lunak di laboratorium komputer.",
+		Syllabus: []ui.MajorLevel{
+			{Title: "Kelas X — Dasar pemrograman", Items: []string{"Dasar pemrograman", "Algoritma dan struktur data", "Perakitan komputer dan sistem operasi", "Dasar jaringan komputer"}},
+			{Title: "Kelas XI — Pengembangan aplikasi", Items: []string{"Pemrograman web front-end dan back-end", "Basis data", "Pemrograman berorientasi objek", "Dasar UI/UX"}},
+			{Title: "Kelas XII — Industri", Items: []string{"Proyek perangkat lunak", "Pengujian dan deployment aplikasi", "PKL di perusahaan IT", "Uji kompetensi keahlian"}},
+		},
+		Careers: []string{"Web developer", "Mobile developer", "Software tester / QA", "Staff database dan IT support", "Freelance dan wirausaha digital"},
+	},
+	"TMI": {
+		Code: "TMI", Name: "Teknik Mekanik Industri", Room: "Bengkel Teknik Mesin",
+		Description: "Belajar pemesinan dan manufaktur: pembubutan, pengefraisan, pengelasan, dan pemesinan CNC untuk membuat komponen mesin sesuai gambar teknik.",
+		Syllabus: []ui.MajorLevel{
+			{Title: "Kelas X — Dasar pemesinan", Items: []string{"Gambar teknik dan metrologi", "Kerja bangku", "Bubut dan frais dasar", "Keselamatan kerja bengkel mesin"}},
+			{Title: "Kelas XI — Manufaktur", Items: []string{"Pemesinan bubut dan frais lanjutan", "Pengelasan dan penyambungan logam", "Pemesinan CNC dasar", "Perawatan mesin produksi"}},
+			{Title: "Kelas XII — Industri", Items: []string{"Pemesinan presisi dan CNC", "Pembuatan komponen sesuai gambar kerja", "PKL di industri manufaktur", "Uji kompetensi keahlian"}},
+		},
+		Careers: []string{"Operator dan programmer CNC", "Teknisi mesin produksi", "Teknisi maintenance industri", "Inspector kualitas komponen manufaktur", "Wirausaha jasa pemesinan"},
+	},
+	"TM": {
+		Code: "TM", Name: "Mekatronika", Room: "Lab. Mekatronika",
+		Description: "Belajar otomasi produksi: menggabungkan mekanik, elektronika, pneumatik, pemrograman PLC, dan robotik pada trainer laboratorium mekatronika.",
+		Syllabus: []ui.MajorLevel{
+			{Title: "Kelas X — Dasar otomasi", Items: []string{"Dasar elektronika dan mekanika", "Sensor dan aktuator", "Pneumatik dasar", "Pemrograman komputer dasar"}},
+			{Title: "Kelas XI — Sistem kontrol", Items: []string{"PLC dan sistem kontrol", "Hidrolik dan pneumatik lanjutan", "Robotik dan otomasi produksi", "Dasar jaringan industri"}},
+			{Title: "Kelas XII — Industri", Items: []string{"Integrasi sistem otomasi", "Troubleshooting sistem produksi", "PKL di industri manufaktur dan otomasi", "Uji kompetensi keahlian"}},
+		},
+		Careers: []string{"Teknisi otomasi dan PLC", "Teknisi maintenance sistem produksi", "Teknisi robotik industri", "Programmer otomasi", "Staff engineering manufaktur"},
+	},
+}
+
+// handleProgramPage serves the public detail page of one concentration
+// (/program/tkro etc.), the tap target of a landing program card.
+func (s *Server) handleProgramPage(w http.ResponseWriter, r *http.Request) {
+	page, ok := texarMajorPages[strings.ToUpper(r.PathValue("code"))]
+	if !ok {
+		s.renderNotFoundUI(w, r)
+		return
+	}
+	if photo, ok := texarMajorPhotos[page.Code]; ok {
+		page.Photo, page.PhotoAlt = photo.src, photo.alt
+	}
+	if s.storeDB != nil {
+		ctx := r.Context()
+		if classes, err := s.storeDB.ListClassrooms(ctx); err == nil {
+			for _, class := range classes {
+				if class.MajorCode == page.Code {
+					page.Classes++
+					page.Students += class.StudentCount
+				}
+			}
+		}
+		if profile, err := s.storeDB.SchoolProfile(ctx); err == nil {
+			page.Address = strings.TrimSpace(profile.Address + " " + profile.City)
+			page.Phone = strings.TrimSpace(profile.Phone)
+			page.Email = strings.TrimSpace(profile.Email)
+		}
+	}
+	for _, code := range []string{"TKRO", "TBO", "RPL", "TMI", "TM"} {
+		if other, ok := texarMajorPages[code]; ok && code != page.Code {
+			page.Others = append(page.Others, ui.HomeMajor{Code: other.Code, Name: other.Name, Detail: other.Room})
+		}
+	}
+	renderComponent(w, r, http.StatusOK, pages.Program(page))
+}
+
 // renderHomePage builds the public landing page from normalized master data.
 // It never seeds app_state: a public visitor must not create school data as a
 // side effect of opening the homepage.
@@ -522,13 +624,7 @@ func (s *Server) renderHomePage(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	texarPhotos := map[string]struct{ src, alt string }{
-		"TKRO": {"/ui-assets/images/texar-tkro.jpg?v=20261216q", "Siswa Teknik Kendaraan Ringan Otomotif melakukan scanning mobil dengan diagnostic tool di bengkel SMKS Texar Karawang"},
-		"TBO":  {"/ui-assets/images/texar-tbo.jpg?v=20261216q", "Tangan siswa Teknik Bodi Otomotif mengaduk bahan dempul bodi mobil di bengkel SMKS Texar Karawang"},
-		"RPL":  {"/ui-assets/images/texar-rpl.jpg?v=20261216q", "Layar komputer berisi kode program dan keyboard di laboratorium Rekayasa Perangkat Lunak SMKS Texar Karawang"},
-		"TMI":  {"/ui-assets/images/texar-tmi.jpg?v=20261216q", "Siswa Teknik Mekanik Industri mengelas di bengkel mesin SMKS Texar Karawang"},
-		"TM":   {"/ui-assets/images/texar-mekatronika.jpg?v=20261216q", "Lengan robot pada trainer laboratorium Mekatronika SMKS Texar Karawang"},
-	}
+	texarPhotos := texarMajorPhotos
 	for i := range page.Majors {
 		if photo, ok := texarPhotos[page.Majors[i].Code]; ok {
 			page.Majors[i].Photo = photo.src

@@ -181,6 +181,31 @@ type HomeMajor struct {
 	PhotoAlt string
 }
 
+// MajorPage is the public detail page for one concentration (tap target of a
+// landing program card): explanation, per-level syllabus outline, and example
+// career fields. Counts come from classrooms; the rest is catalogue content.
+type MajorPage struct {
+	Code        string
+	Name        string
+	Room        string
+	Photo       string
+	PhotoAlt    string
+	Description string
+	Classes     int
+	Students    int
+	Syllabus    []MajorLevel
+	Careers     []string
+	Others      []HomeMajor
+	Address     string
+	Phone       string
+	Email       string
+}
+
+type MajorLevel struct {
+	Title string
+	Items []string
+}
+
 // HomePartner is an industry partner that already hosts PKL placements. Only
 // the company name and sector are published; supervisor contacts stay private.
 type HomePartner struct {

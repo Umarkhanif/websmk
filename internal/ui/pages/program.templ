@@ -1,0 +1,181 @@
+package pages
+
+import (
+	"strconv"
+	"strings"
+
+	"wesmk/internal/ui"
+)
+
+// Program: public detail page for one concentration, reached from a landing
+// program card. Content comes from the catalogue in ui_handlers.
+templ Program(page ui.MajorPage) {
+	<!DOCTYPE html>
+	<html lang="id">
+		<head>
+			<meta charset="UTF-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+			<meta name="color-scheme" content="light"/>
+			<meta name="theme-color" content="#1A2B4C"/>
+			<title>{ page.Name } ({ page.Code }) — { ui.SchoolName() }</title>
+			<meta name="description" content={ page.Description }/>
+			<meta property="og:type" content="website"/>
+			<meta property="og:site_name" content={ ui.SchoolName() }/>
+			<meta property="og:title" content={ page.Name + " — " + ui.SchoolName() }/>
+			<meta property="og:description" content={ page.Description }/>
+			<meta property="og:image" content={ page.Photo }/>
+			<meta property="og:locale" content="id_ID"/>
+			<meta name="twitter:card" content="summary_large_image"/>
+			<link rel="icon" type="image/svg+xml" href="/ui-assets/favicon.svg"/>
+			<link rel="manifest" href="/ui-assets/manifest.webmanifest"/>
+			<link rel="apple-touch-icon" href="/ui-assets/apple-touch-icon.png"/>
+			<meta name="apple-mobile-web-app-capable" content="yes"/>
+			<meta name="apple-mobile-web-app-title" content="WESMK"/>
+			<link rel="preload" href="/ui-assets/fonts/poppins-400-latin.woff2" as="font" type="font/woff2" crossorigin/>
+			<link rel="preload" href="/ui-assets/fonts/poppins-700-latin.woff2" as="font" type="font/woff2" crossorigin/>
+			<link rel="preload" href="/ui-assets/fonts/pt-serif-400-latin.woff2" as="font" type="font/woff2" crossorigin/>
+			<link rel="stylesheet" href="/ui-assets/app.css?v=20261205e"/>
+			<link rel="stylesheet" href="/ui-assets/landing.css?v=20261216p"/>
+			<script src="/ui-assets/app.js?v=20261128p" defer></script>
+		</head>
+		<body class="sf-body">
+			<a class="skip-link" href="#main-content">Lewati ke konten utama</a>
+			<header id="header-area">
+				<div class="sf-header-main">
+					<div class="sf-header-inner">
+						<a class="sf-logo" href="/" aria-label={ ui.SchoolName() + " beranda" }>
+							<img class="sf-logo-emblem" src="/ui-assets/images/logo-emblem.png?v=texar20261215" alt="" width="154" height="139"/>
+							<span class="sf-logo-text"><strong>for i, line := range ui.SchoolLines() {
+								if i > 0 {
+									<br/>
+								}
+								{ line }
+							}</strong></span>
+						</a>
+						<nav class="sf-nav" aria-label="Navigasi utama">
+							<a class="sf-nav-caret" href="/#tentang">Tentang</a>
+							<a class="sf-nav-caret" href="/#program">Program keahlian</a>
+							<a class="sf-nav-caret" href="/#mitra">Mitra industri</a>
+							<a class="sf-nav-caret" href="/verify">Verifikasi</a>
+						</nav>
+						<div class="sf-header-actions">
+							<a class="sf-btn sf-btn-primary sf-btn-round" href="/login">Masuk</a>
+							<details class="sf-menu">
+								<summary class="sf-menu-btn" aria-label="Buka menu"><span class="sf-menu-bars" aria-hidden="true"></span></summary>
+								<nav class="sf-menu-panel" aria-label="Navigasi selengkapnya">
+									<a href="/#tentang">Tentang sekolah</a><a href="/#program">Program keahlian</a>
+									<a href="/#siswa">Kampus &amp; praktik</a><a href="/verify">Verifikasi dokumen</a><a href="/contact">Bantuan &amp; laporan</a><a class="sf-btn sf-btn-primary" href="/login">Masuk</a>
+								</nav>
+							</details>
+						</div>
+					</div>
+				</div>
+			</header>
+			<main id="main-content">
+				<h1 class="sf-sr-only">{ page.Name } { ui.SchoolName() }</h1>
+				<section class="sf-section">
+					<div class="sf-wrap sf-grid-2">
+						if page.Photo != "" {
+							<figure class="sf-figure"><img src={ page.Photo } alt={ page.PhotoAlt } width="446" height="720" decoding="async"/></figure>
+						}
+						<div class="sf-prose">
+							<p><strong>{ page.Code }</strong> · { page.Room }</p>
+							<h2>{ page.Name }</h2>
+							<p>{ page.Description }</p>
+							if page.Classes > 0 {
+								<p>{ strconv.Itoa(page.Classes) } rombel aktif</p>
+							}
+							if page.Students > 0 {
+								<p>{ strconv.Itoa(page.Students) } siswa saat ini</p>
+							}
+							<p>
+								<a class="sf-btn sf-btn-primary sf-btn-round" href="/contact">Tanya jurusan ini</a>
+								<a class="sf-btn sf-btn-outline sf-btn-round" href="/#program">Semua program keahlian</a>
+							</p>
+						</div>
+					</div>
+				</section>
+				<div class="sf-divider sf-divider-pink" aria-hidden="true"><span class="sf-divider-mark"></span></div>
+				<section class="sf-section">
+					<div class="sf-wrap">
+						<div class="sf-head-center">
+							<h2>Silabus pembelajaran</h2>
+							<p>Garis besar materi per tingkat di { page.Room }. Jadwal dan pembagian jam pelajaran mengikuti kalender akademik sekolah.</p>
+						</div>
+						<div class="sf-grid-2">
+							for _, level := range page.Syllabus {
+								<div class="sf-prose">
+									<h3>{ level.Title }</h3>
+									<ul>
+										for _, item := range level.Items {
+											<li>{ item }</li>
+										}
+									</ul>
+								</div>
+							}
+						</div>
+					</div>
+				</section>
+				<div class="sf-divider sf-divider-teal" aria-hidden="true"><span class="sf-divider-mark"></span></div>
+				<section class="sf-section">
+					<div class="sf-wrap">
+						<div class="sf-prose">
+							<h2>Peluang karir</h2>
+							<p>Contoh bidang pekerjaan dan usaha untuk lulusan { page.Name } setelah PKL dan uji kompetensi. Penempatan mengikuti proses rekrutmen perusahaan mitra dan BKK sekolah.</p>
+							<ul>
+								for _, career := range page.Careers {
+									<li>{ career }</li>
+								}
+							</ul>
+							<p><a class="sf-btn sf-btn-primary sf-btn-round" href="/contact">Hubungi sekolah</a></p>
+						</div>
+					</div>
+				</section>
+				if len(page.Others) > 0 {
+					<section class="sf-section">
+						<div class="sf-wrap">
+							<div class="sf-head-center">
+								<h2>Program keahlian lain</h2>
+								<p>
+									for _, other := range page.Others {
+										<a class="sf-btn sf-btn-outline sf-btn-round" href={ "/program/" + strings.ToLower(other.Code) }>{ other.Code } — { other.Name }</a>
+									}
+								</p>
+							</div>
+						</div>
+					</section>
+				}
+			</main>
+			<footer class="sf-footer">
+				<div class="sf-wrap sf-footer-main">
+					<div class="sf-footer-left">
+						<a class="sf-logo" href="/"><span class="sf-logo-mark" aria-hidden="true">{ ui.Initials(ui.SchoolName()) }</span><span class="sf-logo-text"><strong>for i, line := range ui.SchoolLines() {
+							if i > 0 {
+								<br/>
+							}
+							{ line }
+						}</strong></span></a>
+						<div class="sf-social" aria-label="Tautan sekolah"><a href="/contact">Kontak</a><a href="/verify">Verifikasi</a><a href="/login">Portal</a></div>
+					</div>
+					<div class="sf-footer-cols">
+						<div><h4>Tentang</h4><a href="/#tentang">Tentang sekolah</a><a href="/#magic">Nilai &amp; pembelajaran</a><a href="/#program">Program keahlian</a><a href="/contact">Kontak</a></div>
+						<div><h4>Sekolah</h4><a href="/#siswa">Kampus &amp; praktik</a><a href="/#mitra">Mitra industri</a><a href="/verify">Verifikasi dokumen</a></div>
+						<div><h4>Akses</h4><a href="/login">Masuk</a><a href="/contact">Hubungi sekolah</a></div>
+					</div>
+				</div>
+				<div class="sf-wrap sf-footer-note"><h4>Kebijakan sekolah</h4><p>{ ui.SchoolName() } menerima siswa tanpa memandang suku, agama, jenis kelamin, atau keadaan apapun dalam seluruh program dan kegiatan sekolah.</p>
+				if page.Address != "" {
+					<p>{ page.Address }</p>
+				}
+				if page.Phone != "" {
+					<p>Telepon { page.Phone }</p>
+				}
+				if page.Email != "" {
+					<p>{ page.Email }</p>
+				}
+				</div>
+				<div class="sf-wrap sf-footer-bottom"><span>© { ui.SchoolName() } · Portal WESMK</span></div>
+			</footer>
+		</body>
+	</html>
+}

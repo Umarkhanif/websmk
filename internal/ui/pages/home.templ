@@ -221,7 +221,7 @@ templ Home(page ui.HomePage) {
 											if major.Students > 0 {
 												<p class="sf-muted">{ strconv.Itoa(major.Students) } siswa</p>
 											}
-											<a class="sf-btn sf-btn-white sf-btn-sm" href="#siswa">Lihat kampus</a>
+											<a class="sf-btn sf-btn-white sf-btn-sm" href={ "/program/" + strings.ToLower(major.Code) }>Lihat jurusan</a>
 										</div>
 									</article>
 								}
