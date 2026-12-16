@@ -65,13 +65,13 @@ templ Home(page ui.HomePage) {
 							<details class="sf-drop">
 								<summary>Akademik</summary>
 								<div class="sf-drop-panel">
-									<a href="#program">Program keahlian</a><a href="#siswa">Kampus &amp; praktik</a><a href="#mitra">Mitra industri</a>
+									<a href="#program">Program keahlian</a><a href="#siswa">Kampus &amp; praktik</a><a href="/mitra">Mitra industri</a>
 								</div>
 							</details>
 							<details class="sf-drop">
 								<summary>Kehidupan siswa</summary>
 								<div class="sf-drop-panel">
-									<a href="#mitra">PKL &amp; bursa kerja</a><a href="#eskul">Ekstrakurikuler</a>
+									<a href="/mitra">PKL &amp; bursa kerja</a><a href="/ekstrakurikuler">Ekstrakurikuler</a>
 								</div>
 							</details>
 							<a class="sf-nav-caret" href="/verify">Verifikasi</a>
@@ -83,7 +83,7 @@ templ Home(page ui.HomePage) {
 								<summary class="sf-menu-btn" aria-label="Buka menu"><span class="sf-menu-bars" aria-hidden="true"></span></summary>
 								<nav class="sf-menu-panel" aria-label="Navigasi selengkapnya">
 									<a href="#tentang">Tentang sekolah</a><a href="#magic">Nilai &amp; pembelajaran</a><a href="#program">Program keahlian</a>
-									<a href="#siswa">Kampus &amp; praktik</a><a href="#mitra">Mitra industri</a><a href="#eskul">Ekstrakurikuler</a>
+									<a href="#siswa">Kampus &amp; praktik</a><a href="/mitra">Mitra industri</a><a href="/ekstrakurikuler">Ekstrakurikuler</a>
 									<a href="/verify">Verifikasi dokumen</a><a href="/contact">Bantuan &amp; laporan</a><a class="sf-btn sf-btn-primary" href="/login">Masuk</a>
 								</nav>
 							</details>
@@ -218,43 +218,7 @@ templ Home(page ui.HomePage) {
 						</div>
 					</div>
 				</section>
-				<section class="sf-section sf-section-alt" id="mitra">
-					<div class="sf-wrap">
-						<div class="sf-head-center"><h2>Tempat siswa belajar bekerja</h2><p>Perusahaan yang sudah menerima siswa PKL. Nama pembimbing dan nomor kontak tetap di dalam portal.</p></div>
-							<ul class="sf-chip-grid">
-								for _, partner := range page.Partners {
-									<li class="sf-chip">
-										<span class="sf-chip-icon sf-chip-icon-navy" aria-hidden="true">@landingIcon("building")</span>
-										<span><strong>{ partner.Name }</strong>
-											if partner.Sector != "" {
-												<small>{ partner.Sector }</small>
-											}
-										</span>
-									</li>
-								}
-							</ul>
-						</div>
-					</section>
-				if len(page.Eskuls) > 0 {
-					<section class="sf-section" id="eskul">
-						<div class="sf-wrap">
-							<div class="sf-head-center"><h2>Ekstrakurikuler</h2><p>Kegiatan pengembangan diri di luar jam pelajaran.</p></div>
-							<ul class="sf-chip-grid">
-								for _, eskul := range page.Eskuls {
-									<li class="sf-chip">
-										<span class="sf-chip-icon" aria-hidden="true">@landingIcon(eskul.Icon)</span>
-										<span><strong>{ eskul.Name }</strong>
-											if eskul.Field != "" {
-												<small>{ eskul.Field }</small>
-											}
-										</span>
-									</li>
-								}
-							</ul>
-						</div>
-					</section>
-				}
-				<section class="sf-section" id="masuk">
+				<section class="sf-section sf-section-alt" id="masuk">
 					<div class="sf-wrap sf-narrow">
 						<div class="sf-head-center">
 							<h2>Siap masuk ke portal sekolah?</h2>
@@ -283,7 +247,7 @@ templ Home(page ui.HomePage) {
 					</div>
 					<div class="sf-footer-cols">
 						<div><h4>Tentang</h4><a href="#tentang">Tentang sekolah</a><a href="#magic">Nilai &amp; pembelajaran</a><a href="#program">Program keahlian</a><a href="/contact">Kontak</a></div>
-						<div><h4>Sekolah</h4><a href="#siswa">Kampus &amp; praktik</a><a href="#mitra">Mitra industri</a><a href="/verify">Verifikasi dokumen</a></div>
+						<div><h4>Sekolah</h4><a href="#siswa">Kampus &amp; praktik</a><a href="/mitra">Mitra industri</a><a href="/verify">Verifikasi dokumen</a></div>
 						<div><h4>Akses</h4><a href="/login">Masuk</a><a href="#masuk">Pintu masuk</a><a href="/contact">Hubungi sekolah</a></div>
 					</div>
 				</div>

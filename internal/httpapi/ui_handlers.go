@@ -213,6 +213,8 @@ func (s *Server) registerUIRoutes() {
 	s.mux.HandleFunc("GET /contact", s.handleContactPage)
 	s.mux.HandleFunc("GET /program/{code}", s.handleProgramPage)
 	s.mux.HandleFunc("GET /nilai/{slug}", s.handleNilaiPage)
+	s.mux.HandleFunc("GET /mitra", s.handlePublicListPage("mitra"))
+	s.mux.HandleFunc("GET /ekstrakurikuler", s.handlePublicListPage("eskul"))
 	s.mux.HandleFunc("POST /contact/report-bug", s.handleContactReportBugForm)
 
 	// Root entrypoint
@@ -584,6 +586,45 @@ func (s *Server) handleNilaiPage(w http.ResponseWriter, r *http.Request) {
 	renderComponent(w, r, http.StatusOK, pages.Nilai(page))
 }
 
+// handlePublicListPage serves the dedicated public pages for the full lists
+// behind the landing menu (all PKL partners or all extracurriculars), so the
+// landing itself stays short. Data is read-only: a public visitor must never
+// create school data as a side effect of opening the page.
+func (s *Server) handlePublicListPage(kind string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		page := ui.PublicListPage{}
+		switch kind {
+		case "mitra":
+			page.Title = "Mitra industri & PKL"
+			page.Intro = "Perusahaan yang menerima siswa PKL. Nama pembimbing dan nomor kontak tetap di dalam portal."
+		default:
+			page.Title = "Ekstrakurikuler"
+			page.Intro = "Kegiatan pengembangan diri di luar jam pelajaran."
+		}
+		if s.storeDB != nil {
+			if raw, err := s.storeDB.GetState(r.Context()); err == nil && len(raw) > 0 {
+				if doc, err := decodeState(raw); err == nil {
+					if kind == "mitra" {
+						for _, partner := range publicPartnersFromDoc(doc) {
+							page.Items = append(page.Items, ui.PublicListItem{Name: partner.Name, Detail: partner.Sector, Icon: "building"})
+						}
+					} else {
+						for _, eskul := range publicEskulsFromDoc(doc) {
+							page.Items = append(page.Items, ui.PublicListItem{Name: eskul.Name, Detail: eskul.Field, Icon: eskul.Icon})
+						}
+					}
+				}
+			}
+			if profile, err := s.storeDB.SchoolProfile(r.Context()); err == nil {
+				page.Address = strings.TrimSpace(strings.Trim(profile.Address+", "+profile.City, ", "))
+				page.Phone = strings.TrimSpace(profile.Phone)
+				page.Email = strings.TrimSpace(profile.Email)
+			}
+		}
+		renderComponent(w, r, http.StatusOK, pages.PublicList(page))
+	}
+}
+
 // eskulIcon maps a free-text extracurricular field to a placeholder icon
 // drawn by the landing page (no real photos exist for activities).
 func eskulIcon(field string) string {
@@ -604,6 +645,43 @@ func eskulIcon(field string) string {
 	default:
 		return "group"
 	}
+}
+
+// publicPartnersFromDoc lists unique PKL partner companies from the state
+// document. Only the company name and sector are public; supervisor names,
+// phone numbers, and PINs stay inside the portal.
+func publicPartnersFromDoc(doc map[string]any) []ui.HomePartner {
+	seen := map[string]bool{}
+	partners := make([]ui.HomePartner, 0, 8)
+	for _, placement := range asMapSlice(doc["pklPlacements"]) {
+		name := strings.TrimSpace(strVal(placement, "companyName"))
+		if name == "" || seen[name] {
+			continue
+		}
+		seen[name] = true
+		partners = append(partners, ui.HomePartner{
+			Name:   name,
+			Sector: strings.TrimSpace(strVal(placement, "industrySector")),
+		})
+	}
+	return partners
+}
+
+// publicEskulsFromDoc lists extracurriculars from the state document, read-only.
+func publicEskulsFromDoc(doc map[string]any) []ui.HomeEskul {
+	eskuls := make([]ui.HomeEskul, 0, 16)
+	for _, eskul := range asMapSlice(doc["extracurriculars"]) {
+		name := strings.TrimSpace(strVal(eskul, "name"))
+		if name == "" {
+			continue
+		}
+		eskuls = append(eskuls, ui.HomeEskul{
+			Name:  name,
+			Field: strings.TrimSpace(strVal(eskul, "field")),
+			Icon:  eskulIcon(strVal(eskul, "field")),
+		})
+	}
+	return eskuls
 }
 
 // renderHomePage builds the public landing page from normalized master data.
@@ -723,42 +801,7 @@ func (s *Server) renderHomePage(w http.ResponseWriter, r *http.Request) {
 
 				// Only the company name and sector are public; supervisor names,
 				// phone numbers, and PINs stay inside the portal.
-				seen := map[string]bool{}
-				partners := make([]ui.HomePartner, 0, 8)
-				for _, placement := range asMapSlice(doc["pklPlacements"]) {
-					name := strings.TrimSpace(strVal(placement, "companyName"))
-					if name == "" || seen[name] {
-						continue
-					}
-					seen[name] = true
-					if len(partners) == 8 {
-						continue
-					}
-					partners = append(partners, ui.HomePartner{
-						Name:   name,
-						Sector: strings.TrimSpace(strVal(placement, "industrySector")),
-					})
-				}
-				page.Partners = partners
-				pklPartners = len(seen)
-
-				// Extracurriculars come from the same state document, read-only.
-				eskuls := make([]ui.HomeEskul, 0, 16)
-				for _, eskul := range asMapSlice(doc["extracurriculars"]) {
-					name := strings.TrimSpace(strVal(eskul, "name"))
-					if name == "" {
-						continue
-					}
-					if len(eskuls) == 16 {
-						break
-					}
-					eskuls = append(eskuls, ui.HomeEskul{
-						Name:  name,
-						Field: strings.TrimSpace(strVal(eskul, "field")),
-						Icon:  eskulIcon(strVal(eskul, "field")),
-					})
-				}
-				page.Eskuls = eskuls
+				pklPartners = len(publicPartnersFromDoc(doc))
 			}
 		}
 	}

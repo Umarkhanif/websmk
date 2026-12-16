@@ -1,0 +1,121 @@
+package pages
+
+import (
+	"wesmk/internal/ui"
+)
+
+// PublicList: dedicated public page for the full lists behind the landing
+// menu (all PKL partners, all extracurriculars). The landing stays short and
+// links here, so long lists never stretch the home page.
+templ PublicList(page ui.PublicListPage) {
+	<!DOCTYPE html>
+	<html lang="id">
+		<head>
+			<meta charset="UTF-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+			<meta name="color-scheme" content="light"/>
+			<meta name="theme-color" content="#1A2B4C"/>
+			<title>{ page.Title } — { ui.SchoolName() }</title>
+			<meta name="description" content={ page.Intro }/>
+			<meta property="og:type" content="website"/>
+			<meta property="og:site_name" content={ ui.SchoolName() }/>
+			<meta property="og:title" content={ page.Title + " — " + ui.SchoolName() }/>
+			<meta property="og:description" content={ page.Intro }/>
+			<meta property="og:locale" content="id_ID"/>
+			<link rel="icon" type="image/svg+xml" href="/ui-assets/favicon.svg"/>
+			<link rel="manifest" href="/ui-assets/manifest.webmanifest"/>
+			<link rel="apple-touch-icon" href="/ui-assets/apple-touch-icon.png"/>
+			<meta name="apple-mobile-web-app-capable" content="yes"/>
+			<meta name="apple-mobile-web-app-title" content="WESMK"/>
+			<link rel="preload" href="/ui-assets/fonts/poppins-400-latin.woff2" as="font" type="font/woff2" crossorigin/>
+			<link rel="preload" href="/ui-assets/fonts/poppins-700-latin.woff2" as="font" type="font/woff2" crossorigin/>
+			<link rel="stylesheet" href="/ui-assets/app.css?v=20261205e"/>
+			<link rel="stylesheet" href="/ui-assets/landing.css?v=20261216p"/>
+			<script src="/ui-assets/app.js?v=20261128p" defer></script>
+		</head>
+		<body class="sf-body">
+			<a class="skip-link" href="#main-content">Lewati ke konten utama</a>
+			<header id="header-area" class="sf-logo-top-header">
+				<div class="sf-header-main">
+					<div class="sf-header-inner">
+						<a class="sf-logo sf-logo-top" href="/" aria-label={ ui.SchoolName() + " beranda" }>
+							<img class="sf-logo-emblem" src="/ui-assets/images/logo-emblem.png?v=texar20261215" alt="" width="154" height="139"/>
+							<span class="sf-logo-text"><strong>for i, line := range ui.SchoolLines() {
+								if i > 0 {
+									<br/>
+								}
+								{ line }
+							}</strong></span>
+						</a>
+						<nav class="sf-nav" aria-label="Navigasi utama">
+							<a class="sf-nav-caret" href="/#program">Program keahlian</a>
+							<a class="sf-nav-caret" href="/mitra">Mitra industri</a>
+							<a class="sf-nav-caret" href="/ekstrakurikuler">Ekstrakurikuler</a>
+							<a class="sf-nav-caret" href="/verify">Verifikasi</a>
+						</nav>
+						<div class="sf-header-actions">
+							<a class="sf-btn sf-btn-primary sf-btn-round" href="/login">Masuk</a>
+						</div>
+					</div>
+				</div>
+			</header>
+			<main id="main-content">
+				<section class="sf-section">
+					<div class="sf-wrap">
+						<div class="sf-head-center">
+							<h2>{ page.Title }</h2>
+							<p>{ page.Intro }</p>
+						</div>
+						if len(page.Items) == 0 {
+							<p class="sf-muted" style="text-align:center;">Belum ada data yang dipublikasikan.</p>
+						} else {
+							<div class="sf-media-grid">
+								for _, item := range page.Items {
+									<article class="sf-media-card">
+										<div class="sf-media-thumb sf-media-thumb-navy" aria-hidden="true">@landingIcon(item.Icon)</div>
+										<div class="sf-media-body">
+											<strong>{ item.Name }</strong>
+											if item.Detail != "" {
+												<span>{ item.Detail }</span>
+											}
+										</div>
+									</article>
+								}
+							</div>
+						}
+						<p style="text-align:center; margin-top:40px;"><a class="sf-btn sf-btn-outline sf-btn-round" href="/">Kembali ke beranda</a></p>
+					</div>
+				</section>
+			</main>
+			<footer class="sf-footer">
+				<div class="sf-wrap sf-footer-main">
+					<div class="sf-footer-left">
+						<a class="sf-logo" href="/"><img class="sf-logo-emblem" src="/ui-assets/images/logo-emblem.png?v=texar20261215" alt="" width="240" height="240"/><span class="sf-logo-text"><strong>for i, line := range ui.SchoolLines() {
+							if i > 0 {
+								<br/>
+							}
+							{ line }
+						}</strong></span></a>
+					</div>
+					<div class="sf-footer-cols">
+						<div><h4>Halaman</h4><a href="/">Beranda</a><a href="/mitra">Mitra industri</a><a href="/ekstrakurikuler">Ekstrakurikuler</a></div>
+						<div><h4>Layanan</h4><a href="/contact">Bantuan &amp; laporan</a><a href="/verify">Verifikasi dokumen</a><a href="/login">Masuk portal</a></div>
+					</div>
+				</div>
+				<div class="sf-wrap sf-footer-note">
+					<p>{ ui.SchoolName() } menerima siswa tanpa memandang suku, agama, jenis kelamin, atau keadaan apapun dalam seluruh program dan kegiatan sekolah.</p>
+					if page.Address != "" {
+						<p>{ page.Address }</p>
+					}
+					if page.Phone != "" {
+						<p>Telepon { page.Phone }</p>
+					}
+					if page.Email != "" {
+						<p>{ page.Email }</p>
+					}
+				</div>
+				<div class="sf-wrap sf-footer-bottom"><span>© { ui.SchoolName() } · Portal WESMK</span></div>
+			</footer>
+		</body>
+	</html>
+}

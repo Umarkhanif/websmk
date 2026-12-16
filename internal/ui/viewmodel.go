@@ -155,8 +155,6 @@ type HomePage struct {
 	AcademicYear string
 	Stats        []HomeStat
 	Majors       []HomeMajor
-	Partners     []HomePartner
-	Eskuls       []HomeEskul
 	Headmaster   string
 	Address      string
 	Phone        string
@@ -247,6 +245,24 @@ type HomeEskul struct {
 	Name  string
 	Field string
 	Icon  string
+}
+
+// PublicListPage is the standalone public page that lists every PKL partner
+// or every extracurricular activity: the landing stays short and links here.
+type PublicListPage struct {
+	Title   string
+	Intro   string
+	Items   []PublicListItem
+	Address string
+	Phone   string
+	Email   string
+}
+
+// PublicListItem is one entry of a PublicListPage; Icon names a landing icon.
+type PublicListItem struct {
+	Name   string
+	Detail string
+	Icon   string
 }
 
 type LoginPage struct {
