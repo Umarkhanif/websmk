@@ -114,6 +114,7 @@ html { scroll-behavior: smooth; }
 .sf-logo:hover { color: var(--sf-ink); }
 .sf-logo-emblem { display: block; width: 54px; height: 49px; object-fit: contain; }
 .sf-logo-mark { display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; background: var(--sf-primary); color: #fff; font-family: var(--sf-sans); font-weight: 800; border-radius: 4px; }
+.sf-logo-mark img { width: 80%; height: 80%; object-fit: contain; }
 .sf-logo-text { display: flex; flex-direction: column; line-height: 1.05; }
 .sf-logo-text strong { font-size: 1rem; font-weight: 900; letter-spacing: 0.01em; }
 .sf-nav { display: flex; align-items: stretch; align-self: stretch; margin-left: auto; }
