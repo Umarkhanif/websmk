@@ -584,6 +584,28 @@ func (s *Server) handleNilaiPage(w http.ResponseWriter, r *http.Request) {
 	renderComponent(w, r, http.StatusOK, pages.Nilai(page))
 }
 
+// eskulIcon maps a free-text extracurricular field to a placeholder icon
+// drawn by the landing page (no real photos exist for activities).
+func eskulIcon(field string) string {
+	f := strings.ToLower(field)
+	switch {
+	case strings.Contains(f, "olahraga"), strings.Contains(f, "bela diri"):
+		return "sport"
+	case strings.Contains(f, "seni"), strings.Contains(f, "musik"), strings.Contains(f, "kreatif"):
+		return "art"
+	case strings.Contains(f, "keagamaan"):
+		return "faith"
+	case strings.Contains(f, "teknologi"):
+		return "tech"
+	case strings.Contains(f, "kesehatan"):
+		return "health"
+	case strings.Contains(f, "bahasa"):
+		return "language"
+	default:
+		return "group"
+	}
+}
+
 // renderHomePage builds the public landing page from normalized master data.
 // It never seeds app_state: a public visitor must not create school data as a
 // side effect of opening the homepage.
@@ -733,6 +755,7 @@ func (s *Server) renderHomePage(w http.ResponseWriter, r *http.Request) {
 					eskuls = append(eskuls, ui.HomeEskul{
 						Name:  name,
 						Field: strings.TrimSpace(strVal(eskul, "field")),
+						Icon:  eskulIcon(strVal(eskul, "field")),
 					})
 				}
 				page.Eskuls = eskuls

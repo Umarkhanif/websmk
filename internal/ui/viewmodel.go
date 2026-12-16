@@ -246,6 +246,7 @@ type HomePartner struct {
 type HomeEskul struct {
 	Name  string
 	Field string
+	Icon  string
 }
 
 type LoginPage struct {
