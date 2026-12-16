@@ -719,6 +719,23 @@ func (s *Server) renderHomePage(w http.ResponseWriter, r *http.Request) {
 				}
 				page.Partners = partners
 				pklPartners = len(seen)
+
+				// Extracurriculars come from the same state document, read-only.
+				eskuls := make([]ui.HomeEskul, 0, 16)
+				for _, eskul := range asMapSlice(doc["extracurriculars"]) {
+					name := strings.TrimSpace(strVal(eskul, "name"))
+					if name == "" {
+						continue
+					}
+					if len(eskuls) == 16 {
+						break
+					}
+					eskuls = append(eskuls, ui.HomeEskul{
+						Name:  name,
+						Field: strings.TrimSpace(strVal(eskul, "field")),
+					})
+				}
+				page.Eskuls = eskuls
 			}
 		}
 	}

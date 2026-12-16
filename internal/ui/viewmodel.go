@@ -156,6 +156,7 @@ type HomePage struct {
 	Stats        []HomeStat
 	Majors       []HomeMajor
 	Partners     []HomePartner
+	Eskuls       []HomeEskul
 	Headmaster   string
 	Address      string
 	Phone        string
@@ -239,6 +240,12 @@ type NilaiLink struct {
 type HomePartner struct {
 	Name   string
 	Sector string
+}
+
+// HomeEskul is one extracurricular activity shown on the landing page.
+type HomeEskul struct {
+	Name  string
+	Field string
 }
 
 type LoginPage struct {

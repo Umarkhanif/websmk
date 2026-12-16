@@ -400,7 +400,7 @@ func Nilai(page ui.NilaiPage) templ.Component {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 38, "</main><footer class=\"sf-footer\"><div class=\"sf-wrap sf-footer-main\"><div class=\"sf-footer-left\"><a class=\"sf-logo\" href=\"/\"><span class=\"sf-logo-mark\" aria-hidden=\"true\"><img src=\"/ui-assets/images/logo-emblem.png?v=texar20261215\" alt=\"\" width=\"240\" height=\"240\"></span><span class=\"sf-logo-text\"><strong>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 38, "</main><footer class=\"sf-footer\"><div class=\"sf-wrap sf-footer-main\"><div class=\"sf-footer-left\"><a class=\"sf-logo\" href=\"/\"><img class=\"sf-logo-emblem\" src=\"/ui-assets/images/logo-emblem.png?v=texar20261215\" alt=\"\" width=\"240\" height=\"240\"><span class=\"sf-logo-text\"><strong>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
