@@ -524,10 +524,10 @@ func (s *Server) renderHomePage(w http.ResponseWriter, r *http.Request) {
 
 	texarPhotos := map[string]struct{ src, alt string }{
 		"TKRO": {"/ui-assets/images/texar-tkro.jpg", "Siswa Teknik Kendaraan Ringan Otomotif melakukan scanning mobil dengan diagnostic tool di bengkel SMKS Texar Karawang"},
-		"TBO":  {"/ui-assets/images/texar-tbo.jpg", "Siswa Teknik Bodi Otomotif mengampelas panel bodi mobil di bengkel SMKS Texar Karawang"},
-		"RPL":  {"/ui-assets/images/texar-rpl.jpg", "Siswa Rekayasa Perangkat Lunak belajar di laboratorium komputer SMKS Texar Karawang"},
+		"TBO":  {"/ui-assets/images/texar-tbo.jpg", "Tangan siswa Teknik Bodi Otomotif mengaduk bahan dempul bodi mobil di bengkel SMKS Texar Karawang"},
+		"RPL":  {"/ui-assets/images/texar-rpl.jpg", "Layar komputer berisi kode program dan keyboard di laboratorium Rekayasa Perangkat Lunak SMKS Texar Karawang"},
 		"TMI":  {"/ui-assets/images/texar-tmi.jpg", "Siswa Teknik Mekanik Industri mengelas di bengkel mesin SMKS Texar Karawang"},
-		"TM":   {"/ui-assets/images/texar-mekatronika.jpg", "Siswa Mekatronika berlatih pada panel trainer di laboratorium SMKS Texar Karawang"},
+		"TM":   {"/ui-assets/images/texar-mekatronika.jpg", "Lengan robot pada trainer laboratorium Mekatronika SMKS Texar Karawang"},
 	}
 	for i := range page.Majors {
 		if photo, ok := texarPhotos[page.Majors[i].Code]; ok {
