@@ -23,7 +23,8 @@ URL stok. Tiga foto login gratis untuk penggunaan komersial di bawah
 | `texar-praktik.jpg` | Frame video yang sama (t≈300s: tangan siswa merakit motherboard di lab perakitan), landscape 1280×720; tidak lagi dipakai di landing (digantikan crop portrait-nya `texar-perakitan.jpg` karena kartu berbentuk portrait sehingga motherboard terpotong di kanan) | Kanal resmi SMKS Texar Karawang |
 | `texar-perakitan.jpg` | Crop portrait 446×720 dari frame t≈300s yang sama (x=610: tangan menghubungkan kabel pada motherboard), fokus alat; dipakai kartu "Belajar lewat praktik" | Kanal resmi SMKS Texar Karawang |
 | `texar-olahraga.jpg` | Frame video yang sama (t≈418s: siswa bermain voli di lapangan sekolah), landscape 1280×720; tidak lagi dipakai di landing (digantikan `texar-kompleks.jpg` agar kartu menunjukkan fasilitas, bukan aktivitas olahraga) | Kanal resmi SMKS Texar Karawang |
-| `texar-kompleks.jpg` | Foto lama kompleks sekolah: lapangan olahraga, gedung kelas, dan musholla; dipakai kartu "Pendukung belajar" | — |
+| `texar-kompleks.jpg` | Foto lama kompleks sekolah: lapangan olahraga, gedung kelas, dan musholla; tidak lagi dipakai di landing (digantikan crop band atasnya `texar-musholla.jpg` agar fasilitas spesifik terlihat, bukan lapangan kosong) | — |
+| `texar-musholla.jpg` | Crop 690×290 dari foto kompleks yang sama (x=260,y=140: band atas gedung kelas dan musholla berkubah, lapangan dibuang); dipakai kartu "Pendukung belajar" | — |
 | `texar-ekskul.jpg` | Frame video yang sama (t≈428s: siswa mengoperasikan kamera video pada kegiatan sekolah), landscape 1280×720; dipakai kartu "Kesiswaan aktif" | Kanal resmi SMKS Texar Karawang |
 | `texar-karakter.jpg` | Frame video yang sama (t≈408s: siswa bersalaman dengan guru di gerbang sekolah), landscape 1280×720; dipakai kartu "Karakter & IMTAQ" dan slide hero ke-4. Menggantikan `texar-upacara.jpg` (pengibaran bendera di lapangan besar) yang bukan kegiatan rutin sekolah | Kanal resmi SMKS Texar Karawang |
 
