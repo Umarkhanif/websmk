@@ -523,11 +523,11 @@ func (s *Server) renderHomePage(w http.ResponseWriter, r *http.Request) {
 	}
 
 	texarPhotos := map[string]struct{ src, alt string }{
-		"TKRO": {"/ui-assets/images/texar-tkro.jpg", "Siswa Teknik Kendaraan Ringan Otomotif melakukan scanning mobil dengan diagnostic tool di bengkel SMKS Texar Karawang"},
-		"TBO":  {"/ui-assets/images/texar-tbo.jpg", "Tangan siswa Teknik Bodi Otomotif mengaduk bahan dempul bodi mobil di bengkel SMKS Texar Karawang"},
-		"RPL":  {"/ui-assets/images/texar-rpl.jpg", "Layar komputer berisi kode program dan keyboard di laboratorium Rekayasa Perangkat Lunak SMKS Texar Karawang"},
-		"TMI":  {"/ui-assets/images/texar-tmi.jpg", "Siswa Teknik Mekanik Industri mengelas di bengkel mesin SMKS Texar Karawang"},
-		"TM":   {"/ui-assets/images/texar-mekatronika.jpg", "Lengan robot pada trainer laboratorium Mekatronika SMKS Texar Karawang"},
+		"TKRO": {"/ui-assets/images/texar-tkro.jpg?v=20261216q", "Siswa Teknik Kendaraan Ringan Otomotif melakukan scanning mobil dengan diagnostic tool di bengkel SMKS Texar Karawang"},
+		"TBO":  {"/ui-assets/images/texar-tbo.jpg?v=20261216q", "Tangan siswa Teknik Bodi Otomotif mengaduk bahan dempul bodi mobil di bengkel SMKS Texar Karawang"},
+		"RPL":  {"/ui-assets/images/texar-rpl.jpg?v=20261216q", "Layar komputer berisi kode program dan keyboard di laboratorium Rekayasa Perangkat Lunak SMKS Texar Karawang"},
+		"TMI":  {"/ui-assets/images/texar-tmi.jpg?v=20261216q", "Siswa Teknik Mekanik Industri mengelas di bengkel mesin SMKS Texar Karawang"},
+		"TM":   {"/ui-assets/images/texar-mekatronika.jpg?v=20261216q", "Lengan robot pada trainer laboratorium Mekatronika SMKS Texar Karawang"},
 	}
 	for i := range page.Majors {
 		if photo, ok := texarPhotos[page.Majors[i].Code]; ok {
