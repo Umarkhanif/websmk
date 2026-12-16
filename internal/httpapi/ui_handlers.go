@@ -522,6 +522,20 @@ func (s *Server) renderHomePage(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	texarPhotos := map[string]struct{ src, alt string }{
+		"TKRO": {"/ui-assets/images/texar-tkro.jpg", "Siswa Teknik Kendaraan Ringan Otomotif melakukan scanning mobil dengan diagnostic tool di bengkel SMKS Texar Karawang"},
+		"TBO":  {"/ui-assets/images/texar-tbo.jpg", "Siswa Teknik Bodi Otomotif mengampelas panel bodi mobil di bengkel SMKS Texar Karawang"},
+		"RPL":  {"/ui-assets/images/texar-rpl.jpg", "Siswa Rekayasa Perangkat Lunak belajar di laboratorium komputer SMKS Texar Karawang"},
+		"TMI":  {"/ui-assets/images/texar-tmi.jpg", "Siswa Teknik Mekanik Industri mengelas di bengkel mesin SMKS Texar Karawang"},
+		"TM":   {"/ui-assets/images/texar-mekatronika.jpg", "Siswa Mekatronika berlatih pada panel trainer di laboratorium SMKS Texar Karawang"},
+	}
+	for i := range page.Majors {
+		if photo, ok := texarPhotos[page.Majors[i].Code]; ok {
+			page.Majors[i].Photo = photo.src
+			page.Majors[i].PhotoAlt = photo.alt
+		}
+	}
+
 	// Keep the proof strip meaningful while classrooms are still empty: the
 	// number of programmes is real master data, not a placeholder figure.
 	if len(page.Majors) > 0 && !hasHomeStat(page.Stats, "Program keahlian") {

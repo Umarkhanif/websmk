@@ -177,6 +177,8 @@ type HomeMajor struct {
 	Partners int
 	Classes  int
 	Students int
+	Photo    string
+	PhotoAlt string
 }
 
 // HomePartner is an industry partner that already hosts PKL placements. Only

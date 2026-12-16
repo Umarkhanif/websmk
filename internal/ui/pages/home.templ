@@ -7,6 +7,19 @@ import (
 	"wesmk/internal/ui"
 )
 
+func majorCardColor(i int) string {
+	switch i % 4 {
+	case 1:
+		return "sf-color-secondary"
+	case 2:
+		return "sf-color-third"
+	case 3:
+		return "sf-color-fourth"
+	default:
+		return "sf-color-primary"
+	}
+}
+
 // Home: public shell bergaya sfschool.org. Login, peran, dan rute aplikasi
 // tidak berubah. Semua tautan mengarah ke rute nyata atau anchor di halaman ini.
 templ Home(page ui.HomePage) {
@@ -39,7 +52,7 @@ templ Home(page ui.HomePage) {
 			<link rel="preload" href="/ui-assets/fonts/pt-serif-400-latin.woff2" as="font" type="font/woff2" crossorigin/>
 			<link rel="preload" href="/ui-assets/images/texar-gedung.jpg" as="image"/>
 			<link rel="stylesheet" href="/ui-assets/app.css?v=20261205e"/>
-			<link rel="stylesheet" href="/ui-assets/landing.css?v=20261216o"/>
+			<link rel="stylesheet" href="/ui-assets/landing.css?v=20261216p"/>
 			<script src="/ui-assets/app.js?v=20261128p" defer></script>
 		</head>
 		<body class="sf-body">
@@ -185,9 +198,13 @@ templ Home(page ui.HomePage) {
 						<div class="sf-head-center"><h2>Program keahlian</h2><p>Lima konsentrasi keahlian: Teknik Kendaraan Ringan Otomotif, Teknik Bodi Otomotif, Rekayasa Perangkat Lunak, Teknik Mekanik Industri, dan Mekatronika. Tiap program belajar di bengkel atau lab sendiri.</p></div>
 						if len(page.Majors) > 0 {
 							<div class="sf-cards sf-cards-3">
-								for _, major := range page.Majors {
-									<article class="sf-card sf-color-primary">
-										<div class="sf-card-media sf-card-photo"></div>
+								for idx, major := range page.Majors {
+									<article class={ "sf-card " + majorCardColor(idx) }>
+										if major.Photo != "" {
+											<div class="sf-card-media"><img src={ major.Photo } alt={ major.PhotoAlt } width="446" height="720" loading="lazy" decoding="async"/></div>
+										} else {
+											<div class="sf-card-media sf-card-photo"></div>
+										}
 										<div class="sf-card-base"><h3>{ major.Name }</h3></div>
 										<div class="sf-card-hover">
 											<h3>{ major.Name }</h3>

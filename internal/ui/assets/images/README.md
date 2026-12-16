@@ -11,6 +11,11 @@ URL stok. Tiga foto login gratis untuk penggunaan komersial di bawah
 | `login-lab.jpg` | [Pexels 7742816](https://www.pexels.com/photo/students-busy-using-laptops-in-the-classroom-7742816/) | Alena Darmel |
 | `home-hero.jpg` | Gambar placeholder hasil generate, **bukan foto sekolah sungguhan** | — |
 | `home-workshop.jpg` | Gambar placeholder hasil generate, **bukan foto sekolah sungguhan** | — |
+| `texar-tkro.jpg` | Frame video profil resmi sekolah di YouTube ([XGq8MYpd30M](https://www.youtube.com/watch?v=XGq8MYpd30M), t≈151s: scanning ECU), crop portrait 446×720 | Kanal resmi SMKS Texar Karawang |
+| `texar-tbo.jpg` | Frame video yang sama (t≈343s: siswa mengampelas panel bodi), crop portrait 446×720 | Kanal resmi SMKS Texar Karawang |
+| `texar-rpl.jpg` | Frame video yang sama (t≈257s: lab komputer), crop portrait 446×720 | Kanal resmi SMKS Texar Karawang |
+| `texar-tmi.jpg` | Frame video yang sama (t≈197s: pengelasan bengkel mesin), crop portrait 446×720 | Kanal resmi SMKS Texar Karawang |
+| `texar-mekatronika.jpg` | Frame video yang sama (t≈383s: panel trainer lab mekatronika), crop portrait 446×720 | Kanal resmi SMKS Texar Karawang |
 
 ## Mengganti dengan foto sekolah sendiri
 
