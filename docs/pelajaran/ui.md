@@ -252,4 +252,9 @@ Masalah: menu "Berkas & Tugas" siswa memuat unggah dokumen TU yang tidak lagi di
 Perbaikan: blok arsip dokumen TU dihapus dari `student_portal.templ`; tab `documents` diganti `tasks` di nav, CTA dashboard, roleguide, dan redirect handler tugas; handler+route `POST /student/document/upload` dihapus. Backend dokumen (verifikasi TU, surat, kwitansi, unduh tugas) tidak disentuh.
 Verifikasi: `templ generate`, `go vet`/`go test` hijau; server restart, POST upload lama 404, `/student/tasks` ter-gate login.
 
+## 2026-12-16 — warna portal diselaraskan penuh ke landing
+Masalah: portal memakai 86 hex unik + gradasi latar di mana-mana sehingga terasa jauh dari landing yang hanya 14 hex; banyaknya berasal dari duplikat teal/amber hasil blok polish bertumpuk dan cucian (wash) per kartu.
+Perbaikan: konversi 185 hex non-token ke 24 token kanonis SFS secara sadar-properti (teks/border/background berbeda target demi kontras, teks gelap-latar tetap terang), normalisasi 38 rgba, lalu cabut semua gradasi dekoratif: portal-accent jadi putih, sampul/tile/finance datar token, meter & bar jadi amber solid, tombol/sidebar/drawer navy/slate solid, orb tier datar (biru kembali navy, glow merah stellar jadi teal). Tersisa hanya scrim foto + hairline. Warna status badge (sukses/warning/danger) dipertahankan sebagai semantik.
+Verifikasi: dry-run script (0 unmapped) → terapkan; brace/parens seimbang, baris 8452→8339; `go vet`/`go test` hijau; server restart, CSS tersaji 24 hex unik dan `.button-primary` datar `#1A2B4C`.
+
 
