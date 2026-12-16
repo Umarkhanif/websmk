@@ -100,16 +100,16 @@ html { scroll-behavior: smooth; }
    seperti logo-corner sfschool.org. Mengecil saat header di-scroll. */
 #main-content { position: relative; }
 #header-area .sf-logo { color: var(--sf-muted); position: absolute; top: 0; left: 0; width: clamp(260px, 18vw, 290px); height: 260px; padding: 0 16px 30px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; background: #fff; border-radius: 0 0 72px 0; border-bottom: 1px solid var(--sf-rule-soft); border-right: 1px solid var(--sf-rule-soft); transition: height 0.2s ease, width 0.2s ease, padding 0.2s ease; }
-#header-area .sf-logo-emblem { width: 118px; height: 108px; }
+#header-area .sf-logo-emblem { width: 154px; height: 139px; }
 #header-area .sf-logo-text strong { max-width: 100%; font-size: 1.06rem; line-height: 1.32; text-transform: uppercase; letter-spacing: 0.08em; }
 #header-area .sf-logo-text { align-items: center; max-width: 220px; }
 #header-area.is-scrolled .sf-logo { height: 100px; width: clamp(230px, 16vw, 260px); flex-direction: row; gap: 10px; padding: 0 12px; border-radius: 0 0 24px 0; }
-#header-area.is-scrolled .sf-logo-emblem { width: 48px; height: 44px; }
+#header-area.is-scrolled .sf-logo-emblem { width: 62px; height: 56px; }
 #header-area.is-scrolled .sf-logo-text { align-items: flex-start; text-align: left; }
 #header-area.is-scrolled .sf-logo-text strong { font-size: 0.82rem; line-height: 1.2; }
 .sf-logo { display: inline-flex; align-items: center; gap: 12px; color: var(--sf-ink); text-decoration: none; flex-shrink: 0; }
 .sf-logo:hover { color: var(--sf-ink); }
-.sf-logo-emblem { display: block; width: 44px; height: 40px; object-fit: contain; }
+.sf-logo-emblem { display: block; width: 54px; height: 49px; object-fit: contain; }
 .sf-logo-mark { display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; background: var(--sf-primary); color: #fff; font-family: var(--sf-sans); font-weight: 800; border-radius: 4px; }
 .sf-logo-text { display: flex; flex-direction: column; line-height: 1.05; }
 .sf-logo-text strong { font-size: 1rem; font-weight: 900; letter-spacing: 0.01em; }
@@ -362,9 +362,9 @@ html { scroll-behavior: smooth; }
   #header-area .sf-logo { position: static; width: auto; max-width: 190px; height: auto; padding: 0; flex-direction: row; align-items: center; gap: 8px; text-align: left; background: transparent; border-radius: 0; }
   #header-area .sf-logo-text strong { font-size: 0.78rem; line-height: 1.2; letter-spacing: 0.04em; }
   #header-area.is-scrolled .sf-logo { height: auto; width: auto; padding: 0; }
-  #header-area .sf-logo-emblem { width: 36px; height: 33px; }
+  #header-area .sf-logo-emblem { width: 46px; height: 42px; }
   #header-area .sf-logo-text { align-items: flex-start; max-width: none; }
-  .sf-logo-emblem { width: 36px; height: 33px; }
+  .sf-logo-emblem { width: 46px; height: 42px; }
   .sf-logo-text strong { font-size: 0.95rem; }
   .sf-header-actions { gap: 0; }
   .sf-body .sf-hero-inner { padding: 40px 30px 50px; }
