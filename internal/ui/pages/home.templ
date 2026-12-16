@@ -1,10 +1,24 @@
 package pages
 
 import (
+	"strconv"
 	"strings"
 
 	"wesmk/internal/ui"
 )
+
+func majorCardColor(i int) string {
+	switch i % 4 {
+	case 1:
+		return "sf-color-secondary"
+	case 2:
+		return "sf-color-third"
+	case 3:
+		return "sf-color-fourth"
+	default:
+		return "sf-color-primary"
+	}
+}
 
 // Home: public shell bergaya sfschool.org. Login, peran, dan rute aplikasi
 // tidak berubah. Semua tautan mengarah ke rute nyata atau anchor di halaman ini.
@@ -187,7 +201,36 @@ templ Home(page ui.HomePage) {
 					<div class="sf-wrap">
 						<div class="sf-head-center"><h2>Program keahlian</h2><p>Lima konsentrasi keahlian: Teknik Kendaraan Ringan Otomotif, Teknik Bodi Otomotif, Rekayasa Perangkat Lunak, Teknik Mekanik Industri, dan Mekatronika. Tiap program belajar di bengkel atau lab sendiri.</p></div>
 						if len(page.Majors) > 0 {
-							<div class="sf-media-grid">
+							<div class="sf-cards sf-cards-3 sf-program-wide">
+								for idx, major := range page.Majors {
+									<article class={ "sf-card " + majorCardColor(idx) }>
+										if major.Photo != "" {
+											<div class="sf-card-media"><img src={ major.Photo } alt={ major.PhotoAlt } width="446" height="720" loading="lazy" decoding="async"/></div>
+										} else {
+											<div class="sf-card-media sf-card-photo"></div>
+										}
+										<div class="sf-card-base"><h3>{ major.Name }</h3></div>
+										<div class="sf-card-hover">
+											<h3>{ major.Name }</h3>
+											<p class="sf-code">{ major.Code }</p>
+											if major.Detail != "" {
+												<p>{ major.Detail }</p>
+											}
+											if major.Head != "" {
+												<p class="sf-muted">Ka. program: { major.Head }</p>
+											}
+											if major.Classes > 0 {
+												<p class="sf-muted">{ strconv.Itoa(major.Classes) } rombel</p>
+											}
+											if major.Students > 0 {
+												<p class="sf-muted">{ strconv.Itoa(major.Students) } siswa</p>
+											}
+											<a class="sf-btn sf-btn-white sf-btn-sm" href={ "/program/" + strings.ToLower(major.Code) }>Lihat jurusan</a>
+										</div>
+									</article>
+								}
+							</div>
+							<div class="sf-media-grid sf-program-compact">
 								for _, major := range page.Majors {
 									<a class="sf-media-card" href={ "/program/" + strings.ToLower(major.Code) }>
 										<div class="sf-media-thumb sf-media-thumb-navy" aria-hidden="true">

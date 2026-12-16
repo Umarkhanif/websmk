@@ -503,3 +503,10 @@ body.sf-popup-open { overflow: hidden; }
 
 /* Foto program: tampilkan utuh di dalam bingkai (bukan di-crop penuh). */
 #program .sf-media-thumb img { object-fit: contain; }
+
+/* Program keahlian: kartu besar tetap di desktop, versi kotak ringkas hanya di HP. */
+.sf-program-compact { display: none; }
+@media (max-width: 560px) {
+  .sf-program-wide { display: none; }
+  .sf-program-compact { display: grid; }
+}
