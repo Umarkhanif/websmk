@@ -280,3 +280,9 @@ Perbaikan: `--sf-paper`/`.sf-body` landing, `--bg`/`--login-pale` portal, `.logi
 Verifikasi: `go vet`/`go test` hijau; Playwright 1440/390 `bodyBg` `rgb(238,245,251)`, seksi alternatif tetap putih, tanpa luapan/galat konsol; kontras teks terendah 4,53:1.
 
 
+
+## 2026-12-17 — palet hangat dari bangunan Texar + transisi seksi & footer
+
+Masalah: palet navy/biru langit belum berakar pada gedung Texar; seksi `.sf-section-alt`/`.sf-reach` berlatar putih memotong kanvas, `.sf-lead` menempel kiri di bawah judul tengah, sudut footer `0 100px` mempertemukan dua latar; skip-link landing tampil terakota di atas terakota.
+Perbaikan: petakan hex+rgba ke palet hangat (terakota `#8F4A28`, cokelat atap `#3B2D23`/`#4A3729`, hijau gapura `#2F6B5E`, krem fasad `#F6F1E6`, panel `#F0E8DA`, border `#E4D9C8`) di `app.css`/`landing.css`/favicon/manifest/theme-color; teks di atas emas pakai `#3B2D23`; `.sf-section-alt` & `.sf-reach` transparan; `.sf-lead` `margin-inline:auto` + border + radius `0 20px 0 0`; `.sf-body .skip-link` tetap putih; versi CSS `v=20261217c`; `AGENTS.md` §12 diperbarui.
+Verifikasi: `go vet ./...`, `go test ./...` hijau; Playwright 1440/390 body krem `#F6F1E6`, footer `#3B2D23`, seksi transparan, tanpa luapan/galat konsol; audit kontras `/` & `/login` bersih (sisa laporan hanya overlay foto `.sf-card-hover` yang tersembunyi).

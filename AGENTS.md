@@ -73,18 +73,18 @@ internal/ui/      templ + HTMX + assets
 ## 11. Catat pelajaran
 Setelah fix bug, tambahkan 1 entri singkat di `docs/pelajaran/<area>.md` (jika ada) dalam commit yang sama. Maksimal 5 baris per entri, hanya bug nyata.
 
-## 12. Style visual (wajib, "SFS skin")
+## 12. Style visual (wajib, "SFS skin" + palet hangat bangunan Texar)
 
-Referensi visual: **https://sfschool.org/About-Us**. Semua UI baru (landing & portal) harus konsisten dengan token dan komponen yang sudah ada. Jangan ganti palet/font/radius tanpa persetujuan user.
+Referensi tata letak: **https://sfschool.org/About-Us**. Palet diambil dari bangunan & keseharian SMKS Texar Karawang (fasad krem, kolom terakota, atap cokelat, gapura hijau, logo emas) menggantikan palet navy/biru langit lama. Semua UI baru (landing & portal) harus konsisten dengan token dan komponen yang sudah ada. Jangan ganti palet/font/radius tanpa persetujuan user.
 
 ### Token wajib (lihat `internal/ui/assets/app.css` `:root` & `landing.css` `.sf-body`)
 
-- Primary/navy Texar: `#003355` (hover `#00243F`, soft `#E3F1F9`); merah hanya untuk error/danger
-- Secondary/gold (dari situs resmi): `#FFCC00` (hover `#E0B200`, soft `#FFF6D6`, text `#6B4D00`); teks di atas emas wajib navy `#003355`
-- Third/sky blue (dari logo): `#107AAB`
-- Slate/navy: `#243D4D` (soft `#182B3A`), muted `#4F6474`/`#60727F`
-- Teks: `#10202C`, muted `#4F6474`
-- Surface: `#FFFFFF`, paper `#EEF5FB`, border `#DCE5EB`
+- Primary/terakota (kolom bangunan): `#8F4A28` (hover `#743A1F`, soft `#F3E1D6`); merah hanya untuk error/danger
+- Cokelat atap gelap (footer, utility bar, sidebar): `#3B2D23`; heading/judul: `#4A3729`
+- Secondary/emas (logo & situs resmi): `#FFCC00` (hover `#E0B200`, soft `#FFF6D6`, text `#6B4D00`); teks di atas emas wajib cokelat atap `#3B2D23`
+- Third/hijau gapura: `#2F6B5E` (hover `#255449`, soft `#E3F0EA`)
+- Teks: `#2B211A` (ink), isi `#5A4A3C`, muted `#6B5A4B`
+- Surface: `#FFFFFF`, kanvas krem fasad `#F6F1E6`, panel dalam `#F0E8DA`, border `#E4D9C8` (kuat `#CDBDA8`)
 - Sukses (hijau padi-kapas): `#1E7A50` / `#E7F4EC`; danger tetap `#B3261E` / `#FBEDEA`
 - Font sans: `"Poppins"` (heading weight 800/900)
 - Font serif: `"PT Serif"` (quote/intro)
@@ -94,10 +94,10 @@ Referensi visual: **https://sfschool.org/About-Us**. Semua UI baru (landing & po
 
 Header `/` meniru `header-style-1` sfschool.org — anatomi yang harus dipertahankan:
 
-1. **Utility bar** tipis di paling atas: latar `#243D4D`, tinggi ±40px, tautan putih 14px rata kanan (`.sf-header-utility`, `.sf-utility-nav`).
+1. **Utility bar** tipis di paling atas: latar `#3B2D23`, tinggi ±40px, tautan putih 14px rata kanan (`.sf-header-utility`, `.sf-utility-nav`).
 2. **Baris utama** putih tinggi 100px dengan `box-shadow: 0 3px 6px rgba(0,0,0,.16)` dan bayangan lebih tebal saat `.is-scrolled` (`.sf-header-main`).
 3. **Logo di kiri**: lambang + wordmark dua baris (nama sekolah terpecah — kota di baris bawah, tanpa subjudul "Portal Layanan Sekolah"; perubahan disetujui user 2026-12-16).
-4. **Nav di kanan**: tautan uppercase 0.82rem setinggi baris (`align-self: stretch`), garis hover/aktif 5px warna `--sf-secondary` di tepi bawah.
+4. **Nav di kanan**: tautan uppercase 0.82rem setinggi baris (`align-self: stretch`), garis hover/aktif 5px warna `--sf-primary` di tepi bawah.
 5. **Dropdown** (`<details class="sf-drop">`) = blok warna solid `--sf-primary` dengan tautan putih; bukan panel putih berbingkai.
 6. **Aksi kanan**: tombol utama pill (`--sf-primary`) + burger `.sf-menu` di mobile.
 7. Di ≤900px utility bar disembunyikan, nav diganti burger, baris mengecil ke 68px.
@@ -110,9 +110,10 @@ Jangan mengubah urutan anatomi ini tanpa persetujuan user.
 2. Jangan ganti warna primary/secondary/third atau font.
 3. Radius "satu sisi" untuk kartu/panel/hero/footer; pill untuk tombol utama.
 4. Responsif: breakpoint 1080 / 900 / 560 (lihat media query di landing.css).
-5. Aksesibilitas: `focus-visible` outline `#107AAB`, skip-link, semantic HTML.
+5. Aksesibilitas: `focus-visible` outline `#2F6B5E`, skip-link, semantic HTML.
 6. Aset gambar dari `internal/ui/assets/images`; embed pola `images/*.jpg` & `*.png`.
 7. Jangan reintroduce React/Vite/Tailwind custom; stack terkunci templ/HTMX/Alpine.
 8. Jangan tambah dependency frontend baru.
+9. Latar seksi penuh tetap kanvas krem (`.sf-section-alt`, `.sf-reach` transparan); putih hanya untuk kartu/panel agar tidak muncul pita putih mendadak.
 
-Referensi cepat: visual https://sfschool.org/About-Us; token portal `internal/ui/assets/app.css` (blok "SFS skin (2026)"); token landing `internal/ui/assets/landing.css` (`.sf-body`); template `internal/ui/pages/home.templ`.
+Referensi cepat: tata letak https://sfschool.org/About-Us; token portal `internal/ui/assets/app.css` (blok "SFS skin (2026)"); token landing `internal/ui/assets/landing.css` (`.sf-body`); template `internal/ui/pages/home.templ`.

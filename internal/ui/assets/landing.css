@@ -15,24 +15,25 @@ html { scroll-behavior: smooth; }
 
 /* ===========================================================================
    Public landing ("/") — SFS-style shell for WESMK. Scoped to .sf-body.
-   Palet identitas SMKS Texar Karawang (situs resmi + logo): navy #003355,
-   emas #ffcc00, biru langit #107aab, slate #3a566b. Login dan portal memakai palet sama.
+   Palet hangat SMKS Texar Karawang dari bangunan & keseharian: krem fasad #f6f1e6,
+   terakota kolom #8f4a28, cokelat atap #3b2d23/#4a3729, hijau gapura #2f6b5e, emas #ffcc00.
+   Login dan portal memakai palet sama.
    =========================================================================== */
 
 .sf-body {
   --sf-white: #fff;
-  --sf-black: #10202c;
-  --sf-paper: #eef5fb;
+  --sf-black: #2b211a;
+  --sf-paper: #f6f1e6;
   --sf-surface: #fff;
-  --sf-text: #4f6474;
-  --sf-ink: #10202c;
-  --sf-muted: #5e7180;
-  --sf-primary: #003355;
+  --sf-text: #5a4a3c;
+  --sf-ink: #2b211a;
+  --sf-muted: #6b5a4b;
+  --sf-primary: #8f4a28;
   --sf-secondary: #ffcc00;
-  --sf-third: #107aab;
-  --sf-fourth: #3a566b;
-  --sf-rule: rgba(0, 51, 85, 0.16);
-  --sf-rule-soft: rgba(0, 51, 85, 0.09);
+  --sf-third: #2f6b5e;
+  --sf-fourth: #4a3729;
+  --sf-rule: rgba(74, 55, 41, 0.16);
+  --sf-rule-soft: rgba(74, 55, 41, 0.09);
   --sf-serif: "PT Serif", var(--font-serif, Georgia, serif);
   --sf-sans: "Poppins", var(--font-sans, system-ui, sans-serif);
   background: var(--sf-paper);
@@ -46,7 +47,9 @@ html { scroll-behavior: smooth; }
 .sf-body *, .sf-body *::before, .sf-body *::after { box-sizing: border-box; }
 .sf-body h1, .sf-body h2, .sf-body h3, .sf-body h4 { font-family: var(--sf-sans); font-weight: 800; color: var(--sf-ink); line-height: 1.2; margin: 0; }
 .sf-body a { color: var(--sf-primary); text-decoration: none; }
-.sf-body a:hover { color: #00243f; }
+.sf-body a:hover { color: #743a1f; }
+/* Skip-link di landing memakai latar terakota dari app.css; jaga teks tetap putih saat fokus. */
+.sf-body .skip-link, .sf-body .skip-link:hover { color: #fff; }
 .sf-body img { display: block; max-width: 100%; }
 .sf-body [id] { scroll-margin-top: 160px; }
 .sf-body a:focus-visible, .sf-body summary:focus-visible { outline: 2px solid var(--sf-third); outline-offset: 3px; }
@@ -68,9 +71,9 @@ html { scroll-behavior: smooth; }
 .sf-btn-sm { min-height: 36px; padding: 8px 20px; font-size: 0.82rem; }
 .sf-btn-round { border-radius: 100px; }
 .sf-body .sf-btn-primary, .sf-btn-primary { background: var(--sf-primary); color: #fff; border-color: var(--sf-primary); }
-.sf-btn-primary:hover { background: #00243f; border-color: #00243f; color: #fff; }
+.sf-btn-primary:hover { background: #743a1f; border-color: #743a1f; color: #fff; }
 .sf-btn-white { background: #fff; color: var(--sf-ink); border-color: #fff; border-radius: 100px; }
-.sf-btn-white:hover { background: #d5e9f5; color: var(--sf-ink); }
+.sf-btn-white:hover { background: #f3e1d6; color: var(--sf-ink); }
 .sf-btn-outline { background: transparent; color: var(--sf-primary); border-color: var(--sf-primary); }
 .sf-btn-outline:hover { background: var(--sf-primary); color: #fff; }
 .sf-btn-outline-light { background: transparent; color: #fff; border-color: rgba(255,255,255,0.5); border-radius: 100px; }
@@ -81,15 +84,15 @@ html { scroll-behavior: smooth; }
    utility bar gelap 40px + baris putih 100px berbayang, tautan nav setinggi
    baris dengan garis hover 5px, dropdown blok warna solid. */
 #header-area { position: sticky; top: 0; z-index: 60; background: #fff; }
-.sf-header-utility { display: flex; align-items: stretch; justify-content: flex-end; height: 40px; background: #243d4d; }
+.sf-header-utility { display: flex; align-items: stretch; justify-content: flex-end; height: 40px; background: #3b2d23; }
 .sf-utility-nav { display: flex; align-items: center; gap: 30px; padding-right: 30px; }
 .sf-utility-nav a { color: #fff; font-size: 14px; font-weight: 400; line-height: 1; }
 .sf-utility-nav a:hover { color: var(--sf-secondary); }
 .sf-utility-cta { display: flex; }
-.sf-utility-cta a { display: inline-flex; align-items: center; height: 40px; padding: 0 26px; background: var(--sf-secondary); color: var(--sf-primary); font-size: 14px; font-weight: 600; }
+.sf-utility-cta a { display: inline-flex; align-items: center; height: 40px; padding: 0 26px; background: var(--sf-secondary); color: #3b2d23; font-size: 14px; font-weight: 600; }
 .sf-utility-cta a + a { background: var(--sf-third); color: #fff; }
-.sf-utility-cta a:hover { background: #e0b200; color: var(--sf-primary); }
-.sf-utility-cta a + a:hover { background: #0c648e; color: #fff; }
+.sf-utility-cta a:hover { background: #e0b200; color: #3b2d23; }
+.sf-utility-cta a + a:hover { background: #255449; color: #fff; }
 .sf-header-main { position: relative; z-index: 1; background: #fff; box-shadow: 0 3px 6px rgba(0, 0, 0, 0.16); transition: box-shadow 0.2s ease; }
 #header-area.is-scrolled .sf-header-main { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18); }
 /* Container header lebih lebar dari .sf-wrap (1180) supaya logo duduk di 80px
@@ -118,7 +121,7 @@ html { scroll-behavior: smooth; }
 .sf-logo-text strong { font-size: 1rem; font-weight: 900; letter-spacing: 0.01em; }
 .sf-nav { display: flex; align-items: stretch; align-self: stretch; margin-left: auto; }
 .sf-nav > a, .sf-drop > summary { position: relative; display: inline-flex; align-items: center; padding: 0 18px; font-size: 16px; font-weight: 600; letter-spacing: 0.01em; text-transform: uppercase; color: var(--sf-fourth); cursor: pointer; list-style: none; white-space: nowrap; }
-.sf-nav > a::before, .sf-drop > summary::before { content: ""; position: absolute; left: 0; bottom: 0; width: 100%; height: 0; background: var(--sf-secondary); transition: height 0.2s ease; }
+.sf-nav > a::before, .sf-drop > summary::before { content: ""; position: absolute; left: 0; bottom: 0; width: 100%; height: 0; background: var(--sf-primary); transition: height 0.2s ease; }
 .sf-nav > a:hover, .sf-drop > summary:hover, .sf-drop[open] > summary { color: var(--sf-primary); }
 .sf-nav > a:hover::before, .sf-drop > summary:hover::before, .sf-drop[open] > summary::before { height: 5px; }
 .sf-drop { position: relative; display: flex; }
@@ -181,7 +184,7 @@ html { scroll-behavior: smooth; }
 .sf-intro p { color: var(--sf-text); font-size: 24px; line-height: 1.4; margin: 0 0 18px; }
 .sf-intro .sf-intro-em { font-family: var(--sf-serif); font-size: 24px; font-style: italic; }
 .sf-section { padding: 90px 0 60px; }
-.sf-section-alt { background: #fff; }
+.sf-section-alt { background: transparent; }
 .sf-head-center { max-width: 870px; margin: 0 auto 50px; text-align: center; }
 .sf-head-center h2 { font-size: 60px; margin-bottom: 18px; text-transform: uppercase; color: var(--sf-fourth); font-weight: 900; letter-spacing: 0.01em; line-height: 1.2; text-wrap: balance; }
 .sf-head-center p { color: var(--sf-text); margin: 0 auto; max-width: 800px; font-size: 18px; line-height: 1.6; }
@@ -197,7 +200,7 @@ html { scroll-behavior: smooth; }
   position: relative; display: flex; align-items: center; justify-content: center;
   width: min(1290px, 100% - 90px); height: 50px; margin: 0 auto 50px;
 }
-.sf-divider::before, .sf-divider::after { content: ""; flex: 1; height: 1px; background: #8fa3b2; }
+.sf-divider::before, .sf-divider::after { content: ""; flex: 1; height: 1px; background: #c9b8a4; }
 .sf-divider::before { margin-right: 25px; }
 .sf-divider::after { margin-left: 25px; }
 .sf-divider-mark { display: block; width: 50px; height: 50px; background: var(--c); border-radius: 0 100% 0 0; }
@@ -230,13 +233,13 @@ html { scroll-behavior: smooth; }
 .sf-card-hover .sf-code { font-weight: 700; letter-spacing: 0.08em; }
 .sf-card-hover .sf-muted { color: rgba(255,255,255,0.85); }
 .sf-card-hover .sf-btn { margin-top: 4px; }
-/* Kartu emas (#ffcc00): teks dan tombol memakai navy agar kontras tetap tinggi. */
+/* Kartu emas (#ffcc00): teks dan tombol memakai cokelat atap agar kontras tetap tinggi. */
 .sf-color-secondary .sf-card-hover,
 .sf-color-secondary .sf-card-hover h3,
-.sf-color-secondary .sf-card-hover p { color: var(--sf-primary); }
-.sf-color-secondary .sf-card-hover .sf-muted { color: rgba(0, 51, 85, 0.82); }
-.sf-color-secondary .sf-card-hover .sf-btn-white { background: var(--sf-primary); border-color: var(--sf-primary); color: #fff; }
-.sf-color-secondary .sf-card-hover .sf-btn-white:hover { background: #00243f; border-color: #00243f; color: #fff; }
+.sf-color-secondary .sf-card-hover p { color: var(--sf-fourth); }
+.sf-color-secondary .sf-card-hover .sf-muted { color: rgba(59, 45, 35, 0.82); }
+.sf-color-secondary .sf-card-hover .sf-btn-white { background: var(--sf-fourth); border-color: var(--sf-fourth); color: #fff; }
+.sf-color-secondary .sf-card-hover .sf-btn-white:hover { background: #2b211a; border-color: #2b211a; color: #fff; }
 /* Kartu program memuat lebih banyak baris; rapatkan agar tetap di dalam 450px. */
 .sf-cards-3 .sf-card-hover { padding: 24px 22px; }
 .sf-cards-3 .sf-card-hover h3 { font-size: 24px; margin-bottom: 12px; }
@@ -283,7 +286,7 @@ html { scroll-behavior: smooth; }
 /* ---- media cards (eskul & mitra PKL): placeholder illustration, never a fake photo ---- */
 .sf-media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
 .sf-media-card { display: flex; flex-direction: column; overflow: hidden; background: #fff; border: 1px solid var(--sf-rule-soft); border-radius: 0 14px 0 0; transition: box-shadow 0.2s ease, transform 0.2s ease; }
-.sf-media-card:hover { box-shadow: 0 10px 24px rgba(0, 51, 85, 0.12); transform: translateY(-2px); }
+.sf-media-card:hover { box-shadow: 0 10px 24px rgba(74, 55, 41, 0.12); transform: translateY(-2px); }
 .sf-media-thumb { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 16 / 10; overflow: hidden; }
 .sf-media-thumb svg { width: 54px; height: 54px; }
 .sf-media-thumb-navy { background: var(--sf-primary); color: #fff; }
@@ -297,7 +300,7 @@ html { scroll-behavior: smooth; }
 .sf-chip-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
 .sf-chip { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: #fff; border: 1px solid var(--sf-rule-soft); border-radius: 0 10px 0 0; }
 .sf-chip-icon { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; flex-shrink: 0; border-radius: 50%; background: #fff6d6; color: #6b4d00; }
-.sf-chip-icon-navy { background: #e3f1f9; color: var(--sf-primary); }
+.sf-chip-icon-navy { background: #f3e1d6; color: var(--sf-primary); }
 .sf-chip-icon svg { width: 20px; height: 20px; }
 .sf-chip strong { display: block; color: var(--sf-ink); font-size: 0.92rem; line-height: 1.25; }
 .sf-chip small { color: var(--sf-muted); font-size: 0.72rem; letter-spacing: 0.05em; text-transform: uppercase; }
@@ -309,7 +312,7 @@ html { scroll-behavior: smooth; }
   .sf-chip strong { font-size: 0.78rem; }
   .sf-chip small { font-size: 0.6rem; }
 }
-.sf-lead { display: flex; gap: 16px; align-items: flex-start; max-width: 640px; padding: 22px; background: #fff; }
+.sf-lead { display: flex; gap: 16px; align-items: flex-start; max-width: 640px; margin-inline: auto; padding: 22px; background: #fff; border: 1px solid var(--sf-rule-soft); border-radius: 0 20px 0 0; box-shadow: 0 10px 24px rgba(74, 55, 41, 0.07); }
 .sf-lead-avatar { width: 48px; height: 48px; display: inline-flex; align-items: center; justify-content: center; background: var(--sf-primary); color: #fff; font-weight: 800; flex-shrink: 0; }
 .sf-lead-name { font-weight: 700; color: var(--sf-ink); margin: 4px 0; }
 .sf-lead p { margin: 0; }
@@ -334,10 +337,10 @@ html { scroll-behavior: smooth; }
 .sf-faq summary::after { content: "+"; float: right; color: var(--sf-primary); }
 .sf-faq details[open] summary::after { content: "−"; }
 .sf-faq p { margin: 12px 0 0; }
-.sf-reach { padding: 76px 0; background: #fff; border-top: 1px solid var(--sf-rule-soft); }
+.sf-reach { padding: 76px 0; background: transparent; border-top: 1px solid var(--sf-rule-soft); }
 
-/* ---- footer: light slate, 3 columns + non-discrimination ---- */
-.sf-footer { background: #243d4d; color: #fff; border-radius: 0 100px 0 0; padding: 80px 0 55px; }
+/* ---- footer: cokelat atap, 3 columns + non-discrimination ---- */
+.sf-footer { background: #3b2d23; color: #fff; border-radius: 0 100px 0 0; padding: 80px 0 55px; }
 .sf-footer-main { display: grid; grid-template-columns: 1fr 2fr; gap: 50px; }
 .sf-footer .sf-logo-emblem { width: 64px; height: 58px; }
 .sf-footer .sf-logo-text strong { color: #fff; }
