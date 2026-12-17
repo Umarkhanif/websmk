@@ -22,7 +22,7 @@ html { scroll-behavior: smooth; }
 .sf-body {
   --sf-white: #fff;
   --sf-black: #10202c;
-  --sf-paper: #f5f8fa;
+  --sf-paper: #eef5fb;
   --sf-surface: #fff;
   --sf-text: #4f6474;
   --sf-ink: #10202c;
@@ -35,7 +35,7 @@ html { scroll-behavior: smooth; }
   --sf-rule-soft: rgba(0, 51, 85, 0.09);
   --sf-serif: "PT Serif", var(--font-serif, Georgia, serif);
   --sf-sans: "Poppins", var(--font-sans, system-ui, sans-serif);
-  background: var(--sf-white);
+  background: var(--sf-paper);
   color: var(--sf-text);
   font-family: var(--sf-sans);
   font-size: 18px;

@@ -93,9 +93,9 @@
 
 /* Palet identitas SMKS Texar Karawang: navy #003355, gold #FFCC00, biru langit #107AAB, paper. */
 :root {
-  --bg: #f5f8fa;
+  --bg: #eef5fb;
   --surface: #FFFFFF;
-  --surface-subtle: #f5f8fa;
+  --surface-subtle: #f3f8fc;
   --border: #dce5eb;
   --border-strong: #c2d0da;
   --navy: #243d4d;
@@ -215,7 +215,7 @@ a:hover {
 .sidebar {
   width: 268px;
   background: var(--navy);
-  color: #f5f8fa;
+  color: #f3f8fc;
   display: flex;
   flex-direction: column;
   padding: 20px 16px;
@@ -352,7 +352,7 @@ a:hover {
   padding: 2px 8px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.14);
-  color: #f5f8fa;
+  color: #f3f8fc;
   font-weight: 700;
 }
 
@@ -939,7 +939,7 @@ a:hover {
 }
 
 .button-secondary:hover {
-  background: #f5f8fa;
+  background: #f3f8fc;
   border-color: #c2d0da;
   color: #10202c;
 }
@@ -1023,7 +1023,7 @@ a:hover {
 }
 
 .icon-button:hover {
-  background: #f5f8fa;
+  background: #f3f8fc;
   border-color: #dce5eb;
   transform: translateY(-1px);
 }
@@ -1124,7 +1124,7 @@ a:hover {
   max-width: min(290px, calc(100vw - 32px));
   padding: 10px 14px;
   background: #243d4d;
-  color: #f5f8fa;
+  color: #f3f8fc;
   font-size: 0.78rem;
   font-weight: 500;
   line-height: 1.45;
@@ -1299,7 +1299,7 @@ textarea.input {
 .login-body {
   --login-ink: #243d4d;
   --login-ink-soft: #243d4d;
-  --login-pale: #f5f8fa;
+  --login-pale: #eef5fb;
   --login-line: rgba(36, 61, 77, 0.14);
   --login-muted: #4f6474;
   min-height: 100svh;
@@ -1321,7 +1321,7 @@ textarea.input {
   justify-content: center;
   align-items: center;
   padding: clamp(20px, 5vw, 64px);
-  background: #f5f8fa;
+  background: #eef5fb;
 }
 
 .login-shell-simple .login-panel {
@@ -1933,7 +1933,7 @@ dialog.modal::backdrop {
   flex-direction: column;
   gap: 4px;
   padding: 12px 14px;
-  background: #f5f8fa;
+  background: #f3f8fc;
   border: 1px solid #dce5eb;
   border-radius: 10px;
 }
@@ -1968,7 +1968,7 @@ dialog.modal::backdrop {
   flex-direction: column;
   gap: 3px;
   padding: 11px 14px;
-  background: #f5f8fa;
+  background: #f3f8fc;
   border: 1px solid #dce5eb;
   border-radius: 8px;
 }
@@ -2012,7 +2012,7 @@ dialog.modal::backdrop {
   height: 128px;
   border-radius: 50%;
   border: 3px solid #dce5eb;
-  background: #f5f8fa;
+  background: #f3f8fc;
   position: relative;
   cursor: pointer;
   display: flex;
@@ -2032,7 +2032,7 @@ dialog.modal::backdrop {
 
 .cbt-mystery-orb.is-locked {
   border-color: #dce5eb;
-  background: #f5f8fa;
+  background: #f3f8fc;
   box-shadow: 0 4px 16px rgba(36, 61, 77, 0.04);
 }
 
@@ -2355,7 +2355,7 @@ dialog.modal::backdrop {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  background: #f5f8fa;
+  background: #f3f8fc;
   border: 1px solid #dce5eb;
   border-radius: 12px;
   padding: 12px 14px;
@@ -2425,7 +2425,7 @@ dialog.modal::backdrop {
 }
 
 .cbt-score-item:hover {
-  background: #f5f8fa;
+  background: #f3f8fc;
 }
 
 .cbt-score-item-info {
@@ -2531,7 +2531,7 @@ dialog.modal::backdrop {
   padding: 12px 14px;
   border-radius: 10px;
   border: 1.5px solid #dce5eb;
-  background: #f5f8fa;
+  background: #f3f8fc;
   transition: all 0.15s ease;
 }
 
@@ -2547,11 +2547,11 @@ dialog.modal::backdrop {
 
 .cbt-sidebar-item-submitted {
   border-color: #00243f;
-  background: #f5f8fa;
+  background: #f3f8fc;
 }
 
 .cbt-sidebar-item-upcoming {
-  background: #f5f8fa;
+  background: #f3f8fc;
   opacity: 0.85;
 }
 
@@ -2647,7 +2647,7 @@ body.is-cbt-active .app-main {
   flex-direction: column;
   min-height: 100vh;
   width: 100%;
-  background: #f5f8fa;
+  background: #f3f8fc;
   box-sizing: border-box;
   -webkit-touch-callout: none !important;
   -webkit-user-select: none !important;
@@ -2796,7 +2796,7 @@ body.is-cbt-active .app-main {
   font-weight: 500;
   margin: 16px 0 24px 0;
   padding: 18px 22px;
-  background: #f5f8fa;
+  background: #f3f8fc;
   border-radius: 6px 12px 12px 6px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
   -webkit-touch-callout: none !important;
@@ -2881,7 +2881,7 @@ body.is-cbt-active .app-main {
   font-family: var(--font-mono);
   font-weight: 800;
   font-size: 15px;
-  background: #f5f8fa;
+  background: #f3f8fc;
   color: #243d4d;
   flex-shrink: 0;
   transition: all 0.15s ease;
@@ -3008,7 +3008,7 @@ body.is-cbt-active .app-main {
   flex-wrap: wrap;
   gap: 12px;
   padding: 10px 14px;
-  background: #f5f8fa;
+  background: #f3f8fc;
   border: 1px solid #dce5eb;
   border-radius: 8px;
   font-size: 12px;
@@ -3796,7 +3796,7 @@ h3 { font-size: 1.05rem; }
 }
 
 .data-table th {
-  background: #f5f8fa;
+  background: #f3f8fc;
   color: var(--text-soft);
   font-size: 0.68rem;
   font-weight: 600;
@@ -3809,7 +3809,7 @@ h3 { font-size: 1.05rem; }
 }
 
 .data-table tbody tr:hover {
-  background: #f5f8fa;
+  background: #f3f8fc;
 }
 
 .data-table .button {
@@ -3896,7 +3896,7 @@ h3 { font-size: 1.05rem; }
   padding: 16px;
   border: 1px solid var(--border, #dce5eb);
   border-radius: 14px;
-  background: var(--surface-muted, #f5f8fa);
+  background: var(--surface-muted, #f3f8fc);
 }
 .mfa-secret code {
   font-size: 1rem;
@@ -3937,7 +3937,7 @@ h3 { font-size: 1.05rem; }
   padding: 16px;
   border: 1px solid var(--border, #dce5eb);
   border-radius: 14px;
-  background: var(--surface-muted, #f5f8fa);
+  background: var(--surface-muted, #f3f8fc);
 }
 .session-grid > div {
   display: grid;
@@ -4944,7 +4944,7 @@ h3 { font-size: 1.05rem; }
   padding: 22px 24px;
   border-radius: var(--radius);
   background: var(--navy);
-  color: #f5f8fa;
+  color: #f3f8fc;
   box-shadow: var(--shadow);
 }
 
@@ -4972,14 +4972,14 @@ h3 { font-size: 1.05rem; }
 }
 
 .progress-score span {
-  color: rgba(245, 248, 250, 0.72);
+  color: rgba(243, 248, 252, 0.72);
   font-size: 0.78rem;
 }
 
 .progress-note {
   max-width: 38ch;
   margin-top: 10px;
-  color: rgba(245, 248, 250, 0.62);
+  color: rgba(243, 248, 252, 0.62);
   font-size: 0.75rem;
   line-height: 1.5;
 }
@@ -4996,7 +4996,7 @@ h3 { font-size: 1.05rem; }
   justify-content: space-between;
   gap: 8px;
   font-size: 0.8rem;
-  color: rgba(245, 248, 250, 0.85);
+  color: rgba(243, 248, 252, 0.85);
 }
 
 .progress-meter-head strong {
@@ -5021,7 +5021,7 @@ h3 { font-size: 1.05rem; }
 
 .progress-hint {
   display: block;
-  color: rgba(245, 248, 250, 0.55);
+  color: rgba(243, 248, 252, 0.55);
   font-size: 0.7rem;
   line-height: 1.35;
 }
@@ -5051,7 +5051,7 @@ a.progress-fact:hover {
 
 .progress-fact-label {
   display: block;
-  color: rgba(245, 248, 250, 0.62);
+  color: rgba(243, 248, 252, 0.62);
   font-size: 0.68rem;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -5105,12 +5105,12 @@ a.progress-fact:hover {
 
 .role-flow-link.is-static {
   border-style: dashed;
-  background: rgba(245, 248, 250, 0.7);
+  background: rgba(243, 248, 252, 0.7);
 }
 
 .role-flow-link.is-static:hover {
   border-color: var(--border);
-  background: rgba(245, 248, 250, 0.7);
+  background: rgba(243, 248, 252, 0.7);
   transform: none;
 }
 
@@ -5120,12 +5120,12 @@ a.progress-fact:hover {
    the login page keep the warm institutional palette. */
 
 html:has(.home-body) {
-  background: #f5f8fa;
+  background: #f3f8fc;
 }
 
 .home-body {
-  --home-paper: #f5f8fa;
-  --home-surface: #f5f8fa;
+  --home-paper: #f3f8fc;
+  --home-surface: #f3f8fc;
   --home-ink: #243d4d;
   --home-ink-soft: #243d4d;
   --home-text: #182b3a;
@@ -5596,7 +5596,7 @@ html:has(.home-body) {
 }
 
 .home-pill:hover {
-  background: #f5f8fa;
+  background: #f3f8fc;
   transform: translateY(-1px);
 }
 
@@ -6598,9 +6598,9 @@ html:has(.home-body) {
 @font-face { font-family: "PT Serif"; font-style: italic; font-weight: 700; font-display: swap; src: url("/ui-assets/fonts/pt-serif-700-italic-latin.woff2") format("woff2"); }
 
 :root {
-  --bg: #f5f8fa;
+  --bg: #eef5fb;
   --surface: #FFFFFF;
-  --surface-subtle: #f5f8fa;
+  --surface-subtle: #f3f8fc;
   --border: #dce5eb;
   --border-strong: #c2d0da;
   --navy: #243d4d;
@@ -7009,7 +7009,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 }
 
 .data-table th, .data-table td { border-bottom-color: #dce5eb; }
-.data-table tbody tr:hover { background: #f5f8fa; }
+.data-table tbody tr:hover { background: #f3f8fc; }
 
 /* ---- tab, chip, navigasi bawah ---- */
 .section-tab { border-radius: 100px; }
@@ -7034,10 +7034,10 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 .login-body {
   --login-ink: #243d4d;
   --login-ink-soft: #182b3a;
-  --login-pale: #f5f8fa;
+  --login-pale: #eef5fb;
   --login-line: rgba(16, 32, 44, 0.14);
   --login-muted: #4f6474;
-  background: #f5f8fa;
+  background: #eef5fb;
   font-family: var(--font-sans);
 }
 
@@ -7084,7 +7084,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 
 .login-tabs {
   border-radius: 100px;
-  background: #f5f8fa;
+  background: #f3f8fc;
 }
 
 .login-tab.is-active { border-radius: 100px; }
@@ -7214,7 +7214,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
   background: transparent;
   color: #243d4d;
 }
-.portfolio-icon-btn:hover { background: #f5f8fa; color: #10202c; }
+.portfolio-icon-btn:hover { background: #f3f8fc; color: #10202c; }
 .portfolio-icon-btn .icon { width: 18px; height: 18px; }
 /* Di ponsel tombol pojok kanan kartu jadi pembuka menu "Lainnya"; tautan
    rapor tetap dipakai di desktop. */

@@ -44,7 +44,7 @@ func NotFound(data ui.NotFoundPage) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "</title><link rel=\"icon\" type=\"image/svg+xml\" href=\"/ui-assets/favicon.svg\"><link rel=\"stylesheet\" href=\"/ui-assets/app.css?v=20261217a\"></head><body class=\"app-body\"><header class=\"public-topbar\"><div class=\"public-topbar-inner\"><a class=\"public-brand\" href=\"/\" aria-label=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "</title><link rel=\"icon\" type=\"image/svg+xml\" href=\"/ui-assets/favicon.svg\"><link rel=\"stylesheet\" href=\"/ui-assets/app.css?v=20261217b\"></head><body class=\"app-body\"><header class=\"public-topbar\"><div class=\"public-topbar-inner\"><a class=\"public-brand\" href=\"/\" aria-label=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

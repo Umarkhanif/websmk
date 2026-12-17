@@ -273,4 +273,10 @@ Masalah: palet SFS lama (navy `#1A2B4C`, amber `#FAA21B`, teal `#00AFA9`, slate 
 Perbaikan: peta hex+rgba lama ke palet Texar di `app.css`/`landing.css` (navy `#003355`, emas `#FFCC00` + teks `#6B4D00`, biru langit `#107AAB`, slate `#243D4D`, sukses `#1E7A50`); teks di atas emas memakai navy `#003355` (kartu `.sf-color-secondary`, `.role-pill`, `.sf-utility-cta`); `theme-color` + manifest + favicon + versi CSS (`v=20261217a`) diselaraskan lalu `templ generate`.
 Verifikasi: `go vet ./...`, `go test ./...` hijau; Playwright 1440/900/390 tanpa luapan horizontal, gambar rusak, atau galat konsol; hover kartu emas teks navy di atas `#FFCC00` (8,66:1).
 
+## 2026-12-17 — latar kanvas diberi tint biru langit Texar
+
+Masalah: kanvas landing masih putih `#fff` dan portal `#f5f8fa` netral sehingga belum terasa sebagai identitas Texar.
+Perbaikan: `--sf-paper`/`.sf-body` landing, `--bg`/`--login-pale` portal, `.login-shell-simple`/`.login-body` memakai tint `#EEF5FB` (turunan biru langit logo); panel dalam `#F3F8FC`; `background_color` manifest ikut `#EEF5FB`; versi CSS `v=20261217b`.
+Verifikasi: `go vet`/`go test` hijau; Playwright 1440/390 `bodyBg` `rgb(238,245,251)`, seksi alternatif tetap putih, tanpa luapan/galat konsol; kontras teks terendah 4,53:1.
+
 

@@ -84,7 +84,7 @@ Referensi visual: **https://sfschool.org/About-Us**. Semua UI baru (landing & po
 - Third/sky blue (dari logo): `#107AAB`
 - Slate/navy: `#243D4D` (soft `#182B3A`), muted `#4F6474`/`#60727F`
 - Teks: `#10202C`, muted `#4F6474`
-- Surface: `#FFFFFF`, paper `#F5F8FA`, border `#DCE5EB`
+- Surface: `#FFFFFF`, paper `#EEF5FB`, border `#DCE5EB`
 - Sukses (hijau padi-kapas): `#1E7A50` / `#E7F4EC`; danger tetap `#B3261E` / `#FBEDEA`
 - Font sans: `"Poppins"` (heading weight 800/900)
 - Font serif: `"PT Serif"` (quote/intro)
