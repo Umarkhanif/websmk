@@ -15,24 +15,24 @@ html { scroll-behavior: smooth; }
 
 /* ===========================================================================
    Public landing ("/") — SFS-style shell for WESMK. Scoped to .sf-body.
-   Warna brand Texar: navy #1A2B4C, teal #00AFA9, amber #FAA21B,
-   slate #5C6770. Login, peran, dan stylesheet aplikasi tidak diubah.
+   Palet identitas SMKS Texar Karawang (situs resmi + logo): navy #003355,
+   emas #ffcc00, biru langit #107aab, slate #3a566b. Login dan portal memakai palet sama.
    =========================================================================== */
 
 .sf-body {
   --sf-white: #fff;
-  --sf-black: #181818;
-  --sf-paper: #f8f9fa;
+  --sf-black: #10202c;
+  --sf-paper: #f5f8fa;
   --sf-surface: #fff;
-  --sf-text: #5c6770;
-  --sf-ink: #181818;
-  --sf-muted: #667078;
-  --sf-primary: #1a2b4c;
-  --sf-secondary: #faa21b;
-  --sf-third: #00afa9;
-  --sf-fourth: #5c6770;
-  --sf-rule: rgba(0, 0, 0, 0.14);
-  --sf-rule-soft: rgba(0, 0, 0, 0.08);
+  --sf-text: #4f6474;
+  --sf-ink: #10202c;
+  --sf-muted: #5e7180;
+  --sf-primary: #003355;
+  --sf-secondary: #ffcc00;
+  --sf-third: #107aab;
+  --sf-fourth: #3a566b;
+  --sf-rule: rgba(0, 51, 85, 0.16);
+  --sf-rule-soft: rgba(0, 51, 85, 0.09);
   --sf-serif: "PT Serif", var(--font-serif, Georgia, serif);
   --sf-sans: "Poppins", var(--font-sans, system-ui, sans-serif);
   background: var(--sf-white);
@@ -46,7 +46,7 @@ html { scroll-behavior: smooth; }
 .sf-body *, .sf-body *::before, .sf-body *::after { box-sizing: border-box; }
 .sf-body h1, .sf-body h2, .sf-body h3, .sf-body h4 { font-family: var(--sf-sans); font-weight: 800; color: var(--sf-ink); line-height: 1.2; margin: 0; }
 .sf-body a { color: var(--sf-primary); text-decoration: none; }
-.sf-body a:hover { color: #111f38; }
+.sf-body a:hover { color: #00243f; }
 .sf-body img { display: block; max-width: 100%; }
 .sf-body [id] { scroll-margin-top: 160px; }
 .sf-body a:focus-visible, .sf-body summary:focus-visible { outline: 2px solid var(--sf-third); outline-offset: 3px; }
@@ -68,9 +68,9 @@ html { scroll-behavior: smooth; }
 .sf-btn-sm { min-height: 36px; padding: 8px 20px; font-size: 0.82rem; }
 .sf-btn-round { border-radius: 100px; }
 .sf-body .sf-btn-primary, .sf-btn-primary { background: var(--sf-primary); color: #fff; border-color: var(--sf-primary); }
-.sf-btn-primary:hover { background: #111f38; border-color: #111f38; color: #fff; }
+.sf-btn-primary:hover { background: #00243f; border-color: #00243f; color: #fff; }
 .sf-btn-white { background: #fff; color: var(--sf-ink); border-color: #fff; border-radius: 100px; }
-.sf-btn-white:hover { background: #cfe0f5; color: var(--sf-ink); }
+.sf-btn-white:hover { background: #d5e9f5; color: var(--sf-ink); }
 .sf-btn-outline { background: transparent; color: var(--sf-primary); border-color: var(--sf-primary); }
 .sf-btn-outline:hover { background: var(--sf-primary); color: #fff; }
 .sf-btn-outline-light { background: transparent; color: #fff; border-color: rgba(255,255,255,0.5); border-radius: 100px; }
@@ -81,15 +81,15 @@ html { scroll-behavior: smooth; }
    utility bar gelap 40px + baris putih 100px berbayang, tautan nav setinggi
    baris dengan garis hover 5px, dropdown blok warna solid. */
 #header-area { position: sticky; top: 0; z-index: 60; background: #fff; }
-.sf-header-utility { display: flex; align-items: stretch; justify-content: flex-end; height: 40px; background: #373e43; }
+.sf-header-utility { display: flex; align-items: stretch; justify-content: flex-end; height: 40px; background: #243d4d; }
 .sf-utility-nav { display: flex; align-items: center; gap: 30px; padding-right: 30px; }
 .sf-utility-nav a { color: #fff; font-size: 14px; font-weight: 400; line-height: 1; }
 .sf-utility-nav a:hover { color: var(--sf-secondary); }
 .sf-utility-cta { display: flex; }
-.sf-utility-cta a { display: inline-flex; align-items: center; height: 40px; padding: 0 26px; background: var(--sf-secondary); color: #fff; font-size: 14px; font-weight: 600; }
-.sf-utility-cta a + a { background: var(--sf-third); }
-.sf-utility-cta a:hover { background: #df8d00; color: #fff; }
-.sf-utility-cta a + a:hover { background: #00918c; }
+.sf-utility-cta a { display: inline-flex; align-items: center; height: 40px; padding: 0 26px; background: var(--sf-secondary); color: var(--sf-primary); font-size: 14px; font-weight: 600; }
+.sf-utility-cta a + a { background: var(--sf-third); color: #fff; }
+.sf-utility-cta a:hover { background: #e0b200; color: var(--sf-primary); }
+.sf-utility-cta a + a:hover { background: #0c648e; color: #fff; }
 .sf-header-main { position: relative; z-index: 1; background: #fff; box-shadow: 0 3px 6px rgba(0, 0, 0, 0.16); transition: box-shadow 0.2s ease; }
 #header-area.is-scrolled .sf-header-main { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18); }
 /* Container header lebih lebar dari .sf-wrap (1180) supaya logo duduk di 80px
@@ -197,7 +197,7 @@ html { scroll-behavior: smooth; }
   position: relative; display: flex; align-items: center; justify-content: center;
   width: min(1290px, 100% - 90px); height: 50px; margin: 0 auto 50px;
 }
-.sf-divider::before, .sf-divider::after { content: ""; flex: 1; height: 1px; background: #889096; }
+.sf-divider::before, .sf-divider::after { content: ""; flex: 1; height: 1px; background: #8fa3b2; }
 .sf-divider::before { margin-right: 25px; }
 .sf-divider::after { margin-left: 25px; }
 .sf-divider-mark { display: block; width: 50px; height: 50px; background: var(--c); border-radius: 0 100% 0 0; }
@@ -230,6 +230,13 @@ html { scroll-behavior: smooth; }
 .sf-card-hover .sf-code { font-weight: 700; letter-spacing: 0.08em; }
 .sf-card-hover .sf-muted { color: rgba(255,255,255,0.85); }
 .sf-card-hover .sf-btn { margin-top: 4px; }
+/* Kartu emas (#ffcc00): teks dan tombol memakai navy agar kontras tetap tinggi. */
+.sf-color-secondary .sf-card-hover,
+.sf-color-secondary .sf-card-hover h3,
+.sf-color-secondary .sf-card-hover p { color: var(--sf-primary); }
+.sf-color-secondary .sf-card-hover .sf-muted { color: rgba(0, 51, 85, 0.82); }
+.sf-color-secondary .sf-card-hover .sf-btn-white { background: var(--sf-primary); border-color: var(--sf-primary); color: #fff; }
+.sf-color-secondary .sf-card-hover .sf-btn-white:hover { background: #00243f; border-color: #00243f; color: #fff; }
 /* Kartu program memuat lebih banyak baris; rapatkan agar tetap di dalam 450px. */
 .sf-cards-3 .sf-card-hover { padding: 24px 22px; }
 .sf-cards-3 .sf-card-hover h3 { font-size: 24px; margin-bottom: 12px; }
@@ -276,11 +283,11 @@ html { scroll-behavior: smooth; }
 /* ---- media cards (eskul & mitra PKL): placeholder illustration, never a fake photo ---- */
 .sf-media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
 .sf-media-card { display: flex; flex-direction: column; overflow: hidden; background: #fff; border: 1px solid var(--sf-rule-soft); border-radius: 0 14px 0 0; transition: box-shadow 0.2s ease, transform 0.2s ease; }
-.sf-media-card:hover { box-shadow: 0 10px 24px rgba(26, 43, 76, 0.12); transform: translateY(-2px); }
+.sf-media-card:hover { box-shadow: 0 10px 24px rgba(0, 51, 85, 0.12); transform: translateY(-2px); }
 .sf-media-thumb { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 16 / 10; overflow: hidden; }
 .sf-media-thumb svg { width: 54px; height: 54px; }
 .sf-media-thumb-navy { background: var(--sf-primary); color: #fff; }
-.sf-media-thumb-amber { background: #fdf1e0; color: #7a4a05; }
+.sf-media-thumb-amber { background: #fff6d6; color: #6b4d00; }
 .sf-media-body { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px 18px; }
 .sf-media-body strong { color: var(--sf-ink); font-size: 0.95rem; line-height: 1.3; }
 .sf-media-body span { color: var(--sf-muted); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; }
@@ -289,8 +296,8 @@ html { scroll-behavior: smooth; }
 /* ---- chip list (eskul & mitra PKL): ringkas, satu baris per item ---- */
 .sf-chip-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
 .sf-chip { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: #fff; border: 1px solid var(--sf-rule-soft); border-radius: 0 10px 0 0; }
-.sf-chip-icon { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; flex-shrink: 0; border-radius: 50%; background: #fdf1e0; color: #7a4a05; }
-.sf-chip-icon-navy { background: #e3eefa; color: var(--sf-primary); }
+.sf-chip-icon { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; flex-shrink: 0; border-radius: 50%; background: #fff6d6; color: #6b4d00; }
+.sf-chip-icon-navy { background: #e3f1f9; color: var(--sf-primary); }
 .sf-chip-icon svg { width: 20px; height: 20px; }
 .sf-chip strong { display: block; color: var(--sf-ink); font-size: 0.92rem; line-height: 1.25; }
 .sf-chip small { color: var(--sf-muted); font-size: 0.72rem; letter-spacing: 0.05em; text-transform: uppercase; }
@@ -330,7 +337,7 @@ html { scroll-behavior: smooth; }
 .sf-reach { padding: 76px 0; background: #fff; border-top: 1px solid var(--sf-rule-soft); }
 
 /* ---- footer: light slate, 3 columns + non-discrimination ---- */
-.sf-footer { background: #373e43; color: #fff; border-radius: 0 100px 0 0; padding: 80px 0 55px; }
+.sf-footer { background: #243d4d; color: #fff; border-radius: 0 100px 0 0; padding: 80px 0 55px; }
 .sf-footer-main { display: grid; grid-template-columns: 1fr 2fr; gap: 50px; }
 .sf-footer .sf-logo-emblem { width: 64px; height: 58px; }
 .sf-footer .sf-logo-text strong { color: #fff; }
@@ -343,7 +350,7 @@ html { scroll-behavior: smooth; }
 .sf-footer a { color: #fff; }
 .sf-footer .sf-logo { display: inline-flex; padding: 0; }
 .sf-footer-cols a { display: block; padding: 4px 0; }
-.sf-footer a:hover { color: #fdd18d; }
+.sf-footer a:hover { color: #ffe07a; }
 .sf-footer-note { margin-top: 60px; padding-top: 22px; border-top: 1px solid rgba(255,255,255,0.2); }
 .sf-footer-note p { font-size: 0.8rem; margin: 0; }
 .sf-footer-bottom { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 50px; font-size: 0.8rem; }

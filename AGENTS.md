@@ -79,12 +79,13 @@ Referensi visual: **https://sfschool.org/About-Us**. Semua UI baru (landing & po
 
 ### Token wajib (lihat `internal/ui/assets/app.css` `:root` & `landing.css` `.sf-body`)
 
-- Primary/navy Texar: `#1A2B4C` (hover `#111F38`, soft `#E3EEFA`); crimson hanya untuk error/danger
-- Secondary/amber: `#FAA21B` (soft `#FDF1E0`, text `#7A4A05`)
-- Third/teal: `#00AFA9`
-- Slate/navy: `#373E43` (soft `#2E353A`), muted `#5C6770`/`#6C757C`
-- Teks: `#181818`, muted `#5C6770`
-- Surface: `#FFFFFF`, paper `#F8F9FA`, border `#E1E3E5`
+- Primary/navy Texar: `#003355` (hover `#00243F`, soft `#E3F1F9`); merah hanya untuk error/danger
+- Secondary/gold (dari situs resmi): `#FFCC00` (hover `#E0B200`, soft `#FFF6D6`, text `#6B4D00`); teks di atas emas wajib navy `#003355`
+- Third/sky blue (dari logo): `#107AAB`
+- Slate/navy: `#243D4D` (soft `#182B3A`), muted `#4F6474`/`#60727F`
+- Teks: `#10202C`, muted `#4F6474`
+- Surface: `#FFFFFF`, paper `#F5F8FA`, border `#DCE5EB`
+- Sukses (hijau padi-kapas): `#1E7A50` / `#E7F4EC`; danger tetap `#B3261E` / `#FBEDEA`
 - Font sans: `"Poppins"` (heading weight 800/900)
 - Font serif: `"PT Serif"` (quote/intro)
 - Radius: satu-sisi membulat (`0 76px 0 0`, `0 100px 0 0`, `0 12px 0 0` — swoosh 200px lama ditajamkan ke 100px atas permintaan user 2026-12-16); tombol utama pill (`100px`); panel `6px`/`4px`
@@ -93,7 +94,7 @@ Referensi visual: **https://sfschool.org/About-Us**. Semua UI baru (landing & po
 
 Header `/` meniru `header-style-1` sfschool.org — anatomi yang harus dipertahankan:
 
-1. **Utility bar** tipis di paling atas: latar `#373E43`, tinggi ±40px, tautan putih 14px rata kanan (`.sf-header-utility`, `.sf-utility-nav`).
+1. **Utility bar** tipis di paling atas: latar `#243D4D`, tinggi ±40px, tautan putih 14px rata kanan (`.sf-header-utility`, `.sf-utility-nav`).
 2. **Baris utama** putih tinggi 100px dengan `box-shadow: 0 3px 6px rgba(0,0,0,.16)` dan bayangan lebih tebal saat `.is-scrolled` (`.sf-header-main`).
 3. **Logo di kiri**: lambang + wordmark dua baris (nama sekolah terpecah — kota di baris bawah, tanpa subjudul "Portal Layanan Sekolah"; perubahan disetujui user 2026-12-16).
 4. **Nav di kanan**: tautan uppercase 0.82rem setinggi baris (`align-self: stretch`), garis hover/aktif 5px warna `--sf-secondary` di tepi bawah.
@@ -109,7 +110,7 @@ Jangan mengubah urutan anatomi ini tanpa persetujuan user.
 2. Jangan ganti warna primary/secondary/third atau font.
 3. Radius "satu sisi" untuk kartu/panel/hero/footer; pill untuk tombol utama.
 4. Responsif: breakpoint 1080 / 900 / 560 (lihat media query di landing.css).
-5. Aksesibilitas: `focus-visible` outline `#00AFA9`, skip-link, semantic HTML.
+5. Aksesibilitas: `focus-visible` outline `#107AAB`, skip-link, semantic HTML.
 6. Aset gambar dari `internal/ui/assets/images`; embed pola `images/*.jpg` & `*.png`.
 7. Jangan reintroduce React/Vite/Tailwind custom; stack terkunci templ/HTMX/Alpine.
 8. Jangan tambah dependency frontend baru.

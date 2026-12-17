@@ -267,4 +267,10 @@ Masalah: swoosh besar (panel logo 140px, hero/footer 200px) terbaca lunak/melele
 Perbaikan: radius diperkecil — panel logo 140→72px plus hairline `var(--sf-rule-soft)` di tepi bawah/kanan agar batas kurva terhadap foto terbaca; hero & footer 200→100px (mobile 150→80px, footer mobile 100→56px). Token radius di `AGENTS.md` diperbarui sesuai permintaan user.
 Verifikasi: `templ generate`, `go vet`/`go test` hijau; server restart, CSS tersaji (`?v=20261216n`) memuat radius baru di kelima titik.
 
+## 2026-12-17 — palet warna disesuaikan identitas SMKS Texar
+
+Masalah: palet SFS lama (navy `#1A2B4C`, amber `#FAA21B`, teal `#00AFA9`, slate `#373E43`) belum mencerminkan identitas resmi SMKS Texar Karawang (situs resmi `#003355` + `#FFCC00`, logo biru langit/hijau padi-kapas).
+Perbaikan: peta hex+rgba lama ke palet Texar di `app.css`/`landing.css` (navy `#003355`, emas `#FFCC00` + teks `#6B4D00`, biru langit `#107AAB`, slate `#243D4D`, sukses `#1E7A50`); teks di atas emas memakai navy `#003355` (kartu `.sf-color-secondary`, `.role-pill`, `.sf-utility-cta`); `theme-color` + manifest + favicon + versi CSS (`v=20261217a`) diselaraskan lalu `templ generate`.
+Verifikasi: `go vet ./...`, `go test ./...` hijau; Playwright 1440/900/390 tanpa luapan horizontal, gambar rusak, atau galat konsol; hover kartu emas teks navy di atas `#FFCC00` (8,66:1).
+
 
