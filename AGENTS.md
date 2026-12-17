@@ -79,12 +79,12 @@ Referensi tata letak: **https://sfschool.org/About-Us**. Palet diambil dari bang
 
 ### Token wajib (lihat `internal/ui/assets/app.css` `:root` & `landing.css` `.sf-body`)
 
-- Primary/terakota (kolom bangunan): `#8F4A28` (hover `#743A1F`, soft `#F3E1D6`); merah hanya untuk error/danger
-- Cokelat atap gelap (footer, utility bar, sidebar): `#3B2D23`; heading/judul: `#4A3729`
-- Secondary/emas (logo & situs resmi): `#FFCC00` (hover `#E0B200`, soft `#FFF6D6`, text `#6B4D00`); teks di atas emas wajib cokelat atap `#3B2D23`
+- Primary/oranye terakota (kolom bangunan): `#B24D18` (hover `#933F13`, soft `#FCE6D5`); merah hanya untuk error/danger
+- Gelap arang hangat (footer, utility bar, sidebar): `#2B2420`; heading/judul: `#33271F`
+- Secondary/emas (logo & situs resmi): `#FFCC00` (hover `#E0B200`, soft `#FFF6D6`, text `#6B4D00`); teks di atas emas wajib arang `#2B2420`
 - Third/hijau gapura: `#2F6B5E` (hover `#255449`, soft `#E3F0EA`)
-- Teks: `#2B211A` (ink), isi `#5A4A3C`, muted `#6B5A4B`
-- Surface: `#FFFFFF`, kanvas krem fasad `#F6F1E6`, panel dalam `#F0E8DA`, border `#E4D9C8` (kuat `#CDBDA8`)
+- Teks: `#261F1B` (ink), isi `#4E443D`, muted `#72675E`
+- Surface: `#FFFFFF`, kanvas krem hangat `#FFF6EC`, panel dalam `#F9EEE1`, border `#F0DFCE` (kuat `#DFC9B4`)
 - Sukses (hijau padi-kapas): `#1E7A50` / `#E7F4EC`; danger tetap `#B3261E` / `#FBEDEA`
 - Font sans: `"Poppins"` (heading weight 800/900)
 - Font serif: `"PT Serif"` (quote/intro)
@@ -94,7 +94,7 @@ Referensi tata letak: **https://sfschool.org/About-Us**. Palet diambil dari bang
 
 Header `/` meniru `header-style-1` sfschool.org — anatomi yang harus dipertahankan:
 
-1. **Utility bar** tipis di paling atas: latar `#3B2D23`, tinggi ±40px, tautan putih 14px rata kanan (`.sf-header-utility`, `.sf-utility-nav`).
+1. **Utility bar** tipis di paling atas: latar `#2B2420`, tinggi ±40px, tautan putih 14px rata kanan (`.sf-header-utility`, `.sf-utility-nav`).
 2. **Baris utama** putih tinggi 100px dengan `box-shadow: 0 3px 6px rgba(0,0,0,.16)` dan bayangan lebih tebal saat `.is-scrolled` (`.sf-header-main`).
 3. **Logo di kiri**: lambang + wordmark dua baris (nama sekolah terpecah — kota di baris bawah, tanpa subjudul "Portal Layanan Sekolah"; perubahan disetujui user 2026-12-16).
 4. **Nav di kanan**: tautan uppercase 0.82rem setinggi baris (`align-self: stretch`), garis hover/aktif 5px warna `--sf-primary` di tepi bawah.

@@ -292,3 +292,9 @@ Verifikasi: `go vet ./...`, `go test ./...` hijau; Playwright 1440/390 body krem
 Masalah: `.sf-media-grid` memakai `repeat(auto-fill, minmax(220px, 1fr))` sehingga di layar lebar membentuk 5 trek untuk 4 kartu — kartu menggantung di kiri dengan satu kolom kosong, lebar kartu menyusut ke 242px, dan subjudul "Mushola, perpustakaan, kantin" terlipat dua baris sehingga tinggi isi kartu tidak seragam.
 Perbaikan: `.sf-media-grid` jadi `repeat(4, minmax(0, 1fr))` di desktop, turun ke 2 kolom pada `max-width: 991px` (aturan 2 kolom lama di ≤560 tetap); `.sf-media-body` diberi `flex: 1` agar isi mengisi penuh tinggi kartu yang direntangkan grid; versi `landing.css?v=20261217d` di 4 halaman pemakainya.
 Verifikasi: `go vet ./...`, `go test ./...` hijau; Playwright 1920/1440 empat kolom 307,5px mengisi penuh grid 1290px dengan tinggi & isi kartu identik (body 71,4px); 1024 tetap 4 kolom 217,5px sejajar; 390 dua kolom rapi tanpa luapan.
+
+## 2026-12-17 — palet hangat dikurangi coklat, digeser sedikit oranye
+
+Masalah: palet hangat hasil pemetaan bangunan terlalu banyak unsur coklat (heading `#4A3729`, footer `#3B2D23`, teks `#5A4A3C`, kanvas krem-kecoklatan `#F6F1E6`) dan terakota `#8F4A28` terbaca kecoklatan, sehingga halaman terasa berat.
+Perbaikan: peta hex+rgba ke palet lebih oranye dan netral hangat: primer `#B24D18` (hover `#933F13`, soft `#FCE6D5`), gelap arang `#2B2420`, heading `#33271F`, teks `#261F1B`/`#4E443D`/`#72675E`, kanvas `#FFF6EC`, panel `#F9EEE1`, border `#F0DFCE`/`#DFC9B4`; hijau gapura, emas, sukses, danger tetap; `AGENTS.md` §12, favicon, manifest, theme-color, dan versi CSS (`app.css` `v=20261217d`, `landing.css` `v=20261217e`) diselaraskan.
+Verifikasi: `go vet ./...`, `go test ./...` hijau; kontras putih di primer 5,29:1, primer di kanvas 4,95:1, isi 8,86:1, muted 5,15:1, putih di arang 15,26:1, arang di emas 10,09:1; Playwright 1440/390 tanpa luapan/galat konsol; audit kontras `/` & `/login` bersih.
