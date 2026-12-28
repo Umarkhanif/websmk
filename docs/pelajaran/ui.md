@@ -267,4 +267,41 @@ Masalah: swoosh besar (panel logo 140px, hero/footer 200px) terbaca lunak/melele
 Perbaikan: radius diperkecil — panel logo 140→72px plus hairline `var(--sf-rule-soft)` di tepi bawah/kanan agar batas kurva terhadap foto terbaca; hero & footer 200→100px (mobile 150→80px, footer mobile 100→56px). Token radius di `AGENTS.md` diperbarui sesuai permintaan user.
 Verifikasi: `templ generate`, `go vet`/`go test` hijau; server restart, CSS tersaji (`?v=20261216n`) memuat radius baru di kelima titik.
 
+## 2026-12-17 — palet warna disesuaikan identitas SMKS Texar
 
+Masalah: palet SFS lama (navy `#1A2B4C`, amber `#FAA21B`, teal `#00AFA9`, slate `#373E43`) belum mencerminkan identitas resmi SMKS Texar Karawang (situs resmi `#003355` + `#FFCC00`, logo biru langit/hijau padi-kapas).
+Perbaikan: peta hex+rgba lama ke palet Texar di `app.css`/`landing.css` (navy `#003355`, emas `#FFCC00` + teks `#6B4D00`, biru langit `#107AAB`, slate `#243D4D`, sukses `#1E7A50`); teks di atas emas memakai navy `#003355` (kartu `.sf-color-secondary`, `.role-pill`, `.sf-utility-cta`); `theme-color` + manifest + favicon + versi CSS (`v=20261217a`) diselaraskan lalu `templ generate`.
+Verifikasi: `go vet ./...`, `go test ./...` hijau; Playwright 1440/900/390 tanpa luapan horizontal, gambar rusak, atau galat konsol; hover kartu emas teks navy di atas `#FFCC00` (8,66:1).
+
+## 2026-12-17 — latar kanvas diberi tint biru langit Texar
+
+Masalah: kanvas landing masih putih `#fff` dan portal `#f5f8fa` netral sehingga belum terasa sebagai identitas Texar.
+Perbaikan: `--sf-paper`/`.sf-body` landing, `--bg`/`--login-pale` portal, `.login-shell-simple`/`.login-body` memakai tint `#EEF5FB` (turunan biru langit logo); panel dalam `#F3F8FC`; `background_color` manifest ikut `#EEF5FB`; versi CSS `v=20261217b`.
+Verifikasi: `go vet`/`go test` hijau; Playwright 1440/390 `bodyBg` `rgb(238,245,251)`, seksi alternatif tetap putih, tanpa luapan/galat konsol; kontras teks terendah 4,53:1.
+
+
+
+## 2026-12-17 — palet hangat dari bangunan Texar + transisi seksi & footer
+
+Masalah: palet navy/biru langit belum berakar pada gedung Texar; seksi `.sf-section-alt`/`.sf-reach` berlatar putih memotong kanvas, `.sf-lead` menempel kiri di bawah judul tengah, sudut footer `0 100px` mempertemukan dua latar; skip-link landing tampil terakota di atas terakota.
+Perbaikan: petakan hex+rgba ke palet hangat (terakota `#8F4A28`, cokelat atap `#3B2D23`/`#4A3729`, hijau gapura `#2F6B5E`, krem fasad `#F6F1E6`, panel `#F0E8DA`, border `#E4D9C8`) di `app.css`/`landing.css`/favicon/manifest/theme-color; teks di atas emas pakai `#3B2D23`; `.sf-section-alt` & `.sf-reach` transparan; `.sf-lead` `margin-inline:auto` + border + radius `0 20px 0 0`; `.sf-body .skip-link` tetap putih; versi CSS `v=20261217c`; `AGENTS.md` §12 diperbarui.
+Verifikasi: `go vet ./...`, `go test ./...` hijau; Playwright 1440/390 body krem `#F6F1E6`, footer `#3B2D23`, seksi transparan, tanpa luapan/galat konsol; audit kontras `/` & `/login` bersih (sisa laporan hanya overlay foto `.sf-card-hover` yang tersembunyi).
+
+## 2026-12-17 — kartu "Belajar di SMKS Texar" rata 4 kolom & sejajar
+
+Masalah: `.sf-media-grid` memakai `repeat(auto-fill, minmax(220px, 1fr))` sehingga di layar lebar membentuk 5 trek untuk 4 kartu — kartu menggantung di kiri dengan satu kolom kosong, lebar kartu menyusut ke 242px, dan subjudul "Mushola, perpustakaan, kantin" terlipat dua baris sehingga tinggi isi kartu tidak seragam.
+Perbaikan: `.sf-media-grid` jadi `repeat(4, minmax(0, 1fr))` di desktop, turun ke 2 kolom pada `max-width: 991px` (aturan 2 kolom lama di ≤560 tetap); `.sf-media-body` diberi `flex: 1` agar isi mengisi penuh tinggi kartu yang direntangkan grid; versi `landing.css?v=20261217d` di 4 halaman pemakainya.
+Verifikasi: `go vet ./...`, `go test ./...` hijau; Playwright 1920/1440 empat kolom 307,5px mengisi penuh grid 1290px dengan tinggi & isi kartu identik (body 71,4px); 1024 tetap 4 kolom 217,5px sejajar; 390 dua kolom rapi tanpa luapan.
+
+## 2026-12-17 — palet hangat dikurangi coklat, digeser sedikit oranye
+
+Masalah: palet hangat hasil pemetaan bangunan terlalu banyak unsur coklat (heading `#4A3729`, footer `#3B2D23`, teks `#5A4A3C`, kanvas krem-kecoklatan `#F6F1E6`) dan terakota `#8F4A28` terbaca kecoklatan, sehingga halaman terasa berat.
+Perbaikan: peta hex+rgba ke palet lebih oranye dan netral hangat: primer `#B24D18` (hover `#933F13`, soft `#FCE6D5`), gelap arang `#2B2420`, heading `#33271F`, teks `#261F1B`/`#4E443D`/`#72675E`, kanvas `#FFF6EC`, panel `#F9EEE1`, border `#F0DFCE`/`#DFC9B4`; hijau gapura, emas, sukses, danger tetap; `AGENTS.md` §12, favicon, manifest, theme-color, dan versi CSS (`app.css` `v=20261217d`, `landing.css` `v=20261217e`) diselaraskan.
+Verifikasi: `go vet ./...`, `go test ./...` hijau; kontras putih di primer 5,29:1, primer di kanvas 4,95:1, isi 8,86:1, muted 5,15:1, putih di arang 15,26:1, arang di emas 10,09:1; Playwright 1440/390 tanpa luapan/galat konsol; audit kontras `/` & `/login` bersih.
+
+
+## 2026-12-17 — palet logo Texar + kartu "Belajar di" mengikuti Program keahlian
+
+Masalah: palet sebelumnya berakar pada bangunan (oranye terakota) bukan logo; kartu "Belajar di SMKS Texar Karawang" masih grid media kecil 4 kolom sedangkan "Program keahlian" memakai kartu besar 450px berbingkai `0 76px 0 0` dengan blok warna dan overlay hover.
+Perbaikan: petakan hex+rgba oranye/hangat ke palet logo (navy crest `#122247` + hover `#0C1A36`, emas `#ECA83E` + hover `#D9952C`, biru langit `#0F6C99` + hover `#0B567C`, slate `#17324F`, kanvas `#F3F8FC`, panel `#EAF2F9`, border `#D9E5EF`/`#BFD2E2`; teks di atas emas memakai slate gelap) di `app.css`/`landing.css`/favicon/manifest/theme-color; `#magic` di `home.templ` + `home_templ.go` memakai `.sf-cards-3 sf-magic-wide` (kartu `.sf-card` 450px, sudut `0 76px 0 0`, overlay hover, warna primary/secondary/third/fourth) dan `.sf-media-grid sf-magic-compact` ≤560px — isi, judul, foto, dan tautan 4 kartu tidak diubah; aturan `.sf-program-*` digabung dengan `.sf-magic-*`; versi CSS `app.css?v=20261217e`, `landing.css?v=20261217f`; `AGENTS.md` §12 diperbarui.
+Verifikasi: `go vet ./...`, `go test ./...` hijau; Playwright 1920/1440/1024/390: `#magic` 4 kartu 300px (1024: 2 kolom 450px; 390: compact 2 kolom setara `#program`), tinggi 450px, radius sama, tanpa luapan/galat konsol; kontras teks utama terendah 4,79:1 (muted di panel), teks di atas emas `#17324F` (6,38:1); `go build` + server 3001 `/api/health` 200.
